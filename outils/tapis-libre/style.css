@@ -1,0 +1,12 @@
+@import '../../src/page/tapis-libre/tapis-libre.css';
+/* La page de la maquette du Tapis Libre (le style de l'écran : src/page/tapis-libre/tapis-libre.css). Guide de style Or & Émail (docs/studio/GUIDE-DE-STYLE.md). Rouge = toi, bleu = l'adversaire. Téléphone à l'horizontale. */
+@font-face { font-family: 'Roboto Condensed'; font-weight: 100 900; font-display: swap; src: url('../../src/page/polices/roboto-condensed-latin-wght-normal.woff2') format('woff2'); }
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html, body { margin: 0; height: 100%; background: #08193a; color: #fff; font-family: var(--police); overscroll-behavior: none; }
+body { position: relative; overflow: hidden; }
+p, h1, h2 { margin: 0; }
+button { font: inherit; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+:root { --police: 'Roboto Condensed', system-ui, sans-serif; }

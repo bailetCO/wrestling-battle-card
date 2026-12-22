@@ -71,6 +71,7 @@ export function ecranPass() {
   app.innerHTML = `
     <main class="sous-menu pass">
       ${enTete(P().nom, `Saison de ${mois}`, '#')}
+      <div class="ps-gauche">
       <section class="ps-banniere" style="--banniere:url(${IMG}ui/pass/banniere.webp)">
         <div class="ps-banniere-texte">
           <span class="ps-sur-titre">${P().nom}</span>
@@ -92,6 +93,8 @@ export function ecranPass() {
         <button class="${onglet === 'recompenses' ? 'actif' : ''}" data-onglet="recompenses" role="tab" aria-selected="${onglet === 'recompenses'}">Récompenses${nbDispo ? ` <b class="ps-pastille">${nbDispo}</b>` : ''}</button>
         <button class="${onglet === 'quetes' ? 'actif' : ''}" data-onglet="quetes" role="tab" aria-selected="${onglet === 'quetes'}">Quêtes du pass</button>
       </nav>
+      </div>
+      <div class="ps-droite">
       ${onglet === 'recompenses' ? `
         ${nbDispo > 1 ? `<button class="principal ps-tout" data-tout>Tout prendre (${nbDispo})</button>` : ''}
         <div class="ps-colonnes"><span>Gratuit</span><span></span><span>${P().nom}</span></div>
@@ -118,6 +121,7 @@ export function ecranPass() {
           </ul>
           <p class="note">${P().pointsParPalier} points par palier. Les points et les récompenses repartent de zéro au début de chaque mois : prends tes récompenses avant la fin de la saison !</p>
         </section>`}
+      </div>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-onglet]').forEach((b) => b.addEventListener('click', () => { onglet = b.dataset.onglet as typeof onglet; ecranPass(); }));
   app.querySelector('[data-debloquer]')?.addEventListener('click', () => fenetreDebloquer());

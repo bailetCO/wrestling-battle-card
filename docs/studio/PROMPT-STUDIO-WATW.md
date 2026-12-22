@@ -105,13 +105,30 @@ Questions à me poser en QCM avant de construire, chacune avec ta recommandation
   l'interface dépose une demande, une session l'exécute, puis le résultat revient dans la médiathèque.
 - **Quel style pour l'interface ?** « Or & Émail » du jeu (`docs/studio/GUIDE-DE-STYLE.md`), ou papier crème façon Vox.
 
+## Après une publication : le lien dans le jeu (Corentin, 19/12/2026)
+
+Chaque fiche des **Luttes du monde** du jeu (`#luttes`) montre les épisodes WATW de sa lutte. Quand un épisode (ou un court,
+un carrousel) est publié :
+1. noter ses liens publics dans l'app Studio WATW (champ `reseaux` de l'épisode : YouTube, Instagram, TikTok) ;
+2. dans le dépôt du jeu, `src/moteur/config.ts`, `REGLES.primeTime.luttes.liste` : sur la lutte concernée, remplir
+   `episodes.long` (YouTube), `episodes.court` (Reels, TikTok ou Shorts), `episodes.carrousel` (Instagram), et ajouter
+   l'identifiant de l'épisode de l'app dans `episodes.watw` (ex. `['e06']` pour le sumo). Un épisode sans lutte (e01, le
+   départ) va dans `watwSansLutte`. Seules les adresses https YouTube, Instagram et TikTok passent le test ;
+3. une demande de fusion, comme d'habitude. Les joueurs voient « Nouvel épisode » sur la carte de la lutte.
+Corentin peut aussi le demander dans n'importe quelle discussion (« sumo, épisode long : <lien> »). Filet de sécurité : chaque
+soir, une tâche planifiée compare l'app et le jeu et le prévient d'un épisode publié sans lien ; JARVIS le signale aussi.
+
 ## Règles à respecter
 
 - **Vie privée :** les coéquipiers étaient mineurs.
   - Jamais de prénom ni de nom : le carnet contient des prénoms, ne jamais les publier.
+    Correction de Corentin (16/12/2026) : les coéquipiers, David Muller et la famille de Corentin peuvent être nommés
+    après l'accord écrit de chacun (tableau des accords de l'app Studio WATW) ; le couple de l'équipe jamais ; le passage
+    du carnet sur la famille d'un coéquipier jamais. Sans accord écrit : « un coéquipier ».
   - Visages toujours redessinés.
   - Le passage « famille » du carnet ne se publie jamais.
-  - Demander l'accord des personnes avant de parler d'elles nommément. Seul François Lassuye peut être nommé.
+  - Demander l'accord des personnes avant de parler d'elles nommément. Seul François Lassuye peut être nommé
+    (élargi le 16/12/2026 : voir la correction ci-dessus).
 - **Droits :**
   - les images du documentaire appartiennent à François Lassuye et Titouan Yhuel, et les photos Facebook sont
     parfois prises par d'autres : vérifier avant d'utiliser ;

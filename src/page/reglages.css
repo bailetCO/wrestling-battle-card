@@ -1,0 +1,60 @@
+/* L'écran Réglages (#reglages, Corentin, 19/12/2026 ; guide de style § 10, « L'écran Réglages »). Couché, Prime Time :
+   les onglets à gauche (18 %), puis les réglages de l'onglet ; l'onglet Prises : la liste des actions (seule zone qui
+   défile) et la fiche de l'action choisie, sur l'illustration de l'entraînement assombrie. */
+.pt-reglages .pt-rg-corps { flex: 1; min-height: 0; display: grid; grid-template-columns: 17% 30% minmax(0, 1fr); gap: 8px; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+
+/* Les onglets : l'onglet ouvert en blanc, les autres en panneau clair. */
+.pt-rg-onglets { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.pt-rg-onglets button { flex: 1 1 0; max-height: 52px; min-height: 40px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau-2); color: var(--pt-doux); font-size: 17px; text-align: left; }
+.pt-rg-onglets button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+
+/* Les réglages d'un onglet : un panneau sur deux colonnes, des lignes à toucher. */
+.pt-rg-reglages { grid-column: 2 / -1; min-height: 0; align-self: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-reglages .pf-interrupteur { min-height: 48px; padding: 6px 10px; border: 0; border-radius: 4px; background: var(--pt-panneau-2); color: #fff; font: 600 13px/1.25 var(--pt-texte); text-decoration: none; cursor: pointer; }
+.pt-reglages .pf-interrupteur.fixe { cursor: default; }
+.pt-reglages .pf-interrupteur i { color: var(--pt-gris); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.pt-reglages .pf-interrupteur b { color: var(--pt-doux); font-weight: 700; white-space: nowrap; }
+.pt-reglages .pf-interrupteur.fixe .pf-langues b { padding: 3px 8px; border-radius: 3px; background: #fff; color: var(--pt-encre); }
+.pt-reglages .pf-langues small { border-radius: 3px; background: var(--pt-panneau); color: var(--pt-gris); font-size: 11px; }
+.pt-reglages .pf-ico { width: 24px; height: 24px; flex: none; }
+/* L'interrupteur : allumé en blanc (l'orange reste au seul bouton d'action). */
+.pt-reglages .pf-interrupteur i.bascule { width: 44px; height: 26px; border-radius: 13px; background: var(--pt-panneau); box-shadow: inset 0 0 0 2px #2c3548; }
+.pt-reglages .pf-interrupteur i.bascule::after { top: 3px; left: 3px; width: 20px; height: 20px; background: var(--pt-gris); box-shadow: none; }
+.pt-reglages .pf-interrupteur[aria-checked='true'] i.bascule { background: #fff; box-shadow: none; }
+.pt-reglages .pf-interrupteur[aria-checked='true'] i.bascule::after { transform: translateX(18px); background: var(--pt-encre); }
+/* Une ligne avec sa phrase d'explication dessous (invitations, Mon profil › Compte) : toute la largeur. */
+.pt-rg-double { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+.pt-rg-note { margin: 0; font-size: 11px; line-height: 1.35; color: var(--pt-gris); }
+
+/* L'onglet Prises : la liste au milieu (elle seule défile), rangée par famille. */
+.pt-rg-liste { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 6px; background: var(--pt-panneau); scrollbar-width: thin; }
+.pt-rg-lab { margin: 6px 2px 0; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-rg-lab:first-child { margin-top: 0; }
+.pt-rg-prise { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 10px; border-radius: 4px; background: var(--pt-panneau-2); font-size: 13px; font-weight: 600; }
+.pt-rg-prise small { color: var(--pt-gris); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pt-rg-prise[aria-pressed='true'] { box-shadow: inset 3px 0 0 var(--pt-orange); background: #232b3d; }
+
+/* La fiche de l'action choisie, à droite. */
+.pt-rg-fiche { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 6px;
+  background: linear-gradient(rgba(10, 14, 23, .82), rgba(10, 14, 23, .94)), var(--pt-img) center / cover no-repeat, var(--pt-panneau); }
+.pt-rg-nom { margin: 0; font-size: clamp(22px, 7.5vh, 30px); }
+.pt-rg-famille { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-orange); }
+.pt-rg-chiffres { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); border-radius: 4px; background: rgba(27, 34, 50, .9); }
+.pt-rg-chiffres dt, .pt-rg-chiffres dd { margin: 0; padding: 4px 8px; }
+.pt-rg-chiffres dt { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pt-gris); align-self: center; }
+.pt-rg-chiffres dd { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pt-rg-chiffres dt:not(:first-of-type), .pt-rg-chiffres dt:not(:first-of-type) + dd { border-top: 1px solid #2a3348; }
+.pt-rg-texte { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.pt-rg-texte p { margin: 0 0 3px; font-size: 11.5px; line-height: 1.35; color: var(--pt-doux); }
+.pt-rg-texte p:last-child { margin: 0; }
+.pt-rg-texte b { color: #fff; }
+.pt-reglages .pt-rg-essayer { flex: none; justify-content: center; font-size: 17px; }
+.pt-rg-essai { flex: none; margin-top: -2px; text-align: center; font-size: 10.5px; color: var(--pt-gris); }
+
+/* Écran bas (moins de 360 px de haut) : les lignes et la fiche se resserrent. */
+@media (max-height: 400px), (max-width: 400px) {
+  .pt-reglages .pf-interrupteur { min-height: 44px; }
+  .pt-rg-texte p { font-size: 11px; line-height: 1.3; }
+  .pt-rg-fiche { gap: 5px; padding: 8px 10px; }
+}
+.pt-menu.pt-couche.pt-reglages .pt-rg-nom { font-size: clamp(22px, 7.5vw, 30px); }

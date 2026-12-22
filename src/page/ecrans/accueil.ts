@@ -69,6 +69,7 @@ import { annoncer, histoire, mettreEnBoite, montrerScene, quete, recompenseClub,
 import { rattraperCartesCreateurs } from '../challenges';
 import { PRESENTATION_JARVIS, annonceJarvisAMontrer, jarvisDecouvert, noterJarvisDecouvert } from '../bouton-jarvis';
 import { poseJarvis } from '../support';
+import { ouvrirMenuPrincipal } from './menu-principal';
 
 // ---------- Accueil, menu principal ----------
 
@@ -200,7 +201,8 @@ export function ecranAccueil(message = '') {
     if (location.hash) history.replaceState(null, '', location.pathname);
     // Nouveau joueur (06/12/2026) : Darius cherche du renfort, une période guidée, puis il crée son lutteur.
     // Bêta 2.0 (13/12/2026) : un nouveau joueur va droit dans le monde ouvert, au début de l'histoire (le Hall).
-    location.replace('#monde');
+    // Menu Prime Time, étape 4 (17/12/2026) : d'abord « As-tu déjà fait de la lutte ? » et le premier entraînement guidé.
+    location.replace(R_.primeTime.premier.adresse);
     if (bonus) afficherBandeauTest(bonus);
   });
   app.querySelector<HTMLInputElement>('#pseudo')!.focus();
@@ -283,11 +285,26 @@ function boutonModes(): string {
   return `<button type="button" class="lb-cote violet lb-modes" data-modes aria-label="Tous les modes"><span class="lb-modes-grille">${icones}</span><span class="wbc-o">Modes</span></button>`;
 }
 
-interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
+export interface EntreeMode { href: string; nom: string; ico: string; detail: string; verrou?: string; pastille?: number }
 // Photos en attente (administrateur) : le même nombre sur le rond « Modes » et sur la tuile « Tableau de bord ».
 let photosEnAttente = 0;
 // Le Hall d'accueil (10/12/2026) : annonces, mises à jour, aventures. La pastille : ce qui reste à lire.
 const entreeHall = (): EntreeMode => ({ href: '#hall', nom: R_.hall.nom, ico: 'monde-navette', detail: 'Annonces et aventures', pastille: nonLusDuHall() || undefined });
+/**
+ * Les modes de cartes de l'écran Aventure (Prime Time, 17/12/2026) : ce que l'ancien accueil montrait (le combat, les quêtes
+ * du jour, le pass, le Hall) puis tous les modes de la fenêtre « Tous les modes », sauf le monde (il a sa carte Histoire).
+ */
+export function modesDeCartes(): { titre: string; entrees: EntreeMode[] }[] {
+  const c = S.collection, quetes = c.quetes.liste;
+  const aPrendrePass = (() => { const a = aPrendre(c, jourDe()); return a.gratuit.length + a.premium.length; })();
+  const quotidien: EntreeMode[] = [
+    { href: '#combat', nom: 'Combat de cartes', ico: 'combat', detail: 'Entraînement, en ligne, défis' },
+    { href: '#quetes', nom: 'Quêtes du jour', ico: 'quetes', detail: `${quetes.filter((q) => q.faite).length}/${quetes.length || 3} faites`, pastille: quetesNouvelles(c) ? 1 : undefined },
+    { href: '#pass', nom: R_.pass.nom, ico: passActif(c) ? 'pass' : 'pass-bronze', detail: `Palier ${palierDe(passDuMois(c, jourDe()).points)}`, pastille: aPrendrePass || undefined },
+    entreeHall(),
+  ];
+  return [{ titre: 'Au quotidien', entrees: quotidien }, ...entreesModes().filter((g) => g.titre !== 'Monde ouvert')];
+}
 function entreesModes(): { titre: string; entrees: EntreeMode[] }[] {
   const c = S.collection;
   const e = etapeArene(c);
@@ -483,9 +500,12 @@ export function ecranMenu() {
   const session = sessionLigne();
   app.innerHTML = `
     <main class="menu">
-      ${heroLobby()}
+      ${heroLobby().replace('<div class="lb-haut lb-place" aria-hidden="true"></div>', `<div class="lb-haut lb-place" aria-hidden="true"></div>
+      <button type="button" class="pt-retour-menu" data-menu-principal>${echap(R_.primeTime.textes.retourMenu)}<small>${echap(R_.primeTime.textes.cartes)}</small></button>`)}
       ${bandeauAccueil(session)}
     </main>`;
+  // Les modes de cartes ne sont plus un menu (17/12/2026) : on revient au menu principal par sa seule porte.
+  app.querySelector('[data-menu-principal]')?.addEventListener('click', () => ouvrirMenuPrincipal());
   app.querySelector('[data-modes]')?.addEventListener('click', () => fenetreModes());
   brancherPivot(app);
   // 0.70.0 : tuile ou mode qui vient de s'ouvrir → écran « Débloqué ! » (après les bulles et dialogues).

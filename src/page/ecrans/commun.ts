@@ -20,6 +20,7 @@ export const app = document.getElementById('app')!;
 // État de la page : toutes les variables qui changent pendant le jeu.
 export const S = {
   partie: (null) as Partie | null,
+  conseilsAVenir: false, // l'aide « Conseils du coach » de l'Entraînement, pour le prochain combat lancé (lancer, combat.ts)
   HUMAIN: (0) as Joueur,
   ORDI: (1) as Joueur,
   mode: ('solo') as 'solo' | 'ligne',

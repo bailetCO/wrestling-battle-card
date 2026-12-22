@@ -8,13 +8,13 @@
 // Chiffres : REGLES.combat3d.fichiers.
 import { REGLES } from './config';
 import type { PoseAction, PosePantin } from './action-monde';
-import { dureeClip, imageClip, VERSIONS, type Version } from './clip-a-deux';
+import { dureeClip, estSolo, imageClip, versionsDe, type Version } from './clip-a-deux';
 
 const F = REGLES.combat3d.fichiers;
 /** Un fichier de prise : les noms des valeurs (`champs`) puis, par version, une ligne de valeurs par image. */
 export interface FichierClip { v: 1; action: string; ips: number; ecartDepart: number; champs: string[]; versions: Partial<Record<Version, number[][]>> }
 
-const BASE = ['ecart', 'recul'], CORPS = ['haut', 'penche', 'tourne', 'cote'];
+const BASE = ['ecart', 'recul'], CORPS = ['haut', 'penche', 'tourne', 'cote', 'roule'];
 const arrondi = (x: number, d = F.decimales) => { const k = 10 ** d, r = Math.round(x * k) / k; return r === 0 ? 0 : r; };
 
 /** Un os de doigt (à jeter) ? */
@@ -38,17 +38,17 @@ export function alleger(champs: string[], images: number[][], ipsSource: number,
 /** Calcule et range une prise : toutes ses versions, image par image (`ips` par seconde). */
 export function cuireClip(action: string, ecartDepart = 1, ips = F.ips): FichierClip | null {
   const brut: Partial<Record<Version, PoseAction[]>> = {}, pieces = new Set<string>();
-  for (const v of VERSIONS) {
+  for (const v of versionsDe(action)) {
     const d = dureeClip(action, v), n = Math.ceil(d * ips - 1e-9), poses: PoseAction[] = [];
     for (let k = 0; k <= n; k++) { const p = imageClip(action, v, Math.min(d, k / ips), ecartDepart); if (!p) return null; poses.push(p); }
-    for (const p of poses) for (const q of [p.attaquant, p.defenseur]) Object.keys(q.pieces).forEach((x) => pieces.add(x));
+    for (const p of poses) for (const q of estSolo(action) ? [p.attaquant] : [p.attaquant, p.defenseur]) Object.keys(q.pieces).forEach((x) => pieces.add(x));
     brut[v] = poses;
   }
-  const noms = [...pieces].sort(), qui = ['a', 'd'] as const;
+  const noms = [...pieces].sort(), qui = estSolo(action) ? ['a'] as const : ['a', 'd'] as const;
   const champs = [...BASE, ...qui.flatMap((w) => [...CORPS, ...noms].map((c) => `${w}.${c}`))];
-  const ligne = (p: PoseAction) => [p.ecart, p.recul, ...[p.attaquant, p.defenseur].flatMap((q) => [q.haut, q.penche, q.tourne ?? 0, q.cote ?? 0, ...noms.map((c) => q.pieces[c] ?? 0)])];
+  const ligne = (p: PoseAction) => [p.ecart, p.recul, ...(estSolo(action) ? [p.attaquant] : [p.attaquant, p.defenseur]).flatMap((q) => [q.haut, q.penche, q.tourne ?? 0, q.cote ?? 0, q.roule ?? 0, ...noms.map((c) => q.pieces[c] ?? 0)])];
   const versions: FichierClip['versions'] = {};
-  for (const v of VERSIONS) versions[v] = alleger(champs, brut[v]!.map(ligne), ips, ips).images;
+  for (const v of versionsDe(action)) versions[v] = alleger(champs, brut[v]!.map(ligne), ips, ips).images;
   return { v: 1, action, ips, ecartDepart, champs: alleger(champs, [], ips).champs, versions };
 }
 
@@ -62,11 +62,11 @@ export function imageFichier(f: FichierClip, version: Version, t: number): PoseA
   const pos = Math.min(images.length - 1, Math.max(0, t * f.ips)), i = Math.floor(pos), k = pos - i, a = images[i], b = images[Math.min(i + 1, images.length - 1)];
   const val = (j: number) => a[j] + (b[j] - a[j]) * k;
   const corps = (w: 'a' | 'd'): PosePantin => {
-    const p: PosePantin = { haut: 0, penche: 0, tourne: 0, cote: 0, pieces: {} };
+    const p: PosePantin = { haut: 0, penche: 0, tourne: 0, cote: 0, roule: 0, pieces: {} };
     f.champs.forEach((c, j) => {
       if (!c.startsWith(w + '.')) return;
       const n = c.slice(2);
-      if (n === 'haut' || n === 'penche' || n === 'tourne' || n === 'cote') p[n] = val(j); else p.pieces[n] = val(j);
+      if (n === 'haut' || n === 'penche' || n === 'tourne' || n === 'cote' || n === 'roule') p[n] = val(j); else p.pieces[n] = val(j);
     });
     return p;
   };

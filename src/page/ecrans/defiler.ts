@@ -56,6 +56,8 @@ export function allerSection(cible: string | (() => Element | null), duree = 150
 // Section demandée pour le prochain affichage d'un écran (ex. « Ouvrir le stand » : Boutique, Objets de lutteur).
 let demandee: string | null = null;
 export const demanderSection = (selecteur: string) => { demandee = selecteur; };
+/** La partie demandée (et oubliée) : la boutique Prime Time en fait un onglet. */
+export function prendreSectionDemandee(): string | null { const s = demandee; demandee = null; return s; }
 export function allerSectionDemandee(): void {
   if (!demandee) return;
   const s = demandee;

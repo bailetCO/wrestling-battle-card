@@ -935,6 +935,1286 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
 - Le script de planche, resté jusque-là dans un dossier temporaire, est rangé dans le dépôt
   (`outils/preuve-prise/planche.mjs` et `planche.py`). Appris : un outil qui sert deux fois va dans le dépôt.
 
+### 15/12/2026 — Lot 1 des combats 3D : la double jambe relevée sur la vidéo
+- Les 4 versions sont refaites d'après les vidéos 7708 (profil) et 1111 (face) ; méthode dans `plan-combats-3d.md`.
+- **Erreur trouvée et réparée** : les mains paraissaient posées dans les calculs mais restaient dans le vide à l'écran. Le
+  calcul utilisait les mesures de l'ancien pantin, alors que les modèles à squelette ont des bras plus courts, écartés de 30°
+  au repos. Réparé : `REGLES.combat3d.clips.gabarit` (mesures relevées dans les modèles). Appris : superposer le squelette de
+  calcul au vrai modèle avant de régler des poses, et refaire la mesure pour tout nouveau modèle.
+- La caméra montre maintenant un lutteur porté sur l'épaule en entier.
+- **Corentin a validé les 4 versions le jour même** : la méthode est bonne pour les autres prises.
+
+### 15/12/2026 — Lot 1 des combats 3D : la simple jambe relevée sur la vidéo
+
+- Les 4 versions sont en 3D (`outils/clips/simple-jambe.ts`), **validées par Corentin le jour même** et ajoutées à la maquette. Les outils communs aux prises
+  sont dans `outils/clips/releve.ts` ; `ecrire.ts` range toutes les prises d'un coup.
+- Appris : quand le début commun oblige à prendre la même jambe, jouer la version en **miroir** (gauche et droite échangées)
+  garde le geste de la vidéo sans casser la branche.
+- Appris : un corps qui pivote jambe tenue a besoin d'une pose de passage (la jambe s'ouvre sur le côté) ; sans elle, le pied
+  quitte les mains pendant un dixième de seconde, invisible sur les poses clés et visible en mouvement.
+- Appris : une main peut changer de prise si l'autre tient ; le test vérifie donc « jamais les deux mains lâchées ».
+- Les tests de base (sauts, corps traversés, flottement, branche) tournent maintenant sur **toutes** les prises relevées.
+- Appris : mesurer par le calcul si un corps sort de l'écran d'un téléphone debout (la roue sortait, les planches carrées ne le
+  montraient pas).
+- **Point fragile trouvé en passant (combat en ligne, pas corrigé)** : `tests/enligne.test.ts`, « joueur parti : le jeu joue à sa
+  place… », échoue environ une fois sur trois (10 sur 30, déjà avant ce lot, commit `bbdea6ad`). Ligne 550 : l'hôte, qui n'est
+  pas parti, est parfois marqué « remplacé ». À vérifier : délai trop court du test, ou vrai défaut.
+
+### 15/12/2026 — Combat en ligne : un joueur resté en ligne pouvait être marqué « remplacé »
+
+- **Vrai défaut, réparé** (le point fragile noté plus haut, `tests/enligne.test.ts`). Le délai avant de jouer à la place de l'ami
+  partait du début du tour, sans regarder qui on attendait. Un joueur lent, ou dont le téléphone se réveillait ou avait perdu
+  le réseau, remplaçait donc l'ami qui avait déjà joué : action perdue, et moitié des points en cas de victoire classée.
+- Réparé dans `src/page/enligne.ts` : le remplacement ne part plus que d'un endroit, `attendreAmi`, quand le combat attend
+  vraiment un geste de l'ami. 4 tests à horloge simulée, avec les vrais délais du jeu.
+- Il restait ensuite 3 à 5 échecs sur 60, dus au test seul : délai de 40 ms, plus court qu'un calcul sur un ordinateur chargé.
+- Appris : un test qui échoue « de temps en temps » peut cacher un vrai défaut ; le rejouer avec une horloge simulée et les
+  vrais délais avant de conclure que c'est le test.
+
+### 16/12/2026 — Toutes les prises du lot 1 en 3D (discussion « Combats 3D, lot 1 »)
+- Façon de travailler qui marche : un modèle validé par Corentin d'abord (double puis simple jambe), puis un agent par prise
+  dans son propre dossier, avec une consigne écrite et des outils de contrôle ; ensuite un relecteur neuf par prise, chargé de
+  trouver ce qui ne va pas face à la vidéo (138 défauts relevés), puis un correcteur. Les relecteurs voient ce que les
+  auteurs ne voient plus.
+- Erreur : les pieds posés sur les talons (vu par Corentin). Cause : la semelle des modèles rebique ; corrigé dans le moteur
+  (`src/moteur/appuis.ts`), pas prise par prise.
+- Erreur : le tapis suivait les lutteurs, on ne les voyait ni avancer ni reculer. Trouvé par un relecteur ; la caméra suit
+  maintenant, le tapis reste.
+- Erreur : tous les agents ont écrit « les mains des modèles ne se ferment pas ». Faux : chaque phalange a son os. Leçon :
+  ouvrir le fichier du modèle avant d'écrire qu'une chose est impossible.
+- Appris : les photos 3D par la carte graphique (`--use-angle=metal`) au lieu du calcul par le processeur chargent beaucoup
+  moins le Mac quand plusieurs agents travaillent.
+
+### 16/12/2026 — Les scènes d'un lutteur seul en 3D (discussion « Combats 3D, lot 1 »)
+
+- 22 scènes d'après les vidéos de Corentin : entrées, victoires, défaites, sumo, laamb. Nouveaux mouvements possibles : buste et
+  tête qui tournent et s'inclinent, coudes et genoux qui s'ouvrent, poing, index tendu.
+- **Leçon** : le pouce se pliait sur le même axe que les doigts et dépassait de tous les poings. Les relecteurs l'ont tous signalé
+  sans pouvoir le corriger : un défaut vu par toutes les familles est un défaut du moteur, à réparer une seule fois, au centre.
+- **Leçon** : un test « personne ne flotte » écrit pour deux lutteurs refuse un vrai bond. On ne l'a pas assoupli : les solos ont
+  leurs propres limites (trois scènes seulement peuvent quitter le tapis, moins de 0,45 s).
+- **Panne** : sur le Mac, les programmes non signés (`esbuild`, donc `tsx` et `npm test`, `ffmpeg`, le Chromium de Playwright)
+  restaient figés au démarrage, même recopiés. Contourné sans toucher au système : Node
+  lit le TypeScript avec le traducteur de `rolldown`, déjà là pour vite (`~/Projects/wbc-lot1-travail/kit/ts.mjs` : suite complète 2433
+  sur 2433, en 9 minutes), et les photos passent par Chrome. Cause à vérifier ; un redémarrage du Mac est à essayer.
+- **Validé par Corentin le jour même**, avec une correction : les « danses 1, 2, 3 » du laamb n'en faisaient qu'une. On avait coupé un
+  plan filmé d'une traite. **Leçon** : un plan sans coupure dans la vidéo est une seule scène, sauf si Corentin dit le contraire.
+- **Essai sur iPhone réussi** (Corentin, 16/12 : « ça rend très bien »). Puis la garde, qu'il a décrite mot à mot : immobile en
+  boucle, avancer et reculer, tourner. **Leçon** : une scène qui tourne en boucle dans la page recouvrait les photos d'essai ; un
+  essai doit d'abord arrêter ce qui joue tout seul, sinon il photographie autre chose.
+
+### 16/12/2026 — Le Cercle de Poussière, étape 1 : le duel éclair (discussion « Combats 3D, lot 2 »)
+
+- Plan du lot 2 validé par Corentin. Étape 1 faite en maquette privée : un duel contre Malik sur la plage, 3 points ou 45 secondes ;
+  on touche la zone qu'il découvre, la prise filmée part. Règles sans affichage (`duel-eclair.ts`), scène (`scene-duel.ts`,
+  `plage-duel.ts`), et le commun aux deux scènes sorti dans `lutteurs3d.ts` (la maquette des prises est restée la même au pixel près).
+- Garde corrigée par Corentin : **paumes vers le sol**, un peu vers les jambes de l'autre. L'avant-bras et la main tournent
+  maintenant sur eux-mêmes (`vrilleAvantBras…`, `vrilleMain…`).
+- **Leçon (toucher)** : un anneau transparent posé dans un bouton agrandit la zone touchable, même invisible. Tout décor d'un bouton
+  prend `pointer-events: none`.
+- **Leçon (caméra)** : rester toujours du même côté des deux lutteurs, et tourner autour d'eux ; une caméra qui glisse tout droit
+  les traverse.
+- **Leçon (arbitre)** : ce qu'on écrit doit se voir. « Les deux épaules plaquées » n'est permis qu'aux prises qui finissent sur le
+  dos (pas la ceinture arrière), et un test le mesure sur le corps.
+- **À proposer** : sur la double jambe, l'arrêt sur image tombe un peu avant que le corps touche le sol (0,1 s réussie, 0,5 s
+  contrée). Le duel compte déjà les points au bon moment ; la prise validée n'a pas été touchée.
+- Les outils bloqués du Mac (ffmpeg, esbuild) remarchent depuis la fin d'après-midi, sans redémarrage ; cause inconnue.
+
+### 16/12/2026 — Le duel éclair, version 2 (discussion « Combats 3D, lot 2 »)
+
+- Retours de Corentin après essai : le premier sur le dos perd le point, zones rouge / dorée / brillante, feintes, l'adversaire attaque,
+  sortie du cercle, passivité, endurance, stratégies. Tout est dans la maquette (règles : CAHIER, « Cercle de Poussière »).
+- **Leçon (simuler avant de montrer)** : la première version des règles finissait un duel en 4 secondes (une brillante valait toujours
+  3 points), puis « tourner à chaque attaque » gagnait 100 % des duels. Aucun des deux ne se voyait en lisant le code. Des robots
+  simples (celui qui tourne, celui qui attend, le débutant, le bon joueur) sont maintenant des tests.
+- **Leçon (arbitre)** : avant de choisir une prise pour un jeu qui compte des points, mesurer qui touche le sol en premier. Un contre filmé
+  peut faire passer le gagnant dessous.
+- **Leçon (caméra)** : l'attaque qui arrive se montre de trois quarts, les deux corps entiers ; la défense, de face. Derrière l'épaule, le
+  dos du joueur cache le geste à lire.
+- **Validé par Corentin** (« Génial ! »), avec une dernière correction de la garde : le dos plus penché, les mains à la hauteur du bassin
+  (un test le mesure). Suite, dans une nouvelle discussion : le duel dans le mode Online du Hall (`docs/monde-ouvert/prompt-duel-en-ligne.md`).
+
+### 17/12/2026 — Le Nexus WBC derrière la porte Online (discussion « Carte du mode Online dans le Hall »)
+
+- Choix de Corentin : la porte Online ouvre un **monde virtuel original**, le Nexus WBC (esprit « monde dans la machine », sans
+  copier aucun film ni jeu), avec un stand par mode. Style **« Minuit Doré »** choisi parmi 10 maquettes
+  (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY), ajouté au guide (§ 9) avant le code.
+- Fait : la place 3D (`src/monde/nexus.ts`, `nexus3d.ts`), 4 stands (Combat de cartes, Cercle de Poussière, D1 par équipe,
+  Classement), la fiche d'un stand (aperçu puis choix du mode : `src/page/ecrans/nexus-fiche.ts`, `nexus.css`), la porte du
+  Hall et un bouton « Hall ». Règles : `src/moteur/nexus.ts`, chiffres et textes : `REGLES.hall.online.nexus`, 5 tests.
+- **Le Cercle de Poussière reste « Bientôt »** : un mode sans adresse (`ecran: null`) est grisé et n'ouvre rien (test). La
+  discussion « Modes de combat 3D » donnera l'adresse du duel en ligne.
+- Une partie neuve (pas encore de coach dans le monde) garde l'ancienne fenêtre à 4 tuiles : le monde l'enverrait d'abord au
+  Hall. Le Nexus n'est pas noté comme place de reprise (au lancement, on ne se réveille pas dans le Nexus).
+- **Leçon (tests)** : un lieu avec `limite` est pris pour une salle par une dizaine de tests (meubles, sortie). Une place
+  « à ciel ouvert » (`limite: null`, décor `nexus` sans arbres) a évité de les tordre.
+- Leçon (3D) : une matière qui luit trop (`lueur` 1 et plus) devient un aplat jaune fluo en photo ; 0,25 à 0,45 garde l'or.
+- À revoir : la caméra du monde regarde vers le bas, le soleil rayé de l'horizon ne se voit presque pas ; les stands sont
+  en formes simples en attendant leurs illustrations.
+- Aperçu du Nexus (page à part, choix de Corentin, pour ne pas écraser l'aperçu partagé) :
+  https://claude.ai/artifact/WAiXyr6VyYeSrVNBQCWP3y. **Leçon (publication)** : une page d'artifact ne passe plus au-dessus de
+  23 Mo, et l'aperçu fait 26,8 Mo (modèles 3D intégrés). `outils/apercu-jeu/decouper.py` sort les modèles dans `modeles.js`
+  (22,7 Mo) sur une copie ; publier en deux envois (64 Mo au plus par envoi). Vérifié au robot avant (personnage 3D affiché).
+- **Correction (17/12, après l'essai de Corentin)** : « on s'est mal compris ». Il avait essayé avec une partie neuve, et je lui
+  avais gardé l'ancienne fenêtre à 4 tuiles : il n'était pas transporté. Le Nexus est maintenant **une destination comme SBH,
+  ouverte à tous** : carte d'accès Minuit Doré, tampon « Online » (à part des six guichets, il ne compte pas comme un départ à
+  SBH), téléportation (tunnel d'or), arrivée sur la place ; une partie neuve n'est plus renvoyée au Hall en route vers le
+  Nexus. **Leçon** : ne pas réserver une nouveauté à une partie du public sans le demander ; essayer aussi avec une partie
+  neuve (scène d'aperçu `neuf`), c'est souvent ainsi que Corentin teste.
+- Relief et décor du Nexus (choix de Corentin, tout coché) : estrades, gradins, monolithes, ciel visible, chemins
+  lumineux, panneau indicateur, bancs et bornes (solides), tapis holographique. **Leçons (3D)** : (1) le monde « en boule »
+  fait plonger tout ce qui est loin sous l'horizon : dans le Nexus, monde plat ; (2) vue de haut : le haut de l'écran
+  regarde le sol à ~40 m, rien de loin ne se voit sans baisser la caméra ; (3) une pancarte à deux faces ne se fait pas
+  avec une échelle négative (texte en miroir) : dessiner l'envers avec la flèche dans l'autre sens.
+- Illustrations des stands en hologramme 3D : page https://claude.ai/artifact/1kFMAcLxcks39aFsMAjvtR (lot `nexus-stands.json`).
+- **Place ronde** (plan A parmi 3 maquettes, https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, 3e planche) : socle
+  d'apparition au centre, tapis holo devant, anneau des stands placés par leur angle (`placeSurAnneau`, tests de
+  non-chevauchement), Main à Main, Tapis Libre et Ciné-Lutte réservés en « Bientôt » (plan des combats 3D) avec 2 socles sans
+  nom, Boutique, Vestiaire (tenues, personnage) et Réglages (son, compte : 2 choix au plus, règle `choixMax`), chemins à
+  motif par destination. Les 4 illustrations des stands (générées sur `generations-chrome`) sont dans `public/ui/nexus/`.
+  **Leçon (caméra)** : baisser la vue de haut fait entrer la caméra dans ce qui est au sud du joueur ; elle remonte
+  maintenant en douceur vers le sud de la place. **Leçon (texte)** : dans l'aperçu, une image chargée en 3D arrive d'abord
+  vide puis remplacée : suivre chaque chargement de l'image, pas seulement le premier.
+- Le duel en ligne s'ouvrira par `ouvrirDuelEclair()` (pas une adresse #) : à brancher sur le stand quand il sera sur main.
+### 16/12/2026 — Le duel éclair à deux, étape A : les règles (discussion « Modes de combat 3D »)
+
+- Réponses de Corentin en QCM : le premier qui touche attaque, signe de 1 s, chaque toucher jugé chez celui qui touche, feinte = un
+  signe avec l'éclat doré, entre amis sans gain (le classé quand tous les nouveaux modes seront prêts), « Mon lutteur », largeur des
+  zones selon la division de chacun, fin de partie comme le combat au chrono. Adresse de l'écran : `ouvrirDuelEclair()`.
+- Fait sans copier la logique : les fonctions du duel prennent `qui` ; `vue(e, qui)` montre le duel à chacun comme s'il était le
+  joueur, pour que l'écran de la maquette serve tel quel. Le duel contre Malik ne change pas (ses 26 tests passent sans retouche).
+- **Leçon (robots)** : des robots trop parfaits mentent. Avec un doigt sans temps de réaction, deux bons joueurs se bloquaient sans fin
+  (une brillante bloquée 8 fois sur 10). Un robot doit avoir un temps pour toucher une zone qui apparaît n'importe où (≈ 0,4 s).
+- **Leçon (course)** : quand « le premier qui touche » gagne, tout ce qui accélère l'un est un avantage caché. Le niveau Redoutable
+  ouvrait ses zones plus vite : le Maître attaquait toujours le premier. Le rythme est maintenant le même pour les deux ; seule la
+  largeur suit la division.
+
+### 16/12/2026 — Le duel éclair à deux, étape B : le réseau (discussion « Modes de combat 3D »)
+
+- `duel-ligne.ts` sur le modèle du combat au chrono : l'hôte tranche, l'invité envoie ses gestes avec ce qu'il voyait. Aucun serveur.
+- **Leçon (mesurer à armes égales)** : un premier essai donnait l'invité gagnant 7 fois sur 10, et j'ai cru à un défaut du réseau. La
+  vraie cause : les deux robots n'avaient pas le même style (Contreur contre Technicien). Toujours comparer deux joueurs identiques.
+- **Leçon (la règle d'abord)** : j'ai essayé de corriger le retard du réseau dans les courses « premier qui touche » ; c'était contraire au
+  choix de Corentin (chacun est jugé sur ce qu'il voyait). Retiré. Ce qui manquait vraiment : laisser au geste le temps d'arriver (grâce
+  de 0,35 s, et 0,5 s pour rendre la main).
+
+### 17/12/2026 — Le duel éclair à deux, étape C : l'écran (discussion « Modes de combat 3D »)
+
+- La maquette contre Malik et le duel en ligne ont maintenant le même écran (`src/page/duel/`) ; chacun a son « pilote » (les règles
+  sur le téléphone, ou le réseau). La maquette ne garde que sa carte (style, niveau de Malik).
+- **Leçon (essayer seul ce qui se joue à deux)** : une page d'artifact ne peut joindre aucun relais. Pour que Corentin essaie le duel
+  en ligne sur un seul iPhone, l'hôte tourne dans la page, joué par un robot, derrière un faux réseau : c'est le vrai code du jeu.
+- **Leçon (essai par l'écran)** : le robot de l'essai touche la zone qui brille à l'écran (`.cp-zone[data-couleur="brillant"]`), comme
+  un doigt ; il trouve ce que l'état seul ne montre pas (une zone cachée, un bouton qui ne répond pas).
+- L'aperçu complet du jeu dépasse déjà 23 Mo (26,7 Mo avant ce lot) : il ne peut plus être publié en un seul artifact. À signaler.
+
+### 17/12/2026 — Le duel en ligne, retours du premier essai sur iPhone (discussion « Modes de combat 3D »)
+
+- Corentin : « l'ordinateur est trop rapide », « je n'ai pas le temps de défendre », « il faudrait une vibration ». Fait : robot humain par
+  niveau, défense en ligne +30 %, retour du toucher (vibration, éclair, son), toucher à côté ignoré, une ratée arrête la défense, contre à
+  2 zones, et sa nouvelle idée : la combinaison d'attaque (2 zones dorées après la première pour viser les deux épaules).
+- **Leçon (robots calés sur un vrai doigt)** : mes robots touchaient une zone qui apparaît en 0,38 s ; un pouce sur iPhone met plutôt
+  0,5 à 0,8 s. Les équilibres mesurés avant étaient trop optimistes. Les robots des tests ont maintenant 0,5 s.
+- **Leçon (une étape d'écran = une liste à tenir)** : la nouvelle étape « combo » manquait dans la liste des étapes où le temps avance :
+  le duel contre Malik se figeait. Trouvé par l'essai automatique (photo + état), pas par les tests des règles.
+- **Leçon (un toucher qui finit tout)** : la combinaison finie au toucher n'était jugée qu'au pas de temps suivant ; un essai qui avance
+  de 0 seconde tournait en rond. On juge maintenant au toucher même.
+
+### 15/12/2026 — Mention « Publicité » et compteur des stands des marques (discussion « business club »)
+- Fait : mention « Publicité · marque » sur les stands, les forains, l'annonce Nemea, l'onglet Marques & Sponsors et les
+  fonds de chargement (`src/page/stats-marques.ts`) ; visites, achats et combats avec un objet de marque comptés ; bilan
+  dans le tableau de bord. La page Confidentialité ne promet plus « ni publicité ».
+- Accord à part : un oui aux statistiques d'équilibrage ne vaut pas oui pour un bilan de marque. La question est posée au
+  premier stand ouvert. Les totaux donnés à une marque sont donc un minimum, pas le total des joueurs.
+- Appris : les joueurs entrent par le Hall ; une fenêtre posée seulement dans le menu (`#menu`) n'est plus vue par tous.
+  C'est encore le cas de l'accord des statistiques, hors stands. Le robot (`essai.mjs`, YALOUZ et ILE_EVENEMENT) date
+  d'avant le gros bouton orange : il n'appuie pas sur « Ouvrir » et signale de faux défauts.
+
+### 17/12/2026 — Le Nexus à étages, étape 1 : les Terrasses (discussion « Carte du mode Online dans le Hall »)
+
+- Plan B « Les Terrasses » choisi parmi 3 maquettes (https://claude.ai/artifact/FGJkLuozW8ADed98Q9kKfY, 4e planche). Zone agrandie
+  (bord à 57,5 m), place, terrasse (+3 m), arène (+6 m), village au sud, gradins grimpables (12 marches de 50 cm).
+- `hauteurNexus` (la hauteur du sol), `pasNexus` (on ne monte pas plus de 70 cm d'un coup : un mur de terrasse se contourne
+  par l'escalier ; on peut sauter en bas ; on glisse le long d'un mur), `parcoursNexus` (les chemins passent par les
+  escaliers). Tests : chaque escalier et les gradins se montent à petits pas, chaque chemin va du socle au lieu sans mur.
+- **Leçon (moteur)** : le monde ne savait que des collines douces ; pour des étages, il fallait une règle de marche (la
+  hauteur d'un pas), posée seulement dans le Nexus. Le bord agrandi passe par un « terrain » rond sans relief, avec un quai.
+- Reste (étapes 2 et 3, accord de Corentin) : la lumière qui court sur les chemins, les lieux secrets (belvédère, archives,
+  terminal JARVIS), le sol (grille autour du joueur, reflets).
+- Ajouts demandés après l'étape 1 : 6 escaliers sur le pourtour extérieur de la terrasse, et la **route de lumière** derrière
+  l'arène (tout droit vers le nord, jusqu'à deux piliers bleutés qui encadrent le soleil). Le bord du monde fait une langue
+  le long de la route (`contourNexus`) ; test : on va au bout à plat, et pas à côté.
+- **Étape 2** : la lumière qui court sur les chemins (`cheminAllume`, `eclatPoint` : vagues espacées de 4 m à 7 m/s, seulement
+  à l'étage du joueur) et les 3 lieux secrets (Belvédère à 8,5 m, Salle des archives, terminal de JARVIS), qui parlent quand
+  on s'approche. **Leçon (TypeScript)** : une variable `let` lue par la boucle de la scène doit être déclarée avant le premier
+  chargement du lieu, sinon le jeu plante au démarrage (vérifié : déclarée ligne 1101, premier chargement ligne 1716).
+- Corrections de Corentin puis **étape 3** : place agrandie (rayon 20 m), deux tapis holo en diagonale, chemins en lignes
+  blanches continues (larges vers les lieux principaux, fines ailleurs) avec des éclats qui filent dessus, et le sol : grille
+  d'or seulement dans un cercle de 4 m autour du joueur (un disque qui le suit, dessiné par un petit programme de carte
+  graphique, calé sur le monde), sol noir lisse avec reflets légers (une image du décor prise une fois au chargement).
+  **Leçon (essais)** : un défaut vu sur une seule photo peut venir de l'endroit choisi (le bord d'une terrasse) : refaire la
+  photo ailleurs avant de corriger.
+
+### 17/12/2026 — Nexus : intérieurs des bâtiments, actions rapides, club clandestin (discussion « Carte du mode Online »)
+- Devant la Boutique, le Vestiaire et les Réglages : « Actions rapides » (2 essentielles + 3 récentes avec « il y a 2 h »,
+  gardées dans la sauvegarde, champ `nexusRecents`) et « Entrer » (une salle Minuit Doré, un meuble par action).
+  Le club clandestin s'ouvre par une trappe dans le village (salle sous la place).
+- Appris : un bâtiment qui a à la fois un intérieur et des choix ouvre sa fenêtre et n'a pas de zone d'entrée
+  (`ouvreFenetre`, `aUneZone`) ; le reste du monde ne change pas.
+- Point fragile : les salles réutilisent les meubles en bois de l'île (teintés) ; des présentoirs vraiment holographiques
+  demanderaient de nouveaux meubles dessinés.
+- Suite : le stand du Cercle de Poussière ouvre le vrai duel éclair en ligne (« Entre amis », salle à code, sans gain),
+  maintenant sur main. Classé et Ordinateur restent « Bientôt ». Un mode peut lancer un écran par son nom (`lance`),
+  pas seulement par une adresse. Le ✕ du duel ramène devant le stand, dans le Nexus (au lieu du Hall), sans toucher au
+  fichier du duel de l'autre discussion.
+
+### 17/12/2026 — Malik au club en duel éclair (discussion « Modes de combat 3D »)
+
+- Décisions de Corentin (QCM) : le duel remplace le combat de cartes de Malik, pour tous ; au dojo du club ; mêmes gains ; ses paliers
+  deviennent les niveaux ; Mon lutteur seulement. Le décor réutilise la vraie salle du monde (`dessinerSalle`), sans rien recopier.
+- **Leçon (« personnage » n'est pas une carte)** : le duel notait la victoire avec l'identifiant de Mon lutteur, et le jeu cherchait cette
+  « carte » : erreur, et plus de carte de fin. Les combats du monde font `lutteurParDefaut` puis `defCombattantMonde` : on fait pareil.
+  Trouvé par l'essai automatique, qui lit maintenant aussi les erreurs de la console.
+- **Leçon (caméra dans une salle)** : une caméra de côté calculée pour la plage passe derrière les murs d'une salle. Angle plus large au
+  club, et on a essayé les 4 sens de la salle en photo avant d'en garder un.
+
+### 16/12/2026 — Studio WATW, étape 1 : la malle aux souvenirs (branche claude/awesome-ramanujan-tdz938)
+- Fait : inventaire des sources ; marche à suivre pour l'export Facebook (sans Messenger, au choix de Corentin) et
+  les photos du carnet ; malle choisie : originaux sur le Mac, fiches dans le dépôt privé `studio-watw` (`malle/`).
+- Trouvé en ligne : le texte de Corentin publié par son lycée (16/06/2014, 7 photos), un article de presse du
+  24/04/2014 (il cite des noms de jeunes : jamais recopiés), les deux versions du documentaire sur la chaîne de
+  François Lassuye. Fait confirmé : départ après le 12 mai 2014 pour les France à Nîmes (vice-champion cadets -50 kg),
+  champion de France cadets -50 kg en 2015, au retour des États-Unis.
+- Appris : Facebook ne montre rien sans connexion ; web.archive.org coupe la connexion depuis le cloud même autorisé ;
+  YouTube demande un accord de cookies (passer par l'adresse « oembed », gratuite, pour titre et chaîne). Une autre
+  discussion ne peut pas être relue depuis le cloud (appareil de confiance) : demander à Corentin d'y coller une question.
+- Point fragile : la chronologie de la page Docs « Journal WATW – Transcription » n'a jamais été vérifiée sur
+  Facebook ; les dates 2015-2016 restent à confirmer avec l'export.
+
+### 16/12/2026 (suite) — Studio WATW : 17 anecdotes, plan stratégique, app lot A (branche claude/awesome-ramanujan-tdz938)
+- Fait : 17 anecdotes dictées par Corentin (`studio-watw/malle/anecdotes/ANECDOTES.md`), plan stratégique et maquette
+  (https://claude.ai/artifact/6Cw6NTERVgFVC5yPbYwbP2), données vidIQ (45 crédits), app « Studio WATW » lot A
+  (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw, code dans `studio-watw/app/`).
+- Décisions de Corentin : saison 1 de 12 épisodes dans l'ordre du voyage + hors-série « Toutes les luttes du monde
+  expliquées en 15 minutes » ; un épisode long par semaine, jeudi ~20 h 30 ; 10-14 min au début ; app = page claude.ai
+  installée, papier crème, vidéos lourdes sur Firebase Storage, travail « à deux vitesses » ; saison 2 « De Coco à
+  Cocoach » ; seuls les anciens de WATW déposeront des fichiers (page de dépôt à part).
+- Règle des noms changée (Corentin) : coéquipiers, David Muller, la famille de Corentin peuvent être nommés après accord
+  écrit de chacun ; le couple de l'équipe jamais ; le passage du carnet sur la famille d'un coéquipier jamais publié.
+- Appris : une page claude.ai peut appeler les connecteurs (vidIQ, Higgsfield), demander à Claude, garder une base de
+  données et recevoir des fichiers (32 Mo au plus) ; la dictée y marche hors iPhone seulement (sur iPhone : micro du
+  clavier). Les documents trop gros pour un appel se versent avec db_write_files depuis des fichiers locaux.
+- Appris : la recherche web des agents ne lit souvent que des extraits (sites bloqués) ; vidIQ donne des chiffres sûrs
+  pour la chaîne (Shorts = 88 % des vues, pic d'activité le jeudi 21 h-24 h).
+- 16/12/2026, lot B testé (6,5 crédits, accord de Corentin) : vidIQ « 5 titres » a proposé 4 titres faux sur 5 pour
+  l'épisode 1 (« le destin brisé d'un champion », « la blessure qui a mis fin à son rêve »…), notés 82-85/100. Appris :
+  vidIQ optimise le clic, pas la vérité ; la demande précise maintenant « histoire vraie qui finit bien, rien de faux »
+  et l'app barre les titres signalés faux. Higgsfield : `nano_banana_2` + deux tâches de la bande-annonce en références
+  donne bien le style B (~1,5 crédit, rendu en moins de 15 s).
+- 16/12/2026, lot C : tâche « Studio WATW – Usine » (trig_01Dy3CZfYWoRtxuM7UbMvF48) lancée par l'app (fire_trigger).
+  Premier test (« ranger les images ») : la chaîne app → tâche → session → base de l'app marche, mais une tâche créée
+  depuis une session cloud n'emporte ni connecteurs (vidIQ, Higgsfield, pages Claude) ni dépôts : Corentin doit les
+  ajouter à la main sur claude.ai/code/routines. La session s'est arrêtée proprement (statut « erreur », 0 crédit).
+  Découvert aussi : le chef d'orchestre a déjà produit 5 courts « WATW Stories » validés le 13/12 (355 crédits) :
+  rangés dans la médiathèque de l'app ; choix de Corentin : une seule usine WATW, l'app.
+
+### 16/12/2026 (fin de séance) — Studio WATW construit (lots A à D), branche claude/awesome-ramanujan-tdz938
+- Fait : app « Studio WATW » (https://claude.ai/artifact/YansBoprmqxSFMzVUXBVDw : 5 onglets, idées par Claude à cocher,
+  actions payantes avec devis et plafond, contrôle avant « Prêt », accords modifiables, recherche dans la malle) ; page
+  « WATW · Dépôt des anciens » (https://claude.ai/artifact/YAqZRZqNo5BHzGZLfjkxxM) ; usine = tâche « Studio WATW - Usine 2 »
+  créée par Corentin (trig_0187JbTB1L1R7XbHGTKrGv1c), qui passe toutes les heures et lit ses consignes dans la base de
+  l'app (`config/usine`). Code et docs : studio-watw/app/. Les 5 courts « WATW Stories » du chef d'orchestre sont dans la
+  médiathèque.
+- Appris : une tâche créée par Claude ne garde pas de connecteurs et ne s'édite pas à la main ; une tâche créée par
+  Corentin ne peut être lancée ni par Claude ni par une page (« agents can only fire routines they created ») → passage
+  horaire. Le formulaire de tâche refuse « Créer » sans déclencheur (pas de mode manuel). Les heures des tâches sont en
+  UTC : Corentin vit à Saint-Barth (UTC-4) ; toujours donner et régler les heures en heure SBH.
+- Erreur réparée : un rappel « 16 h » programmé en heure de Paris au lieu de Saint-Barth ; reprogrammé à 16 h SBH.
+- Reste : premier passage réel de l'usine à vérifier ; étape 1 (export Facebook, export de la page par François, Mac
+  relié) ; outil Vox à adapter au 16:9 et au long format avant les épisodes longs ; fusion des branches (studio-watw et
+  jeu) par demande de fusion quand Corentin le voudra.
+
+### 16/12/2026 (soir) · Studio WATW : avatar 3D et voix de Coco
+- Avatar 3D de Coco (style film d'animation) : portrait Higgsfield nano_banana_2 avec 4 photos + buste dessiné en
+  références (1,5 crédit), puis vidéo parlante vidIQ minimax-h3 10 s (60 crédits). Validé par Corentin.
+- Voix : pas besoin d'abonnement ElevenLabs, Higgsfield copie une voix (40 crédits la copie) et la fait parler avec le
+  moteur ElevenLabs (text2speech_v2, ≈ 0,75 crédit la phrase) ; `voice_change` double une vidéo (2 crédits / 10 s).
+  Deux copies comparées sur une même phrase ; retenue : « Coco 2 » (2 min 50 tirées des 12 enregistrements du hors-série).
+- Les 12 blocs du hors-série sont enregistrés par Corentin (≈ 11 min 15 de voix), rangés dans studio-watw.
+- Erreurs réparées : prix de la copie de voix annoncé « quelques crédits » au lieu de 40 (à l'avenir : vérifier dans
+  `transactions` après un premier achat d'un type nouveau et le dire) ; compté 13 blocs au lieu de 12 ; la page de
+  dépôt refusait l'audio (accept limité aux images/vidéos), corrigée.
+- Leçon : l'envoi de fichiers dans la discussion peut expirer ; la page de dépôt (32 Mo) est la voie de secours.
+- Réseau : videogen.vidiq.com ajouté aux sites autorisés (vidéos vidIQ).
+
+### 16/12/2026 (nuit) · Studio WATW : montage complet du hors-série
+- Recherche avant illustrations : faits croisés (gouren : serment bras droit plié main levée puis accolade ; schwingen :
+  le vainqueur essuie la sciure du dos ; kourach : veste bleue / verte) et photos libres Wikimedia en références
+  (`studio-watw/.../references/SOURCES.md`). Corrigé : Europe cadets 2014 = **Samokov** (6-11 mai) ; France cadets libre
+  à Nîmes les 23-24 mai 2014.
+- Wikimedia limite fort les requêtes (429) : importer les photos chez Higgsfield par `media_import_url`
+  (Special:FilePath) plutôt que de les télécharger soi-même ; réutiliser les illustrations déjà faites par leur job_id.
+- Filtre de sécurité : un mineur en mawashi seul est refusé (remboursé) ; habiller le personnage.
+- L'IA écrit parfois du texte sur les habits (« FRANCE ») : toujours relire chaque image avant usage.
+- Voix : Corentin préfère la voix Coco 2 générée (ses enregistrements servent de modèle) ; prix réel ≈ 0,15 crédit par
+  tranche d'environ 70 caractères (hors-série complet ≈ 31 crédits). Mots étrangers écrits « à la française » pour la voix.
+- Retours de Corentin (à garder) : voix bien au-dessus de la musique (musique −26 dB, bruitages ≈ −22 dB) ; pas de cercle
+  rouge qui n'entoure rien ; préférer une illustration parlante à un schéma ; chaque image doit montrer ce que dit la voix.
+- Outils : `outils/vox-reel/modele-vox-169.html` (16:9, type `schema`, `data-a`), `caler.py` ; côté studio-watw,
+  `montage/outils/construire.py` + `chapitres.py` fabriquent plan et son d'un chapitre à partir de repères (ligne, pause).
+
+### 17/12/2026 (nuit) · Studio WATW : hors-série v2 en un seul film
+- Fait : voix 100 % Coco 2 (lignes réécrites sans doute exprimé), avatar au début, après l'intro et à la fin (Intone,
+  91 crédits), 49 nouvelles illustrations faites dans des décors cohérents par pays (photos Facebook relevées par la
+  session JARVIS locale = références de dessin seulement), 12 clips animés, vols sur la carte entre les pays.
+- Erreur et réparation : le modèle Vox gardait tous les plans affichés (juste transparents). Au-delà de ~80 plans la
+  mémoire graphique du navigateur sature et l'écran devient vide. Réparé : `display:none` hors du temps du plan, et
+  `rendu.cjs` / `images.cjs` attendent le décodage des images visibles. À savoir pour tout long film Vox.
+- Vigilance mineurs : un extrait animé de la bande-annonce (sd_neige) finit en gros plan sur le postérieur d'une jeune
+  lutteuse ; associé à la phrase « on s'est pelé les miches », c'était inacceptable → remplacé. Regarder les clips
+  animés jusqu'à leur dernière image, pas seulement la première.
+- Rendu long : par morceaux de 60 s (images → segment mp4 → images effacées) pour ménager le disque.
+- Fusion de main : le journal contient lui-même le texte « <<<<<<< » dans une entrée, donc chercher les marques de
+  conflit ligne par ligne (`grep -n '^<<<<<<<'`) et ne jamais enchaîner `git add` après un script de réparation qui a pu
+  échouer (`&&`, pas `;`). Une fusion a été enregistrée avec les marques, réparée avant l'envoi.
+
+### 17/12/2026 (nuit, suite) · Studio WATW : nouvelle voix du narrateur
+- Décision de Corentin : la voix clonée Coco 2 change de timbre d'une ligne à l'autre (« on entend 3 ou 4 personnes »).
+  Le récit est désormais lu par une voix française native stable (**Guillaume**, vidIQ / ElevenLabs) ; la voix de
+  Corentin ne sert plus qu'à son avatar. Une autre voix ne dit pas « je » à sa place : le narrateur raconte (« Coco »,
+  « il », « l'équipe »), seul l'avatar dit « je ».
+- Méthode : faire lire **un même extrait du script** à la voix candidate (14 crédits vidIQ) avant tout, puis toute la
+  narration en `scriptLines` (un fichier par ligne, 50 lignes au plus par appel, 14 crédits par tranche de 1 000 signes).
+- Leçon : mesurer le volume de chaque source de voix (avatar −25 LUFS contre narration −16 : 10 dB d'écart passés
+  inaperçus dans la première v2). Les répliques de l'avatar sont maintenant ramenées à −16 LUFS avant le mixage.
+- Les repères de pause (pN) dépendent de la voix : les recaler sur le texte (mot qui suit la pause) puis sur le silence
+  le plus proche, et contrôler la planche (outil `pauses_narrateur.py` côté studio-watw).
+
+### 17/12/2026 (nuit, fin) · Studio WATW : hors-série prêt sur YouTube, en privé
+- Envoyé en privé sur la chaîne (lien dans l'app Studio, Médias → montage v2) : titre « 9 luttes traditionnelles autour du
+  monde en 10 minutes », 12 chapitres, mention IA dans la description, miniature 1 ; miniatures 2 et 3 à tester
+  (« Tester et comparer », sur ordinateur). Décision de Corentin : rendu public le jour de l'épisode 1, car la fin dit
+  « l'épisode 1 est juste là ».
+- Points fragiles : vidIQ ne coche pas la case YouTube « contenu modifié ou synthétique » (à faire à la main avant de
+  rendre public) ; son adresse d'envoi d'images est bloquée depuis le conteneur (passer par un lien public Higgsfield).
+- Leçon : vérifier qu'une promesse du film (« il est juste là ») est vraie le jour de la sortie, et que le titre dit la
+  vraie durée (« 15 min » prévu, film de 9 min 32).
+
+### 17/12/2026 (matin) · Studio WATW : modèles « court » et « carrousel »
+- Le modèle Vox 16:9 fait aussi le 9:16 (`format: 'vertical'`), sans changer le hors-série (vérifié au pixel près ;
+  seul un décalage de moins d'un pixel sur la carte). Option `glisse` (panoramique dans l'image).
+- Côté studio-watw : `modeles/court/court.py` (recette JSON → court vertical avec sous-titres automatiques calés sur les
+  pauses de la voix) et `modeles/carrousel/` (3 styles : fiche, carnet, planche ; JPEG 1080×1350). Premiers contenus :
+  2 courts (sumos, « tomber ») et 3 carrousels, tirés du hors-série, rien de programmé.
+- Leçons : en 9:16, garder le bas de l'écran libre (interface des réseaux) ; tampon à fond papier sinon illisible sur
+  photo ; titres de 18 signes par ligne au plus ; le script ne donne pas de règle pour la lutte inuite : pas inventée.
+
+### 17/12/2026 (matin, suite) · Studio WATW : corrections de Corentin et présentation de la série
+- Corrections : tombé « maintenu au tapis » (le règlement UWW ne chiffre pas la durée ; « 3 secondes » proposé par
+  Corentin, remplacé avec son accord par « maintenues au sol ») ; « la danse traditionnelle, au Sénégal » sur le lutteur
+  qui danse. Hors-série re-rendu sur ses deux derniers morceaux seulement, renvoyé en privé sur YouTube.
+- Vidéo de présentation de la série (50 s, 16:9 + 9:16) : avatar dans 8 décors, 3 passages face caméra Intone.
+- Leçons : (1) Higgsfield Intone coûte ~7 crédits/s de vidéo (voix + 2,5 s) et allonge les pauses : passages courts,
+  coupes sur les changements de cadrage ; (2) la voix Coco 2 générée d'un bloc a sauté la fin (~400 signes max) :
+  vérifier la durée attendue (≈ 15 signes/s) et compter les syllabes ; (3) deux rendus en parallèle ne doivent jamais
+  partager un dossier d'images (court.py : un dossier par format).
+### 17/12/2026 — Le Tapis Libre, étape 1 : la maquette (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin a montré la vidéo d'un jeu mobile de lutte libre : on en reprend la façon de jouer (joystick, gestes en boutons, barre
+  d'équilibre), jamais le nom, l'écran, les images ni les textes. Ses choix sont dans `plan-combats-3d.md` (lot 5).
+- Fait en maquette privée, téléphone à l'horizontale : règles sans affichage (`tapis-libre.ts`), ordinateur à 3 niveaux
+  (`tapis-libre-ia.ts`), scène (`scene-tapis-libre.ts`), page (`outils/tapis-libre/`). Rien dans le jeu. Le duel éclair, le Hall et
+  l'ancien combat au chrono ne sont pas touchés ; `lutteurs3d.ts` est réutilisé tel quel.
+- **Compétence (jouer un seul corps d'un clip à deux)** : chaque lutteur se déplace seul, mais les gardes et les prises sont filmées à
+  deux. On prend le corps voulu du clip, on le pose sur le bassin du lutteur, tourné vers l'autre. Une prise qui part : son début
+  est joué par l'attaquant seul pendant l'élan, puis la scène à deux reprend au même instant, posée entre les deux (les règles et
+  la scène utilisent le même calcul : `placesScene`).
+- **Leçon (simuler avant de montrer), encore** : avec les premiers chiffres, un combat durait 1 min 30 ; le joueur qui ne fait que
+  des projections gagnait 78 % du temps ; celui qui fuit marquait des points de passivité à l'ordinateur qui lui courait après ;
+  celui qui n'attaque jamais faisait jeu égal au niveau 3. Dix joueurs simulés (`tapis-libre-robots.ts`) sont devenus des tests.
+- **Leçon (arbitre), encore** : la ceinture arrière filmée finit l'adversaire à plat ventre : 2 points, pas 4. Un test compare les
+  points de chaque prise à ce qu'on voit (le dos touche, ou non). Le tour de hanche contré fait tomber le marqueur le premier : pas joué.
+- **Leçon (caméra)** : fixe, l'un des deux finit devant l'autre et le cache. Elle tourne doucement autour d'eux pour les garder côte à
+  côte, sans jamais changer de côté ; le joystick se lit dans le sens de l'écran.
+- **Leçon (téléphone à l'horizontale)** : une page qui exige l'horizontale bloque le joueur si l'application ne tourne pas. Tenu
+  debout, tout l'écran est couché d'un quart de tour (taille et rotation posées par la page, doigt recalculé, fenêtres tournées à part).
+- Maquette : https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3.
+- **Point fragile** : le retournement et le relevé au sol n'ont pas de mouvement filmé (les deux corps roulent ensemble). À tourner.
+- **À décider par Corentin après l'essai iPhone** : l'arraché (celui qui lance touche le tapis du dos avant l'autre : 4 points
+  aujourd'hui, comme en lutte libre) ; la vitesse, la lisibilité des attaques, la taille des boutons.
+
+### 17/12/2026 — Le Tapis Libre, version 2 (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Essai de Corentin sur iPhone : on se déplace et les boutons répondent, mais « je me fais contrer ou bloquer à chaque fois » et le sol
+  n'était pas compris. Ses demandes et ses choix sont dans `plan-combats-3d.md` (lot 5) ; les règles dans le CAHIER (« Tapis Libre »).
+- **Erreur (réglage)** : une double jambe ne passait qu'une fois sur quatre sur un adversaire en équilibre, et rien à l'écran ne disait
+  qu'il fallait préparer. Les robots gagnaient parce qu'ils « savaient » ; un joueur qui découvre, non. **Réparation** : un robot
+  « débutant » et un robot « suit les conseils » sont devenus des tests (le débutant doit gagner au moins 3 fois sur 4 au niveau 1),
+  et l'écran dit quoi faire (voyants, bouton conseillé, phrase d'une ligne, adversaire qui brille).
+- **Leçon (interface)** : sept boutons et deux défenses à choisir en une demi-seconde, c'est trop pour une première partie. Trois
+  boutons dont le geste dépend de la distance, une défense automatique, et le même jeu en dessous : la profondeur reste (préparer,
+  enchaîner tirade de bras et ceinture arrière, gérer l'équilibre), la prise en main devient simple. La défense à la main est un réglage.
+- **Leçon (sol)** : deux boutons et une règle de moment cachée, personne ne comprend. Une jauge, un curseur, une zone dorée, un bouton.
+- **Leçon (jamais de téléportation)** : toute remise en place se joue (se relever, marcher, signe de l'arbitre), chrono arrêté. Un
+  test mesure qu'aucun lutteur ne saute d'une image à l'autre pendant un replacement.
+- **Compétence** : la marche des personnages du monde (`animations.ts`, `animateurDe`) sert aussi aux lutteurs et à l'arbitre ; on la
+  lance pendant la marche et on l'arrête pour rendre la main aux poses de lutte.
+- **Compétence** : les atouts (attaque, défense) d'un lutteur multiplient ses chances ; aujourd'hui le niveau de l'ordinateur, demain
+  la carte. L'ordinateur joue avec les mêmes boutons et la même défense que le joueur.
+- **Reste** : le premier combat guidé, quand Corentin aura validé ces commandes ; puis le Folkstyle.
+
+### 17/12/2026 — Le Tapis Libre, version 3 : le haut de l'écran (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin valide la version 2 (« C'est très bien ! ») et demande de dégager la vue du tapis : la plaque du score au centre cachait le
+  combat. Fait : une **licence** par lutteur dans chaque coin (portrait, nom, endurance), son score accroché à côté, le chrono seul
+  au centre (avec la pause et l'état de la manche, sans « 10 points d'écart »), les **actions sous la licence** de celui qui les fait
+  (prise, points, « Raté », « Bloque ! »), les **infos du combat au milieu de l'écran**, un peu transparentes.
+- **Leçon (écran de combat)** : ce qui se lit d'un coup d'œil va dans les coins ; le milieu appartient aux lutteurs. Une info a une
+  place selon de qui elle parle (un lutteur : son coin ; le combat : le centre).
+- Les portraits existent déjà pour les deux modèles 3D (`public/ui/joueur-lutteur-sport.webp`, `public/createurs/rival/visage.webp`).
+
+### 17/12/2026 — Le Tapis Libre, version 4 : la défense pendant l'assaut et l'entraînement (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Demande de Corentin : les boutons Sprawl et Bloquer ne s'affichent que pendant un assaut de l'adversaire, feinte comprise ; si l'on
+  sprawle sur une feinte, l'autre peut passer dans le dos. Fait (`dos` dans les règles : la projection devient la ceinture arrière).
+  En échange, celui qui défend à la main ne mord plus « tout seul » à une feinte.
+- Le **premier combat guidé** est fait : dix étapes avec Cocoach, le partenaire attend, les gestes du joueur passent à coup sûr.
+  Les étapes et ce qui les valide sont des règles sans affichage (`tapis-libre-guide.ts`) : un test fait jouer un joueur qui suit la
+  bulle jusqu'au bout, un autre vérifie qu'un retournement raté ne bloque pas l'entraînement.
+- **Leçon (tutoriel)** : la bulle ne va pas sur les lutteurs. En bas au centre, entre le joystick et les boutons, elle ne cache rien ;
+  elle monte seulement quand la jauge du sol prend sa place.
+- **Leçon (test du tutoriel)** : le premier joueur simulé avançait « vers la droite » ; après un replacement les places étaient
+  inversées et il sortait du tapis. Se déplacer se dit toujours « vers l'autre », jamais « vers un côté de l'écran ».
+- **Reste** : l'essai de Corentin, sa décision sur l'arraché, les vidéos du sol, puis le Folkstyle.
+
+### 17/12/2026 — Le Tapis Libre, version 5 : les effets d'une prise réussie (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Corentin : « presque parfait » ; il veut des effets plus surprenants et plus travaillés quand une prise passe, d'après ce qui se fait
+  de mieux. Recherche : l'arrêt sur image à l'impact des jeux de combat (plus long pour un coup fort, les deux figés), les giclées de
+  peinture aux couleurs de l'attaquant de Street Fighter 6 (seulement quand ça réussit), le ralenti de cinéma d'UFC 5. Trois idées
+  proposées en QCM, les trois retenues, dosage gradué : l'arrêt doré, l'éclaboussure, le coup de projecteur.
+- **Compétence (arrêt sur image)** : la page n'avance plus le combat pendant l'arrêt, mais la scène continue de dessiner : les corps
+  restent figés (ils se lisent dans l'état du combat), les effets vivent (ils ont leur propre horloge).
+- **Leçon (dosage)** : le même grand effet partout s'use en trois prises. La force des effets est une règle (`niveauEffet`, testée),
+  ses chiffres sont dans `REGLES.combat3d.tapisLibre.effets` : on règle sans toucher au code.
+- **À faire un jour** : le son (un coup sourd à l'arrêt, une montée pour le projecteur) ; il pèse autant que l'image dans la sensation.
+
+### 17/12/2026 — Le Tapis Libre, version 6 : sans rayons de lumière
+
+- Corentin garde tous les effets de la version 5 sauf les rayons de lumière : la colonne autour du lutteur et le faisceau du
+  projecteur sont retirés. Seul l'avatar du lutteur s'illumine (or, rouge, bleu). **Leçon** : un effet qui entoure le lutteur le
+  cache ; ce qui doit briller, c'est lui.
+
+### 17/12/2026 — Le Tapis Libre, version 7 : le Folkstyle (discussion « Nouveau mode : combat libre sur le tapis »)
+
+- Le Folkstyle est jouable dans la maquette (choix sur l'accueil), avec les choix de Corentin (voir `plan-combats-3d.md`). Les mêmes
+  trois boutons et la même jauge : seules les règles changent, dans le même moteur (`mode`), et la lutte libre reste telle quelle
+  (ses tests n'ont pas bougé).
+- **Compétence (deux règlements, un moteur)** : ce qui diffère est rangé à part (les points, le sol, la fin de période, la sortie) ;
+  le reste est commun. Une période peut maintenant commencer au sol, et un replacement finir au sol.
+- **Erreur (simulation)** : au sol, les joueurs simulés touchaient « à l'entrée du curseur dans la zone » ; avec un pas de simulation
+  long, le toucher tombait au milieu de la zone, donc dans le cœur : douze renversements par combat, des scores de 30 à 25.
+  **Réparation** : ils visent ce qu'ils veulent d'après la place du curseur au pas suivant (`viseSol`), quelle que soit la longueur
+  du pas. **Leçon** : un joueur simulé ne doit pas dépendre du pas de la simulation ; sinon on règle le jeu pour un défaut de l'outil.
+- **Point fragile** : les scores du Folkstyle restent hauts (autour de 20 à 18 dans un combat serré) : il se passe quelque chose toutes
+  les 15 secondes. À régler avec Corentin après son essai (zones du sol, points). Attaquer les jambes sans réfléchir gagne encore
+  environ 1 fois sur 2 au niveau 2.
+- **Provisoire** : la position de l'arbitre et la bascule de la mise en danger n'ont pas de vidéo (fin de la ceinture arrière, corps
+  qui tournent ensemble). À tourner avec le retournement et le relevé.
+
+### 17/12/2026 — Le Tapis Libre rejoint main (version 0.131.1)
+
+- Corentin valide la version 7 (« C'est parfait ») et demande la fusion, pour l'intégrer depuis la discussion du Nexus. Rien ne change
+  pour les joueurs : les règles, la scène et la maquette sont dans le dépôt, sans porte dans le jeu.
+- Fusion de main avant la demande : trois conflits, tous dans des documents où deux discussions ajoutaient à la même place (cahier,
+  guide de style, journal). Les deux textes sont gardés. Aucun conflit dans le code.
+- **Pour la discussion du Nexus** : tout part de `src/moteur/tapis-libre.ts` (règles, `tapisNeuf({ mode })`, `avancer`),
+  `tapis-libre-ia.ts` (ordinateur), `tapis-libre-guide.ts` (entraînement), `src/monde/scene-tapis-libre.ts` (`lancerTapisLibre`) ;
+  la page de la maquette (`outils/tapis-libre/main.ts`, `style.css`, `index.html`) montre comment les relier à un écran.
+  L'écran se joue à l'horizontale ; tenu debout, la page se couche d'un quart de tour (`orienter`).
+
+### 17/12/2026 (midi) · Studio WATW : onglet « Formats » dans l'app
+- Nouvel onglet entre Médiathèque et Malle : les 2 courts, la présentation de la série (9:16 et 16:9) et les 3 carrousels,
+  à regarder, valider (« Je valide », « À refaire » avec note obligatoire, « Marquer publié ») et enregistrer sur
+  l'iPhone (lien qui ouvre le fichier seul, puis Partager → Enregistrer). Légendes à copier, mention IA rappelée.
+  « Aujourd'hui » signale les formats à valider. Données : `formats/<id>` ; mode d'emploi dans `app/LISEZ-MOI.md`
+  (studio-watw).
+- Leçons : (1) dans une fenêtre qui défile en colonne, un bloc qui défile à l'horizontale (carrousel) s'écrase à une
+  hauteur nulle sans `flex:none` : à vérifier en capture, pas seulement au code ; (2) un message affiché derrière une
+  fenêtre ouverte est invisible : l'afficher dans la fenêtre ; (3) 6 onglets tiennent sur un iPhone de 375 px en 10,5 px.
+- Rappel : main fusionné dans la branche (Le Tapis Libre), tests relancés : 2585 réussis, 0 échec.
+
+### 17/12/2026 (après-midi) · Studio WATW : le carnet de bord et les planches retrouvés par le père de Corentin
+- Reçus : le carnet de bord de Corentin tapé jour par jour (Europe 22/04-12/05/2014, Tachkent 09/2014, Tokyo 12/2014,
+  Canada-USA 03/2015, Dakar 10/2015) et 10 planches-photos (une par voyage, de 2014 à Brest 2016). Rangés en référence
+  privée dans studio-watw (`malle/sources-pere/`), jamais publiés tels quels.
+- Faits : `malle/CHRONOLOGIE.md` (dates croisées, qui était là) ; 37 fiches « carnet » dans la Malle de l'app (lues par
+  deux agents Sonnet, relues : aucun prénom, rien d'ajouté) ; la fiche Malle montre une citation exacte du carnet, que
+  Corentin valide une par une (« Je valide » / « Pas celle-là »).
+- Réglé : Bakou = bac de français ; lutte inuite et « Rocky Balboa » écrits sur les planches ; jeunes sumos avec les
+  filles confirmés. Corentin est passé à Lausanne le 24/04/2014 (la règle « jamais en Suisse » vise le Schwingen 2015).
+  À trancher : le coude (cassé en février d'après le carnet), l'argent en Ouzbékistan, le 26e pays (25 trouvés).
+- Leçons : (1) un agent a ajouté « ma ville » (Nice) qui n'est pas dans le carnet : relire chaque fiche contre la source,
+  même avec la consigne « rien d'inventé » ; (2) un nom de fichier peut mentir (« 15 » pour 2014) : se fier au document ;
+  (3) la fiche Malle affichait déjà « À vérifier » : capture d'écran avant d'ajouter un champ.
+
+### 17/12/2026 — Nexus : les nouveaux modes branchés (discussion « Carte du mode Online »)
+- Stand « Dojo de Malik » (à la place du socle réservé sud-ouest) : le duel éclair contre Malik, mêmes gains (25 pièces, 5 par jour) ;
+  s'il a assez lutté, une petite fenêtre le dit. Cercle de Poussière, « Ordinateur » : la lutte de plage contre un des trois
+  personnages du sable, tiré au sort (hasard du jeu). Le stand Tapis Libre lance le vrai Tapis Libre (lutte libre ou Folkstyle),
+  réservé à l'administrateur et à l'aperçu (`reserve` dans la config) tant que Corentin ne l'ouvre pas.
+- **Pour la discussion Tapis Libre** : l'écran et sa logique ont quitté la maquette pour `src/page/tapis-libre/` (`gabarit.ts`,
+  `jeu.ts` : `demarrerTapisLibre(page, { scene, mode, quitter })`, `tapis-libre.css` rangé sous `.tl`). `outils/tapis-libre/main.ts`
+  ne fait plus que poser l'écran et lancer ; `style.css` n'y garde que la page. Toute modification de l'écran se fait désormais dans
+  `src/page/tapis-libre/` : la maquette et le jeu suivent ensemble. Le jeu charge la scène par le module 3D (`scene.ts` réexporte
+  `lancerTapisLibre`).
+- À faire : les illustrations des stands Dojo et Tapis Libre (page Pièces à joindre, 2 nouvelles fiches) ; « Retour au club » reste
+  écrit sur le bouton du duel de Malik quand on vient du Nexus (fichier de la discussion des combats 3D).
+- Suite (Corentin) : le Tapis Libre est ouvert à tous les joueurs ; l'illustration du stand Dojo est intégrée (public/ui/nexus/stand-dojo.webp).
+  Celle du Tapis Libre viendra de Corentin (fiche sur la page Pièces à joindre).
+
+### 17/12/2026 — Nexus : Darius, les coachs en ligne, les robots (discussion « Carte du mode Online »)
+- Darius accueille le joueur à sa première arrivée (`nexusAccueil` dans la sauvegarde) et propose une visite en 6 arrêts ; il reste
+  près du socle pour la refaire. Cinq coachs en ligne (avatars de joueur, pseudos) se promènent sur la place : Tapis Libre (libre,
+  Folkstyle), duel éclair (plage, olympique), combat de cartes ; la première victoire du jour contre chacun rapporte 10 pièces
+  (`nexusPrimes`). Deux mannequins par tapis enchaînent les prises en boucle (vraies animations des combats 3D).
+- Le Tapis Libre accepte un adversaire choisi (`nom`, `niveau`, `fin` dans `demarrerTapisLibre`) : modèle 3D, licence, prime.
+- Les modèles des personnages du Nexus sont rangés avec eux (`modelePrevu` les lit dans REGLES.hall.online.nexus).
+- Retours de Corentin (même jour) : les coachs n'apparaissaient pas (le dessin du Nexus ne posait pas ses personnages : seule leur
+  étiquette s'affichait ; corrigé dans `construireNexus`, comme sur les îles). Darius parle maintenant dans sa bulle, au-dessus de sa
+  tête, et vient se placer devant le joueur à chaque arrêt (`amener` dans la scène) ; ses boutons sont une petite barre en bas.
+- Appris : un nouveau décor (`decor: 'nexus'`) doit dessiner lui-même ses personnages ; vérifier en 3D qu'un personnage ajouté a
+  bien son corps, pas seulement son étiquette.
+- Visite de Darius : les autres boutons sont cachés pendant la visite (rien ne couvre sa bulle) et reviennent à la fin (classes
+  `monde-visite` et `nexus-visite`, nexus.css).
+- Visite de Darius : sa bulle passe sous lui, à hauteur de la taille, la pointe vers le haut, texte en 14 px (`dire(…, dessous)`) :
+  le centre et le haut de l'écran restent libres pour voir ce qu'il montre.
+### 17/12/2026 — Fusion : tri et filtres (signalement de Mathis)
+
+- Mathis (Android, 10/12) n'arrivait pas à classer ses cartes dans la Fusion. **Constat** : il y a deux écrans Fusion, l'ancienne
+  page (`#fusion`, ouverte par les quêtes et l'histoire) et la Forge du monde (présentoir « fusion ») ; aucun n'avait de filtre.
+- Choix de Corentin (QCM) : filtres sur **les deux** écrans ; rareté actuelle, série, recherche par nom ; **« Tout fusionner »
+  ne fusionne que les cartes filtrées** (et le dit) ; la Forge montre aussi les cartes **New York** (oubliées).
+- Logique sans affichage : `src/page/fusion-filtres.ts` (tests `tests/fusion-filtres.test.ts`). L'ordre et les noms des séries
+  des filtres vivent maintenant dans `src/page/series.ts` (`SERIES_ORDRE`, `NOM_SERIE_FILTRE`), partagés avec Ma collection et
+  Mon équipe. Le présentoir sait afficher un champ de recherche (`recherche`, `chercher`) et rester ouvert quand les filtres ne
+  laissent rien (`videFiltres`). Guide de style : le champ de recherche (§ 5).
+- **Erreur réparée** : dans la Forge, la recherche se validait deux fois (en redessinant, le champ retiré perdait le focus et
+  relançait « change ») : « Oups, un problème ». **Leçon** : un champ qui redessine sa fenêtre ne doit réagir qu'une fois.
+- **Leçon (petit écran)** : sur iPhone (390 × 664), deux rangées de filtres + la recherche écrasaient les rangées et cachaient le bas
+  de la carte : rangées en `flex: none`, carte qui rétrécit avec la hauteur de l'écran. Vérifier aussi 664 px de haut, pas
+  seulement la largeur.
+- Aperçu à essayer : https://claude.ai/artifact/Lst7vHXjXMSnx4UkFYYdi5 (partie fictive avec des cartes de chaque série).
+- Séance iPhone (5 min) : Forge → filtre Rare, puis Noël, chercher un nom avec accent sans l'accent, effacer (✕), « Tout
+  fusionner » avec un filtre ; l'ancienne page Fusion (Quêtes → « Aller à la Fusion ») : les mêmes filtres.
+
+### 17/12/2026 (fin d'après-midi) · Studio WATW : 25 pays, revue de la saison 1, leçons des conteurs YouTube
+- Décision de Corentin : 25 pays (la France comptée une fois) pour tout ce qui vient ; les vidéos déjà faites gardent
+  « 26 ». Consignes de l'usine, plan stratégique et chronologie mis à jour (studio-watw).
+- Revue des 13 épisodes avec le carnet et les planches, et recherche web sur 13 chaînes de conteurs (2 agents Sonnet) :
+  page privée https://claude.ai/artifact/CJcxRixQHRxhj6hVeW6sCu, copie dans `plan/revue-saison1-2026-12-17/`. Rien
+  n'est appliqué aux fiches épisodes avant l'accord de Corentin.
+- Leçons : (1) depuis le conteneur, la recherche web marche mais beaucoup de pages refusent la lecture directe : les
+  agents l'ont dit au lieu d'inventer, garder cette consigne ; (2) aucune chaîne documentaire de lutte olympique
+  trouvée : le créneau est libre.
+### 17/12/2026 — Tapis Libre : le son, et les dernières décisions
+
+- QCM de Corentin : l'arraché reste à 4 points ; le Folkstyle n'est pas réglé pour l'instant ; les gestes au sol seront filmés (fiche de
+  tournage dans `docs/monde-ouvert/plan-combats-3d.md`, lot 5) ; le son = sifflet, impacts et chutes, public, musique selon le réglage.
+- **Compétence** : le son d'un mode se branche sans rien inventer. Les règles disent quoi jouer (`src/moteur/tapis-libre-sons.ts`,
+  testées), la page appelle `jouer` (`src/page/son.ts`), et la musique vient du chef d'orchestre : il suffit que l'écran porte une classe
+  de combat (`.tl.tl-combat`, ajoutée à `COMBAT` dans `src/page/orchestre.ts`) et la retire à la fin. Le réglage « Musique » existait déjà.
+- **Point fragile** : le sifflet et le public sont fabriqués par le navigateur (sons d'arcade ajoutés à `son.ts`). De vrais fichiers
+  `public/sons/sifflet.mp3` et `foule.mp3` les remplaceront dès qu'ils existent : les ajouter à `REGLES.son.effets` et au test de `son.ts`.
+- Fichiers partagés touchés (ajouts seulement) : `src/page/son.ts` (2 sons), `src/page/orchestre.ts` (1 sélecteur), `src/page/tapis-libre/jeu.ts`.
+- Séance iPhone (5 min) : Nexus → stand du Tapis Libre → un combat avec le son du téléphone activé : le sifflet au départ et aux sorties,
+  le bruit des prises, le public sur une prise à 4 points, la musique ; couper « Musique » dans les réglages et vérifier qu'elle se tait
+  mais que les bruitages restent ; gagner un combat pour entendre la fanfare.
+
+
+### 17/12/2026 — Menu principal « Prime Time » : étapes 0 et 1 (discussion « Menu Prime Time », branche claude/menu-prime-time)
+- Étape 0 : guide de style § 10 « Prime Time » (couleurs, Barlow Condensed et Inter rangées dans `src/page/polices/`, menu,
+  Pause, petite confirmation, règle « un seul écran à la fois »). Choix de Corentin : Prime Time deviendra à terme le style de
+  tout le jeu.
+- Étape 1 : le menu `#accueil` (`src/page/ecrans/menu-principal.ts`), à chaque ouverture du jeu, couché d'un quart de tour quand
+  le téléphone est debout ; la Pause commune (`src/page/pause.ts` : Reprendre · Réglages · Menu principal, et un lien discret
+  vers le lieu d'où l'on vient) branchée sur l'aventure, le Nexus, le Hall, le Tapis Libre, le duel éclair, Malik et la plage ;
+  une seule porte vers le menu, `ouvrirMenuPrincipal()`. « Retour » (adresse vide) ramène à la page d'avant (`base` dans
+  navigation.ts, règle `src/moteur/menu-principal.ts`, tests `tests/menu-principal.test.ts`). Le bouton « Menus » de l'aventure
+  n'ouvre plus l'ancien accueil des cartes par-dessus le monde (le défaut signalé par Corentin).
+- L'ancien accueil des cartes reste à `#menu`, sous-page « Modes de cartes » (lien du bandeau), plein écran, jamais sur le monde.
+  Tuile Entraînement : le Tapis Libre lancé depuis le menu (« Quitter le tapis » y ramène). « Jouer en ligne » : le Nexus.
+- Illustrations provisoires prises dans `public/ui/fonds/` (`REGLES.primeTime.images`) en attendant le lot menu-prime-time.
+- Appris : une remise à zéro des boutons écrite `.pt-menu button` écrase les classes des boutons (le bouton orange et le fond des
+  tuiles disparaissaient) : l'écrire avec `:where()`. Le plan du menu (`docs/monde-ouvert/plan-menu-principal.md`) n'est pas
+  encore sur main (branche monde-ouvert) : on ne le modifie pas d'ici ; son tableau des 7 modes est fait, voir ci-dessus.
+- Demande de Corentin (même jour) : le bouton flottant de JARVIS couvrait la tuile Aventure. Sur le menu, il se retire et JARVIS
+  prend place dans l'en-tête (gélule visage + « Aide · signaler », pastille du chat). Réparé au passage : les fenêtres du jeu sur
+  le menu couché (téléphone debout) étaient coupées : elles se couchent maintenant en entier.
+- Pas encore fait : chiffres vraiment vivants de la tuile En ligne (amis connectés : étape 3), le duel contre Malik ne se fige pas
+  pendant la Pause (« Reprendre » referme seulement).
+
+### 17/12/2026 — Menu Prime Time, étape 2 : l'écran Aventure et la fin de l'ancien accueil des cartes
+- QCM de Corentin : 4 cartes Histoire · Tapis Libre · Lutte de plage (à la place de Malik) · Défi du jour ; bande « Les prises »
+  « Bientôt » ; l'ancien accueil des cartes **supprimé**, ses contenus intégrés en Prime Time ; la barre du bas des écrans de
+  cartes **supprimée sans remplacement**.
+- `#aventure` (`src/page/ecrans/aventure.ts`) : les 4 cartes, la rangée « Modes de cartes » (`modesDeCartes()` dans accueil.ts :
+  combat de cartes, quêtes du jour, pass, Hall, puis tous les modes de l'ancienne fenêtre « Tous les modes », verrous et
+  pastilles compris), la bande « Les prises ». Tapis Libre et plage y ramènent (`revenirAventure`, `sortie` du duel du monde).
+- `#menu` mène à l'écran Aventure ; une adresse inconnue ramène à la page d'avant. Les messages de l'ancien bandeau (combat entre
+  amis à reprendre, progression non chargée, cadeau du jour, récompenses, installer, compte) passent en tête du bandeau « En direct »
+  du menu ; ses tâches automatiques (mise à jour, saison, club…) sont lancées par le menu ; les annonces (Noël, communauté…)
+  s'ouvrent sur le menu (`#accueil` ajouté à leurs listes d'adresses).
+- Appris : un nouveau joueur qui touche « Carrière » part directement dans le combat d'initiation (normal) : pour un robot,
+  prendre un écran sans combat (Quêtes).
+- À surveiller : la quête « Récompense du jour » dit encore « à récupérer sur l'accueil » (c'est maintenant le bandeau du menu).
+
+### 17/12/2026 — Menu Prime Time, étape 3 : l'écran En ligne
+- QCM de Corentin : « Jouer en ligne » mène à l'écran En ligne (le Nexus devient une carte) ; une 5e carte « À regarder »
+  annoncée « Bientôt ».
+- `#enligne` (`src/page/ecrans/en-ligne.ts`) : Combat classé (recherche directe), Duel éclair (« Quitter » ramène ici), Nexus WBC,
+  Entre amis, À regarder (fermée) ; rangée « Aussi en ligne » (D1, Pôle, Tournoi de Noël s'il est affiché, amis, joueurs en
+  ligne) ; bande Classements.
+- Chiffres vivants (`src/page/en-ligne-chiffres.ts`, règles dans `src/moteur/menu-principal.ts`) : joueurs visibles en ligne
+  et amis connectés (moins de `REGLES.presence.actifMin` minutes), relus au plus toutes les `REGLES.primeTime.enLigne.relireS`
+  secondes ; rien dans l'aperçu ni sans réseau. Le nombre de joueurs « en recherche » en classé n'existe pas : pas inventé.
+- Piège : `display: flex` dans une classe l'emporte sur l'attribut `hidden` : ajouter `[hidden] { display: none }`.
+
+### 18/12/2026 — Menu Prime Time, étape 4 : le premier lancement
+- QCM de Corentin : le Tapis Libre d'abord (le combat de cartes guidé de Darius et la carte Personnage viennent plus tard, avec
+  le premier écran de cartes) ; la réponse règle le niveau de l'ordinateur et la longueur des explications ; récompense : un
+  booster et 50 pièces.
+- Après le pseudo : `#premier` (`src/page/ecrans/premier-lancement.ts`) → la question (6 réponses, `REGLES.primeTime.premier`)
+  → le Tapis Libre guidé tout de suite (`guideDirect` dans `demarrerTapisLibre` : phrases courtes `court` des étapes, « Passer
+  l'étape » avec `sauterEtape`, « Passer le tuto ») → la fin (récompense une seule fois, rappel des commandes) → « On lutte ! » :
+  le menu. Sauvegarde : `experienceLutte`, `premierEntrainement`. La réponse se change dans Réglages (`#experience`).
+- Le Tapis Libre propose d'abord le niveau de la réponse (sauf contre un coach choisi). Les écrans Prime Time passent désormais
+  avant la création de la carte Personnage dans `route()`.
+- Pas fait : le niveau des duels (plage, Malik) ne suit pas la réponse : chaque adversaire garde le sien.
+
+### 18/12/2026 — Menu Prime Time, étape 5 : la boutique
+- QCM de Corentin : couchée ; tout refaire ; les skins montrés « à gagner ».
+- `#boutique` (`src/page/ecrans/boutique.ts`) : 9 onglets, « À la une » (offre du jour, boosters rare et épique, pièces, skins),
+  les rayons d'avant repeints en Prime Time, « À gagner » lu dans `REGLES.equipements.objets[].skins`.
+- Les rayons et tous les achats sont sortis de `ecranSocialOuBoutique` (club.ts) : `blocBoosters`, `blocBuffs`, `blocPieces`,
+  `blocChampions`, `blocMercato` et un seul `brancherBoutique(racine, refaire)` ; l'écran Social ne garde que le social.
+- Pièges : `visuelPaquet` renvoie du HTML qui commence par un saut de ligne (tester `trim().startsWith('<')`) ; le `.ruban`
+  d'avant se découpe avec `clip-path` (le neutraliser sous un autre style) ; un robot qui donne des pièces doit le faire
+  après la création de la carte Personnage, puis recharger.
+- Vérifié au robot : achat d'un booster rare (2000 → 1975 pièces, la révélation s'ouvre).
+
+### 18/12/2026 — Menu Prime Time : les illustrations du lot branchées
+- QCM de Corentin : placer tout de suite les images déjà livrées, dans une nouvelle demande de fusion après la n° 275.
+- 15 images reçues de la discussion JARVIS · Synchronisation (branche `generations-chrome`, `generations/menu-prime-time/`),
+  empreintes md5 vérifiées, converties en .webp dans `public/ui/prime-time/` (moins de 1 Mo en tout).
+- Placées : le fond du menu, les 5 tuiles (sauf Entraînement, pas dans le lot), Histoire, Tapis Libre et Défi du jour (Aventure),
+  Classé et Entre amis (En ligne), les bandes Les prises, Modes de cartes et Classements.
+- Choix provisoires : `carte-duel` (prévue pour le duel contre Malik, remplacé par la plage) a servi au Duel éclair en attendant
+  `carte-duel-ligne` ; la Lutte de plage garde son fond de plage. En décembre, la tuile Événements garde le marché de Noël
+  (consigne du lot), par `imageTuile` (src/moteur/menu-principal.ts).
+- Restent à placer à leur arrivée : carte-duel-ligne, carte-nexus, carte-direct, banniere-boutique, premier-lancement,
+  premier-match.
+- Complément (même jour) : carte-duel-ligne, carte-nexus et carte-direct arrivées et placées (Duel éclair, Nexus WBC,
+  À regarder) ; l'écran En ligne est entièrement illustré. `carte-duel` (duel contre Malik) n'a plus de place : non gardée
+  dans le jeu. Reste le groupe 4 (banniere-boutique, premier-lancement, premier-match).
+
+### 18/12/2026 — Menu Prime Time : le lot d'illustrations est complet (groupe 4)
+- banniere-boutique, premier-lancement et premier-match reçues (md5 conformes) et placées : une bannière en tête de
+  « À la une » (cachée quand le Marché de Noël est ouvert, par CSS : `.pt-bt-banniere:not(:empty) + .pt-bt-une`), Darius
+  derrière la question du premier lancement, Cocoach derrière l’écran de fin. 20 des 21 images du lot sont dans le jeu
+  (`carte-duel` n’a plus de place).
+- Piège : un bloc dans une colonne flexible qui défile se fait écraser (`flex-shrink`) et son haut est coupé par
+  `overflow: hidden` : lui donner `flex: none`.
+- Erreur et réparation (même jour, signalé par Corentin sur son nouveau téléphone) : avec le menu Prime Time, le bouton
+  « Tableau de bord » de l'ancien accueil avait disparu ; il ne restait qu'au bout de la rangée « Modes de cartes » de
+  l'écran Aventure, introuvable. Réparé : gélule « Admin » dans l'en-tête du menu (choix de Corentin). **Leçon** : quand on
+  remplace un écran, lister tout ce qu'il affichait, y compris ce qui n'apparaît que pour l'administrateur.
+- Constaté au passage : la version de test ne s'ouvre que dans le navigateur où la version normale a déjà reconnu le
+  compte administrateur (mémoire du téléphone propre à chaque navigateur) ; un lien ouvert depuis une autre app (Claude,
+  Chrome au lieu de Safari) montre « Version de test réservée ». Le compte de Corentin est bien reconnu (« Créditer un joueur »).
+
+### 18/12/2026 — Menu Prime Time : premiers retours iPhone de Corentin
+- Coupure en portrait (menu couché, jeu installé) : les marges de l'encoche restaient « en haut » du contenu, qui est
+  tourné ; l'heure et la batterie mangeaient le bord gauche du menu. Réparé : variables `--pt-sa-…` qui tournent avec
+  l'écran couché (`prime-time.css`). **Leçon** : un contenu tourné de 90° doit tourner aussi ses marges de sécurité ; le
+  robot ne simule pas l'encoche, il faut forcer les variables pour le voir.
+- Une page web ne peut pas bloquer la rotation de l'iPhone : le verrou de rotation de l'iPhone le fait (Centre de contrôle).
+- Niveau des duels 3D selon la réponse du premier lancement (`niveauDuel3d`, `niveauTapisLibre`) : prise en main douce
+  pour tous (Corentin : « il leur faut une prise en main avant de prendre du plaisir ») ; compteur `duels3d` dans la sauvegarde.
+- Règle de Corentin : Or & Émail seulement pendant le mode histoire, Prime Time partout ailleurs, le Nexus garde son style.
+  Plan pour une nouvelle discussion : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md` (ordre : boosters et récompenses, fenêtres
+  communes, puis tous les écrans).
+
+### 18/12/2026 · Studio WATW : correction, Corentin était en Suisse et à Brest
+- Erreur du 17/12 : la Suisse (Schwingen, août 2015) et Brest (avril 2016) notés « sans Corentin » dans la chronologie,
+  la revue de la saison 1 et deux idées de courts « pendant ce temps ». Corentin y était. Corrigé partout (chronologie,
+  page de revue, fiches de l'app, plan stratégique, règle du script du hors-série). Les vidéos déjà faites ne disaient
+  rien de faux (elles ne le montraient simplement pas là-bas).
+- Cause : une ancienne consigne « Corentin absent ou à confirmer » et l'absence de pages dans le carnet ont été prises
+  pour une preuve ; la planche Suisse disait pourtant « nous nous essayons à ce style de lutte ».
+- Leçon : un « à confirmer » reste une question pour Corentin (QCM), jamais un fait ; l'absence d'une source ne prouve
+  pas l'absence d'une personne.
+- Aussi : Corentin a changé de téléphone. Sur iPhone, l'app Studio ne s'ouvre pas dans Chrome (« Ce navigateur n'est pas
+  pris en charge ») : passer par l'app Claude ou Safari, avec le compte « Continuer avec Apple » qui possède le Studio.
+### 18/12/2026 — Prime Time partout, étape C : boosters et récompenses
+- QCM de Corentin : médailles avec les pièces ; styles, cadres, badges, buffs, fragments et pass dans « objets » ; le même
+  résumé après toute ouverture (boîte, boutique, fin de combat).
+- L'ouverture (`revelerPaquet`) garde le sachet et l'animation, habillée en Prime Time (`.pt-revelation`) et couchée par
+  elle-même (`coucherCalque`, fin.ts), même posée sur un écran pas encore repris. Dans le monde (`body.dans-monde`), elle
+  garde Or & Émail (règle de Corentin : Or & Émail pendant le mode histoire).
+- `#recompenses` refait en écran Prime Time couché ; « Tout ouvrir » enchaîne toutes les récompenses
+  (`ouvrirRecompensesALaSuite(fin, true)`, « Récompense 2/5 »), puis un seul résumé en 3 colonnes (`resumePrimeTime`, règle
+  `src/moteur/resume-gains.ts` et ses tests). Le monde garde son résumé par récompense.
+- Pièges : `or-email.css` habille aussi `.revelation` (rayons dorés en `::before`, gélules de l'en-tête) : il faut le
+  neutraliser sous `.pt-revelation` avec un sélecteur aussi précis (prime-time.css est chargé après). Dans `revelerPaquet`,
+  une variable `rang` existe déjà (le rang de la carte) : ne pas la masquer.
+- Robot : pour injecter une sauvegarde, fermer la page d'abord (elle sauvegarde en partant), puis écrire dans
+  `addInitScript` d'une nouvelle page, une seule fois (`sessionStorage`). Les photos d'un écran couché se lisent tournées.
+- Pas repris : la bannière d'un événement cadeau en tête de la boîte ; l'écran de fin de combat autour du sachet fermé (étape D).
+
+### 18/12/2026 — Mon lutteur, étape 1 : l'écran (branche claude/mon-lutteur, partie de claude/prime-time-recompenses)
+- Corentin veut refaire la création du lutteur comme un jeu complet : avatar à personnaliser, tenues et célébrations à
+  débloquer par niveaux et quêtes, profil. Maquette validée : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf (5 étapes :
+  écran, apparence, célébrations, piste des déblocages, profil).
+- Étape 1 : `#lutteur` (`src/page/ecrans/lutteur.ts`, règles `src/moteur/casier.ts`, textes `REGLES.primeTime.lutteur`), ouvert par
+  le rond du coach du menu (il menait à `#profil`, qui reste joignable par « Mon compte »). On y range l'existant : personnage
+  lutteur/lutteuse, tenues (aventure, sport, beach), skins des personnes réelles, carte Personnage. Les 3 gestes de victoire du
+  Tapis Libre (`victoire-poings`, `-bras`, `-appel`) sont montrés comme célébrations ; leur choix viendra à l'étape 3.
+- Images : lot `outils/pieces-a-joindre/lots/mon-lutteur.json` (10 images), généré par la session locale du Mac (déjà reçu
+  par JARVIS · Synchronisation avant ma demande), md5 vérifiés, convertis en .webp dans `public/ui/prime-time/`.
+  **Leçon** : écrire à une session du Mac depuis le cloud demande l'accord de Corentin (carte de confiance), une seule fois.
+- Piège : hors du monde, la scène 3D n'est pas lancée, donc `contexteSkins()` ne connaît aucun modèle et ne propose aucun
+  skin. `src/page/noms-modeles.ts` liste les modèles rangés sans charger la 3D.
+- Pas fait : le casier « Mes tenues » du Vestiaire (monde) garde sa fenêtre ; il ouvrira Mon lutteur plus tard.
+
+### 18/12/2026 — Analyse d'un jeu concurrent, plan réordonné
+- Corentin a déposé un zip de captures et vidéos d'un concurrent dans `/Users/coco/Documents/WBC-analyse/` (hors git) ; la
+  session locale « JARVIS · Génération automatique prompts » l'a analysé (compte rendu complet sur le Mac, même dossier) et
+  m'a envoyé ses notes en 4 messages. Règle suivie : on reprend des mécaniques, jamais leurs visuels, noms ou textes.
+- **Façon de travailler apprise** : pour faire voir des fichiers du Mac à une discussion du cloud, Corentin les dépose dans un
+  dossier hors git, la session du Mac les lit et renvoie un texte par `send_message`.
+- Choix de Corentin et nouvel ordre : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`, « Mise à jour du 18/12/2026 ».
+
+### 18/12/2026 — Prime Time partout, étape B : les fenêtres communes (branche claude/prime-time-fenetres)
+- Toutes les fenêtres passent par `ouvrirFenetre` (combat.ts, une centaine d'appels) : une classe `pt-fenetre` (sauf
+  `body.dans-monde`) et un seul bloc de CSS ont suffi pour JARVIS, Nouveautés, cadeau du jour, compte, installer le jeu…
+  **Leçon** : chercher la porte commune avant de reprendre les écrans un par un.
+- Annonces d'événements (`.annonce-evt`) : cadre Prime Time, illustration gardée, tournent avec l'écran couché.
+- Pas fait (question à Corentin) : supprimer son compte (fonction serveur à écrire) et les connexions liées.
+- Le même jour : prompt pour la discussion du Tapis Libre (`docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md`) et
+  analyse du combat du jeu de référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), faite par la session du Mac.
+
+### 18/12/2026 — Prime Time partout, étape D (1er lot) : menu « Tapis Libre par défaut » et Luttes du monde
+- Idée de Corentin : la lutte olympique (Tapis Libre) par défaut, et les luttes traditionnelles du monde à côté, chacune avec
+  son gameplay, sa fiche et ses épisodes WATW ; c'est le petit plus de WBC. Première maquette refusée (« ce n'est pas le menu
+  principal ») : **leçon**, toujours partir du vrai écran (capture du robot, vraies illustrations) et montrer « avant / après »
+  quand on change un écran existant. Maquette v2 validée : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc.
+- Fait : la grille du menu (Tapis Libre en grand, seul bouton orange ; Aventure et En ligne au milieu ; 01 Luttes du monde),
+  `#luttes` (`src/page/ecrans/luttes.ts`, règles `src/moteur/luttes-monde.ts`, `REGLES.primeTime.luttes`) et sa fiche.
+- QCM : les 12 luttes gardées ; laamb et sambo ouverts dès le début (« le sympa » compris comme le sambo, à confirmer).
+- Piège : une classe CSS nue (`.bientot`) existait déjà dans style.css : préfixer toujours les classes d'un nouvel écran.
+- Lot d'images `luttes-du-monde` (11) demandé à la session du Mac. Une autre discussion travaille le Tapis Libre (branche
+  `claude/mode-tapis-libre`, style Réflexe) : elle touche aussi config.ts, le guide et le journal.
+
+### 18/12/2026 — Prime Time partout, étape D (2e lot) : l'écran Tapis Libre et les premières illustrations des luttes
+- La demande n° 280 (étape C, B, D 1er lot, Mon lutteur) est fusionnée par Claude à la demande de Corentin ; « Publier le
+  jeu » a réussi (version de test 0.134.2). Le site du jeu n'est pas joignable depuis le conteneur cloud : faire vérifier
+  `test/version.json` par Corentin.
+- `#tapis` : quatre cartes sur le patron de l'écran Aventure ; l'entraînement guidé part tout de suite (`guideDirect`).
+- Lot `luttes-du-monde` : généré par la session du Mac, poussé une image à la fois par la session de synchronisation ; md5
+  comparés à ceux annoncés avant de convertir. Les 11 placées le même jour (`public/ui/luttes/`, tuile
+  `public/ui/prime-time/luttes-du-monde.webp`) ; réserve de la synchro : rendu plus « peint réaliste » que les cartes.
+
+### 18/12/2026 — Prime Time partout, étape D (3e lot) : l'habillage commun des anciens écrans
+- QCM de Corentin : habillage commun d'abord, listes couchées partout, Collection « sur deux lignes » si beaucoup de cartes.
+- Comme pour les fenêtres, une porte commune existait : `maj()` de onglets.ts surveille déjà chaque ancien écran pour sa barre
+  des ressources. Il habille maintenant le `<main>` (`.pt-ancien`), ajoute les pièces à l'en-tête et le couche.
+- `coucherEcran` défait l'écran couché précédent à chaque appel (sinon une écoute `resize` par écran redessiné).
+- À vérifier sur iPhone : le défilement au doigt dans un écran couché (point fragile déjà noté), et les écrans qui faisaient
+  `window.scrollTo` (la page ne défile plus : c'est le `<main>` qui défile).
+- (Suite, famille Collection) Mon équipe compacte, collection ouverte d'emblée, Fusion sur 6 colonnes, carte Personnage en
+  deux colonnes. **Piège** : deux écrans portent le titre « Mon lutteur » (`#lutteur` et `#personnage`) : à réunir.
+- (Suite, famille Progression) Quêtes du jour sur 3 colonnes, Pass et saison repeints. **Leçon** : dans une grille de hauteur
+  fixe qui déborde, les rangées « auto » se tassent jusqu'à la taille minimale de leur contenu ; un bloc qui défile ou rogne
+  (`overflow`) a une taille minimale presque nulle : la bannière du Pass passait sous les récompenses et ses onglets
+  faisaient 10 px. Réparé pour tous les anciens écrans d'un coup (`grid-auto-rows: max-content`). Toujours mesurer les
+  boîtes au robot (getBoundingClientRect) quand une photo montre un chevauchement.
+- (Suite, famille Ensemble) **Écran oublié** : « Combat entre amis » n'était pas dans la liste des anciens écrans habillés ;
+  hors Prime Time, tourner le téléphone affichait « Remets ton téléphone droit ». Leçon : faire l'inventaire de **toutes** les
+  routes au robot (écran bloqué ou non) plutôt que de se fier à la liste du code. Restent bloqués : choix avant combat
+  (`#rapide`, `#arene`) et salle entre amis, pour la famille Combat de cartes. Corentin : « aucun élément coupé ou caché à
+  cause du mode horizontal » → contrôle au robot à chaque famille (descendre tout en bas, largeur, deux sens).
+
+### 18/12/2026 — Combat en ligne : garder et mettre à jour plutôt que supprimer
+- Corentin : entre amis, on combattra avec son personnage, dans un style choisi ; plus besoin des choix de cartes. J'avais proposé
+  de tout retirer tout de suite. Sa question (« supprimer puis réintégrer, ou garder et mettre à jour ? ») a montré l'erreur :
+  je retirais des **portes** (classé, classement, invitations, Défier, quêtes) qui resservent telles quelles avec le nouveau combat.
+- Maquette avant / après sur les vrais écrans (https://claude.ai/artifact/7eXcS4VoinzjqTnmCBZr88) ; plan B validé : rien ne
+  disparaît avant que le remplaçant existe ; tout bascule en une fois le jour du Tapis Libre à deux.
+- **Leçon** : avant de retirer une fonction, se demander si elle n'est qu'une porte vers un mode qui change. Une porte se
+  rebranche, elle ne se supprime pas. Et montrer la maquette avant / après dès qu'un plan retire quelque chose aux joueurs.
+
+### 18/12/2026 (soir) · Studio WATW : l'épisode 1 « Le petit qui avait peur » est monté (v1, 8 min 07)
+- Chaîne complète en une journée : script (2 versions Sonnet, fusion, faits vérifiés ligne à ligne, validé par Corentin),
+  38 illustrations par ChatGPT via JARVIS (pages « Pièces à joindre », lots 55 et 56, 0 crédit Higgsfield), voix du
+  narrateur Guillaume (112 crédits vidIQ) et 2 phrases de l'avatar en voix Coco 2 (0,6 crédit Higgsfield, portrait
+  fixe au lieu d'Intone), montage Vox 16:9 (70 plans : carte et compteur de pays, escalier des podiums, carnet).
+- Aperçu 720p dans l'app Studio WATW (Médiathèque) ; à valider par Corentin. Lancement de la saison quand 4 épisodes
+  seront prêts.
+- Leçons : (1) rendre le film en 3 tronçons parallèles en envoyant les captures directement à ffmpeg : ~20 min pour
+  8 min de film, sans remplir le disque ; (2) vérifier chaque repère de pause contre les vraies pauses de la voix avant
+  de construire (deux repères visaient une pause inexistante) ; (3) images de référence sans chiffres ni lettres (le
+  podium « 1 2 3 » écarté) ; (4) `tail -1` sur plusieurs fichiers échoue et fait croire à un rendu raté : lire les journaux.
+
+### 18/12/2026 (nuit) · Studio WATW : épisode 1, montage v2 (corrections de Corentin)
+- Escalier des podiums plus vivant : médailles de bronze qui tombent et rebondissent dans les marches, vignettes de
+  Coco à 12, 13 et 14 ans, cartable (« en 5e »), médailles d'argent et d'or grisées avec « ? » sur les marches vides.
+  9 badges ChatGPT via JARVIS (lot 58, 0 crédit). Modèle Vox 16:9 : classes `chute` et `pop` dans les schémas.
+- Carte : minibus pour la boucle d'Europe, ferry (avec le minibus à bord) d'Ancône à la Grèce, par la mer (`arcBas`).
+- L'avatar parle : Higgsfield Intone (84 crédits, accord de Corentin), une seule prise pour les deux phrases,
+  coupée dans le grand silence et jouée en images à 30 i/s (`preparer_avatar.py`).
+- Titres superposés corrigés (plaque du club de Nice, tampon RÉTABLI).
+- Leçons : (1) un commentaire ajouté en fin de ligne JS avait avalé l'instruction suivante (le véhicule ne
+  disparaissait plus) : toujours aller à la ligne après un commentaire `//` ; (2) une animation qui démarre au repère
+  de la dernière phrase d'un plan finit trop tard (le modèle ajoute 0,5 s) : avancer le repère ; (3) rendre en
+  morceaux : ce qui n'attend pas d'images tourne pendant que JARVIS génère, le reste est rendu à l'arrivée.
+
+### 18/12/2026 (nuit) · Erreur : la v2 de l'épisode 1 cachée sous la v1 dans la Médiathèque
+- Corentin a rechargé l'app et voyait encore l'ancienne vidéo : la Médiathèque trie par `ordre` décroissant, et la v2
+  avait reçu un `ordre` plus petit que la v1. Réparé (v2 en tête, v1 renommée « ancienne version, remplacée par la v2 »).
+- Règle (demandée par Corentin) : une nouvelle version prend l'`ordre` le plus grand, l'ancienne est renommée et
+  descend, la fiche de l'épisode pointe sur la nouvelle, et on vérifie l'ordre réel (db_list) avant d'annoncer.
+  Détail dans `studio-watw/app/LISEZ-MOI.md`.
+
+### 19/12/2026 · Studio WATW : l'avatar de Coco ne parle plus qu'une fois par épisode
+- Décision de Corentin : Intone (Higgsfield, ~7 crédits/s) pour la **première phrase parlée** de l'épisode seulement.
+  Ensuite on ne fait plus parler l'avatar : on illustre ses propos avec la banque d'images de l'avatar (scènes avec
+  fond, ou détourés posés sur le plan avec l'option `perso` du modèle Vox 16:9 : poses qui changent, contour
+  d'autocollant, léger rebond à la voix, façon PNGtuber). Banque : 50 images (lots 60 et 61 de JARVIS), objectif une
+  petite centaine. Détail : `studio-watw/avatar/LISEZ-MOI.md`.
+- Essais écartés : bouche dessinée par ChatGPT (nette, mais « pas terrible » pour Corentin) ; outil libre Wav2Lip
+  (bouche floue ou déformée sur un visage 3D barbu).
+- Leçons : (1) Wav2Lip n'autorise que l'usage non commercial : vérifier la licence d'un outil libre avant de l'utiliser
+  dans une vidéo publiée ; (2) un modèle téléchargé au vieux format « pickle » ne s'ouvre jamais en coupant la
+  sécurité (il pourrait exécuter du code) : chercher une copie au format ONNX ou safetensors (que des chiffres) et
+  écrire soi-même le petit programme qui s'en sert ; (3) Hugging Face sert ses fichiers depuis plusieurs adresses
+  (huggingface.co, us.aws.cdn.hf.co, cas-bridge et cas-server.xethub.hf.co), toutes autorisées depuis le 18/12.
+- Suite : l'épisode 2 (Grèce, Olympie) continue dans la discussion « Studio WATW — Épisode 2 (Grèce, Olympie) »,
+  qui pilote désormais le Studio WATW (passation : `studio-watw/plan/PASSATION-EPISODE-2.md`).
+
+### 18/12/2026 — Prime Time partout, famille Combat de cartes : le combat se couche
+- Corentin a répondu « ne pas y toucher », puis s'est ravisé : le combat de cartes passe à l'horizontale. Maquette faite **sur
+  le vrai écran** (une mise en page d'essai posée au robot sur un combat réel), validée telle quelle.
+- **Technique** : un écran couché a ses unités vw et vh inversées ; les tailles du combat se règlent en unités du <main>
+  (container-type : size, cqw / cqh), et les petits écrans par des container queries.
+- Retours iPhone de Corentin corrigés au passage : tuile Aventure du menu (le titre sur deux lignes passait sous les
+  étiquettes), carte de Mon lutteur rognée (sa largeur suit maintenant la hauteur visible).
+
+### 18/12/2026 — Prime Time partout, étape D terminée (toutes les familles) ; séance iPhone
+- Familles faites dans la journée : Collection, Progression, Ensemble, Compétitions, Combat de cartes (le combat lui-même
+  couché), Compte et aide. Chaque famille : photos au robot, repeint, puis contrôle « rien de coupé » (descendre tout en bas,
+  largeur, téléphone dans les deux sens) : 29 écrans × 2 sens à la fin.
+- Demande de Corentin à garder : **aucun élément coupé ou caché à cause du mode horizontal**. Le robot `bas.mjs` (scratchpad)
+  est la vérification ; elle ne voit pas ce qui demande le serveur.
+- **Séance iPhone (10 minutes)**, dans la version de test :
+  1. Menu : la tuile Aventure (titre, « Reprendre », « Tous les modes ») ; toucher chaque tuile.
+  2. Lancer un Entraînement, jouer 3 tours téléphone debout, puis couché ; ouvrir « Détails » et la bulle « ? ».
+  3. Finir le combat : la fin de combat et l'ouverture des récompenses.
+  4. Mon lutteur : la carte entière ; faire défiler la colonne de droite au doigt.
+  5. Collection : faire glisser les pages de 12 cartes ; ouvrir une carte.
+  6. Quêtes, Pass, Classement, Tournois : descendre jusqu'en bas de chaque page au doigt.
+  7. Combat entre amis : créer une salle (la salle d'attente n'a pas été vue au robot).
+  8. Tournoi de Noël et D1 par équipe (demandent le serveur) ; le pôle ouvert.
+  9. Tableau de bord avec ses vraies données.
+
+
+### 18/12/2026 — Tapis Libre : le style Réflexe, étape 1 (le combat debout)
+
+- Demande venue de la discussion « Prime Time partout » : un nouveau système de combat d'après l'analyse d'un jeu de référence
+  (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`). Choix de Corentin par QCM : troisième style à côté, 8 boutons, endurance, Grande Prise et
+  conseil gardés, sol en option, combat debout d'abord.
+- **Façon de faire** : le style est un `Mode` de plus (`'reflexe'`) dans `src/moteur/tapis-libre.ts`, pas un second moteur. Tout ce qui
+  le distingue est gardé derrière `e.mode === 'reflexe'` et chiffré dans `REGLES.combat3d.tapisLibre.reflexe`. Les 71 tests de la lutte
+  libre et du Folkstyle passent sans retouche.
+- **Erreur évitée** : une prise nouvelle (la cheville) ajoutée à `C.attaques` aurait cassé les tests qui parcourent `ATTAQUES` (chaque
+  prise doit avoir ses scènes filmées). Elle vit dans `reflexe.attaques`, avec `reflexe.clips` pour la scène jouée en attendant ; les
+  écrans passent par `attaqueDe(id)` au lieu de lire `C.attaques`.
+- **Ce que les robots ont appris** : avec des élans plus longs, attaquer sans arrêt était la meilleure défense (l'attaque de l'autre
+  n'avait jamais le temps de partir : 100 % de victoires). Réparation : une attaque arrêtée laisse l'attaquant ouvert et sans attaque
+  1,9 s (`repli` : il peut défendre), et l'ordinateur punit. La défense parfaite ne donne pas de point : un mur qui ne fait que
+  défendre gagnait 80 % au niveau 3 avec des contres à 2 points.
+- **Point fragile** : la cheville répétée gagne encore 60 % au niveau 2 (30 combats) ; un débutant fait jeu égal au niveau 1. À revoir
+  avec les 13 niveaux (étape 4). La cheville et la main posée n'ont pas de prise filmée.
+- Séance iPhone (10 min), maquette 8 : choisir « Réflexe » ; le compte à rebours ; toucher Projection de loin (« Trop loin ») ;
+  Feinte puis Double jambe quand sa barre est rouge ; attendre son attaque et toucher Sprawl au signal « Maintenant » ; toucher Sprawl
+  trop tôt exprès (« Trop tôt ») ; attaquer deux fois de suite (la 2e ne part pas : attaque arrêtée) ; les 8 boutons tombent-ils
+  bien sous le pouce ? ; vérifier que Lutte libre et Folkstyle n'ont pas changé.
+- **Retour iPhone de Corentin (18/12)** : il veut les boutons disposés comme dans le jeu étudié (en arc autour du pouce), fait ; et le
+  chrono et les fiches étaient trop bas, téléphone tenu debout. **Erreur trouvée** : la page couchée d'un quart de tour gardait
+  `env(safe-area-inset-top)` pour le haut du jeu, alors que le haut du jeu est alors le bord DROIT du téléphone ; dans l'application,
+  cette marge vaut la hauteur de sa barre (une centaine de pixels). Réparation : `--t`, qui vaut `safe-area-inset-right` quand la page
+  est couchée (`html.couche .tl`). Non vérifiable au robot (pas de marge de sécurité en navigateur de test) : à confirmer sur l'iPhone.
+- **Deuxième retour de Corentin (18/12)** : le haut de l'écran est bien recalé (confirmé sur sa capture). Il fixe lui-même les huit
+  boutons : Impact 2 jambes, Sprawl, Single leg, Contrôle jambe, Matraquage, Feinte, Contrôle nuque, Hanché ; joystick fixe. QCM : le
+  Contrôle nuque défend aussi le Hanché ; la barre d'équilibre ralentit le sprawl ; le bouton Hanché lance toujours le hanché, les
+  autres prises se débloqueront avec le niveau du joueur (même action, autre animation).
+- **Changement de règle** : dans ce style, une attaque passe si l'autre ne l'a pas défendue (plus de tirage de chance pour
+  l'attaquant). L'ordinateur défend selon `chanceDefenseAuto`. La cheville disparaît (remplacée par le Contrôle jambe, qui ne marque pas).
+- **Ce que les robots ont appris** : « Contrôle nuque puis Hanché » en boucle gagnait 100 % jusqu'au niveau 3. Réparation : un contrôle
+  raté se paie (ouvert, sans attaque), sa chance et sa durée baissent. Un débutant perdait contre le niveau 1 (chaque attaque non
+  défendue marque) : l'ordinateur attaque moins souvent aux petits niveaux (`rythme`).
+- **Point fragile** : les scores montent (autour de 20 à 17 entre un bon joueur et le niveau 2). Le Contrôle jambe, le Contrôle nuque
+  et le Matraquage n'ont pas de prise filmée (le contrôle n'a qu'une annonce, le matraquage joue la tête claquée).
+- **À savoir pour l'essai au robot** : une photo prend plus de temps que la fenêtre de défense ; toucher le bouton AVANT la photo.
+- **Troisième retour de Corentin (18/12)** : l'Impact 2 jambes vaut 4 points (l'autre tombe sur le dos) ; et, sur sa suggestion, le
+  Sprawl empêche aussi le Hanché (le défenseur est trop bas), avec le risque que l'attaquant passe dans son dos une fois sur deux.
+  **Effet mesuré par les robots** : avec l'Impact à 4 points, trois Impacts suffisent pour les 10 points d'écart ; les combats durent 1 à
+  2 minutes et finissent presque tous par l'écart. À décider avec lui : monter l'écart, ou laisser ce rythme court.
+- **Réponse de Corentin sur l'écart (18/12)** : pas d'écart ; le premier à 10 points gagne la période, deux périodes gagnées sur trois
+  gagnent le combat. Fait (`manches`, `gagnerPeriode`). Choix pris par défaut, à lui confirmer : une période dure 2 minutes au plus et
+  celui qui mène la gagne ; à égalité, 30 secondes où le premier point la donne. « Premier à 10 » favorise celui qui attaque sans
+  arrêt : la défense de l'ordinateur sur un adversaire non préparé a été montée (`auto.base` 0,72).
+- **L'ordinateur en 13 niveaux (18/12)** : `reflexe.niveaux` (0 à 12, une phrase chacun), `niveauxDe(mode)` ; la lutte libre et le
+  Folkstyle gardent leurs 3 niveaux. **Compétence** : une table de 13 lignes se règle d'abord par une courbe (ici la défense monte vite
+  au début, en puissance 0,6), on regarde les robots niveau par niveau, puis on écrit les 13 lignes en clair dans `config.ts`.
+  **Point fragile** : un très bon robot (80 % de défenses) gagne encore 2 fois sur 3 au niveau 12 ; l'Impact répété bat les niveaux 0 à
+  5 plus d'une fois sur deux. À régler avec les essais de Corentin. Au niveau 0, l'ordinateur ne fait presque rien : un robot qui ne
+  marque jamais peut y gagner à l'endurance.
+- **Erreur de procédure** : j'ai lancé la fusion de main et mes modifications dans la même commande ; la fusion s'est arrêtée sur un
+  conflit (journal de bord, les deux textes gardés) et mes modifications se sont écrites par-dessus. Sans dégât, mais le commit de
+  fusion contient aussi les 13 niveaux. Désormais : fusionner main seul, vérifier, puis travailler.
+- **Provocation et glossaire des prises (18/12)** : la Provocation est un geste des règles (`'provocation'`), pas un effet d'écran : on
+  ne peut ni bouger ni défendre pendant qu'on la joue, et l'ordinateur ne la défend pas non plus. Le glossaire vit dans
+  `src/moteur/tapis-libre-glossaire.ts` (fiches, partenaire d'essai, tests) ; l'écran ne fait que l'afficher.
+  **Limites** : le partenaire d'essai garde le modèle 3D de l'adversaire (pas un mannequin) ; la défense du Hanché ne s'essaie pas
+  encore (le partenaire n'attaque que les jambes) ; la célébration choisie par le joueur n'existe pas encore dans sa sauvegarde, la
+  maquette joue les trois à tour de rôle (`celebration` dans les options de `demarrerTapisLibre` quand elle existera).
+- Séance iPhone (10 min), maquette 14 : style Réflexe ; choisir un niveau et lire sa phrase ; « Prises » → lire une fiche de chaque
+  thème → « Essayer » l'Impact, puis le Hanché (Contrôle nuque d'abord), puis le Sprawl (attendre « Maintenant ») → « Quitter
+  l'essai » ; en combat, toucher « Provoc » loin de lui, puis près de lui (il doit en profiter) ; la fiche d'essai gêne-t-elle la vue ?
+- **Retour de Corentin (18/12)** : « le combat est vraiment pas mal, les prises correspondent à ce que je veux » ; mais il est encore
+  saccadé. Étape « fluidité » ajoutée au plan (`docs/monde-ouvert/plan-combats-3d.md`, lot 5, point 7), avec les causes relevées dans
+  la scène et 8 vidéos de plus dans la fiche de tournage (n° 8 à 15). **Limite** : je ne peux pas regarder les vidéos du jeu étudié
+  (elles sont sur le Mac) ; l'analyse écrite dit seulement « caméra fixe et large, pas de ralenti pendant l'action, replay après ».
+- **Fluidité, première passe (18/12)** : QCM de Corentin : les quatre chantiers (entrée dans les prises, caméra, déplacements, après la
+  prise), ralentis pour les grosses prises seulement. **Compétence** : la saccade au départ d'une prise venait de deux repères qui ne
+  coïncidaient pas (la place réelle des lutteurs, celle de la scène filmée). On ne la cache pas avec un fondu : on fait coïncider les
+  repères. Les règles amènent l'attaquant à la distance du clip pendant l'élan (`distanceEntree`, `avance`), et la scène s'ancre sur
+  le défenseur (`lancerScene`). **Erreur évitée** : le clip d'élan avançait déjà tout seul (ancré sur son départ) ; avec l'avancée des
+  règles, le lutteur aurait avancé deux fois. Le corps suit maintenant la place des règles. **Limite** : je ne peux pas juger un
+  mouvement sur des photos ; seul l'essai de Corentin dira si c'est assez fluide. Le « dans le vide » dépend maintenant de l'écart à
+  la distance d'entrée, plus de la portée : les robots fuyards passent toujours leurs tests.
+- **Provocation, précision de Corentin (18/12)** : on ne défend pas pendant sa provocation, sauf si l'on touche une autre action : elle
+  l'interrompt et part aussitôt (le Sprawl au signal défend donc encore). Le gain de Grande Prise n'est donné que si elle va au bout.
+
+- **Erreur réparée (18/12, signalée par Corentin sur iPhone)** : le bouton Provocation ne se touchait pas, le joystick s'activait à la place.
+  La zone du joystick (`.tl-manche`, 46 % de la largeur, 72 % de la hauteur) passait par-dessus : elle vient après le haut de l'écran
+  dans la page. Réparation : `.tl-haut { z-index: 2 }`. **Leçon** : mes essais au robot utilisaient le clavier (touche G), jamais le
+  doigt ; tout nouveau bouton se vérifie avec un vrai toucher (`p.tap`) et `elementFromPoint` à sa place.
+- **Deuxième disposition de boutons (18/12)** : « Défense », en CSS seulement (`data-disposition`, les angles de l'arc sont repris par
+  bouton), retenue dans le navigateur. La carte d'accueil débordait en bas à 390 px de haut avec une rangée de plus : la phrase du
+  niveau est passée sur la ligne de son titre. En style Réflexe, « Lutter » est le bouton orange (pas d'entraînement guidé à proposer).
+- **Le sol en option (18/12)** : un réglage de l'accueil, le sol joué est celui de la lutte libre (la jauge), les règles existaient déjà
+  (`solActif`). **Erreur de procédure** : un script de remplacements s'est arrêté au premier texte introuvable sans rien écrire, et j'ai
+  lu des chiffres de robots identiques « avec » et « sans » le sol avant de comprendre. Des résultats identiques là où l'on attend une
+  différence sont un signal : vérifier que le changement est bien appliqué.
+- **Le sol aux boutons du style Réflexe (18/12)** : Corentin garde la jauge pour la lutte libre et veut, en Réflexe, le sol joué aux
+  boutons comme dans le jeu étudié. Rôles tirés de l'analyse, validés par QCM ; noms choisis par lui, bouton par bouton (il a demandé
+  un QCM avec une proposition et un champ libre : à refaire ainsi pour tout nouveau nom). Le tombé se joue à la flèche et gagne le
+  combat. **Façon de faire** : `gesteReflexe` rend l'action du sol quand on est au sol, donc les boutons, le clavier, le signal et le
+  conseil marchent sans second jeu de commandes. **Ce que les robots ont appris** : avec un tombé en 2 secondes, les combats duraient
+  20 secondes ; il faut 2,6 s tenues, le pont sort en 0,8 s, et l'arbitre relève après une mise sur le dos. **Limites** : aucune
+  animation au sol ; un très bon robot fait tomber le niveau 1 à chaque combat ; le glossaire n'a pas encore les fiches du sol.
+- **Retour de Corentin (18/12)** : téléphone couché, les boutons se superposaient ; il veut le même écran debout ou couché, l'Impact 2
+  jambes en gros bouton, et les autres rangés par classe. **Erreur trouvée** : l'arc des huit boutons a une taille fixe (270 px de
+  haut) ; dans l'application, téléphone couché, l'écran ne fait qu'environ 290 px de haut et l'arc montait sur la licence de
+  l'adversaire. Mes photos étaient toutes prises à 390 px de haut. Réparation : `--echelle`, calculée par la page selon sa hauteur.
+  **Leçon** : vérifier chaque écran à 844 × 390, 740 × 290 et 393 × 760, avec un contrôle des chevauchements par le robot. La
+  disposition « Défense » est retirée : une seule disposition, rangée par classe et colorée par classe.
+- **Rangement des boutons, précisé par Corentin (18/12)** : arc intérieur, ceux qui défendent ou contrôlent (Sprawl, Contrôle nuque,
+  Contrôle jambe) ; arc extérieur, les attaques et les feintes (Single leg, Hanché, Feinte, Matraquage). Trois couleurs par classe.
+- **Visibilité (18/12, Corentin valide la disposition des boutons)** : les boutons qui ne servent pas maintenant s'estompent (classe
+  `repos`), seuls les utilisables restent pleins ; les pures défenses ne s'allument que sur une attaque.
+- **Les fiches du sol dans le glossaire (18/12)** : thème « Au sol », huit fiches ; l'essai commence au sol (`mettreAuSol`, position
+  de l'arbitre provisoire) et y revient. Un tombé pendant un essai ne finit rien : on recommence à la même place. Le glossaire ne
+  couvre pas encore la Provocation.
+
+### 18/12/2026 — Mon lutteur, étape 2 : le casier
+- QCM : le Vestiaire du monde ouvre Mon lutteur (un seul casier dans le jeu) ; les favoris sont rangés en premier.
+- Le casier du Vestiaire était une fenêtre à part (monde.ts, `fenetreTenues`) : remplacée par l'ouverture de Mon lutteur,
+  avec un « Retour au Vestiaire » qui s'efface si le joueur part autrement (écoute `hashchange`).
+- Un objet du casier est devenu un cadre qui tient deux boutons (mettre, étoile) : un bouton dans un bouton n'est pas permis.
+
+### 18/12/2026 — Mon lutteur, étape 3 : l'aperçu 3D en direct
+- Réutilisé : le moteur de l'hologramme du combat BD (chargement des modèles, pantins et poses) ; nouveau module à un seul
+  lutteur, `src/monde/apercu-lutteur.ts`, exporté par scene.ts pour être publié dans monde.js.
+- **Technique** : l'écran se redessine à chaque touche (innerHTML) ; la toile 3D vit dans un support déplacé d'un affichage
+  à l'autre, pour ne pas recharger le modèle ; elle s'arrête à la sortie (écoute `hashchange`).
+- Photo du robot : les bascules en bas cachaient les pieds en mode Entier ; remontées en haut de la scène.
+
+### 18/12/2026 — Mon lutteur, étape 4 : essai de couleurs, mis de côté
+- Les modèles Meshy du joueur n'ont qu'un matériau et une texture : pas de pièce « singlet » ou « chaussures ». Essai :
+  ranger chaque pixel de la texture dans une zone d'après sa couleur, puis le repeindre en gardant les ombres. Rendus du
+  robot sur le vrai lutteur 3D, montrés en maquette avant toute interface.
+- Corentin préfère attendre des modèles faits pour ça (pièces séparées). **Compétence** : prototyper sur le vrai rendu et
+  montrer les limites (2D inchangée, teint discret, selon la tenue) avant de construire l'écran a évité un réglage décevant.
+- L'essai reste sur `claude/mon-lutteur-etape-4` (non fusionné) ; à reprendre quand les modèles à pièces séparées existeront.
+
+
+
+- **Le Réflexe dans le Nexus (18/12, demande de Corentin)** : troisième mode du stand du Tapis Libre, cité dans sa fiche et par Darius.
+  Règle nouvelle de la fiche d'un stand : au-delà de trois modes, ils passent en menu glissant (deux visibles et le bord du suivant,
+  `modesGlissants`, `.nx-glisse`). Aucun stand n'a encore quatre modes : la règle est testée, pas encore vue en jeu. Fichiers du Nexus
+  touchés à sa demande (`config.ts` stand et phrase de Darius, `nexus.ts`, `nexus-fiche.ts`, `nexus.css`, `monde.ts` une ligne).
+
+### 18/12/2026 — Menu glissant des stands : deux modes entiers, rien qui dépasse (session Tapis Libre)
+- Corentin, sur photo : les modes restent sur une seule ligne et un mode n'apparaît que s'il est dans la partie affichée ; on fait
+  défiler pour les autres. Le « bord du troisième » qui dépassait est retiré : chaque mode prend la moitié de la ligne (`nexus.css`).
+- Vérifié sur une photo d'essai avec cinq modes fictifs (deux entiers, puis les suivants en glissant). Pas vu sur un vrai iPhone.
+
+### 18/12/2026 — Retours iPhone de Corentin (lot du soir)
+- Fusion : les filtres ne cachaient rien. Le code met l'attribut `hidden` sur les cartes, mais `.fusion-ligne` a
+  `display: grid`, qui l'emporte sur `hidden`. **Leçon** : un élément caché par `hidden` qui a son propre `display` doit
+  avoir sa règle `[hidden] { display: none; }` (déjà fait pour d'autres blocs).
+- Collection : Mon équipe passe derrière un lien « Mon équipe ▸ » (elle sert au coach et au Tournoi par équipe : on ne la
+  supprime pas). Dans le monde et le Hall, rien ne change.
+- Demandes à suivre (QCM) : combat de cartes sur une seule page, avec le bouton d'action coupé en deux (base / ★ spéciale) ;
+  mode histoire en chemin sur deux colonnes ; refonte « une page » de chaque écran ; Mon lutteur étape 5 côté Mon lutteur
+  seulement (le branchement dans le Tapis Libre est demandé à sa discussion).
+
+### 19/12/2026 — Mode histoire en chemin
+- Maquette faite sur la vraie version de l'écran ; Corentin a corrigé le sens : le chemin part **en haut** à gauche et
+  descend (j'avais lu « de bas en haut »). **Leçon** : quand un sens de lecture est décrit, le dessiner en une ligne dans la
+  question (« 1 en haut à gauche → 2 → ↓ 3… ») avant de coder, plutôt que de choisir.
+
+### 19/12/2026 — Refonte « une page » : règles et deux premiers écrans
+- Retour de Corentin : tout est à l'horizontale, mais il faut défiler partout. Règles posées (guide § 10) et validées sur la
+  Carrière et le Classement.
+- **Pièges retrouvés** : une règle `:not(a):not(b)` pèse plus lourd qu'elle n'en a l'air (chaque `:not` compte) ; la mettre
+  dans `:where()` quand elle sert de valeur par défaut. Des colonnes qui doivent défiler séparément ont besoin d'un
+  conteneur chacune (ajouté dans le HTML du Classement : `.cl-centre`, `.cl-cote`).
+
+
+### 19/12/2026 — Une page, lot 2 : Entraînement, Quêtes du jour, Pass
+- **Fait** : les trois écrans tiennent sans défiler sur 932×430, 667×375 et téléphone debout (robot : hauteur du `<main>`
+  et photos, y compris avec un joueur avancé qui a toutes les options de l'Entraînement).
+- **Appris** : une requête `@container` ne s'applique pas à l'élément conteneur lui-même, seulement à ses enfants. Pour
+  régler les colonnes du `<main>` selon sa taille, utiliser des pourcentages (`min(270px, 30%)`) ; garder `@container`
+  pour ce qui est dedans. Une colonne alignée en bas (`align-content: end`) rogne le haut quand elle déborde : écrire
+  `safe end`. Avec le texte des quêtes tiré au hasard (certaines font 4 lignes), tester plusieurs tirages.
+
+### 19/12/2026 — Entraînement à plusieurs styles (étape 1)
+- **Fait** : l'Entraînement propose 5 styles (cartes, lutte libre, Folkstyle, Réflexe, plage) avec leurs réglages, l'essentiel des
+  règles et les règles complètes ; les combats 3D partent sans leur carte d'accueil (`direct` dans le Tapis Libre, `niveauFixe`
+  pour la plage). Réglages retenus dans la sauvegarde (`entrainement`, src/moteur/entrainement-styles.ts).
+- **Appris** : `--pt-ligne` est le vert « en ligne », pas une couleur de bordure : pour un trait discret, `#2a3348`. Les
+  règles complètes du Tapis Libre sont lues dans son propre gabarit (DOMParser) plutôt que recopiées : un seul texte à tenir.
+- **Reste (étape 2)** : durée et périodes réglables pour les combats 3D (le moteur les prend aujourd'hui dans la config),
+  conseils du coach aux cartes, signal ralenti au Réflexe, choix d'un coach du Nexus comme adversaire sur le tapis.
+
+### 19/12/2026 — Entraînement, étape 2 : durées, adversaires du tapis, aides
+- **Fait** : durée réglable des combats 3D (`periodesS` dans l'état du Tapis Libre, `dureeS` dans le duel de plage, les durées
+  officielles restent dans la config), adversaire du tapis parmi les coachs du Nexus, « Conseils du coach » aux cartes
+  (src/moteur/conseil-coach.ts : le choix de l'ordinateur Fort, hasard tiré du numéro du tour pour qu'il ne bouge pas) et
+  « Signal ralenti » au Réflexe (fenêtre de défense du joueur seul × 1,6). Vérifié au robot : conseil affiché, sprint d'1 min
+  contre Kaï_Sprawl.
+- **Appris** : un réglage qui doit suivre un combat se pose *avant* `lancer()` (drapeau `S.conseilsAVenir`, repris à la
+  création de la partie), pas après : le premier affichage du combat a lieu pendant `lancer()`. Et le test « pas de $ affiché »
+  attrape aussi `$1` dans un remplacement d'expression régulière : passer une fonction.
+
+### 19/12/2026 — Une page : Tournois
+- **Fait** : individuel et par équipe côte à côte, l'illustration des tournois en fond de carte, podium à plat, boutons en bas.
+- **Piège retrouvé** : la règle « panneau » des blocs (`.pt-ancien .bloc:not(...)` × 7) pèse plus que tout fond posé ensuite ;
+  ajouter la classe à sa liste de `:not()` (`tn-carte`) plutôt que d'empiler les sélecteurs.
+
+### 19/12/2026 — Une page : Collection
+- **Fait** : séries en colonne à gauche (avec « Mon équipe » et le tri), cartes à droite dans une zone qui défile seule ;
+  la position de cette zone est gardée quand l'écran se redessine (`rafraichirSurPlace`).
+- **Astuce** : les deux zones (`.col-nav`, `.col-contenu`) sont en `display: contents` hors de ce mode (monde, mode
+  « utiliser une carte ») : l'ancienne mise en page reste intacte sans dupliquer le HTML.
+
+### 19/12/2026 — Une page, lot 4 : Fusion, Club, Saison, Social, Profil, Règles (fin de la refonte)
+- **Fait** : tous les écrans de la liste tiennent dans l'écran couché (932×430 et 667×375 vérifiés au robot). Seules les longues
+  listes défilent dans leur zone (cartes de la Fusion, rubriques longues du Profil, blocs du Social).
+- **Appris** : un `sed -n` sur une variable vide attend l'entrée standard et bloque la commande : toujours vérifier que le
+  fichier trouvé existe avant de le lire. `column-count` dans une zone de hauteur fixe déborde *de côté* : préférer une grille
+  avec des cases qui s'étendent sur deux rangées. Le Profil, trop long (3 750 px), a été rangé en rubriques plutôt que serré.
+
+### 19/12/2026 — Mon lutteur, étape 5 : les célébrations
+- **Fait** : choisir sa célébration (ou « à tour de rôle ») et l'essayer en 3D. « Essayer » réutilise le lecteur de prises
+  (`lancerClip`, qui sait montrer un lutteur seul) plutôt que l'aperçu de Mon lutteur : les clips de victoire sont faits
+  pour le squelette des lutteurs 3D. `lancerClip` est désormais exporté par scene.ts (monde.js).
+- **Reste** : le branchement côté Tapis Libre (passer `S.collection.celebration` à `demarrerTapisLibre`), signalé à sa discussion.
+
+### 19/12/2026 — Mon lutteur, étape 6 : piste, boutique de la semaine, fin du pass
+- **Fait** (QCM de Corentin : « les deux », « vendre l'existant », fin du pass dans Mon lutteur et sur la tuile) : onglet Piste,
+  onglet Boutique (une tenue non gagnée par semaine, jusqu'au dimanche), bandeau de fin du pass, tuile Boutique du menu.
+- **À savoir** : le pass n'a pas de tuile dans le menu Prime Time ; sa fin est donc écrite sur la tuile Boutique. Avec 3 tenues,
+  la boutique s'épuise vite : elle attend de nouveaux objets (la piste par niveau aussi).
+### 19/12/2026 — Tapis Libre : la célébration choisie dans Mon lutteur (session Tapis Libre)
+- Branchement demandé par la discussion « Mon lutteur » (étape 5) : `S.collection.celebration` passe à l'option `celebration` du
+  Tapis Libre. Elle est jouée à la victoire du joueur (à la place du geste au hasard) et par le bouton Provocation. Sans choix :
+  comportement d'avant. Un test le garde. Pas vu sur un vrai iPhone.
+
+### 19/12/2026 — Mon lutteur, étape 7 : profil, tag et couleurs de Mon Club
+- **Fait** (QCM de Corentin) : tag de Mon Club (3 à 5 lettres, une fois par semaine, gros mots refusés), 2 couleurs, badge
+  partout (Mon lutteur, profil, menu, licence du Tapis Libre, Mon Club, classements) ; la carte Personnage devient l'onglet
+  Profil de Mon lutteur (son écran découpé en `contenuPersonnage()` + `brancherPersonnage()`, l'ancien écran y renvoie).
+- **Serveur** : les règles Firestore acceptent `tag` et `tagCouleurs` (fonction `tagClub()`) ; tant qu'elles ne sont pas
+  publiées (le soir), le classement réessaie sans le tag : rien ne casse, le tag apparaît chez les autres après la publication.
+- **À vérifier sur iPhone** : l'aperçu 3D de Mon lutteur paraît parfois couché ou en plein saut sur les photos du robot
+  (rendu logiciel) : à regarder en vrai.
+
+### 19/12/2026 — Ajouts Prime Time, paire 1 : fin de combat et fiche d'avant-match
+- **Organisation** : deux chantiers en parallèle sans conflit. Un sous-agent (copie séparée du dépôt) a fait la fiche
+  d'avant-match dans ses propres fichiers (src/moteur/avant-match.ts, src/page/ecrans/avant-match.ts, src/page/avant-match.css,
+  un bloc `avantMatch` à un endroit précis de config.ts, une ligne dans combat.ts et amis.ts) ; pendant ce temps, la fin de
+  combat ici (fin.ts, prime-time.css). Fusion sans conflit. À refaire : donner à l'agent des emplacements distincts dans config.ts.
+- **Astuce du sous-agent** : la fiche remplace l'écran de chargement des 3 s qui existait déjà ; le combat est prêt dessous.
+- **Pas couvert** : les duels de tournoi (tournois, Championnat, Noël) ne passent pas par `lancer()`.
+
+### 19/12/2026 — Ajouts Prime Time, paire 2 : réglages en onglets et classement enrichi
+- **Organisation** : le sous-agent a fait l'écran Réglages (nouveaux fichiers, bloc `reglagesEcran` à un endroit distinct de
+  config.ts) pendant que le classement se faisait ici ; fusion sans conflit. Leçon de la paire 1 appliquée.
+- **Erreur évitée** : 2 tests « en échec » venaient de deux suites de tests lancées en même temps (l'agent et moi) ; relancée
+  seule, la suite passe entière. Ne pas lancer la suite complète pendant qu'un agent teste.
+- **Point fragile** : les victoires–défaites ont besoin des règles du serveur (publication du soir) ; avant, l'envoi repart sans.
+- **À valider par Corentin** : le fond `entrainement.webp` derrière la fiche de l'onglet Prises.
+
+### 19/12/2026 — Ajouts Prime Time, paire 3 : compte (connexions liées, suppression sûre)
+- **Ordre de la suppression** : sauvegarde en ligne d'abord, compte de connexion ensuite ; un échec au milieu ne laisse jamais
+  un compte vide sans sauvegarde ni l'inverse sans retour possible. La règle `allow delete` des comptes existait déjà.
+- **Point fragile** : le robot ne sait pas se connecter (Firebase bloqué ici) ; la fenêtre n'a pas été photographiée. À tester
+  par Corentin sur un compte d'essai, jamais sur son vrai compte. Les lignes déjà publiées dans les classements restent sur le serveur.
+
+### 19/12/2026 — Tapis Libre à deux, en ligne : étape 1, le moteur sans écran (session Tapis Libre)
+- Fait : `src/moteur/tapis-libre-ligne.ts` (hôte, invité, miroir, messages vérifiés champ par champ), sur le modèle de
+  `tapis-ligne.ts` sans le modifier. 16 tests simulent les deux téléphones avec retard et messages perdus (combats entiers dans
+  les trois styles, coupures, revanche, messages falsifiés).
+- Appris : les annonces du moteur étaient écrites du point de vue du lutteur 0 (« Tu… », couleur or ou rouge). Pour l'invité,
+  chaque annonce porte maintenant sa version « vue par l'autre » (`ton1`, `texte1`, `sous1`, posés par `tonDe` et `vu`). Toute
+  nouvelle annonce qui dit « Tu » doit passer par `vu(…)`, sinon l'invité lira la phrase de l'autre.
+- Erreur évitée de justesse : un remplacement automatique a cassé deux lignes (`s.dessus`, `c.qui`) ; le contrôle des types l'a
+  vu tout de suite. Après un remplacement en masse : types, puis les tests du fichier, avant d'aller plus loin.
+- Point fragile : le retard du réseau en Réflexe (fenêtre de défense de l'invité allongée du retard mesuré, 0,45 s au plus) est
+  réglé sur simulation seulement. À vérifier sur deux vrais téléphones à l'étape 2.
+
+### 19/12/2026 — Tapis Libre à deux, en ligne : étape 2, la salle (session Tapis Libre)
+- Fait : le salon « Entre amis » (créer une salle avec son style, ou rejoindre par un code de 5 lettres), l'attente, le tapis à
+  deux (`src/page/ecrans/tapis-libre-ligne.ts`), le branchement de l'écran de combat sur un « meneur » (`o.ligne` dans
+  `src/page/tapis-libre/jeu.ts`) : les boutons partent par leur nom (`appuyer`), l'écran ne fait plus tourner les règles.
+  La carte « Entre amis » de #tapis est ouverte à tous. Le départ attend que les deux scènes 3D soient chargées.
+- Essayé : deux navigateurs séparés reliés par le fil du robot (réseau bloqué, seul localhost passe) : salon, code, compte à
+  rebours 3-2-1, déplacement et attaque de l'invité vus des deux côtés, fin, revanche, départ par la pause. Aucune erreur.
+- Appris : deux onglets du même navigateur ne peuvent pas servir d'essai (le jeu affiche « Reprendre ici » sur le second) ; il
+  faut deux navigateurs séparés et le fil du robot (`window.__filEnvoyer` / `__filRecu`), accepté sur localhost.
+- Pas essayé : les vrais relais publics (bloqués ici) ni deux vrais téléphones. Le retard réel du réseau, surtout en Réflexe et
+  sur la jauge du sol, reste à juger sur deux iPhone.
+- Séance iPhone (10 minutes, à deux téléphones) : 1) Tapis Libre, « Entre amis », créer en Lutte libre, donner le code ;
+  2) l'ami rejoint : le tapis s'ouvre des deux côtés, chacun à gauche, avec sa tenue ; 3) compte à rebours, puis chacun avance et
+  attaque : l'autre le voit sans gros retard ; 4) au sol, viser la jauge des deux côtés ; 5) finir un combat, demander la revanche
+  des deux côtés ; 6) refaire une salle en Réflexe : le signal « Maintenant » laisse-t-il le temps de défendre à l'invité ?
+  7) couper le Wi-Fi d'un téléphone 5 secondes (« ne répond plus »), puis 15 secondes (« Connexion perdue ») ; 8) quitter par la
+  pause : l'autre lit « a quitté le combat ».
+
+### 19/12/2026 — Tapis Libre à deux, étape 3a : ce qui compte et les portes entre amis
+- **Décisions (QCM de Corentin)** : quêtes + récompenses ; classé en lutte olympique fait maintenant (étape 3b, à suivre) ;
+  tapis et cartes côte à côte ; le style reste au créateur.
+- **Trouvé** : il n'existe aucun déblocage des styles (Lutte libre, Folkstyle, Réflexe sont ouverts à tous) : « les styles
+  du créateur » = les trois. Les invitations d'amis n'acceptaient que 4 lettres (règle de la base) : élargie à 4 ou 5 ; le défi
+  sur le tapis ne marche qu'après la publication du soir (avant : message clair sur le bouton).
+- **Retiré** : l'essai « salle chrono » de l'administrateur dans #amis (son code de 5 lettres entrait en collision).
+- **Point fragile** : une partie compte sur chaque téléphone séparément (pas d'arbitre serveur) ; plafond du jour par ami.
+
+### 19/12/2026 — Tapis Libre à deux, étape 3b : le classé sur le tapis
+- **Décisions (QCM)** : tapis et cartes côte à côte dans le classé ; victoire +30 ; l'ordinateur selon la division.
+- **Réutilisé** : la mise en relation du classé aux cartes (`decider`, ../recherche.ts) sur une file à part (`attenteTapis`) ;
+  `combatEnLigneClassement` reçoit un barème. L'ordinateur porte enfin le lutteur de Mon lutteur (option `joueur`).
+- **Robot** : recherche de 15 s (premier classé), l'ordinateur sur le tapis, puis « Quitter le tapis » : abandon compté
+  (1 combat en ligne, 1 défaite). Pas essayé : deux vrais joueurs (serveur bloqué ici, file permise après la publication du soir).
+- **Point fragile** : fermer l'appli en plein combat classé sur le tapis ne compte pas d'abandon (aux cartes, oui : faille T3).
+
+### 19/12/2026 — Classé sur le tapis : la faille d'abandon réparée (correction de l'entrée précédente)
+- Le point fragile noté à l'étape 3b est réparé : au départ d'un combat classé sur le tapis, une marque est posée sur le téléphone
+  (`wbc-classe-tapis`) ; elle s'efface dès que le combat est compté. Appli fermée en plein combat : le lancement suivant compte
+  l'abandon (`abandonClasseTapisEnSuspens`, main.ts). Contre l'ordinateur, changer de page compte l'abandon tout de suite.
+- Robot : combat contre l'ordinateur, page rechargée en plein combat : 1 combat en ligne, 1 défaite, marque effacée.
+
+### 19/12/2026 — Déblocage des Luttes du monde (0.137.0)
+- **Décisions (QCM)** : deux chemins, le premier atteint ouvre la lutte pour toujours ; seule une montée gagnée au classé sur
+  le tapis compte ; bulle + fiche + « Nouveau ». Le « premier défi dans l'aventure » n'existait pas encore : remplacé par les
+  quêtes du mode histoire.
+- **Robot** : joueur très avancé : les 8 luttes s'ouvrent au lancement, 7 « Nouveau » (la 8e, ouverte d'office, est vue) ;
+  débutant : la fiche du gouren montre les deux chemins. Le badge « Nouveau » cachait « Bientôt jouable » : descendu dessous.
+- **À savoir** : les joueurs déjà avancés verront toutes leurs luttes s'ouvrir d'un coup (une seule bulle « N nouvelles luttes »).
+
+### 19/12/2026 — Épisodes WATW sur les fiches des Luttes du monde (0.137.1)
+- **Décisions (QCM)** : le documentaire sur toutes les fiches ; les liens ajoutés par la discussion WATW ou sur demande ;
+  « Nouvel épisode » ; une alerte si un épisode publié n'a pas son lien (notification le soir + ligne dans le point de JARVIS).
+- **Trouvé** : l'app Studio WATW garde les liens publics d'un épisode dans `reseaux` (vide partout aujourd'hui) ; c'est ce que
+  compare la tâche planifiée « Épisodes WATW : liens dans le jeu » (tous les soirs 21 h 13, Sonnet, notification seulement
+  s'il manque un lien). Marche à suivre pour la discussion WATW : PROMPT-STUDIO-WATW.md, « Après une publication ».
+
+### 19/12/2026 — Contrôle de fin de lot (consigne des grosses mises à jour)
+- **Audit** (agent en lecture seule) : aucune illustration manquante ; quêtes cohérentes ; 4 textes d'aide ignoraient le tapis
+  (carte En ligne, aide du classement, tuto Entre amis, JARVIS « Comment jouer avec mes amis ») : complétés en 0.137.2.
+- **Gardé tel quel (choix de Corentin)** : la quête du jour « contre un ami » (elle compte tout combat en ligne gagné) et le code
+  mort de l'ancienne « salle chrono » (src/page/ecrans/tapis-ligne.ts, injoignable).
+- **Kit communication** : carrousel « La lutte en ligne » (version 0.137, 6 images de vraies photos du jeu, 1080×1350), fait par
+  un petit script Playwright sur le modèle de docs/monde-ouvert/annonce-beta2/slides.cjs. Leçon : une page bâtie en mémoire
+  (setContent) ne charge ni les images ni les polices locales : écrire le fichier puis l'ouvrir en file://.
+
+### 22/12/2026 — Clôture de la discussion « Ajouts Prime Time et Tapis Libre à deux, étape 3 » (rien ne change dans le jeu)
+- **Fait et fusionné (19/12/2026)** : les 5 ajouts Prime Time (#306 à #308 : fin de combat une page, fiche avant-match,
+  classements enrichis, réglages en onglets avec glossaire des prises, compte) ; Tapis Libre à deux étape 3 (#310 : ce qui
+  compte, tapis et cartes côte à côte, Défier sur le tapis ; #312 : classé sur le tapis +30 ; #313 : abandon si l'appli est
+  fermée) ; Luttes du monde (#314 : déblocage par le classé sur le tapis ou le mode histoire ; #315 : épisodes WATW, documentaire,
+  « Nouvel épisode ») ; contrôle de fin de lot (#316 : 4 aides complétées). Kit communication : carrousel 0.137 en tête.
+- **Laissé en place pour les autres** : la tâche planifiée « Épisodes WATW : liens dans le jeu » (chaque soir 21 h 13, Sonnet,
+  notification seulement s'il manque un lien) ; la ligne du brief de JARVIS (même contrôle) ; la marche à suivre de la
+  discussion WATW (PROMPT-STUDIO-WATW.md, « Après une publication »).
+- **Reste à faire, pour une prochaine discussion** : le combat de chaque Lutte du monde (laamb et sambo d'abord, moteur du
+  Tapis Libre) ; la lutte au sol, la gréco et la plage (IDEES.md) ; le code mort de l'ancienne « salle chrono »
+  (src/page/ecrans/tapis-ligne.ts, gardé par choix de Corentin) ; la quête du jour « contre un ami » qui compte tout combat
+  en ligne gagné (gardée telle quelle). À vérifier sur deux iPhone : le classé sur le tapis entre vrais joueurs (file
+  `attenteTapis`) et le défi sur le tapis (code de 5 lettres), qui dépendent des règles du serveur publiées le soir.
+
+### 22/12/2026 — Clôture de la discussion « Carte du mode Online dans le Hall » (archivée)
+- **Tout est sur main** (versions 0.130.0 à 0.133.0, publiées et validées par Corentin). La branche `claude/carte-online-hall` n'a
+  plus rien d'avance sur main. Aucune action de Corentin n'est en attente de cette discussion.
+- **Ce qu'elle a fait** : le Nexus WBC derrière la porte Online du Hall (billet, tampon « Online », téléportation ; style Minuit
+  Doré, GUIDE-DE-STYLE § 9) ; les Terrasses à trois étages, les lignes de lumière, le sol à grille et reflets, la route de lumière,
+  les lieux secrets ; les intérieurs des bâtiments (« Actions rapides » / « Entrer ») et le club clandestin ; les stands branchés
+  sur le duel éclair en ligne, la lutte de plage, le Dojo de Malik et le Tapis Libre ; Darius qui accueille et fait visiter (bulle
+  sous lui, autres boutons cachés pendant la visite) ; cinq coachs en ligne à défier (prime de 10 pièces par jour chacun) ; les
+  mannequins qui luttent sur les tapis de la place.
+- **Où reprendre** : réglages dans `REGLES.hall.online.nexus` (config.ts) ; règles dans `src/moteur/nexus.ts`,
+  `nexus-interieurs.ts`, `nexus-pnj.ts` ; lieu et salles dans `src/monde/nexus.ts` ; dessin 3D dans `src/monde/nexus3d.ts` ;
+  écrans dans `src/page/ecrans/` (`monde.ts` : fiche des stands, actions rapides, visite de Darius, défis des coachs ;
+  `nexus-fiche.ts`, `nexus-rapide.ts`, `tapis-libre.ts`) ; tests `tests/nexus*.test.ts`. L'écran du Tapis Libre est unique et partagé
+  avec sa maquette : `src/page/tapis-libre/`.
+- **Idées laissées pour plus tard** : voir les vrais joueurs connectés dans le Nexus (et interagir : émote, chat, duel, cadeau,
+  échange) ; un Classé pour le Cercle de Poussière ; l'illustration du Tapis Libre à refaire si Corentin veut un sprawl complet
+  (question posée par JARVIS · Synchronisation) ; le bouton « Retour au club » du duel de Malik s'affiche aussi depuis le Nexus.
+
+### 18/12/2026 — Reel « Les véhicules arrivent » publié
+- Envoyé à @wrestlingbattlecard le vendredi 18/12 à 7 h (heure de Saint-Barth), avec la description validée le 14/12 et le
+  « oui » de Corentin le jour même (post vidIQ ea8e9115…). En ligne : https://www.instagram.com/reel/DhFn4rHT1Ek/ (Instagram a mis
+  plusieurs minutes à le traiter : vidIQ affiche « submitted » tout ce temps, sans erreur ; ne pas republier).
+- Appris : l'outil vidIQ `vidiq_instagram_publish_reel` a disparu entre la programmation et le jour J ; il est remplacé par
+  `vidiq_video_upload` (la vidéo entre dans la bibliothèque) → `vidiq_social_post_draft_create` → `vidiq_social_post_publish`,
+  qui demande l'accord de Corentin sur le brouillon lui-même. Une publication programmée doit donc prévoir un « oui » le jour J.
+
+### 22/12/2026 — Clôture de la discussion « véhicules » (branche claude/beautiful-cori-vkhp6x)
+- Tout le travail du jeu est sur main depuis la 0.129.1 (15/12) : véhicules reliés à l'histoire (skate, pirogue, 4×4 du
+  rallye), pirogue sur les lacs de Central Park et caméra en mer, boutons Toit / Ascenseur, défi du skateur, JARVIS en
+  hologramme 3D, cartouche prénom + rôle au-dessus des personnages, prénoms des habitants de New York.
+- Reel « Les véhicules arrivent » publié le 18/12 (lien plus haut). Section « Monde ouvert 0.129 » ajoutée en tête du Kit
+  communication WBC.
+- Pour la suite : la clé API Meshy est rangée dans l'environnement (1 100 crédits/mois, `api.meshy.ai`) ; un nouveau
+  personnage 3D se fait par l'API Meshy puis `outils/squelette-meshy/convertir.py` (voir l'entrée du 14/12 soir).
+- Rien en attente de Corentin. Discussion archivée.
+
 
 ### 16/12/2026 — Diaporama « Pedro, le gardien »
 - Diaporama de présentation de Pedro (privé) : https://claude.ai/artifact/7dZUxfEAFZQ5nfwvEGkRJx — qui il est, ses 12
@@ -954,3 +2234,14 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   (vidIQ job_605965bf-9c98-4e91-ae65-d14ffff3a171, lien S3 téléchargeable). Appris : les deux liens se téléchargent
   depuis le cloud (cloudfront Higgsfield et S3), donc le mixage se fait ici avec ffmpeg (voix calée par plan, musique
   baissée sous la voix, -14 LUFS) : aucun crédit vidIQ d'assemblage.
+
+### 22/12/2026 — Clôture de la discussion « kind-volta » (combats 3D lot 0, étoile de mission, Pedro)
+- Fait ici et déjà sur main par d'autres demandes : combats 3D lot 0 (lecteur de clips à deux, 4 versions par prise, corps
+  solides), étoile qui range la mission principale (0.128.3), prompt du lot 1 (repris par la discussion « lot1-videos »).
+- Fait ici, en plus, sans rien changer au jeu : l'outil `outils/fiche-perso/` (cartes d'un personnage dessinées par le jeu
+  + son modèle 3D seul qui tourne ; sert à tout diaporama ou Reel de personnage), le diaporama de Pedro
+  (https://claude.ai/artifact/7dZUxfEAFZQ5nfwvEGkRJx) et son Reel de 20 s (voix Coco 2, musique de la bêta 2.0 ;
+  modèle `outils/motion-reel/modele-pedro.html`). Le MP4 n'est pas dans le dépôt (`*.mp4` ignoré) : refaire avec
+  `rendre.cjs` puis le mixage décrit plus haut. Pas publié sur Instagram : à décider par Corentin.
+- Reste ouvert, pour une autre discussion : publication du Reel de Pedro (heure, description « en collab avec
+  @cocoach_wrestling », sous-titres vidIQ si voulus).

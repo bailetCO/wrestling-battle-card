@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
+import { ACTIONS } from '../src/moteur/clips-releves';
 import { alleger, cacheClips, cuireClip, dureeFichier, estDoigt, imageFichier, type FichierClip } from '../src/moteur/clip-fichier';
 import { dureeClip, imageClip, VERSIONS } from '../src/moteur/clip-a-deux';
 
@@ -24,12 +25,12 @@ test('alléger : de 60 à 20 images par seconde, arrondi, la dernière image gar
   assert.equal(r.images[20][0], 1);
 });
 
-test('cuire puis relire : la même pose que le calcul direct (à l’arrondi près), pour les 3 versions', () => {
+test('cuire puis relire : la même pose que le calcul direct (à l’arrondi près), pour les 4 versions', () => {
   const f = cuireClip('double-jambe', E)!;
   assert.ok(f, 'la double jambe se cuit');
   for (const v of VERSIONS) {
     assert.ok(Math.abs(dureeFichier(f, v) - dureeClip('double-jambe', v)) <= 1 / F.ips + 1e-9, `${v} : durée`);
-    for (const t of [0, 0.5, 1.0, 1.4]) {
+    for (const t of [0, 0.5, 1.0, 1.4, 2.2, 2.9]) {
       const a = imageFichier(f, v, t)!, b = imageClip('double-jambe', v, t, E)!;
       // Entre deux images, on mélange : l'écart reste petit (les poses bougent doucement en 1/20 s).
       for (const [x, y] of [[a.attaquant, b.attaquant], [a.defenseur, b.defenseur]] as const) {
@@ -41,10 +42,10 @@ test('cuire puis relire : la même pose que le calcul direct (à l’arrondi pr�
 });
 
 test('le fichier rangé dans public/clips est à jour (sinon : npx tsx outils/clips/cuire.ts)', () => {
-  for (const action of Object.keys(REGLES.combat3d.clips.actions)) {
+  for (const action of Object.keys(ACTIONS)) {
     const disque = JSON.parse(readFileSync(`public/clips/${action}.json`, 'utf8')) as FichierClip;
     assert.deepEqual(disque, JSON.parse(JSON.stringify(cuireClip(action, E))), action);
-    assert.ok(JSON.stringify(disque).length < 60_000, `${action} : fichier léger`);
+    assert.ok(JSON.stringify(disque).length < 170_000, `${action} : fichier léger` /* 4 fois moins une fois compressé */);
   }
 });
 

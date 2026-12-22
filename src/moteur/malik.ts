@@ -53,3 +53,9 @@ export function defMalik(grade: number): DefLutteur {
   actions[i] = M.attaqueJambes;
   return { ...def, actions, actionsPossibles: [...new Set([...actions, ...def.actionsPossibles])] };
 }
+
+/** Le niveau du duel éclair contre Malik au club (Corentin, 17/12/2026) : selon ses victoires du jour (REGLES.combat3d.duel.malik). */
+export const niveauDuelMalik = (e: EtatMalik | undefined, jour: string): number => {
+  const t = REGLES.combat3d.duel.malik;
+  return t[Math.min(t.length - 1, victoiresMalik(e, jour))];
+};

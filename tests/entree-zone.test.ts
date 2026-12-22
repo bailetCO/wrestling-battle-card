@@ -92,7 +92,9 @@ test('Zone d’entrée : dans le vrai monde, on arrive toujours désarmé devant
       // Sortir : on est posé 1,2 m devant la porte du bâtiment (scene.ts, agir).
       const dx = b.porte.x - b.x, dz = b.porte.z - b.z, d = Math.hypot(dx, dz) || 1;
       const devant = { x: b.porte.x + (dx / d) * 1.2, z: b.porte.z + (dz / d) * 1.2 };
-      assert.equal(arriverZone(devant, lieu.objets).desarmee, b.id, `${b.id} : désarmée quand on en sort`);
+      // Un bâtiment du Nexus ouvre d'abord sa fenêtre (« Actions rapides » / « Entrer ») : il n'a pas de zone d'entrée.
+      if (b.choix?.length) assert.equal(arriverZone(devant, lieu.objets).desarmee, null, `${b.id} : pas de zone, sa fenêtre s'ouvre`);
+      else assert.equal(arriverZone(devant, lieu.objets).desarmee, b.id, `${b.id} : désarmée quand on en sort`);
     }
   }
   assert.ok(portes >= 5, `${portes} bâtiments où l’on entre`);

@@ -5,10 +5,14 @@ import { ecranLegal } from './legal';
 import { ecranPass } from './pass';
 import { sauver } from '../collection';
 import { noterVisite } from '../menu';
-import { ecranAccueil, ecranMenu } from './accueil';
+import { ecranAccueil } from './accueil';
 import { ecranAmis } from './amis';
 import { ecranArene, ecranCombatMenu } from './carriere';
-import { ecranBoutique, ecranMonClub, ecranSocial, quitterEchange } from './club';
+import { ecranMonClub, ecranSocial, quitterEchange } from './club';
+import { ecranBoutique } from './boutique';
+import { ecranLutteur } from './lutteur';
+import { ecranLuttes } from './luttes';
+import { ecranTapis } from './tapis-accueil';
 import { choisirSerie, ecranCollection, ecranFusion } from './collection';
 import { fermerFenetre } from './combat';
 import { S, app } from './commun';
@@ -19,6 +23,7 @@ import { ecranHistoire, ecranQuetes, ecranRecompenses, ecranSaison } from './pro
 import { ecranTournois } from './tournois';
 import { ecranTableau } from './tableau';
 import { ecranProfil } from './profil';
+import { ecranReglages } from './reglages';
 import { ecranChallenges } from './createurs';
 import { ecranRegles, ecranTutoriel } from './tutoriel';
 import { ecranPhoto } from './photo';
@@ -29,13 +34,23 @@ import { fondDe, poserFond } from '../fonds';
 import { retenirSortie } from './quitter-combat';
 import { ecranTournoiNoel } from './tournoi-noel';
 import { ecranChampionnat } from './championnat';
-import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, retourVersMonde } from './monde';
+import { ecranMonde, majAffichageMonde, mondeOuvert, quitterMondeSiBesoin, sortirDuMonde } from './monde';
+import { ecranMenuPrincipal } from './menu-principal';
+import { ecranAventure } from './aventure';
+import { ecranEnLigne } from './en-ligne';
+import { ecranPremierLancement } from './premier-lancement';
 import { ecranHall, quitterHall } from './hall';
 import { annoncerBeta2 } from './beta2';
-import { retourAuHall } from '../../moteur';
+import { REGLES, adresseDuRetour, baseApres, retourAuHall, type Base } from '../../moteur';
 import { depuisHall, oublierDepuisHall } from '../retour-hall';
 
 // ---------- Navigation ----------
+
+// La navigation unique (Corentin, 17/12/2026 ; plan : docs/monde-ouvert/plan-menu-principal.md § 6 ; règles :
+// src/moteur/menu-principal.ts). `base` : l'écran où « Retour » ramène (le menu, le monde, le Hall ou les modes de
+// cartes) ; `ouverture` : le premier passage, où « Retour » mène au menu principal (le menu d'abord, à chaque ouverture).
+let base: Base = REGLES.primeTime.adresse;
+let ouverture = true;
 
 export function route() {
   setTimeout(majAffichageMonde, 0); // monde ouvert : fenêtre par-dessus le monde ou plein écran, une fois l'écran dessiné
@@ -53,10 +68,26 @@ export function route() {
   // Porte « Online » du Hall (14/12/2026) : sortir d'un mode en ligne ouvert depuis la porte ramène au Hall.
   if (h === '#hall') oublierDepuisHall();
   else if (retourAuHall(depuisHall(), h)) { oublierDepuisHall(); location.replace('#hall'); return; }
+  // « Retour » (adresse vide) : la page d'avant ; à l'ouverture du jeu, le menu principal.
+  const retour = adresseDuRetour(h, base, ouverture);
+  ouverture = false;
+  if (retour) { location.replace(retour); return; }
+  // L'ancien accueil du jeu de cartes n'existe plus (17/12/2026, étape 2) : son adresse mène à l'écran Aventure.
+  if (h === REGLES.primeTime.cartes) { location.replace(REGLES.primeTime.aventure.adresse); return; }
+  base = baseApres(h, base);
   if (h !== '#hall') quitterHall(); // le Hall d'accueil s'efface dès qu'on demande une autre adresse
   if (h === '#hall' && mondeOuvert()) return ecranHall(); // Hall d'accueil (10/12/2026), avec le monde ouvert
   if (h === '#monde') return ecranMonde(); // monde ouvert, en construction (administrateur et aperçu d'essai)
-  if (retourVersMonde(h)) return; // entré dans le monde : l'accueil du jeu ramène au monde
+  // Les écrans Prime Time (menu, Aventure, En ligne, premier lancement) passent avant la création de la carte Personnage :
+  // elle vient avec le jeu de cartes, la première fois qu'on en ouvre un écran (Corentin, 17/12/2026, étape 4).
+  // Le menu principal « Prime Time » : un seul écran, le monde s'arrête derrière (on retient où était le joueur).
+  if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
+  if (h === REGLES.primeTime.aventure.adresse) { sortirDuMonde(); return ecranAventure(); } // l'écran Aventure (étape 2)
+  if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)
+  if (h === REGLES.primeTime.premier.adresse) { sortirDuMonde(); return ecranPremierLancement(); } // premier lancement (étape 4)
+  if (h === REGLES.primeTime.premier.modifier) { sortirDuMonde(); return ecranPremierLancement(true); } // la réponse, changée dans Réglages
+  // L'écran Réglages en onglets (19/12/2026) : ouvert à tout moment, même avant la création de la carte Personnage.
+  if (h === REGLES.primeTime.reglagesEcran.adresse) { sortirDuMonde(); return ecranReglages(); }
   // Carte Personnage : créée avec Darius avant tout le reste (les anciens joueurs peuvent remettre à plus tard).
   if (doitCreerPersonnage() && !S.tuto && S.mode !== 'ligne' && h !== '#legal') { poserFond('carriere'); return ecranCreationPersonnage(); }
   if (S.mode !== 'ligne' || h === '#amis') poserFond(fondDe(h)); // fond d'écran de la section (src/page/fonds.ts)
@@ -69,6 +100,9 @@ export function route() {
   if (h === '#social') return ecranSocial();
   // Onglet Boutique : sa propre page depuis le 29/11/2026 (avant, une partie de Social).
   if (h === '#boutique') return ecranBoutique();
+  if (h === REGLES.primeTime.lutteur.adresse) return ecranLutteur();
+  if (h === REGLES.primeTime.luttes.adresse) return ecranLuttes();
+  if (h === REGLES.primeTime.tapis.adresse) return ecranTapis();
   if (h === '#club') return ecranMonClub();
   if (h === '#histoire') return ecranHistoire();
   if (h === '#personnage') return ecranPersonnage();
@@ -95,5 +129,6 @@ export function route() {
   if (h === '#arene') { S.defiChoisi = null; S.ordiEnLigne = false; return ecranArene(); }
   // Combat terminé mais plus à l'écran (ex. Pass ouvert depuis l'annonce de fin) : retour à l'accueil.
   if (oublierCombatFini(S.partie, !!app.querySelector(ECRANS_DU_COMBAT))) S.partie = null;
-  if (!S.partie) ecranMenu();
+  // Adresse inconnue : la page d'avant (jamais elle-même : l'écran Aventure).
+  if (!S.partie) { const cible = base === REGLES.primeTime.cartes ? REGLES.primeTime.aventure.adresse : base; if (cible !== h) location.replace(cible); else ecranAventure(); }
 }

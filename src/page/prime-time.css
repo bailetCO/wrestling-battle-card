@@ -1,0 +1,1592 @@
+/* « Prime Time » (Corentin, 17/12/2026) : le menu principal et la Pause commune. docs/studio/GUIDE-DE-STYLE.md § 10.
+   L'encre d'un plateau télé, du blanc net, et un seul orange : celui du tapis. Tout est rangé sous .pt-… */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 800;
+  src: url(./polices/barlow-condensed-latin-800-italic.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./polices/barlow-condensed-latin-900-italic.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./polices/barlow-condensed-latin-ext-900-italic.woff2) format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./polices/inter-latin-wght-normal.woff2) format('woff2');
+}
+
+:root {
+  --pt-encre: #0a0e17;
+  --pt-panneau: #151b28;
+  --pt-panneau-2: #1b2232;
+  --pt-doux: #c9d1e0;
+  --pt-gris: #9aa3b5;
+  --pt-orange: #ff6a1a;
+  --pt-direct: #ff3b47;
+  --pt-ligne: #4bd37b;
+  --pt-titre: 'Barlow Condensed', 'Roboto Condensed', sans-serif;
+  --pt-texte: 'Inter', system-ui, sans-serif;
+}
+.pt-titre { font-family: var(--pt-titre); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
+
+/* ---------- Le menu principal (#accueil) ---------- */
+/* Le menu se joue à l'horizontale : téléphone debout, il se couche d'un quart de tour (menu-principal.ts pose la taille). */
+html.pt-ouvert #tourner { display: none !important; }
+html.pt-ouvert, html.pt-ouvert body { background: var(--pt-encre); }
+.pt-menu {
+  /* Les marges de l'encoche et de la barre du bas, côté écran : couché (téléphone debout), elles tournent avec lui
+     (18/12/2026 : en portrait, l'heure et la batterie mangeaient le bord gauche du menu). */
+  --pt-sa-haut: env(safe-area-inset-top); --pt-sa-droite: env(safe-area-inset-right); --pt-sa-bas: env(safe-area-inset-bottom); --pt-sa-gauche: env(safe-area-inset-left);
+  position: fixed; left: 0; top: 0; width: 100vw; height: 100dvh; z-index: 40; overflow: hidden; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: calc(8px + var(--pt-sa-haut)) calc(16px + var(--pt-sa-droite)) 0 calc(16px + var(--pt-sa-gauche));
+  background: var(--pt-encre); color: #fff; font: 500 13px/1.35 var(--pt-texte); text-align: left;
+  transform-origin: 0 0;
+}
+.pt-menu *, .pt-pause * { box-sizing: border-box; }
+:where(.pt-menu) :where(button, a) { font: inherit; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+:where(.pt-menu) :where(button) { border: 0; margin: 0; padding: 0; background: none; cursor: pointer; text-align: inherit; box-shadow: none; text-shadow: none; }
+.pt-menu :focus-visible, .pt-pause :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.pt-entete { flex: none; display: flex; align-items: center; gap: 14px; min-height: 34px; }
+.pt-logo { font-size: 26px; line-height: 1; }
+.pt-logo i { font-style: inherit; color: var(--pt-orange); }
+.pt-marque { font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--pt-gris); white-space: nowrap; }
+.pt-vide { flex: 1; }
+.pt-coach { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; font-weight: 600; color: var(--pt-doux); white-space: nowrap; }
+.pt-coach i { width: 26px; height: 26px; border-radius: 50%; background: var(--pt-panneau-2); border: 2px solid var(--pt-orange); display: grid; place-items: center; font: 700 11px/1 var(--pt-texte); font-style: normal; color: #fff; }
+.pt-jarvis { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 4px; border-radius: 22px; background: var(--pt-panneau); }
+.pt-jarvis img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #0e2a44; border: 2px solid #5fe0ff; box-shadow: 0 0 10px rgba(95, 224, 255, .45); }
+.pt-jarvis span { display: flex; flex-direction: column; line-height: 1; }
+.pt-jarvis b { font-size: 15px; }
+.pt-jarvis small { font-size: 10px; font-weight: 600; color: var(--pt-gris); margin-top: 2px; white-space: nowrap; }
+.pt-jarvis i { position: absolute; top: 2px; left: 28px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--pt-direct); color: #fff; font: 700 10px/16px var(--pt-texte); font-style: normal; text-align: center; }
+.pt-admin { padding: 0 14px; color: #fff; text-decoration: none; border: 2px solid var(--pt-orange); } /* l'administrateur seul (18/12/2026) */
+.pt-admin i { left: auto; right: -4px; top: -4px; }
+.pt-entete:has(.pt-admin) .pt-marque { display: none; } /* de la place pour la gélule Admin */
+.pt-coach i { flex: none; }
+/* Sur le menu, le bouton flottant de JARVIS se retire : JARVIS est dans l'en-tête (comme dans le Hall, où il est dans la scène). */
+html.pt-ouvert .bouton-bug { visibility: hidden !important; }
+.pt-pieces { padding: 5px 10px; border-radius: 4px; background: var(--pt-panneau); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-pieces small { font-size: inherit; color: var(--pt-gris); font-weight: 600; }
+
+.pt-grille { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.55fr 1fr .95fr; gap: 8px; }
+.pt-tuile-image { position: relative; overflow: hidden; border-radius: 6px; background: var(--pt-panneau) center / cover no-repeat; display: flex; flex-direction: column; }
+.pt-etiquettes { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.pt-etiquettes span { padding: 3px 8px; background: rgba(255, 255, 255, .12); }
+.pt-etiquettes .pt-vif { background: var(--pt-orange); color: var(--pt-encre); }
+
+.pt-aventure { padding: 14px 16px; justify-content: flex-end; gap: 6px;
+  background-image: linear-gradient(90deg, rgba(10, 14, 23, .96) 0%, rgba(10, 14, 23, .55) 55%, rgba(10, 14, 23, .1) 100%), linear-gradient(0deg, rgba(10, 14, 23, .9), rgba(10, 14, 23, 0) 45%), var(--pt-img);
+  background-position: center right; }
+.pt-aventure .pt-etiquettes { position: absolute; top: 14px; left: 16px; right: 16px; }
+.pt-mission { font-size: clamp(30px, 8.5vh, 44px); line-height: .9; max-width: 92%; overflow-wrap: anywhere; }
+.pt-phrase { font-size: 12px; color: var(--pt-doux); max-width: 280px; line-height: 1.4; margin: 0; }
+.pt-ligne-action { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.pt-vif-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; background: var(--pt-orange); color: var(--pt-encre) !important; font-size: 18px; border-radius: 3px; white-space: nowrap; }
+.pt-vif-bouton:active { filter: brightness(.9); }
+.pt-barre { flex: 1; max-width: 120px; height: 4px; background: rgba(255, 255, 255, .18); }
+.pt-barre i { display: block; height: 100%; background: #fff; }
+.pt-pourcent { font-size: 11px; font-weight: 700; color: var(--pt-doux); font-variant-numeric: tabular-nums; }
+
+.pt-enligne { padding: 12px 14px; gap: 6px;
+  background-image: linear-gradient(0deg, rgba(10, 14, 23, .97) 45%, rgba(10, 14, 23, .35)), var(--pt-img); }
+.pt-direct-ligne { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.pt-point { width: 8px; height: 8px; border-radius: 50%; background: var(--pt-direct); flex: none; }
+.pt-enligne h2 { margin: auto 0 0; font-size: 30px; line-height: .95; }
+.pt-chiffres { display: flex; gap: 14px; font-variant-numeric: tabular-nums; }
+.pt-chiffres b { display: block; font-size: 22px; line-height: 1; }
+.pt-chiffres .pt-vert { color: var(--pt-ligne); }
+.pt-chiffres small { display: block; font-size: 10px; color: var(--pt-gris); font-weight: 600; }
+.pt-contour-bouton { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; padding: 0 14px; border: 2px solid #fff !important; color: #fff; font-size: 16px; border-radius: 3px; white-space: nowrap; }
+
+.pt-tuiles { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 6px; min-height: 0; }
+.pt-tuile { position: relative; overflow: hidden; min-height: 44px; border-radius: 6px; background: var(--pt-panneau); padding: 4px 12px; display: flex; align-items: center; gap: 10px; color: #fff; }
+.pt-tuile::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 38%; background: linear-gradient(90deg, var(--pt-panneau), rgba(21, 27, 40, .35)), var(--pt-img) center / cover no-repeat; pointer-events: none; }
+.pt-tuile:active, .pt-tuile:hover { background: var(--pt-panneau-2); }
+.pt-tuile > * { position: relative; z-index: 1; }
+.pt-num { font-size: 22px; color: var(--pt-orange); width: 24px; flex: none; }
+.pt-tuile span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.pt-tuile b { font-size: 18px; line-height: 1; }
+.pt-tuile small { font-size: 10.5px; color: var(--pt-gris); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pt-bandeau { flex: none; margin: 0 calc(-16px - var(--pt-sa-droite)) 0 calc(-16px - var(--pt-sa-gauche)); min-height: 34px; display: flex; align-items: stretch; background: var(--pt-panneau); font-size: 11px; font-weight: 600; padding-bottom: var(--pt-sa-bas); }
+.pt-bloc-direct { display: flex; align-items: center; padding: 0 14px 0 calc(16px + var(--pt-sa-gauche)); background: var(--pt-direct); color: #fff; font-size: 14px; }
+.pt-nouvelles { flex: 1; min-width: 0; display: flex; align-items: center; gap: 22px; padding: 0 14px; color: var(--pt-doux); white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.pt-nouvelles span { flex: none; }
+.pt-nouvelles b { color: #fff; }
+.pt-liens { display: flex; align-items: stretch; gap: 4px; padding: 0 calc(12px + var(--pt-sa-droite)) 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.pt-liens button { display: flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 8px; }
+.pt-liens i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pt-direct); }
+
+@media (max-height: 360px) {
+  .pt-phrase, .pt-tuile small, .pt-marque { display: none; }
+  .pt-mission { font-size: 30px; }
+}
+/* Couché par la page (menu-principal.ts) : la hauteur est la largeur du téléphone. */
+.pt-menu.pt-couche { --pt-sa-haut: env(safe-area-inset-right); --pt-sa-droite: env(safe-area-inset-bottom); --pt-sa-bas: env(safe-area-inset-left); --pt-sa-gauche: env(safe-area-inset-top); }
+.pt-menu.pt-couche .pt-mission { font-size: clamp(28px, 8.5vw, 44px); }
+
+/* La sous-page « Modes de cartes » (#menu) : une barre pour revenir au menu principal. */
+.pt-retour-menu { position: relative; z-index: 2; align-self: flex-start; display: flex; margin: 4px 12px 0; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: var(--pt-encre); color: #fff; font: italic 900 16px/1 var(--pt-titre); text-transform: uppercase; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); cursor: pointer; }
+.pt-retour-menu small { font: 700 10px/1 var(--pt-texte); letter-spacing: .16em; color: var(--pt-gris); }
+
+/* ---------- La Pause, la même dans tous les modes ---------- */
+.pt-pause { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 23, .82); font: 500 13px/1.35 var(--pt-texte); color: #fff; text-align: left; animation: pt-apparait .16s ease-out; }
+@keyframes pt-apparait { from { opacity: 0; } }
+.pt-pause-panneau { width: min(320px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px; border-radius: 6px; background: var(--pt-panneau); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 10px; }
+.pt-pause-haut { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+.pt-pause-haut .pt-etiquettes span { padding: 3px 8px; }
+.pt-pause h2 { margin: 0; font-size: 28px; line-height: 1; }
+.pt-pause p { margin: 0; color: var(--pt-gris); font-size: 12px; }
+.pt-pause button { font: inherit; color: inherit; border: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pt-pause .pt-gros { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 3px; display: flex; align-items: center; font: italic 900 20px/1 var(--pt-titre); text-transform: uppercase; letter-spacing: .01em; }
+.pt-pause .pt-gros.vif { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-pause .pt-gros.clair { background: var(--pt-panneau-2); color: #fff; }
+.pt-pause .pt-gros.contour { background: none; border: 2px solid #fff; color: #fff; }
+.pt-pause .pt-gros:active { filter: brightness(.9); }
+.pt-pause .pt-sortie { align-self: center; min-height: 44px; padding: 0 10px; background: none; color: var(--pt-doux); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pt-pause .pt-liste { display: flex; flex-direction: column; gap: 6px; }
+.pt-pause .pt-liste button { min-height: 48px; padding: 0 14px; border-radius: 3px; background: var(--pt-panneau-2); color: #fff; font-weight: 600; text-align: left; }
+.pt-pause .pt-retour { align-self: flex-start; min-height: 44px; padding: 0 4px; background: none; color: var(--pt-doux); font-weight: 700; }
+/* Couché (Tapis Libre, menu principal tenu debout) : le panneau tourne avec l'écran. */
+html.couche .pt-pause-panneau, html.pt-couche .pt-pause-panneau { transform: rotate(90deg); max-height: calc(100vw - 32px); width: min(320px, calc(100dvh - 32px)); }
+/* Menu couché (téléphone debout) : les fenêtres du jeu posées dessus (JARVIS, compte, nouveautés…) se couchent en entier,
+   pour se lire dans le même sens que le menu, avec la place de l'écran couché. */
+html.pt-couche body > :is(.voile, .scene-dialogue, .revelation, .annonce-evt) { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .pt-pause { animation: none; } }
+
+/* ---------- Le lien « Tous les modes » de la tuile Aventure du menu ---------- */
+.pt-menu .pt-lien-modes { margin-left: auto; min-height: 44px; padding: 0 4px; font-size: 12px; font-weight: 700; color: var(--pt-doux); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.pt-menu .pt-aventure { cursor: pointer; }
+
+/* ---------- L'écran Aventure (#aventure, étape 2) ---------- */
+.pt-menu .pt-retour-haut { min-height: 44px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau); font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; white-space: nowrap; }
+.pt-av-titre { margin: 0; font-size: 26px; }
+.pt-av-cartes { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pt-av-carte { position: relative; overflow: hidden; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+  background: linear-gradient(0deg, rgba(10, 14, 23, .97) 30%, rgba(10, 14, 23, .2) 75%), var(--pt-img) center / cover no-repeat, var(--pt-panneau); }
+.pt-av-carte .pt-etiquettes { position: absolute; top: 10px; left: 12px; right: 12px; }
+.pt-av-carte h2 { margin: 0; font-size: clamp(20px, 6.2vh, 28px); line-height: .95; overflow-wrap: anywhere; }
+.pt-av-carte p { margin: 0; font-size: 11px; line-height: 1.3; color: var(--pt-doux); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pt-av-carte .pt-vif-bouton, .pt-av-carte .pt-contour-bouton { align-self: stretch; justify-content: center; margin-top: 4px; font-size: 16px; }
+.pt-av-carte.ferme { filter: saturate(.35); }
+.pt-av-carte.ferme button { opacity: .55; cursor: default; }
+.pt-av-modes { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pt-av-modes-titre { flex: none; font-size: 15px; width: 64px; line-height: 1; color: var(--pt-gris); }
+/* Illustrations du lot menu-prime-time (18/12/2026) : le fond du menu (très sombre, voilé encore) et les bandes illustrées
+   (Les prises, Modes de cartes, Classements) : l'image derrière un voile nuit, le texte reste lisible. */
+.pt-menu-principal { background: linear-gradient(rgba(10, 14, 23, .55), rgba(10, 14, 23, .8)), var(--pt-fond) center / cover no-repeat, var(--pt-encre); }
+.pt-bande-image { background: linear-gradient(90deg, rgba(10, 14, 23, .92) 0%, rgba(10, 14, 23, .7) 45%, rgba(10, 14, 23, .45) 100%), var(--pt-img) center / cover no-repeat, var(--pt-panneau); }
+.pt-av-modes.pt-bande-image { padding: 4px 0 4px 8px; border-radius: 6px; }
+.pt-av-piste { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 2px; scrollbar-width: none; }
+.pt-av-piste::-webkit-scrollbar { display: none; }
+.pt-mode { position: relative; flex: none; scroll-snap-align: start; display: flex; align-items: center; gap: 8px; min-height: 52px; width: 172px; padding: 6px 10px 6px 6px; border-radius: 6px; background: var(--pt-panneau); color: #fff; text-decoration: none; }
+.pt-mode:active { background: var(--pt-panneau-2); }
+.pt-mode-ico { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.pt-mode span { display: flex; flex-direction: column; min-width: 0; }
+.pt-mode b { font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pt-mode small { margin-top: 3px; font-size: 10.5px; font-weight: 600; color: var(--pt-gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 3px; }
+.pt-mode i { position: absolute; top: 4px; left: 30px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--pt-direct); color: #fff; font: 700 10px/16px var(--pt-texte); font-style: normal; text-align: center; }
+.pt-mode.verrou { opacity: .5; }
+.pt-mode-cadenas { width: 12px; height: 12px; }
+.pt-bloc-gris { background: var(--pt-panneau-2); color: var(--pt-doux); }
+.pt-bientot { display: flex; align-items: center; padding: 0 calc(16px + var(--pt-sa-droite)) 0 12px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
+@media (max-height: 360px) { .pt-av-carte p { -webkit-line-clamp: 1; } .pt-mode { min-height: 46px; } }
+
+/* ---------- Sans la barre du bas des écrans de cartes (étape 2, 17/12/2026) ---------- */
+/* La classe avec-onglets reste pour la barre des ressources du haut ; la place réservée en bas aux onglets est rendue. */
+body.avec-onglets { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+body.avec-onglets .barre-bas.barre-fixe { bottom: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bottom: calc(8px + env(safe-area-inset-bottom)); }
+
+/* Les messages du bandeau « En direct » qui attendent un geste (cadeau du jour, combat à reprendre…). */
+.pt-menu .pt-alerte { flex: none; display: flex; align-items: center; gap: 6px; min-height: 34px; color: #fff; font-weight: 600; white-space: nowrap; }
+.pt-menu .pt-alerte i { width: 6px; height: 6px; border-radius: 50%; background: var(--pt-orange); flex: none; }
+.pt-menu .pt-alerte b { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- L'écran En ligne (#enligne, étape 3) : comme l'écran Aventure, une 5e carte plus étroite « À regarder » ---------- */
+.pt-el-cartes { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, .72fr); }
+.pt-el-chiffres { font-size: 10px; white-space: nowrap; }
+.pt-el-chiffres[hidden] { display: none; }
+.pt-menu .pt-enligne { cursor: pointer; }
+.pt-menu button.pt-mode { text-align: left; }
+.pt-menu .pt-bandeau button.pt-bloc-direct { min-height: 34px; }
+.pt-menu .pt-el-voir { cursor: pointer; }
+
+/* ---------- Le premier lancement (#premier, #experience, étape 4) ---------- */
+.pt-pr-question { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pt-pr-question h1 { margin: 0; font-size: clamp(28px, 9vh, 42px); line-height: .95; }
+.pt-pr-question p { margin: 0; font-size: 12px; color: var(--pt-doux); max-width: 520px; }
+.pt-pr-reponses { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(52px, 1fr); gap: 8px; padding-bottom: calc(12px + var(--pt-sa-bas)); }
+.pt-menu .pt-pr-reponse { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 14px; border-radius: 6px; background: var(--pt-panneau); border: 2px solid transparent; }
+.pt-menu .pt-pr-reponse:active, .pt-menu .pt-pr-reponse:hover { background: var(--pt-panneau-2); }
+.pt-menu .pt-pr-reponse.choisie { border-color: var(--pt-orange); }
+.pt-pr-reponse b { font-size: 20px; line-height: 1; }
+.pt-pr-reponse small { font-size: 11px; color: var(--pt-gris); font-weight: 600; }
+.pt-pr-fin { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: center; padding-bottom: calc(12px + var(--pt-sa-bas)); }
+.pt-pr-fin .pt-pr-question { gap: 10px; }
+.pt-pr-gains { display: flex; gap: 10px; }
+.pt-pr-gains span { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 8px 12px 8px 8px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-pr-gains img { grid-row: span 2; width: 34px; height: 34px; object-fit: contain; }
+.pt-pr-gains b { font-size: 20px; line-height: 1; }
+.pt-pr-gains small { font-size: 10.5px; color: var(--pt-gris); font-weight: 600; }
+.pt-pr-commandes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pt-pr-commandes li { display: flex; flex-direction: column; gap: 3px; padding: 8px 12px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-pr-commandes b { font-size: 16px; line-height: 1; color: var(--pt-orange); }
+.pt-pr-commandes small { font-size: 11px; color: var(--pt-doux); font-weight: 600; }
+
+/* ---------- La boutique (#boutique, étape 5) : couchée, en onglets ; les rayons d'avant repeints en Prime Time ---------- */
+.pt-bt-onglets { flex: none; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 0 4px; }
+.pt-bt-onglets::-webkit-scrollbar { display: none; }
+.pt-menu .pt-bt-onglets button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau); color: var(--pt-doux); font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; white-space: nowrap; }
+.pt-menu .pt-bt-onglets button[aria-selected="true"] { background: #fff; color: var(--pt-encre); }
+.pt-bt-contenu { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px calc(14px + var(--pt-sa-bas)); display: flex; flex-direction: column; gap: 10px; }
+.pt-bt-titre { margin: 4px 0 0; font-size: 18px; color: var(--pt-gris); }
+.pt-bt-rangee { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.pt-bt-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pt-bt-carte { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 200px; padding: 10px 12px 12px; border-radius: 6px; background: var(--pt-panneau); overflow: hidden; }
+.pt-bt-carte > img, .pt-bt-paquet { height: 92px; margin-top: 24px; align-self: center; object-fit: contain; display: grid; place-items: center; }
+.pt-bt-paquet .sachet { width: 61px; }
+.pt-bt-carte .pt-etiquettes { position: absolute; top: 8px; left: 10px; }
+.pt-bt-carte h3 { margin: auto 0 0; font-size: 20px; line-height: 1; }
+.pt-bt-carte p { margin: 0; font-size: 11px; color: var(--pt-doux); line-height: 1.3; }
+.pt-bt-carte .pt-contour-bouton { align-self: stretch; justify-content: center; margin-top: 6px; font-size: 16px; gap: 4px; }
+.pt-bt-carte .prix-ico { width: 16px; height: 16px; vertical-align: -2px; }
+.pt-bt-skin.gagne { outline: 2px solid var(--pt-ligne); outline-offset: -2px; }
+.pt-bt-note { margin: 0; font-size: 12px; color: var(--pt-gris); }
+.pt-bt-banniere:empty { display: none; }
+.pt-bt-banniere:not(:empty) + .pt-bt-une { display: none; } /* le Marché de Noël ouvert prend la place de la bannière */
+.pt-bt-une { flex: none; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; min-height: 128px; margin-bottom: 10px; padding: 12px 16px; border-radius: 6px; overflow: hidden;
+  background: linear-gradient(90deg, rgba(10, 14, 23, .95) 0%, rgba(10, 14, 23, .7) 38%, rgba(10, 14, 23, 0) 70%), var(--pt-img) right 35% / cover no-repeat, var(--pt-panneau); }
+.pt-bt-une .pt-etiquettes { position: static; margin-bottom: 2px; }
+.pt-bt-une h2 { margin: 0; font-size: 26px; line-height: 1; }
+.pt-bt-une p { margin: 0; max-width: 60%; font-size: 12px; color: var(--pt-doux); }
+.pt-bt-une .pt-vif-bouton { margin-top: 4px; min-height: 36px; font-size: 15px; }
+/* Les rayons d'avant, dans la boutique Prime Time : panneaux encre, titres Barlow, prix orange. */
+.pt-boutique .bloc { margin: 0; padding: 12px 14px; border: 0; border-radius: 6px; background: var(--pt-panneau); box-shadow: none; color: #fff; }
+.pt-boutique .bloc h2::before, .pt-boutique .bloc h2::after { content: none; display: none; }
+.pt-boutique .bloc h2, .pt-boutique .bloc h2.ruban { margin: 0 0 8px; padding: 0; width: auto; min-width: 0; clip-path: none; mask: none; transform: none; background: none; border: 0; box-shadow: none; font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; text-shadow: none; text-align: left; }
+.pt-boutique .bloc h3 { font: italic 800 16px/1.1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-boutique .bloc p, .pt-boutique .note { color: var(--pt-doux); font-family: var(--pt-texte); }
+.pt-boutique .prix-bouton { border-radius: 3px; box-shadow: none; text-shadow: none; font: italic 900 16px/1 var(--pt-titre); }
+.pt-boutique .prix-bouton.achat { background: var(--pt-orange); color: var(--pt-encre); border: 0; }
+.pt-boutique .prix-bouton.indispo { background: var(--pt-panneau-2); color: var(--pt-gris); border: 0; }
+.pt-boutique .boutique-offres, .pt-boutique .cartes-jour, .pt-boutique .buffs-offres, .pt-boutique .pieces-offres { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt-boutique .boutique-offre, .pt-boutique .buff-offre, .pt-boutique .pieces-offre { background: var(--pt-panneau-2); border: 0; border-radius: 6px; box-shadow: none; color: #fff; }
+.pt-boutique .alerte, .pt-boutique .succes { margin: 0; padding: 8px 12px; border-radius: 4px; background: var(--pt-panneau-2); font-family: var(--pt-texte); }
+
+/* Fond illustré d'un écran entier (premier lancement, 18/12/2026) : l'image à droite, le texte sur la gauche assombrie. */
+.pt-fond-image { background: linear-gradient(90deg, rgba(10, 14, 23, .94) 0%, rgba(10, 14, 23, .74) 40%, rgba(10, 14, 23, .35) 100%), linear-gradient(0deg, rgba(10, 14, 23, .85), rgba(10, 14, 23, 0) 50%), var(--pt-fond) right var(--pt-fond-y, center) / cover no-repeat, var(--pt-encre); }
+
+/* ---------- Boosters et récompenses (étape C, Corentin, 18/12/2026 ; docs/studio/PLAN-PRIME-TIME-PARTOUT.md) ---------- */
+/* L'ouverture : le sachet et son animation gardés, l'habillage en Prime Time, couchée (fin.ts, coucherCalque).
+   --rev-h : la hauteur utile de l'écran (posée par fin.ts), qui règle la taille du sachet et de la carte. */
+.pt-revelation {
+  --pt-sa-haut: env(safe-area-inset-top); --pt-sa-droite: env(safe-area-inset-right); --pt-sa-bas: env(safe-area-inset-bottom); --pt-sa-gauche: env(safe-area-inset-left);
+  --rev-h: 100dvh;
+  transform-origin: 0 0; box-sizing: border-box; overflow-x: hidden;
+  padding: calc(8px + var(--pt-sa-haut)) calc(16px + var(--pt-sa-droite)) calc(8px + var(--pt-sa-bas)) calc(16px + var(--pt-sa-gauche));
+  background: radial-gradient(ellipse at 50% 58%, #1b2232 0%, var(--pt-encre) 62%);
+  color: #fff; font: 500 13px/1.35 var(--pt-texte);
+}
+.pt-revelation.pt-couche { --pt-sa-haut: env(safe-area-inset-right); --pt-sa-droite: env(safe-area-inset-bottom); --pt-sa-bas: env(safe-area-inset-left); --pt-sa-gauche: env(safe-area-inset-top); }
+.pt-revelation * { box-sizing: border-box; }
+.pt-revelation .rev-tete { font-family: var(--pt-texte); min-height: 44px; font: 700 11px/1.2 var(--pt-texte); letter-spacing: .14em; text-transform: uppercase; color: var(--pt-gris); text-shadow: none; }
+.pt-revelation .rev-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pt-revelation .rev-info > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-revelation .rev-rang { flex: none; padding: 3px 8px; background: var(--pt-orange); color: var(--pt-encre); font-weight: 800; }
+.pt-revelation::before { display: none; } /* les rayons dorés d'Or & Émail : pas d'or en Prime Time */
+.pt-revelation .rev-tete > span { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.pt-revelation .rev-tete .rev-passer { flex: none; min-height: 44px; padding: 0 16px; border: 2px solid #fff; border-radius: 3px; background: none; color: #fff;
+  font: italic 900 16px/1 var(--pt-titre); letter-spacing: .02em; text-transform: uppercase; text-decoration: none; box-shadow: none; text-shadow: none; }
+.pt-revelation .rev-aide { padding: 4px 12px; border: 0; border-radius: 3px; background: var(--pt-panneau); color: #fff; font: 600 12px/1.3 var(--pt-texte); text-shadow: none; }
+.pt-revelation .rev-scene { padding: 6px 0 0; min-height: 0; }
+/* Le sachet et la carte tiennent dans la hauteur utile (moins l'en-tête et la consigne). */
+.pt-revelation .rev-paquet .sachet { width: min(230px, calc((var(--rev-h) - 120px) * .62)); }
+.pt-revelation .rev-carte { width: min(300px, calc((var(--rev-h) - 120px) * .714)); }
+.pt-revelation .rev-legende { font-family: var(--pt-titre); font-style: italic; color: var(--pt-orange); }
+.pt-revelation .rev-pile { bottom: 16px; right: calc(16px + var(--pt-sa-droite)); }
+.pt-revelation .rev-pile b { background: var(--pt-orange); color: var(--pt-encre); font-family: var(--pt-texte); }
+.pt-revelation .jeton { font-family: var(--pt-texte); }
+
+/* Le résumé final : 3 colonnes, cartes / objets / pièces et médailles. */
+.pt-revelation:has(.pt-resume) { display: flex; cursor: default; overflow: hidden; }
+.pt-resume { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.pt-rs-entete { flex: none; display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.pt-rs-etiquette { flex: none; padding: 3px 8px; background: var(--pt-orange); color: var(--pt-encre); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.pt-rs-entete h2 { flex: 1; min-width: 0; margin: 0; font-size: 26px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-rs-entete .pt-vif-bouton { border: 0; }
+.pt-rs-colonnes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.5fr 1fr .8fr; gap: 8px; }
+.pt-rs-col { min-height: 0; overflow-y: auto; padding: 10px 12px; border-radius: 6px; background: var(--pt-panneau); display: flex; flex-direction: column; gap: 8px; }
+.pt-rs-tete { margin: 0; display: flex; align-items: baseline; gap: 8px; font: 700 10px/1 var(--pt-texte); letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-rs-tete b { font: italic 900 22px/1 var(--pt-titre); color: var(--pt-orange); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.pt-rs-ligne { margin: 0; font-size: 12px; color: var(--pt-doux); }
+.pt-rs-ligne b { color: #fff; font-variant-numeric: tabular-nums; }
+.pt-rs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+.pt-rs-carte { position: relative; display: grid; }
+.pt-rs-carte .mini-carte { display: grid; width: 100%; }
+.pt-rs-marque { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); z-index: 2; padding: 2px 6px; background: var(--pt-panneau-2); color: var(--pt-doux); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.pt-rs-marque.neuve { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-rs-objets ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pt-rs-objets li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 4px; background: var(--pt-panneau-2); }
+.pt-rs-objets li span { display: flex; flex-direction: column; min-width: 0; }
+.pt-rs-objets li b { font-size: 13px; }
+.pt-rs-objets li small { font-size: 11px; color: var(--pt-gris); }
+.pt-rs-ico { flex: none; width: 28px; height: 28px; }
+.pt-rs-gros { margin: 0; display: flex; align-items: center; gap: 8px; }
+.pt-rs-gros b { font: italic 900 34px/1 var(--pt-titre); font-variant-numeric: tabular-nums; }
+.pt-rs-gros span { font-size: 12px; color: var(--pt-doux); }
+.pt-rs-gros svg, .pt-rs-gros img { flex: none; width: 28px; height: 28px; }
+.pt-rs-total { margin: auto 0 0; font-size: 11px; color: var(--pt-gris); }
+.pt-rs-total b { color: #fff; font-variant-numeric: tabular-nums; }
+.pt-rs-vide { margin: 0; font-size: 12px; color: var(--pt-gris); }
+
+/* La boîte à récompenses (#recompenses) : la prochaine récompense en grand, la liste à droite. */
+.pt-rc-grille { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.pt-rc-une { min-height: 0; display: flex; align-items: center; gap: 18px; padding: 12px 18px; border-radius: 6px; background: radial-gradient(ellipse at 22% 50%, #1b2232, var(--pt-panneau) 70%); }
+.pt-rc-sachet { flex: none; position: relative; animation: paquet-balance 2.4s ease-in-out infinite; }
+.pt-rc-sachet .sachet { width: min(150px, 30vh); }
+.pt-menu.pt-couche .pt-rc-sachet .sachet { width: min(150px, 30vw); }
+.pt-rc-texte { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.pt-rc-nom { margin: 0; font-size: 30px; overflow-wrap: anywhere; }
+.pt-rc-liste { min-height: 0; overflow-y: auto; padding: 10px 12px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-rc-tete { margin: 0 0 8px; display: flex; align-items: baseline; gap: 8px; font: 700 10px/1 var(--pt-texte); letter-spacing: .16em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-rc-tete b { font: italic 900 22px/1 var(--pt-titre); color: var(--pt-orange); letter-spacing: 0; }
+.pt-rc-liste ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pt-rc-liste li { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 4px; background: var(--pt-panneau-2); }
+.pt-rc-liste li i { flex: none; font: italic 900 18px/1 var(--pt-titre); color: var(--pt-orange); font-variant-numeric: tabular-nums; }
+.pt-rc-liste li span { display: flex; flex-direction: column; min-width: 0; }
+.pt-rc-liste li small { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-rc-liste li b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-rc-liste li em { font-style: normal; font-size: 11px; color: var(--pt-doux); }
+.pt-rc-rien { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.pt-rc-rien h2 { margin: 0; font-size: 34px; }
+.pt-rc-rien .pt-phrase { max-width: 420px; }
+.pt-rc-embleme { width: 56px; height: 56px; opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .pt-rc-sachet { animation: none; } }
+
+/* ---------- Mon lutteur (#lutteur, étape 1, maquette validée le 18/12/2026) ---------- */
+.pt-ml-corps { flex: 1; min-height: 0; display: grid; grid-template-columns: .95fr 2fr; gap: 8px; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.pt-ml-scene { position: relative; min-height: 0; overflow: hidden; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 10px 12px;
+  background: linear-gradient(0deg, rgba(10, 14, 23, .95) 8%, rgba(10, 14, 23, .2) 45%, rgba(10, 14, 23, .55)), var(--pt-img) center / cover no-repeat, var(--pt-panneau); }
+.pt-ml-haut { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-doux); }
+.pt-ml-haut b { font: italic 900 22px/1 var(--pt-titre); color: var(--pt-orange); letter-spacing: 0; }
+.pt-ml-perso { flex: 1; min-height: 0; width: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
+.pt-ml-nom { margin: 4px 0 0; font-size: 24px; text-align: center; overflow-wrap: anywhere; }
+.pt-ml-sous { margin: 0; font-size: 11px; color: var(--pt-gris); text-align: center; }
+.pt-ml-droite { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.pt-ml-onglets { flex: none; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.pt-ml-onglets button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 3px; background: var(--pt-panneau); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--pt-doux); }
+.pt-ml-onglets button[aria-selected='true'] { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ml-panneau { flex: 1; min-height: 0; overflow-y: auto; border-radius: 6px; background: var(--pt-panneau); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.pt-ml-ligne { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 32px; }
+.pt-ml-lab { flex: none; width: 92px; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-ml-choix { display: flex; gap: 8px; flex-wrap: wrap; }
+.pt-ml-avatar { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; padding: 6px; border-radius: 4px; background: var(--pt-panneau-2); font-size: 12px; font-weight: 700; }
+.pt-ml-avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #0e1626; }
+.pt-ml-avatar[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.pt-ml-bientot { margin: 0; padding: 8px 10px; border-radius: 3px; background: var(--pt-panneau-2); font-size: 12px; color: var(--pt-doux); }
+.pt-ml-filtres { display: flex; gap: 6px; flex-wrap: wrap; }
+.pt-ml-filtres button { min-height: 32px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau-2); font-size: 11px; font-weight: 700; color: var(--pt-doux); font-variant-numeric: tabular-nums; }
+.pt-ml-filtres button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+.pt-ml-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.pt-ml-objet { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 6px 6px 8px; border-radius: 5px; background: var(--pt-panneau-2); text-align: left; min-height: 44px; }
+.pt-ml-objet img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 18%; border-radius: 4px; background: #0e1626; margin-bottom: 4px; }
+.pt-ml-objet b { font-size: 12px; line-height: 1.2; }
+.pt-ml-objet small { font-size: 10.5px; color: var(--pt-gris); line-height: 1.25; }
+.pt-ml-objet.porte { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.pt-ml-objet.bloque { opacity: .5; cursor: default; }
+.pt-ml-objet.bloque img { filter: grayscale(1); }
+.pt-ml-etq { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 2px 6px; background: var(--pt-encre); color: var(--pt-doux); font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.pt-ml-objet.porte .pt-ml-etq { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ml-celeb { cursor: default; }
+.pt-ml-celeb img { aspect-ratio: 1; }
+.pt-ml-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.pt-ml-actions .pt-vif-bouton, .pt-ml-actions .pt-contour-bouton { font-size: 15px; }
+
+/* ---------- Les fenêtres communes (étape B, Corentin, 18/12/2026 ; ouvrirFenetre, combat.ts) ----------
+   JARVIS, Nouveautés, cadeau du jour, compte, installer le jeu… : toutes les fenêtres hors du monde du mode histoire.
+   Même panneau que la Pause : voile encre, panneau #151B28, coins 6 px, titres Barlow, un seul bouton orange. */
+.voile.pt-fenetre { background: rgba(10, 14, 23, .82); align-items: center; padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+.pt-fenetre .fenetre { max-width: 560px; max-height: 100%; border: 0; border-radius: 6px; background: var(--pt-panneau); box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+  padding: 18px 18px 16px; color: #fff; font: 500 14px/1.45 var(--pt-texte); text-align: left; animation: pt-fenetre .18s ease-out; }
+@keyframes pt-fenetre { from { transform: translateY(12px); opacity: 0; } }
+.pt-fenetre .fenetre h2 { margin: 0 0 8px; font: italic 900 28px/.95 var(--pt-titre); text-transform: uppercase; letter-spacing: .01em; color: #fff; text-shadow: none; }
+.pt-fenetre .fenetre h3 { font: italic 900 19px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-fenetre .fenetre p { color: var(--pt-doux); }
+.pt-fenetre .fenetre .note, .pt-fenetre .fenetre small { color: var(--pt-gris); }
+.pt-fenetre .fenetre a:not([class]) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+/* Les boutons : l'action principale en orange (texte encre), les autres en panneau clair, les liens en gris souligné. */
+.pt-fenetre .fenetre :is(.principal, .secondaire, .achat) { min-height: 48px; border: 0; border-radius: 3px; box-shadow: none; text-shadow: none;
+  font: italic 900 18px/1 var(--pt-titre); letter-spacing: .02em; text-transform: uppercase; }
+.pt-fenetre .fenetre .principal { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-fenetre .fenetre .secondaire, .pt-fenetre .fenetre .achat { background: var(--pt-panneau-2); color: #fff; }
+.pt-fenetre .fenetre :is(.principal, .secondaire, .achat):active:not(:disabled) { transform: none; filter: brightness(.9); box-shadow: none; }
+.pt-fenetre .fenetre .lien { color: var(--pt-doux); font: 600 13px var(--pt-texte); text-underline-offset: 3px; }
+.pt-fenetre .fenetre :is(input, textarea, select) { border: 1px solid #2a3348; border-radius: 3px; background: var(--pt-encre); color: #fff; font: 500 16px var(--pt-texte); }
+.pt-fenetre .fenetre :is(input, textarea, select):focus { outline: 2px solid var(--pt-orange); outline-offset: 0; }
+.pt-fenetre .fermer-croix { border: 0; border-radius: 3px; background: var(--pt-panneau-2); color: #fff; box-shadow: none; }
+.pt-fenetre.voile-carte .fenetre { border: 0; padding-top: 44px; }
+@media (prefers-reduced-motion: reduce) { .pt-fenetre .fenetre { animation: none; } }
+/* Les fenêtres qui avaient leur propre cadre ou leurs propres couleurs. */
+.pt-fenetre:has(.nv-fenetre) .fenetre { border: 0; border-radius: 6px; }
+.pt-fenetre .nv-version { font: italic 900 18px/1 var(--pt-titre); text-transform: uppercase; }
+.pt-fenetre .nv-version small { font: 600 11px var(--pt-texte); letter-spacing: .08em; color: var(--pt-gris); text-transform: uppercase; }
+.pt-fenetre .nv-anciennes summary { color: var(--pt-doux); }
+.pt-fenetre .onglets-compte button { min-height: 44px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); color: var(--pt-doux); font: 800 12px var(--pt-texte); letter-spacing: .1em; text-transform: uppercase; }
+.pt-fenetre .onglets-compte button.actif { background: #fff; color: var(--pt-encre); }
+.pt-fenetre .separateur { color: var(--pt-gris); }
+.pt-fenetre .separateur::before, .pt-fenetre .separateur::after { border-top-color: #2a3348; }
+.pt-fenetre .guide-connexion { border-radius: 4px; background: var(--pt-panneau-2); }
+.pt-fenetre .case-age input { accent-color: var(--pt-orange); }
+
+/* Les annonces d'événements (Noël, Nemea, Beach : annonce-evenement.ts) : elles gardent l'illustration de leur événement,
+   avec le cadre Prime Time (fond encre, titres Barlow, un seul bouton orange). */
+html.pt-ouvert .annonce-evt { background: linear-gradient(180deg, rgba(10, 14, 23, .6), rgba(10, 14, 23, .94) 65%), var(--fond-annonce) center / cover no-repeat, var(--pt-encre); font-family: var(--pt-texte); }
+html.pt-ouvert .annonce-evt .ae-tete small { color: var(--pt-orange); font: 800 11px var(--pt-texte); letter-spacing: .14em; text-transform: uppercase; }
+html.pt-ouvert .annonce-evt .ae-tete h2 { font: italic 900 32px/.95 var(--pt-titre); text-transform: uppercase; }
+html.pt-ouvert .annonce-evt .ae-sous-titre { font: italic 900 19px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+html.pt-ouvert .annonce-evt .ae-banniere { border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, .55); }
+html.pt-ouvert .annonce-evt .principal { min-height: 48px; border: 0; border-radius: 3px; box-shadow: none; text-shadow: none; background: var(--pt-orange); color: var(--pt-encre);
+  font: italic 900 18px/1 var(--pt-titre); text-transform: uppercase; display: flex; align-items: center; justify-content: center; }
+html.pt-ouvert .annonce-evt .lien { color: var(--pt-doux); font: 600 13px var(--pt-texte); }
+
+/* ---------- Le menu « Tapis Libre par défaut » (étape D, validé par Corentin le 18/12/2026) ----------
+   Grande tuile Tapis Libre à gauche (le seul bouton orange), Aventure et En ligne empilées au milieu, 01 Luttes du monde. */
+.pt-grille.pt-grille-tapis { grid-template-columns: 1.3fr 1.05fr .95fr; }
+.pt-tapis { padding: 14px 16px; justify-content: flex-end; gap: 6px; cursor: pointer;
+  background-image: linear-gradient(90deg, rgba(10, 14, 23, .95) 0%, rgba(10, 14, 23, .4) 60%, rgba(10, 14, 23, .05) 100%), linear-gradient(0deg, rgba(10, 14, 23, .9), rgba(10, 14, 23, 0) 50%), var(--pt-img);
+  background-position: center; }
+.pt-tapis .pt-etiquettes { position: absolute; top: 14px; left: 16px; right: 16px; }
+.pt-milieu { display: grid; grid-template-rows: 1.15fr 1fr; gap: 8px; min-height: 0; }
+.pt-milieu .pt-aventure { padding: 10px 12px; gap: 4px; }
+.pt-milieu .pt-aventure .pt-etiquettes { top: 10px; left: 12px; right: 12px; }
+.pt-milieu .pt-mission { font-size: clamp(20px, 5.4vh, 28px); max-width: 100%; }
+.pt-menu.pt-couche .pt-milieu .pt-mission { font-size: clamp(20px, 5.4vw, 28px); }
+.pt-milieu .pt-contour-bouton { margin-top: 0; min-height: 40px; font-size: 15px; }
+.pt-milieu .pt-ligne-action { gap: 8px; flex-wrap: wrap; }
+.pt-milieu .pt-barre { max-width: 60px; }
+.pt-milieu .pt-enligne { padding: 10px 12px; gap: 4px; }
+.pt-milieu .pt-enligne h2 { font-size: 22px; }
+.pt-milieu .pt-chiffres b { font-size: 18px; }
+.pt-tuile-neuve { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+
+/* ---------- Luttes du monde (#luttes) : la rangée, puis la fiche d'une lutte ---------- */
+.pt-lm-haut { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pt-lm-filtres { display: flex; gap: 6px; }
+.pt-lm-filtres button { min-height: 36px; padding: 0 12px; border-radius: 3px; background: var(--pt-panneau-2); font-size: 12px; font-weight: 700; color: var(--pt-doux); }
+.pt-lm-filtres button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+.pt-lm-compte { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-lm-rangee { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.pt-lm-lutte { position: relative; scroll-snap-align: start; overflow: hidden; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; text-align: left;
+  background: linear-gradient(0deg, rgba(10, 14, 23, .97) 38%, rgba(10, 14, 23, .15)), var(--pt-img) center / cover no-repeat, linear-gradient(160deg, #24304a, var(--pt-panneau)); }
+.pt-lm-lutte.pt-lm-aventure { filter: saturate(.4); }
+.pt-lm-lutte.pt-lm-aventure > * { opacity: .8; }
+.pt-lm-pays { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-doux); }
+.pt-lm-lutte b { font-size: 22px; line-height: .95; }
+.pt-lm-lutte small { font-size: 11px; color: var(--pt-gris); line-height: 1.3; }
+.pt-lm-etat { position: absolute; top: 8px; left: 8px; padding: 2px 7px; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--pt-encre); color: var(--pt-doux); }
+.pt-lm-etat.pt-lm-jouable { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-lm-etat.pt-lm-bientot { background: #fff; color: var(--pt-encre); }
+.pt-lm-video { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 14, 23, .8); display: grid; place-items: center; }
+.pt-lm-video svg { width: 12px; fill: #fff; }
+/* « Nouveau » : une lutte débloquée dont la fiche n'a pas encore été ouverte (19/12/2026). */
+.pt-lm-nouveau { position: absolute; top: 30px; left: 8px; padding: 2px 7px; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--pt-orange); color: var(--pt-encre); }
+.pt-lm-fiche { flex: 1; min-height: 0; display: grid; grid-template-columns: .95fr 1.35fr .9fr; gap: 8px; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.pt-lm-visuel { position: relative; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  background: linear-gradient(0deg, rgba(10, 14, 23, .95) 20%, rgba(10, 14, 23, .1) 70%), var(--pt-img) center / cover no-repeat, linear-gradient(160deg, #24304a, var(--pt-panneau)); }
+.pt-lm-nom { margin: 0; font-size: 28px; }
+.pt-lm-col { min-height: 0; overflow-y: auto; border-radius: 6px; background: var(--pt-panneau); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.pt-lm-col p { margin: 0 0 4px; font-size: 12.5px; color: var(--pt-doux); line-height: 1.4; }
+.pt-lm-lab { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-lm-actions { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+.pt-lm-actions .pt-vif-bouton, .pt-lm-actions .pt-contour-bouton { align-self: stretch; justify-content: center; margin: 0; font-size: 16px; }
+.pt-lm-bloquee { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 3px; background: var(--pt-panneau-2); color: var(--pt-gris); font-size: 12px; font-weight: 700; }
+.pt-lm-epi { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 4px; background: var(--pt-panneau-2); color: #fff; text-decoration: none; }
+.pt-lm-epi-vide { opacity: .6; }
+.pt-lm-epi span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.pt-lm-epi b { font-size: 12px; }
+.pt-lm-epi small { font-size: 10.5px; color: var(--pt-gris); }
+.pt-lm-vign { flex: none; width: 48px; aspect-ratio: 16 / 9; border-radius: 3px; background: linear-gradient(135deg, #f4ecd8, #d9c9a3); display: grid; place-items: center; }
+.pt-lm-vign.court, .pt-lm-vign.carrousel { width: 26px; aspect-ratio: 9 / 16; }
+.pt-lm-vign svg { width: 12px; fill: #8a5a12; }
+.pt-lm-sous { margin-top: auto !important; font-size: 11px !important; color: var(--pt-gris) !important; }
+
+/* ---------- L'habillage commun des anciens écrans (étape D, Corentin, 18/12/2026 : « habillage commun d'abord ») ----------
+   onglets.ts : le <main> d'un ancien écran (sous-menu, galerie…) prend .pt-menu .pt-ecran .pt-ancien et se couche. Une colonne
+   centrée qui défile, l'en-tête Prime Time collé en haut, les blocs en panneaux, un bouton principal orange. Les familles sont
+   ensuite refaites une par une (Collection d'abord). */
+.pt-menu.pt-ancien { display: grid; grid-template-columns: minmax(0, 820px); justify-content: center; align-content: start; gap: 12px;
+  max-width: none; margin: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 0 calc(16px + var(--pt-sa-droite)) calc(24px + var(--pt-sa-bas)) calc(16px + var(--pt-sa-gauche)); }
+.pt-ancien > * { margin-left: 0; margin-right: 0; min-width: 0; }
+.pt-ancien :is(h1, h2, h3, p) { text-shadow: none; }
+/* L'en-tête : « ‹ Retour », le titre, les pièces ; collé en haut quand on fait défiler. */
+.pt-ancien > :is(.entete, header.titre) { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin: 0 calc(-16px - var(--pt-sa-droite)) 0 calc(-16px - var(--pt-sa-gauche)); padding: calc(8px + var(--pt-sa-haut)) calc(16px + var(--pt-sa-droite)) 8px calc(16px + var(--pt-sa-gauche));
+  background: var(--pt-encre); }
+.pt-ancien > .entete > div { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pt-ancien > .entete h1 { margin: 0; font: italic 900 26px/1 var(--pt-titre); text-transform: uppercase; letter-spacing: .01em; color: #fff; }
+.pt-ancien > .entete h1 * { font: inherit; }
+.pt-ancien > .entete p { margin: 0; font-size: 12px; color: var(--pt-gris); }
+.pt-ancien > .entete .retour { flex: none; display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 3px; background: var(--pt-panneau); box-shadow: none; color: #fff; font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; text-decoration: none; }
+.pt-ancien > .entete .retour::after { content: ' Retour'; white-space: pre; }
+.pt-ancien > .entete .pt-pieces { margin-left: auto; }
+/* Les blocs : des panneaux, sans le sertissage doré (les blocs illustrés gardent leur image). */
+.pt-ancien .bloc { margin: 0; border-radius: 6px; border: 2px solid #232b3d; box-shadow: none; }
+.pt-ancien .bloc:not(.tuile-mode):not(.quetes-jetons):not(.marche-noel):not(.boutique-noel):not(.defi-jour):not(.prochain-combat):not(.admin):not(.tn-carte) { background: var(--pt-panneau); }
+.pt-ancien .bloc > h2, .pt-ancien .bloc h2 { font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .bloc h3 { font: italic 900 17px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .bloc p, .pt-ancien .note { color: var(--pt-doux); }
+.pt-ancien .note { color: var(--pt-gris); }
+.pt-ancien .alerte { margin: 0; border-radius: 4px; border: 0; border-left: 4px solid var(--pt-direct); background: #2a1218; }
+/* Les boutons : l'action en orange, les autres en panneau clair, les liens en gris souligné. */
+.pt-ancien :is(.principal, .secondaire, .achat) { min-height: 46px; border: 0; border-radius: 3px; box-shadow: none; text-shadow: none;
+  font: italic 900 17px/1.05 var(--pt-titre); letter-spacing: .02em; text-transform: uppercase; }
+.pt-ancien .principal { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ancien :is(.secondaire, .achat) { background: var(--pt-panneau-2); color: #fff; }
+.pt-ancien :is(.principal, .secondaire, .achat):active:not(:disabled) { transform: none; box-shadow: none; filter: brightness(.9); }
+.pt-ancien .lien { color: var(--pt-doux); text-underline-offset: 3px; }
+.pt-ancien :is(input, select, textarea) { border: 1px solid #2a3348; border-radius: 3px; background: var(--pt-encre); color: #fff; }
+/* La Collection (famille 1) : les cartes en pages de 2 rangées de 6 (glissant.ts), qu'on fait glisser de côté ; en-dessous de
+   6 cartes, une seule rangée. Les flèches et le compteur en Prime Time. */
+.pt-ancien :is(.glissant-page.grille-mini.miniatures, .grille-mini.miniatures) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.pt-ancien .groupe > h2 { font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .groupe > h2 small { font: 700 12px var(--pt-texte); letter-spacing: .08em; color: var(--pt-gris); }
+.pt-ancien .glissant-fleche { width: 44px; height: 44px; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: none; color: #fff; font-size: 24px; }
+.pt-ancien .glissant-fleche:active { transform: none; box-shadow: none; filter: brightness(.9); }
+.pt-ancien .glissant-fleche:disabled { background: var(--pt-panneau); box-shadow: none; opacity: .5; }
+.pt-ancien .glissant-compte { font: 700 13px var(--pt-texte); color: var(--pt-doux); font-variant-numeric: tabular-nums; }
+.pt-ancien .puce { border-radius: 3px; border: 0; background: var(--pt-panneau-2); color: var(--pt-doux); box-shadow: none; }
+.pt-ancien .puce.actif, .pt-ancien .puce[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+/* Mon équipe, en haut de la Collection : les 5 places et le coach en cartes de 118 px (couché, tout tient sur une ligne). */
+.pt-ancien .eq-places { grid-template-columns: repeat(5, minmax(0, 118px)); justify-content: start; gap: 8px; }
+.pt-ancien .eq-coach { grid-template-columns: 118px 1fr; border: 0; border-radius: 6px; background: var(--pt-panneau-2); box-shadow: none; }
+.pt-ancien .eq-titre { font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .eq-titre small { font: 700 12px var(--pt-texte); letter-spacing: .08em; color: var(--pt-gris); text-transform: none; }
+.pt-ancien .eq-onglets button { min-height: 40px; border-radius: 3px; border: 0; background: var(--pt-panneau-2); color: var(--pt-doux); box-shadow: none; }
+.pt-ancien .eq-onglets button.on { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ancien .place-vide { border-radius: 6px; border: 2px dashed #2f3a52; background: var(--pt-panneau); color: var(--pt-doux); box-shadow: none; }
+
+/* ---------- Famille Collection (étape D, 18/12/2026) : mises en page couchées ---------- */
+/* Mon équipe compacte : les onglets et le titre, puis les 5 places et le coach côte à côte, le bonus en dessous. */
+.pt-ancien .mon-equipe { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-items: start; }
+.pt-ancien .mon-equipe > :not(.eq-places):not(.eq-coach) { grid-column: 1 / -1; }
+.pt-ancien .mon-equipe .eq-places { grid-template-columns: repeat(5, 92px); }
+.pt-ancien .mon-equipe .eq-coach { grid-template-columns: 92px minmax(0, 1fr); padding: 8px; align-self: stretch; align-items: center; }
+.pt-ancien .mon-equipe .eq-coach h3 { margin: 0 0 4px; }
+.pt-ancien .mon-equipe .eq-onglets button { min-height: 36px; }
+.pt-ancien .mon-equipe .eq-bonus { border-radius: 6px; background: var(--pt-panneau-2); }
+/* Fusion : 6 cartes par rangée (au lieu de 3, trop grandes couché). */
+.pt-ancien .fusion-grille { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; }
+.pt-ancien .fusion-ligne { border-radius: 6px; border: 2px solid #232b3d; background: var(--pt-panneau); box-shadow: none; }
+.pt-ancien .fusion-ligne.pret { border-color: var(--pt-orange); }
+/* Mon lutteur (carte Personnage) : la carte à gauche, ses blocs à droite. */
+.pt-menu.pt-ancien.perso-ecran { grid-template-columns: 290px minmax(0, 530px); column-gap: 14px; }
+.pt-ancien.perso-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; }
+.pt-ancien.perso-ecran > .fenetre-carte { grid-column: 1; grid-row: 2 / span 20; align-self: start; position: sticky; top: 66px; margin: 0; padding: 0; }
+.pt-ancien.perso-ecran > .fenetre-carte .carte-l { width: 100%; }
+.pt-ancien.perso-ecran > :not(.entete):not(.fenetre-carte):not(header) { grid-column: 2; }
+/* Les onglets des séries de cartes (Base, Créateurs, Noël, Beach…) : gélules Prime Time, celle ouverte en blanc. */
+.pt-ancien .onglets-series { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pt-ancien .onglets-series button { flex: none; min-height: 44px; padding: 4px 14px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); color: var(--pt-doux); box-shadow: none; text-shadow: none; font: 800 12px/1.1 var(--pt-texte); letter-spacing: .06em; text-transform: uppercase; }
+.pt-ancien .onglets-series button :is(small, span) { text-transform: none; letter-spacing: 0; }
+.pt-ancien .onglets-series button:is(.actif, [aria-pressed='true'], [aria-selected='true']) { background: #fff; color: var(--pt-encre); }
+
+/* Famille Progression (Prime Time partout, Corentin, 18/12/2026) : quêtes du jour, histoire, saison, pass. Les cartes de
+   quête deviennent des panneaux sobres (bord orange seulement pour celle en cours) ; les 3 quêtes du jour côte à côte une
+   fois couché ; un seul bouton orange par quête en cours, les autres en contour. Le pass garde ses deux rangées. */
+.pt-ancien .lien-boite { margin: 0; border: 0; border-left: 4px solid var(--pt-orange); border-radius: 4px; background: var(--pt-panneau-2); color: #fff; }
+/* Les rubans dorés (« Récompense du jour », « Paliers du club »…) deviennent de simples titres de bloc. */
+.pt-ancien .ruban { margin: 0 0 8px; padding: 0; background: none; box-shadow: none; clip-path: none; color: #fff;
+  font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; text-align: left; }
+.pt-ancien .ruban::before, .pt-ancien .ruban::after { display: none; }
+.pt-ancien .cal-7 li { border-radius: 4px; background: var(--pt-panneau-2); box-shadow: none; border: 0; }
+.pt-ancien .cal-7 li.aujourdhui { background: var(--pt-panneau-2); box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.pt-ancien .cal-7 li.fait { opacity: .5; }
+.pt-ancien .etapes-histoire { margin: 0; padding: 0; }
+.pt-ancien .etape-histoire { border: 2px solid #232b3d; border-radius: 6px; background: var(--pt-panneau); box-shadow: none; }
+.pt-ancien .etape-histoire.en-cours { border-color: #232b3d; border-left: 4px solid var(--pt-orange); background: var(--pt-panneau); box-shadow: none; }
+.pt-ancien .etape-histoire.passee { border-style: dashed; border-color: var(--pt-gris); }
+.pt-ancien .etape-histoire .etape-n { background: var(--pt-panneau-2); color: #fff; box-shadow: none; font: italic 900 18px var(--pt-titre); }
+.pt-ancien .etape-histoire.en-cours .etape-n { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ancien .etape-histoire.faite .etape-n { background: var(--pt-ligne); color: var(--pt-encre); }
+.pt-ancien .route-histoire .q-principale .etape-n, .pt-ancien .route-saison .etape-histoire:last-child .etape-n { background: #fff; color: var(--pt-encre); }
+.pt-ancien .etape-histoire :is(.q-diff, .type-quete) { color: var(--pt-gris); letter-spacing: .08em; text-transform: uppercase; }
+.pt-ancien .etape-histoire.q-principale .type-quete { color: var(--pt-orange); }
+.pt-ancien .etape-histoire .gain { color: var(--pt-doux); }
+.pt-ancien .etape-histoire .guide { color: #fff; }
+.pt-ancien .etape-histoire .progres .jauge { border-radius: 2px; }
+.pt-ancien .quetes-jour { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.pt-ancien .quetes-jour .etape-histoire { grid-template-columns: 34px 1fr; gap: 10px; align-content: start; }
+.pt-ancien .quetes-jour .etape-histoire > div { display: flex; flex-direction: column; gap: 4px; }
+.pt-ancien .quetes-jour .etape-histoire b { font-size: 14px; line-height: 1.3; }
+.pt-ancien .quetes-jour :is(.bouton-aller, .bouton-changer) { width: 100%; min-height: 40px; margin-top: 4px; font-size: 14px; }
+.pt-ancien .quetes-jour .bouton-aller { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.pt-ancien .quetes-jour .bouton-changer { background: transparent; color: var(--pt-doux); box-shadow: inset 0 0 0 1px #2a3348; font-size: 13px; }
+/* Saison verrouillée : la vitrine centrée, sans éclat doré. */
+.pt-ancien .vitrine { text-align: center; }
+.pt-ancien .vitrine-phrase { max-width: 52ch; margin-inline: auto; }
+.pt-ancien .vitrine-apercu > * { border-radius: 4px; border: 0; background: var(--pt-panneau-2); box-shadow: none; }
+/* Pass : la bannière garde une hauteur fixe (sinon, en grille couchée, son rapport largeur/hauteur se perd et elle passe
+   sous les récompenses) ; diamants et rangée du pass en orange Prime Time, rangée gratuite en panneau. */
+.pt-ancien.pass .ps-banniere { aspect-ratio: auto; height: 140px; min-height: 0; margin: 0; border-radius: 6px; box-shadow: none; border: 2px solid #232b3d; }
+.pt-ancien .ps-banniere :is(.ps-sur-titre, .ps-temps) { color: var(--pt-orange); text-shadow: none; }
+.pt-ancien .ps-banniere h2 { font: italic 900 30px/1 var(--pt-titre); text-transform: uppercase; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
+.pt-ancien :is(.ps-entete, .ps-onglets, .ps-colonnes, .ps-echelle, .ps-tout) { margin-left: 0; margin-right: 0; width: auto; }
+.pt-ancien .ps-palier { border-radius: 4px; background: var(--pt-orange); box-shadow: none; }
+.pt-ancien .ps-barre { border-radius: 2px; background: var(--pt-encre); box-shadow: inset 0 0 0 1px #2a3348; }
+.pt-ancien .ps-barre i { border-radius: 2px; background: var(--pt-orange); }
+.pt-ancien .ps-debloquer { background: var(--pt-orange) !important; }
+.pt-ancien .ps-actif { color: var(--pt-orange); }
+.pt-ancien .ps-colonnes { font: italic 900 16px var(--pt-titre); text-transform: uppercase; }
+.pt-ancien .ps-colonnes span:first-child { color: var(--pt-doux); }
+.pt-ancien .ps-colonnes span:last-child { color: var(--pt-orange); }
+.pt-ancien .ps-numero { border-radius: 4px; background: var(--pt-panneau-2); box-shadow: none; color: var(--pt-doux); }
+.pt-ancien .ps-ligne.atteint .ps-numero { background: var(--pt-orange); color: var(--pt-encre); box-shadow: none; }
+.pt-ancien .ps-ligne.suivant .ps-numero { box-shadow: 0 0 0 2px var(--pt-orange); }
+.pt-ancien .ps-case { min-height: 84px; border-radius: 6px; }
+.pt-ancien .ps-case.gratuit { background: var(--pt-panneau-2); box-shadow: inset 0 0 0 2px #2a3348; }
+.pt-ancien .ps-case.premium { background: linear-gradient(180deg, #3a2414, #24170f); box-shadow: inset 0 0 0 2px #7a3a12; }
+.pt-ancien .ps-case.vide { background: none; box-shadow: none; }
+@keyframes pt-ps-briller { 50% { box-shadow: inset 0 0 0 2px var(--pt-orange), 0 0 14px rgba(255, 106, 26, .55); } }
+.pt-ancien .ps-case.prete { animation-name: pt-ps-briller; }
+.pt-ancien .ps-quete { border-radius: 4px; background: var(--pt-panneau-2); }
+.pt-ancien .ps-quete small { color: var(--pt-doux); }
+.pt-ancien .ps-quete-barre i { background: var(--pt-orange); }
+.pt-ancien .ps-affiche { border-radius: 6px; box-shadow: none; }
+.pt-ancien .ps-affiche h2 { color: #fff; font: italic 900 26px/1 var(--pt-titre); text-transform: uppercase; }
+/* Un ancien écran plus haut que la page : chaque rangée garde la hauteur de son contenu (sans cela, les blocs qui défilent
+   ou rognent — onglets, bannière — s'écrasent à quelques pixels). */
+.pt-menu.pt-ancien { grid-auto-rows: max-content; }
+.pt-ancien .onglets-classement { margin: 0; padding: 0 0 2px; }
+.pt-ancien .onglets-classement button { min-height: 44px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: none; color: var(--pt-doux);
+  font: italic 900 16px var(--pt-titre); text-transform: uppercase; }
+.pt-ancien .onglets-classement button.actif { background: #fff; box-shadow: none; color: var(--pt-encre); }
+.pt-ancien .quetes-jour :is(.bouton-aller, .bouton-changer) { padding: 6px 10px; text-align: center; white-space: normal; line-height: 1.15; }
+
+/* Famille Ensemble (Prime Time partout, Corentin, 18/12/2026) : Combat entre amis habillé (il bloquait à l'horizontale),
+   club, pôle et social repeints. L'en-tête « header.titre » (écrans au « ‹ Retour » en haut à droite) prend la même forme
+   que les autres : Retour à gauche, titre, sous-titre, pièces. */
+.pt-ancien > header.titre { flex-wrap: nowrap; text-align: left; }
+.pt-ancien > header.titre .retour-haut { position: static; order: -1; flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  border-radius: 3px; background: var(--pt-panneau); box-shadow: none; color: #fff; font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; text-decoration: none; }
+.pt-ancien > header.titre h1 { flex: none; margin: 0; font: italic 900 26px/1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien > header.titre p { flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 1.35; color: var(--pt-gris); }
+.pt-ancien > header.titre .pt-pieces { flex: none; margin-left: auto; }
+.pt-ancien :is(.principal, .secondaire, .achat) { padding-inline: 14px; text-align: center; }
+.pt-ancien .bloc button small { font: 500 12px/1.3 var(--pt-texte); text-transform: none; letter-spacing: 0; opacity: .8; }
+.pt-ancien .trouver-classe, .pt-ancien .bloc p.trouver-classe { border-radius: 3px; background: var(--pt-panneau-2); box-shadow: none; color: var(--pt-orange);
+  font: italic 900 13px/1.3 var(--pt-titre); }
+.pt-ancien .choix-style span { border-radius: 4px; border: 2px solid #2a3348; background: var(--pt-panneau-2); box-shadow: none; }
+.pt-ancien .choix-style input:checked + span { border-color: var(--pt-orange); background: var(--pt-panneau-2); }
+.pt-ancien .choix-style b { font: italic 900 16px/1.1 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .style-combat legend { font: 700 12px var(--pt-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-ancien.amis .code-grand { font: italic 900 44px/1 var(--pt-titre); color: var(--pt-orange); letter-spacing: .12em; }
+/* Les jauges : fond encre, remplissage orange (au lieu de l'or). */
+.pt-ancien :is(.jauge-club, .jauge, .jauge-histoire, .jauge-don) { border-radius: 2px; background: var(--pt-encre); }
+.pt-ancien :is(.jauge-club i, .jauge i, .jauge-histoire i, .jauge-don span) { border-radius: 2px; background: var(--pt-orange); }
+
+/* Famille Compétitions (Prime Time partout, Corentin, 18/12/2026) : classements, tournois, Noël, D1, challenges.
+   La bulle « ? » dorée devient un rond en contour ; les pastilles d'information en plaques ; le podium des tournois en
+   panneaux à liseré (or, argent, bronze gardent leur sens) ; le double tableau en barres plates. */
+.pt-ancien .aide-rond { width: 30px; height: 30px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px var(--pt-gris); color: #fff;
+  font: italic 900 17px/1 var(--pt-titre); text-shadow: none; }
+.pt-ancien .pastilles-info li { border-radius: 3px; border: 0; background: var(--pt-panneau-2); color: var(--pt-doux); font: 600 13px/1.25 var(--pt-texte); }
+.pt-ancien .pastilles-info :is(.pi-or, .pi-vert, .pi-rouge, .pi-bleu, .pi-violet) { background: var(--pt-panneau-2); border: 0; box-shadow: inset 3px 0 0 currentColor; padding-left: 12px; }
+.pt-ancien .pastilles-info .pi-or { color: #ffc25a; }
+.pt-ancien .podium-tuiles li { border-radius: 4px; background: var(--pt-panneau-2); box-shadow: inset 0 4px 0 var(--pod, var(--pt-gris)); text-shadow: none; color: #fff; font: 600 14px var(--pt-texte); }
+.pt-ancien .podium-tuiles li b { font: italic 900 26px/1 var(--pt-titre); color: var(--pod); }
+.pt-ancien .podium-tuiles .pt-or { --pod: #ffc25a; }
+.pt-ancien .podium-tuiles .pt-argent { --pod: #c9d1e0; }
+.pt-ancien .podium-tuiles .pt-bronze { --pod: #d98a52; }
+.pt-ancien .double-tableau { border-radius: 4px; background: var(--pt-encre); box-shadow: none; border: 1px solid #232b3d; }
+.pt-ancien .double-tableau figcaption { font: 700 12px var(--pt-texte); color: var(--pt-gris); }
+.pt-ancien .dt-col i { border-radius: 2px; background: #2a3348; box-shadow: none; }
+.pt-ancien .dt-col i.moi { background: var(--pt-orange); }
+.pt-ancien .dt-col i.finale { background: #fff; }
+.pt-ancien .aide-rond { display: inline-grid; place-items: center; padding: 0; text-indent: 0; letter-spacing: 0; }
+.pt-ancien .pastilles-info .pi-vert { color: #7fdc9a; }
+.pt-ancien .pastilles-info .pi-rouge { color: #ff8a8f; }
+.pt-ancien .pastilles-info .pi-bleu { color: #9cc8ff; }
+.pt-ancien .pastilles-info .pi-violet { color: #d9bcff; }
+
+/* Retours de Corentin sur iPhone (18/12/2026).
+   1. Menu : la tuile Aventure en cours (titre sur deux lignes, « Reprendre », barre, « Tous les modes ») passait sous ses
+      étiquettes. Étiquettes dans le flux sur une ligne, titre limité à deux lignes, actions sur une seule ligne. */
+.pt-milieu .pt-aventure { justify-content: space-between; }
+.pt-milieu .pt-aventure .pt-etiquettes { position: static; flex-wrap: nowrap; overflow: hidden; }
+.pt-milieu .pt-aventure .pt-etiquettes span { flex: none; white-space: nowrap; }
+.pt-milieu .pt-aventure .pt-etiquettes span:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pt-milieu .pt-aventure .pt-mission { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: .95; }
+.pt-milieu .pt-aventure .pt-ligne-action { flex-wrap: nowrap; align-items: center; }
+.pt-milieu .pt-aventure .pt-contour-bouton { flex: none; padding: 0 12px; }
+.pt-milieu .pt-aventure .pt-barre { flex: 1 1 40px; min-width: 24px; }
+.pt-milieu .pt-aventure .pt-pourcent { flex: none; }
+/* « Tous les modes » au bout de la ligne d'action ; l'avancement devient un filet orange au pied de la tuile (le « % » reste à
+   côté du bouton tant qu'il y a la place : container query sur la tuile). */
+.pt-milieu .pt-aventure { container-type: inline-size; }
+.pt-milieu .pt-aventure .pt-lien-modes { flex: none; margin-left: auto; white-space: nowrap; }
+.pt-milieu .pt-aventure .pt-barre { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; height: 3px; border-radius: 0; }
+@container (max-width: 270px) { .pt-milieu .pt-aventure .pt-pourcent { display: none; } }
+/* 2. Mon lutteur : la carte Personnage (hauteur = 1,6 × largeur) dépassait de l'écran. Elle prend la largeur qui la fait
+      tenir entière dans la hauteur visible, sous l'en-tête (le <main> sert de repère : container-type). */
+.pt-menu.pt-ancien.perso-ecran { container-type: size; grid-template-columns: auto minmax(0, 530px); }
+.pt-ancien.perso-ecran > .fenetre-carte { width: min(290px, calc((100cqh - 92px) / 1.75)); }
+@container (max-width: 230px) {
+  .pt-milieu .pt-aventure .pt-contour-bouton { padding: 0 8px; font-size: 13px; min-height: 36px; }
+  .pt-milieu .pt-aventure .pt-lien-modes { font-size: 11px; }
+  .pt-milieu .pt-aventure .pt-ligne-action { gap: 6px; }
+}
+
+/* ==========================================================================================================
+   Le combat de cartes couché (Corentin, 18/12/2026, maquette https://claude.ai/artifact/SGXNh3TA6ZMweLjyEZeBU4).
+   onglets.ts pose .pt-ecran .pt-combat-couche sur main.combat (et .pt-combat hors du monde du mode histoire) puis le
+   couche comme les autres écrans. En haut : les coins (coach, score) et le centre (tour) sur une ligne, les jauges
+   d'endurance dessous ; à gauche : les deux cartes et « Choisis ton action » ; à droite : les actions. Le <main> est le
+   repère des tailles (container-type) : une fois couché, vw et vh sont inversés, cqw et cqh non.
+   ========================================================================================================== */
+main.combat.pt-combat-couche { position: fixed; left: 0; top: 0; width: 100vw; height: 100dvh; z-index: 40; transform-origin: 0 0; box-sizing: border-box;
+  --pt-sa-haut: env(safe-area-inset-top); --pt-sa-droite: env(safe-area-inset-right); --pt-sa-bas: env(safe-area-inset-bottom); --pt-sa-gauche: env(safe-area-inset-left);
+  container-type: size; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  gap: 6px 14px; max-width: none; margin: 0; overflow: hidden;
+  padding: calc(6px + var(--pt-sa-haut)) calc(14px + var(--pt-sa-droite)) calc(6px + var(--pt-sa-bas)) calc(14px + var(--pt-sa-gauche)); }
+main.combat.pt-combat-couche.pt-couche { --pt-sa-haut: env(safe-area-inset-right); --pt-sa-droite: env(safe-area-inset-bottom); --pt-sa-bas: env(safe-area-inset-left); --pt-sa-gauche: env(safe-area-inset-top); }
+.pt-combat-couche > .haut-combat { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 4px 10px; margin: 0; padding: 0; background: none; position: static; }
+.pt-combat-couche .tableau { display: contents; }
+body .combat.pt-combat-couche .tableau .coin { grid-row: 1; height: auto; min-height: 54px; padding: 4px 8px; }
+body .combat.pt-combat-couche .tableau .coin.rouge { grid-column: 1; grid-template: "tete per score" 1fr / minmax(0, 1fr) auto auto; }
+body .combat.pt-combat-couche .tableau .coin.bleu { grid-column: 3; grid-template: "score per tete" 1fr / auto auto minmax(0, 1fr); }
+body .combat.pt-combat-couche .tableau .coin .score { min-width: 40px; height: 40px; font-size: 28px; }
+.pt-combat-couche .tableau .centre { grid-column: 2; grid-row: 1; height: auto; min-height: 54px; padding: 2px 14px; }
+.pt-combat-couche .jauges { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 0 2px; background: none; }
+.pt-combat-couche .badges-ligne { grid-column: 1 / -1; grid-row: 3; min-height: 0; margin: 0; }
+.pt-combat-couche .badges-ligne .reac-rond { position: absolute; left: 4px; bottom: 4px; }
+.pt-combat-couche > .case { grid-column: 1; grid-row: 2; margin: 0; min-height: 0; overflow: hidden; }
+.pt-combat-couche > .case.cartes-vs { grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; row-gap: 6px; padding: 0; }
+.pt-combat-couche .cartes-vs .vs-carte { width: min(132px, 17cqw, 36cqh); }
+.pt-combat-couche .cartes-vs .vs-ico { width: 52px; height: 52px; }
+.pt-combat-couche .cartes-vs .ar-regle { grid-column: 1 / -1; margin: 0; width: 100%; }
+.pt-combat-couche > .pave { grid-column: 2; grid-row: 2; margin: 0; padding: 8px 10px; align-self: stretch; display: flex; flex-direction: column; min-height: 0; overflow: auto; position: static; }
+.pt-combat-couche > .pave .actions-zone { flex: 1; }
+.pt-combat-couche > .pave .graine { margin: 4px 0 0; }
+/* Repeint Prime Time (hors du monde du mode histoire). */
+main.combat.pt-combat { background: radial-gradient(ellipse at 30% 60%, #1b2232 0%, var(--pt-encre) 70%); color: #fff; }
+body .combat.pt-combat .tableau .coin { border-radius: 4px; border: 0; background: var(--pt-panneau); box-shadow: none; }
+body .combat.pt-combat .tableau .coin.rouge { box-shadow: inset 4px 0 0 #ff3b47; }
+body .combat.pt-combat .tableau .coin.bleu { box-shadow: inset -4px 0 0 #3d8bff; }
+body .combat.pt-combat .tableau .vignette { border-color: #2a3348; background: var(--pt-panneau-2); box-shadow: none; }
+body .combat.pt-combat .tableau .qui { font: italic 900 15px/1.1 var(--pt-titre); text-transform: uppercase; text-shadow: none; }
+body .combat.pt-combat .tableau .qui small { font: 600 11px/1.2 var(--pt-texte); text-transform: none; }
+body .combat.pt-combat .tableau .coin .score { border: 0; border-radius: 4px; background: var(--pt-encre); box-shadow: inset 0 0 0 2px #2a3348; color: #fff;
+  font: italic 900 28px/1 var(--pt-titre); text-shadow: none; }
+body .combat.pt-combat .tableau .centre { border-radius: 4px; border: 2px solid #232b3d; background: var(--pt-encre); box-shadow: none; }
+body .combat.pt-combat .ar-regle summary, body .combat.pt-combat .ar-regle > summary { border-radius: 4px; border: 0; background: var(--pt-panneau); box-shadow: inset 4px 0 0 var(--pt-orange); }
+body .combat.pt-combat > .pave { border-radius: 6px; border: 2px solid #232b3d; background: var(--pt-panneau); box-shadow: none; }
+body .combat.pt-combat .grille button { border-radius: 3px; border: 0; box-shadow: none; }
+body .combat.pt-combat .grille .action .a-nom { font-family: var(--pt-titre); font-style: italic; font-weight: 900; text-transform: uppercase; text-shadow: none; }
+@container (max-width: 760px) {
+  body .combat.pt-combat-couche .grille .action .a-nom { font-size: 13px; }
+  body .combat.pt-combat-couche .grille .action .ico { display: none; }
+}
+@container (max-height: 385px) {
+  .pt-combat-couche > .pave { padding: 6px 8px; }
+  .pt-combat-couche > .pave .barre-details { font-size: 11px; min-height: 0; margin: 0 0 2px; }
+  body .combat.pt-combat-couche .grille { gap: 5px; }
+  body main.combat.pt-combat-couche .grille .action { min-height: 38px; height: auto; padding-block: 3px; }
+  .pt-combat-couche > .pave .graine { font-size: 11px; }
+}
+
+/* Famille Compte et aide (Prime Time partout, Corentin, 18/12/2026) : profil, règles, support, mentions, tutoriel.
+   Les tuiles bleu nuit des statistiques et des badges deviennent des panneaux ; le bouton du compte, une plaque à liseré ;
+   les trois bandeaux inclinés des Règles, des panneaux droits au liseré de leur couleur ; la bulle de Darius, un panneau. */
+.pt-ancien .grille-stats div, .pt-ancien .badge-profil { border-radius: 4px; background: var(--pt-panneau-2); box-shadow: none; }
+.pt-ancien .grille-stats small { color: var(--pt-gris); font: 600 12px var(--pt-texte); }
+.pt-ancien .grille-stats b { font: italic 900 22px/1.1 var(--pt-titre); }
+.pt-ancien .badge-profil span { font: 600 11px/1.2 var(--pt-texte); }
+.pt-ancien .pf-badges h2 small { color: var(--pt-orange); }
+.pt-ancien .pf-tete .bouton-compte { border: 0; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: inset 3px 0 0 var(--pt-orange); }
+.pt-ancien .pf-tete .bouton-compte span { color: var(--pt-doux); }
+.pt-ancien .pf-tete .bouton-compte.connecte { box-shadow: inset 3px 0 0 var(--pt-ligne); }
+.pt-ancien .pf-interrupteur, .pt-ancien .pf-ligne { border-radius: 4px; border: 0; background: var(--pt-panneau-2); }
+.pt-ancien .rp { transform: none; border-radius: 4px; background: var(--pt-panneau); box-shadow: inset 4px 0 0 var(--rp, var(--pt-orange)); }
+.pt-ancien .rp-1 { --rp: #ff3b47; }
+.pt-ancien .rp-2 { --rp: #3d8bff; }
+.pt-ancien .rp-3 { --rp: var(--pt-orange); }
+.pt-ancien .rp b { font: italic 900 22px/1.05 var(--pt-titre); text-transform: uppercase; color: #fff; }
+.pt-ancien .rp p { color: var(--pt-doux); }
+.pt-ancien .darius-bulle { margin: 0; }
+.pt-ancien .db-medaillon { box-shadow: 0 0 0 2px #2a3348; }
+.pt-ancien .db-texte { border-radius: 4px; background: var(--pt-panneau); color: #fff; box-shadow: inset 3px 0 0 var(--pt-orange); }
+.pt-ancien .db-texte::before { border-right-color: var(--pt-panneau); }
+.pt-ancien .db-texte b { font: italic 900 16px var(--pt-titre); text-transform: uppercase; color: var(--pt-orange); }
+
+/* Mon lutteur, étape 2 : le casier (Corentin, 18/12/2026). Une rangée de filtres (Tout, Tenues, Personnes réelles,
+   ★ Favoris) et la bascule « Possédé / Tout » ; chaque objet : le bouton principal (mettre), la coche « ✓ Porté », l'étoile
+   des favoris en bas à droite ; un onglet vide propose la Boutique. */
+.pt-ml-barre-filtres { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.pt-ml-possede { display: inline-flex; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #2a3348; }
+.pt-ml-possede button { min-height: 32px; padding: 0 12px; background: transparent; font-size: 11px; font-weight: 700; color: var(--pt-doux); }
+.pt-ml-possede button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+.pt-ml-objet-main { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; background: none; text-align: left; color: inherit; }
+.pt-ml-objet.bloque .pt-ml-objet-main { cursor: default; }
+.pt-ml-etoile { position: absolute; right: 4px; bottom: 4px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 3px;
+  background: var(--pt-encre); color: var(--pt-gris); font-size: 18px; line-height: 1; }
+.pt-ml-etoile[aria-pressed='true'] { color: var(--pt-orange); }
+.pt-ml-objet.favori { box-shadow: inset 0 -3px 0 var(--pt-orange); }
+.pt-ml-objet.favori.porte { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.pt-ml-objet small { padding-right: 34px; }
+.pt-ml-vide { display: grid; justify-items: start; gap: 10px; padding: 14px; border-radius: 5px; background: var(--pt-panneau-2); }
+.pt-ml-vide p { margin: 0; color: var(--pt-doux); font-size: 13px; line-height: 1.45; max-width: 46ch; }
+.pt-ml-vide .pt-contour-bouton { min-height: 40px; padding: 0 16px; }
+
+/* Mon lutteur, étape 3 : l'aperçu 3D en direct. La toile 3D remplit la scène derrière le nom ; tant qu'elle n'est pas
+   prête (ou sans 3D), l'image du lutteur reste. Les réglages (Entier / Zoom, Match / Entraînement, Aléatoire) en haut, sous le niveau : ils ne cachent pas les pieds. */
+.pt-ml-3d { position: absolute; inset: 66px 0 54px; }
+.pt-ml-3d-hote, .pt-ml-toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pt-ml-scene.en-3d .pt-ml-perso { visibility: hidden; }
+.pt-ml-reglages { position: absolute; z-index: 1; top: 30px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.pt-ml-bascule { display: inline-flex; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px #2a3348; background: rgba(10, 14, 23, .7); }
+.pt-ml-bascule button { min-height: 30px; padding: 0 8px; font-size: 10px; font-weight: 700; color: var(--pt-doux); background: transparent; }
+.pt-ml-bascule button[aria-pressed='true'] { background: #fff; color: var(--pt-encre); }
+.pt-ml-aleatoire { min-height: 30px; padding: 0 10px; border-radius: 3px; background: rgba(10, 14, 23, .7); box-shadow: inset 0 0 0 1px var(--pt-orange); color: #fff; font-size: 10px; font-weight: 700; }
+.pt-ml-scene .pt-ml-nom, .pt-ml-scene .pt-ml-sous { position: relative; z-index: 1; }
+
+/* Retours de Corentin (18/12/2026). Collection : le lien « Mon équipe ▸ » dans l'en-tête (l'équipe n'est plus montrée
+   d'office). Fusion : un filtre cache les cartes avec l'attribut hidden, que la grille réaffichait (display: grid). */
+.pt-ancien .lien-equipe { justify-self: start; min-height: 40px; padding: 0 14px; border-radius: 3px; background: var(--pt-panneau-2); color: #fff;
+  font: italic 900 15px var(--pt-titre); text-transform: uppercase; }
+.pt-ancien .lien-equipe[aria-expanded='true'] { background: #fff; color: var(--pt-encre); }
+.fusion-ligne[hidden] { display: none; }
+
+/* Combat couché, retours de Corentin (18/12/2026) : tout tient sur une page. Le haut passe de ~147 px à ~86 px : coins sur
+   une ligne (avatar, nom et lutteur côte à côte, points de période, score), jauges d'endurance fines avec leur chiffre au
+   bout ; la place gagnée va à la case de l'illustration. */
+body .combat.pt-combat-couche .tableau .coin { min-height: 44px; padding: 2px 8px; gap: 2px 8px; }
+body .combat.pt-combat-couche .tableau .coin.rouge { grid-template: "tete per score" auto / minmax(0, 1fr) auto auto; }
+body .combat.pt-combat-couche .tableau .coin.bleu { grid-template: "score per tete" auto / auto auto minmax(0, 1fr); }
+body .combat.pt-combat-couche .tableau .vignette { width: 26px; height: 26px; }
+body .combat.pt-combat-couche .tableau .qui { font-size: 14px; line-height: 1.1; }
+body .combat.pt-combat-couche .tableau .qui br { display: none; }
+body .combat.pt-combat-couche .tableau .qui small { margin-left: 6px; }
+body .combat.pt-combat-couche .tableau .coin .score { min-width: 34px; height: 34px; font-size: 24px; }
+.pt-combat-couche .tableau .centre { min-height: 44px; padding: 0 10px; display: grid; align-content: center; line-height: 1.05; }
+.pt-combat-couche .tableau .centre * { font-size: 12px; }
+.pt-combat-couche .tableau .centre :is(b, strong) { font-size: 18px; }
+.pt-combat-couche .jauges { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 0; }
+.pt-combat-couche .jauges .endu { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 2px 8px; }
+.pt-combat-couche .jauges .endu.bleu { grid-template-columns: auto minmax(0, 1fr); }
+.pt-combat-couche .jauges .endu-ligne { display: contents; }
+.pt-combat-couche .jauges .endu-qui { display: none; }
+.pt-combat-couche .jauges .endu-val { grid-row: 1; font-size: 13px; }
+.pt-combat-couche .jauges .endu-val b { font-size: 16px; }
+.pt-combat-couche .jauges .endu.rouge .endu-val { grid-column: 2; }
+.pt-combat-couche .jauges .endu.bleu .endu-val { grid-column: 1; }
+.pt-combat-couche .jauges .endu-barre { grid-row: 1; height: 12px; }
+.pt-combat-couche .jauges .endu.rouge .endu-barre { grid-column: 1; }
+.pt-combat-couche .jauges .endu.bleu .endu-barre { grid-column: 2; }
+.pt-combat-couche .jauges .endu-pastilles { grid-row: 2; grid-column: 1 / -1; display: flex; gap: 4px; font-size: 10px; }
+.pt-combat-couche .jauges .endu.bleu .endu-pastilles { justify-content: flex-end; }
+.pt-combat-couche .jauges .endu-pastilles > * { padding: 1px 6px; font-size: 10px; }
+.pt-combat-couche .jauges .jauges-milieu { transform: scale(.8); }
+/* Le bouton d'action coupé en deux quand une spéciale est possible : l'action de base, puis « ★ Spéciale ». */
+body .combat .action-duo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3px; min-width: 0; }
+body .combat .action-duo > .action { min-width: 0; }
+body .combat .action-duo > .action:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+body .combat .action-duo > .action-spe { border-top-left-radius: 0; border-bottom-left-radius: 0; background: var(--pt-orange); color: var(--pt-encre);
+  box-shadow: 0 0 12px rgba(255, 106, 26, .55); padding-inline: 6px; }
+body .combat .action-duo > .action-spe .a-nom { font-family: var(--pt-titre); font-style: italic; font-weight: 900; text-transform: uppercase; color: var(--pt-encre); text-shadow: none; }
+body .combat .action-duo > .action-spe .a-cout { background: var(--pt-encre); color: #fff; }
+/* La question « Activer l'action spéciale ? » (mode Enchaînement) passe devant le combat couché. */
+.choix-spe { z-index: 60; }
+html.pt-couche body > .choix-spe { inset: auto; left: 0; top: 0; width: 100vh; width: 100dvh; height: 100vw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); }
+/* Le centre du bandeau sur deux lignes (période et tour côte à côte, puis le niveau de l'ordinateur). */
+.pt-combat-couche .tableau .centre { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 8px; row-gap: 0; }
+.pt-combat-couche .tableau .centre .niv { flex-basis: 100%; text-align: center; font-size: 10px; opacity: .8; }
+.pt-combat-couche .tableau .centre :is(.per, .trn) { white-space: nowrap; }
+/* Dans le bouton coupé en deux : pas d'icône, des noms et des bulles de coût plus petits, pour que rien ne se chevauche. */
+body .combat .action-duo > .action { padding-inline: 6px; column-gap: 4px; }
+body .combat .action-duo > .action .ico { display: none; }
+body .combat .action-duo > .action .a-nom { font-size: 13px; overflow-wrap: anywhere; }
+body .combat .action-duo > .action .a-cout { width: 26px; height: 26px; font-size: 12px; }
+body .combat .action-duo > .action-spe { grid-template-columns: minmax(0, 1fr) auto; }
+body .combat.pt-combat-couche .tableau .centre { height: 46px; min-height: 0; padding: 2px 10px; align-items: center; overflow: hidden; border-radius: 4px; }
+body .combat.pt-combat-couche .tableau .centre .niv { height: auto; line-height: 1.1; }
+body .combat.pt-combat-couche .tableau .centre .per b { font-size: 16px; }
+body .combat.pt-combat-couche .tableau .centre .trn b { font-size: 18px; }
+body .combat .action-duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body .combat .action-duo > .action .a-nom { overflow-wrap: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body .combat .action-duo > .action-spe .a-nom { font-size: 12px; }
+/* Le bouton coupé en deux prend toute la largeur de sa ligne : chaque moitié a la place d'un bouton normal. */
+body .combat .grille > .action-duo { grid-column: 1 / -1; }
+body .combat .action-duo > .action .ico { display: grid; }
+body .combat .action-duo > .action .a-nom { font-size: inherit; white-space: normal; }
+body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-size: 14px; }
+@container (max-height: 385px) { body main.combat.pt-combat-couche .grille .action-duo > .action { min-height: 38px; } }
+
+/* Une page (refonte, Corentin, 19/12/2026) — la Carrière : trois colonnes. À gauche la nation, ses 5 adversaires, l'adversaire
+   à battre et ses chiffres ; au centre son portrait (à la hauteur de l'écran) ; à droite ton coach, « Combattre » et l'auto. */
+.pt-menu.pt-ancien.choix:has(.arene-nation) { grid-template-rows: auto minmax(0, 1fr) auto; overflow-y: auto; }
+.pt-ancien.choix:has(.arene-nation) > .marge:has(.arene-nation) { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+.pt-ancien .car-glisse, .pt-ancien .car-panneau { min-height: 0; height: 100%; }
+.pt-ancien .arene-nation { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .85fr) minmax(0, 1fr); grid-auto-rows: max-content;
+  align-content: start; column-gap: 16px; row-gap: 6px; height: 100%; min-height: 0; padding: 12px 14px; }
+.pt-ancien .arene-nation > * { grid-column: 1; margin: 0; }
+.pt-ancien .arene-nation > .presentation-adv { grid-column: 2; grid-row: 1 / span 12; align-self: stretch; margin: 0; min-height: 0; height: 100%; }
+.pt-ancien .arene-nation > .presentation-adv img { width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 6px; }
+.pt-ancien .arene-nation > :is(.bloc-coach, .carte-adv) { grid-column: 3; grid-row: 1 / span 12; align-self: center; }
+.pt-ancien .arene-nation > .carte-adv { grid-column: 2; }
+.pt-ancien .arene-nation .etapes-arene { display: flex; justify-content: space-between; gap: 4px; padding: 0; margin: 4px 0; }
+.pt-ancien .arene-nation .etapes-arene .vignette { width: 40px; height: 40px; }
+.pt-ancien .arene-nation .prochain { font-size: 13px; }
+.pt-ancien .arene-nation .stats-adv { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; justify-content: flex-start; }
+.pt-ancien .arene-nation .bloc-coach { display: grid; gap: 8px; }
+.pt-ancien .arene-nation .bloc-coach .gros { min-height: 52px; }
+.pt-ancien.choix:has(.arene-nation) > .marge:has(.arene-nation) { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+.pt-ancien.choix > .marge > :is(.arene-nation, .car-glisse) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.choix > .marge:has(.arene-nation) > .bandeau-bonus { grid-column: 1; grid-row: 2; margin: 0; font-size: 12px; padding: 6px 10px; }
+.pt-ancien.choix > .marge:has(.arene-nation) > .tutos-ligne { grid-column: 2; grid-row: 2; margin: 0; }
+.pt-ancien.choix > .marge:has(.arene-nation) > .tutos-ligne button { min-height: 36px; font-size: 13px; }
+.pt-ancien .arene-nation { overflow: hidden; }
+.pt-ancien .arene-nation > .presentation-adv { width: 100%; max-width: none; overflow: hidden; border-radius: 6px; }
+.pt-ancien .arene-nation .bloc-coach .coach-rappel { grid-template-columns: auto minmax(0, 1fr) auto; }
+@container (max-width: 700px) { .pt-ancien .arene-nation { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); column-gap: 10px; } }
+.pt-ancien .arene-nation { overflow-y: auto; }
+.pt-ancien .arene-nation .coach-rappel { display: grid; align-items: center; gap: 4px 8px; padding: 8px; }
+.pt-ancien .arene-nation .coach-rappel small { display: block; }
+@container (max-height: 385px) {
+  .pt-ancien .arene-nation { padding: 8px 10px; row-gap: 4px; }
+  .pt-ancien .arene-nation .etapes-arene .vignette { width: 32px; height: 32px; }
+  .pt-ancien .arene-nation .prochain, .pt-ancien .arene-nation .stats-adv { font-size: 12px; }
+  .pt-ancien .arene-nation .bloc-coach .gros { min-height: 44px; }
+  .pt-ancien .arene-nation .coach-rappel small { display: none; }
+}
+.pt-menu.pt-ancien.choix:has(.arene-nation) { container-type: size; }
+
+/* Une page — le Classement (Corentin, 19/12/2026) : les onglets en colonne à gauche ; au centre ta division, puis la liste
+   (ou la création de compte), qui défile seule ; à droite la semaine (bannière et scores) et « Comment ça marche ? ». */
+.pt-menu.pt-ancien.classement { grid-template-columns: 172px minmax(0, 1fr) minmax(0, 280px); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.classement > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.classement > .onglets-classement { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 6px; align-self: start; overflow: visible; margin: 0; }
+.pt-ancien.classement > .onglets-classement button { flex: none; justify-content: flex-start; min-height: 42px; padding: 0 12px; text-align: left; }
+.pt-ancien.classement > .cl-centre { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.classement > .cl-cote { grid-column: 3; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.classement > [data-classement-clans] { grid-column: 2 / -1; grid-row: 2; min-height: 0; overflow-y: auto; }
+.pt-ancien.classement .cl-cote .semaine-bloc { margin: 0; padding: 10px; }
+.pt-ancien.classement .cl-cote .semaine-banniere { min-height: 0; height: 96px; }
+.pt-ancien.classement .cl-cote .semaine-bloc > p { margin: 6px 0 0; font-size: 11px; line-height: 1.35; }
+.pt-ancien.classement .cl-cote .tb-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.pt-ancien.classement .cl-cote .tb-chiffre { padding: 6px 4px; border-radius: 4px; background: var(--pt-panneau-2); text-align: center; }
+.pt-ancien.classement .cl-cote .tb-chiffre small { font-size: 9.5px; line-height: 1.2; }
+.pt-ancien.classement .cl-cote .tb-chiffre b { font: italic 900 20px/1.1 var(--pt-titre); }
+.pt-ancien.classement .cl-cote .regles-classement { margin: 0; padding: 10px; }
+.pt-ancien.classement .cl-centre > * { margin: 0; }
+
+/* Le mode histoire en chemin (maquette, Corentin, 19/12/2026) : une seule page. À gauche, 6 quêtes sur deux colonnes reliées
+   par une flèche qui serpente de haut en bas (orange sur le chemin déjà parcouru) ; à droite, Darius et la quête choisie. */
+.pt-menu.pt-ancien.histoire-chemin { grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; overflow: hidden; padding-bottom: calc(8px + var(--pt-sa-bas)); }
+.histoire-chemin .hc-corps { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; min-height: 0; }
+.histoire-chemin .hc-chemin { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
+.histoire-chemin .hc-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); column-gap: 34px; row-gap: 22px; padding: 8px 4px; min-height: 0; }
+.histoire-chemin .hc-quete { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 0; padding: 6px 10px;
+  border-radius: 6px; background: var(--pt-panneau); box-shadow: inset 0 0 0 2px #232b3d; text-align: left; color: #fff; }
+.histoire-chemin .hc-quete.choisie { box-shadow: inset 0 0 0 2px #fff; }
+.histoire-chemin .hc-quete.en-cours { box-shadow: inset 4px 0 0 var(--pt-orange), inset 0 0 0 2px #232b3d; }
+.histoire-chemin .hc-quete.en-cours.choisie { box-shadow: inset 4px 0 0 var(--pt-orange), inset 0 0 0 2px #fff; }
+.histoire-chemin .hc-quete.verrouillee { opacity: .55; }
+.histoire-chemin .hc-quete.passee { box-shadow: inset 0 0 0 2px var(--pt-gris); }
+.histoire-chemin .hc-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--pt-panneau-2); font: italic 900 17px var(--pt-titre); }
+.histoire-chemin .hc-quete.faite .hc-n { background: var(--pt-ligne); color: var(--pt-encre); }
+.histoire-chemin .hc-quete.en-cours .hc-n { background: var(--pt-orange); color: var(--pt-encre); }
+.histoire-chemin .hc-quete.q-principale:not(.faite):not(.en-cours) .hc-n { box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.histoire-chemin .hc-txt { display: grid; min-width: 0; }
+.histoire-chemin .hc-txt small { font: 700 10px var(--pt-texte); letter-spacing: .08em; text-transform: uppercase; color: var(--pt-gris); }
+.histoire-chemin .hc-quete.en-cours .hc-txt small { color: var(--pt-orange); }
+.histoire-chemin .hc-txt b { font-size: 13px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* Les flèches, dans l'espace entre deux cases : orange sur le chemin parcouru, gris devant. */
+.histoire-chemin .hc-quete[data-fleche]::after { position: absolute; z-index: 1; display: grid; place-items: center; font: 900 20px/1 var(--pt-texte); color: #3a4560; pointer-events: none; }
+.histoire-chemin .hc-quete:is(.faite, .passee)[data-fleche]::after { color: var(--pt-orange); }
+.histoire-chemin .hc-quete[data-fleche='droite']::after { content: '→'; right: -30px; top: 50%; transform: translateY(-50%); }
+.histoire-chemin .hc-quete[data-fleche='gauche']::after { content: '←'; left: -30px; top: 50%; transform: translateY(-50%); }
+.histoire-chemin .hc-quete[data-fleche='bas']::after { content: '↓'; bottom: -21px; left: 50%; transform: translateX(-50%); }
+.histoire-chemin .hc-pages { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.histoire-chemin .hc-cote { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.histoire-chemin .hc-cote .darius-bulle { margin: 0; }
+.histoire-chemin .hc-cote .db-medaillon { width: 52px; height: 52px; }
+.histoire-chemin .hc-cote .db-texte { font-size: 13px; }
+.histoire-chemin .hc-detail-quete { display: grid; gap: 6px; padding: 12px; border-radius: 6px; background: var(--pt-panneau); box-shadow: inset 0 0 0 2px #232b3d; }
+.histoire-chemin .hc-detail-quete.en-cours { box-shadow: inset 4px 0 0 var(--pt-orange), inset 0 0 0 2px #232b3d; }
+.histoire-chemin .hc-type { font: 700 10px var(--pt-texte); letter-spacing: .1em; text-transform: uppercase; color: var(--pt-orange); }
+.histoire-chemin .hc-detail-quete h2 { margin: 0; font: italic 900 22px/1 var(--pt-titre); text-transform: uppercase; }
+.histoire-chemin .hc-detail-quete p { margin: 0; color: var(--pt-doux); font-size: 13px; }
+.histoire-chemin .hc-detail-quete .lien-bouton { text-align: center; text-decoration: none; display: grid; place-items: center; }
+.histoire-chemin .hc-detail-quete .gain { color: var(--pt-doux); font-size: 12px; }
+.histoire-chemin .hc-liens { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.histoire-chemin .hc-liens .lien { min-height: 32px; font-size: 12px; }
+.histoire-chemin > .lien-boite { display: none; }
+
+/* Une page, lot 2 (Corentin, 19/12/2026) : Quêtes du jour et Pass tiennent dans l'écran couché, sans défiler.
+   Quêtes : les 3 quêtes côte à côte au centre ; à droite la récompense du jour, les boîtes, les boosters du jour et la règle. */
+.pt-menu.pt-ancien.quetes-ecran { container-type: size; grid-template-columns: minmax(0, 1fr) minmax(0, 270px); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.quetes-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.quetes-ecran > :is(.qj-centre, .qj-cote) { grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.quetes-ecran > .qj-centre { grid-column: 1; }
+.pt-ancien.quetes-ecran > .qj-cote { grid-column: 2; }
+.pt-ancien.quetes-ecran :is(.qj-centre, .qj-cote) > * { margin: 0; }
+.pt-ancien.quetes-ecran .qj-cote > .bloc { padding: 10px; }
+.pt-ancien.quetes-ecran .calendrier-semaine .cal-7 { gap: 3px; }
+.pt-ancien.quetes-ecran .qj-cote .note { font-size: 11px; line-height: 1.35; }
+
+/* Pass : bannière, palier et onglets à gauche ; à droite l'échelle couchée, 6 paliers côte à côte (gratuit en haut,
+   numéro au milieu, pass en bas), qu'on fait glisser de côté. */
+.pt-menu.pt-ancien.pass { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.pass > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.pass > :is(.ps-gauche, .ps-droite) { grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.pass > .ps-gauche { grid-column: 1; }
+.pt-ancien.pass > .ps-droite { grid-column: 2; }
+.pt-ancien.pass :is(.ps-gauche, .ps-droite) > * { margin: 0; }
+.pt-ancien.pass .ps-banniere { height: 96px; }
+.pt-ancien.pass .ps-banniere h2 { font-size: 24px; }
+.pt-ancien.pass .ps-entete { gap: 8px; padding: 0; }
+.pt-ancien.pass .ps-onglets { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.pt-ancien.pass .ps-onglets button { min-height: 42px; justify-content: flex-start; padding: 0 12px; text-align: left; }
+.pt-ancien.pass .ps-droite .ps-colonnes { display: none; }
+.pt-ancien.pass .ps-droite .ps-echelle { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.pt-ancien.pass .ps-droite .ps-ligne { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.pt-ancien.pass .ps-droite .ps-case { min-height: 0; padding: 6px 4px; }
+.pt-ancien.pass .ps-droite .ps-case small { font-size: 10.5px; }
+.pt-ancien.pass .ps-droite .ps-visuel { width: 38px; height: 38px; }
+.pt-ancien.pass .ps-droite .ps-prendre { min-height: 32px; padding: 2px 8px; font-size: 12px; }
+.pt-ancien.pass .ps-droite .ps-numero { width: 28px; height: 28px; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case:is(.gratuit, .premium)::before { position: absolute; top: 4px; left: 6px;
+  font: italic 900 11px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.gratuit::before { content: "Gratuit"; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.premium::before { content: "Pass"; color: var(--pt-orange); }
+.pt-ancien.quetes-ecran .quetes-jour { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 6px; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div { align-content: start; }
+.pt-ancien.quetes-ecran .quetes-jour :is(.bouton-aller, .bouton-changer) { width: auto; min-height: 34px; padding: 4px 10px; margin-top: 2px; font-size: 12px; }
+.pt-ancien.pass .ps-entete { gap: 8px; padding: 0; }
+.pt-ancien.pass .ps-onglets { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.pt-ancien.pass .ps-onglets button { min-height: 42px; justify-content: flex-start; padding: 0 12px; text-align: left; }
+.pt-ancien.pass .ps-droite .ps-colonnes { display: none; }
+.pt-ancien.pass .ps-droite .ps-echelle { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.pt-ancien.pass .ps-droite .ps-ligne { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.pt-ancien.pass .ps-droite .ps-case { min-height: 0; padding: 6px 4px; }
+.pt-ancien.pass .ps-droite .ps-case small { font-size: 10.5px; }
+.pt-ancien.pass .ps-droite .ps-visuel { width: 38px; height: 38px; }
+.pt-ancien.pass .ps-droite .ps-prendre { min-height: 32px; padding: 2px 8px; font-size: 12px; }
+.pt-ancien.pass .ps-droite .ps-numero { width: 28px; height: 28px; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case:is(.gratuit, .premium)::before { position: absolute; top: 4px; left: 6px;
+  font: italic 900 11px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.gratuit::before { content: "Gratuit"; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child .ps-case.premium::before { content: "Pass"; color: var(--pt-orange); }
+.pt-ancien.pass .ps-entete { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; }
+.pt-ancien.pass .ps-entete > :is(.ps-debloquer, .ps-actif) { grid-column: 1 / -1; }
+.pt-ancien.pass .ps-entete .ps-progres small { font-size: 11px; }
+.pt-ancien.pass .ps-droite .ps-case:not(.vide) { min-height: 104px; }
+.pt-ancien.pass .ps-droite .ps-visuel { width: 46px; height: 46px; }
+.pt-ancien.pass .ps-droite .ps-ligne:first-child > .ps-case:first-child::before { content: "Gratuit"; position: absolute; top: 4px; left: 6px;
+  font: italic 900 11px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-doux); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-n { width: 30px; height: 30px; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div > * { margin: 0; }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire > div > button:first-of-type { margin-top: auto; }
+/* Petit téléphone (667 × 375) : la colonne de droite se resserre, les textes des quêtes rapetissent avec l'écran. */
+.pt-menu.pt-ancien.quetes-ecran { grid-template-columns: minmax(0, 1fr) min(270px, 30%); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire b { font-size: clamp(11.5px, 1.55cqw, 14px); }
+.pt-ancien.quetes-ecran .quetes-jour :is(.gain, .progres, .q-diff) { font-size: clamp(10.5px, 1.4cqw, 13px); }
+.pt-ancien.quetes-ecran .quetes-jour :is(.bouton-aller, .bouton-changer) { font-size: clamp(10px, 1.3cqw, 12px); padding-inline: 6px; }
+/* Pass sur petit téléphone : bannière et cases à la hauteur de l'écran. */
+.pt-menu.pt-ancien.pass { container-type: size; }
+.pt-ancien.pass .ps-banniere { height: clamp(60px, 19cqh, 96px); }
+.pt-ancien.pass .ps-droite .ps-case:not(.vide) { min-height: clamp(78px, 24cqh, 104px); }
+.pt-ancien.pass .ps-debloquer { min-height: 44px; padding-block: 4px; }
+.pt-ancien.pass .ps-onglets button { min-height: clamp(36px, 10cqh, 42px); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire { grid-template-rows: auto minmax(0, 1fr); }
+/* Boosters du jour : un bandeau sous les quêtes, les 3 compteurs côte à côte. */
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour { padding: 8px 10px; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { font-size: 15px; margin: 0 0 4px; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li { margin: 0; font-size: 12px; line-height: 1.25; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour .note { margin: 4px 0 0; font-size: 10.5px; line-height: 1.3; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { margin: 0; }
+.pt-ancien.quetes-ecran .qj-cote .note + .note { margin-top: 6px; }
+/* Le numéro de la quête passe dans le coin haut droit : la carte gagne une ligne. */
+.pt-ancien.quetes-ecran .quetes-jour .etape-histoire { position: relative; grid-template-rows: minmax(0, 1fr); }
+.pt-ancien.quetes-ecran .quetes-jour .etape-n { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; font-size: 14px; }
+.pt-ancien.quetes-ecran .quetes-jour .q-diff { min-height: 26px; display: flex; align-items: center; padding-right: 30px; }
+@container (max-width: 760px) {
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour { grid-template-columns: minmax(0, 1fr); row-gap: 2px; padding: 6px 8px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { font-size: 12px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li { font-size: 10.5px; line-height: 1.2; }
+  .pt-ancien.quetes-ecran .quetes-jour .etape-histoire { padding: 8px; }
+}
+@container (max-width: 760px) {
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour { grid-template-columns: 70px minmax(0, 1fr); column-gap: 8px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { font-size: 11px; line-height: 1.15; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste { gap: 8px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 4px; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li > :is(.progres, small) { grid-column: 1 / -1; margin: 0; }
+}
+
+/* Entraînement (une page, Corentin, 19/12/2026 ; maquette https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : les styles de
+   combat à gauche, les réglages du style sur son illustration au centre, l'essentiel des règles et « Combattre » à droite. */
+.pt-menu.pt-ancien.entrainement { container-type: size; }
+.pt-menu.pt-ancien.entrainement:not(:has(.defile)) { grid-template-columns: min(190px, 21%) minmax(0, 1fr) min(300px, 32%); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 10px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.entrainement:not(:has(.defile)) > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.entrainement:not(:has(.defile)) > :is(.ent-styles, .marge) { grid-row: 2; min-height: 0; margin: 0; }
+.pt-ancien.entrainement > .ent-styles { grid-column: 1; display: grid; align-content: start; gap: 5px; overflow-y: auto; }
+.pt-ancien .ent-styles .ent-groupe { margin-top: 3px; font: 700 10.5px var(--pt-texte); letter-spacing: .06em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-ancien .ent-styles button { display: grid; gap: 1px; min-height: 40px; padding: 5px 10px; border: 0; border-radius: 3px; background: var(--pt-panneau-2);
+  box-shadow: none; color: var(--pt-doux); text-align: left; font: italic 900 15px/1.05 var(--pt-titre); text-transform: uppercase; }
+.pt-ancien .ent-styles button small { font: 400 11px/1.2 var(--pt-texte); text-transform: none; color: var(--pt-gris); }
+.pt-ancien .ent-styles button[aria-pressed="true"] { background: #fff; color: var(--pt-encre); }
+.pt-ancien .ent-styles button[aria-pressed="true"] small { color: #4a5366; }
+/* Le centre : l'illustration du style, les réglages par-dessus, en bas. */
+.pt-ancien.entrainement > .ent-centre { grid-column: 2; overflow-y: auto; display: grid; align-content: safe end; gap: 8px; padding: 12px; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(11, 14, 20, .3), rgba(11, 14, 20, .92) 65%), var(--fond-entrainement) center 30% / cover no-repeat, var(--pt-panneau); }
+.pt-ancien.entrainement > .ent-centre > * { margin: 0; }
+.pt-ancien .ent-reglage { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 8px; }
+.pt-ancien .ent-reglage > span { font: 700 10.5px var(--pt-texte); letter-spacing: .05em; text-transform: uppercase; color: var(--pt-gris); }
+.pt-ancien .ent-choix { display: flex; flex-wrap: wrap; gap: 5px; }
+.pt-ancien .ent-choix button { min-height: 36px; padding: 4px 12px; border: 0; border-radius: 3px; background: rgba(27, 34, 50, .92); box-shadow: inset 0 0 0 1px #2a3348;
+  color: #fff; font: 600 13px var(--pt-texte); text-transform: none; }
+.pt-ancien .ent-choix button[aria-pressed="true"] { background: rgba(255, 106, 26, .18); box-shadow: inset 0 0 0 2px var(--pt-orange); }
+.pt-ancien .ent-choix button:disabled { opacity: .45; }
+.pt-ancien .ent-choix.ent-treize { gap: 3px; }
+.pt-ancien .ent-choix.ent-treize button { min-width: 30px; padding: 4px 6px; }
+.pt-ancien .ent-phrase { font-size: 12px; color: var(--pt-doux); }
+/* La droite : l'essentiel des règles (et les tutoriels des cartes), puis le coach et « Combattre ». */
+.pt-ancien.entrainement > .ent-droite { grid-column: 3; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
+.pt-ancien .ent-regles { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 5px; padding: 10px 12px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-ancien .ent-regles h2 { margin: 0; font: italic 900 17px/1 var(--pt-titre); text-transform: uppercase; color: var(--pt-orange); }
+.pt-ancien .ent-regles ul { margin: 0; padding-left: 16px; color: var(--pt-doux); font-size: 12px; line-height: 1.35; }
+.pt-ancien .ent-regles li { margin: 2px 0; }
+.pt-ancien .ent-regles .ent-completes { justify-self: start; min-height: 32px; padding: 0; background: none; box-shadow: none; color: #fff; font: 600 13px var(--pt-texte); text-decoration: underline; text-underline-offset: 3px; }
+.pt-ancien .ent-regles .tutos-ligne { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+.pt-ancien .ent-regles .tutos-ligne > * { min-height: 32px; margin: 0; padding: 3px 9px; font-size: 11px; }
+.pt-ancien.entrainement :is(.bloc-coach, .ent-combat) { display: grid; gap: 8px; padding: 10px; border-radius: 6px; background: var(--pt-panneau); }
+.pt-ancien.entrainement .ent-combat .note { margin: 0; font-size: 11px; color: var(--pt-gris); }
+.pt-ancien.entrainement .bloc-coach .coach-rappel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; margin: 0; padding: 6px 8px; }
+.pt-ancien.entrainement .bloc-coach .coach-rappel small { display: block; }
+.pt-ancien.entrainement :is(.bloc-coach, .ent-combat) .gros { min-height: 52px; }
+@container (max-width: 760px) {
+  .pt-ancien .ent-styles button { min-height: 34px; font-size: 13px; padding: 4px 8px; }
+  .pt-ancien .ent-styles button small { display: none; }
+  .pt-ancien .ent-reglage { grid-template-columns: 70px minmax(0, 1fr); gap: 6px; }
+  .pt-ancien .ent-choix button { min-height: 32px; padding: 3px 8px; font-size: 12px; }
+  .pt-ancien.entrainement .bloc-coach .coach-rappel small { display: none; }
+  .pt-ancien.entrainement .bloc-coach .coach-rappel b { font-size: 12px; line-height: 1.2; }
+  .pt-ancien.entrainement :is(.bloc-coach, .ent-combat) .gros { min-height: 44px; }
+}
+/* La liste des adversaires (fenêtre « Choisis ton adversaire ») et la fiche des règles complètes. */
+.ent-fenetre .ent-liste { display: grid; gap: 10px; max-height: 60vh; overflow-y: auto; }
+.ent-fenetre .ent-liste h3 { margin: 0 0 4px; font-size: 13px; color: var(--pt-gris, #8b94a7); }
+.ent-fenetre .ent-liste div { display: flex; flex-wrap: wrap; gap: 5px; }
+.ent-fenetre .ent-liste button { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+.ent-fenetre .ent-liste button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--pt-orange, #ff6a1a); }
+.ent-fiche { max-height: 60vh; overflow-y: auto; text-align: left; }
+.ent-fiche ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+.ent-fiche li { margin: 4px 0; }
+/* Combat de cartes : les tutoriels en petites étiquettes sous les règles ; la case du coach sur une ligne. */
+.pt-ancien.ent-cartes .ent-regles .tutos-ligne > * { min-height: 28px; padding: 2px 8px; font-size: 10.5px; }
+.pt-ancien.ent-cartes .bloc-coach .coach-rappel small { display: none; }
+.pt-ancien.ent-cartes .bloc-coach .coach-rappel b { font-size: 12.5px; line-height: 1.2; }
+@container (max-width: 760px) {
+  .pt-ancien.ent-cartes .ent-centre { gap: 5px; padding: 8px; }
+  .pt-ancien.ent-cartes .ent-centre :is(.niveau button, .choix-style) small { display: none; }
+  .pt-ancien.ent-cartes .ent-centre .niveau button { min-height: 34px; padding: 4px 8px; }
+  .pt-ancien.ent-cartes .ent-centre .choix-style > span { min-height: 34px; padding: 4px 8px; }
+  .pt-ancien.ent-cartes .ent-centre fieldset.style-combat { margin: 0; padding: 0; }
+  .pt-ancien.ent-cartes .ent-centre fieldset.style-combat legend { margin: 0; padding: 0; font-size: 10.5px; }
+}
+/* L'aide « Conseils du coach » (Entraînement, combat de cartes) : l'action conseillée s'entoure d'or, avec une étiquette. */
+body .combat .grille .action.conseil-coach { position: relative; box-shadow: 0 0 0 3px #ffd76a, 0 0 14px rgba(255, 215, 106, .55); }
+body .combat .grille .action.conseil-coach::after { content: "Conseil"; position: absolute; top: -8px; right: 6px; padding: 1px 6px; border-radius: 3px;
+  background: #ffd76a; color: #120800; font: italic 900 10px/1.3 var(--pt-titre, sans-serif); text-transform: uppercase; pointer-events: none; }
+.pt-ancien .ent-choix.ent-serre { gap: 4px; }
+.pt-ancien .ent-choix.ent-serre button { padding: 4px 8px; font-size: 12px; }
+/* Étape 2 : plus de réglages. Ils se rangent sur deux colonnes, l'intitulé au-dessus des choix ; les longues rangées
+   (niveaux du Réflexe, adversaires) prennent toute la largeur. */
+.pt-ancien.entrainement > .ent-centre { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: end; }
+.pt-ancien.entrainement > .ent-centre > * { grid-column: 1 / -1; }
+.pt-ancien.entrainement > .ent-centre > .ent-reglage { grid-column: auto; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.pt-ancien.entrainement > .ent-centre > .ent-reglage:has(.ent-treize, .ent-serre) { grid-column: 1 / -1; }
+@container (max-width: 760px) {
+  .pt-ancien.entrainement > .ent-centre { row-gap: 4px; }
+  .pt-ancien .ent-choix button { min-height: 30px; padding: 2px 7px; font-size: 11.5px; }
+  .pt-ancien .ent-choix.ent-treize button { min-width: 24px; padding: 2px 4px; }
+  .pt-ancien .ent-phrase { font-size: 11px; }
+}
+/* Les choix d'une ligne restent sur une rangée (le texte d'un bouton passe à la ligne s'il le faut) ; 13 niveaux du Réflexe sur une rangée. */
+.pt-ancien.entrainement .ent-reglage .ent-choix { flex-wrap: nowrap; }
+.pt-ancien.entrainement .ent-reglage .ent-choix button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.15; }
+.pt-ancien.entrainement .ent-choix.ent-treize { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); }
+.pt-ancien.entrainement .ent-choix.ent-treize button { min-width: 0; padding: 4px 0; }
+/* Combat de cartes : ses trois réglages d'origine, plus serrés pour laisser la place à l'adversaire et aux conseils. */
+.pt-ancien.ent-cartes .ent-centre .niveau button small { display: none; }
+.pt-ancien.ent-cartes .ent-centre .niveau button { min-height: 38px; padding-block: 4px; }
+.pt-ancien.ent-cartes .ent-centre .choix-style > span { padding-block: 4px; }
+.pt-ancien.ent-cartes .ent-centre fieldset.style-combat { margin: 0; padding: 0; }
+@container (max-width: 760px) {
+  .pt-ancien.entrainement .ent-reglage .ent-choix.ent-serre { flex-wrap: wrap; }
+  .pt-ancien.entrainement .ent-reglage .ent-choix.ent-serre button { flex: 1 1 auto; min-height: 26px; }
+  .pt-ancien.entrainement > .ent-centre { padding: 8px; }
+}
+
+/* Tournois (une page, 19/12/2026) : les deux tournois côte à côte, chacun en carte avec l'illustration des tournois en bandeau ;
+   le schéma du double tableau en petit, les boutons en bas de la carte. */
+.pt-menu.pt-ancien.tournois-ecran { container-type: size; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.tournois-ecran > :not(.tn-carte) { grid-column: 1 / -1; margin: 0; }
+.pt-ancien.tournois-ecran > .tn-carte { grid-row: 3; min-height: 0; margin: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  background: linear-gradient(180deg, rgba(21, 27, 40, .55), var(--pt-panneau) 70px), var(--fond-tournois) center 35% / 100% auto no-repeat, var(--pt-panneau); }
+.pt-ancien.tournois-ecran > .tn-carte > * { margin: 0; }
+.pt-ancien.tournois-ecran > .tn-carte > p { font-size: 12.5px; line-height: 1.35; }
+.pt-ancien.tournois-ecran .double-tableau { padding: 6px 8px; }
+.pt-ancien.tournois-ecran .double-tableau > p { display: none; }
+.pt-ancien.tournois-ecran .double-tableau i { height: 6px; }
+.pt-ancien.tournois-ecran .double-tableau .dt-ceinture { width: 22px; height: 22px; }
+.pt-ancien.tournois-ecran .podium-tuiles { margin: 0; gap: 6px; }
+.pt-ancien.tournois-ecran .podium-tuiles li { padding: 4px 6px; }
+.pt-ancien.tournois-ecran .tn-actions { margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pt-ancien.tournois-ecran .tn-actions > * { margin: 0; min-height: 40px; font-size: 13px; }
+.pt-ancien.tournois-ecran .tn-actions > .principal:first-child { grid-column: 2; grid-row: 1; }
+.pt-ancien.tournois-ecran .tn-actions > :is(.bouton-tuto, .note, [data-championnat-d1], .championnat) { grid-column: 1 / -1; }
+.pt-ancien.tournois-ecran .tn-actions .bouton-tuto { min-height: 32px; font-size: 11.5px; }
+/* Le podium à plat (une rangée de trois tuiles basses), le schéma du double tableau caché (il est dans l'aide « ? »). */
+.pt-ancien.tournois-ecran .double-tableau { display: none; }
+.pt-ancien.tournois-ecran .podium-tuiles { align-items: stretch; }
+.pt-ancien.tournois-ecran .podium-tuiles li { min-height: 0 !important; height: auto !important; margin: 0 !important; display: flex; flex-wrap: wrap; justify-content: center;
+  align-items: center; gap: 2px 8px; padding: 8px 6px 6px; font-size: 13px; }
+.pt-ancien.tournois-ecran .podium-tuiles li b { flex: 1 0 100%; text-align: center; font-size: 20px; }
+.pt-ancien.tournois-ecran .podium-tuiles li small { flex: 1 0 100%; text-align: center; font-size: 10.5px; }
+@container (max-width: 760px) {
+  .pt-ancien.tournois-ecran .tn-carte h2 { font-size: 18px; }
+  .pt-ancien.tournois-ecran .tn-carte > p { font-size: 11.5px; }
+  .pt-ancien.tournois-ecran .tn-carte :is(.alerte-douce, .pastilles) { font-size: 11px; }
+  .pt-ancien.tournois-ecran .tn-actions > * { min-height: 36px; font-size: 11.5px; }
+}
+.pt-ancien.tournois-ecran > .tn-carte { background: linear-gradient(180deg, rgba(21, 27, 40, .55), rgba(21, 27, 40, .94) 55%), var(--fond-tournois) center 30% / cover no-repeat, var(--pt-panneau); }
+@container (max-width: 760px) {
+  .pt-ancien.tournois-ecran > .tn-carte { gap: 4px; padding: 8px 10px; }
+  .pt-ancien.tournois-ecran .podium-tuiles li { gap: 0 6px; padding: 5px 4px 4px; font-size: 11.5px; }
+  .pt-ancien.tournois-ecran .podium-tuiles li b { font-size: 16px; }
+  .pt-ancien.tournois-ecran .podium-tuiles li small { display: none; }
+  .pt-ancien.tournois-ecran .podium-tuiles .pt-ico { width: 15px; height: 15px; }
+  .pt-ancien.tournois-ecran .tn-carte .alerte-douce { padding: 5px 8px; font-size: 10.5px; line-height: 1.3; }
+  .pt-ancien.tournois-ecran .tn-actions .bouton-tuto { min-height: 28px; font-size: 10.5px; }
+}
+
+/* Collection (une page, 19/12/2026) : à gauche « Mon équipe », les séries en colonne et le tri ; à droite les cartes de la série,
+   seule zone qui défile. Hors de ce mode (monde, mode « utiliser »), les deux zones s'effacent (display: contents). */
+.galerie > :is(.col-nav, .col-contenu) { display: contents; }
+.pt-menu.pt-ancien.galerie.col-une-page { container-type: size; grid-template-columns: min(200px, 23%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.col-une-page > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.col-une-page > .col-nav { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 6px; }
+.pt-ancien.col-une-page > .col-contenu { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 10px; }
+.pt-ancien.col-une-page :is(.col-nav, .col-contenu) > * { margin: 0; }
+.pt-ancien.col-une-page .onglets-series { display: grid; gap: 5px; overflow: visible; }
+.pt-ancien.col-une-page .onglets-series button { min-height: 40px; justify-content: flex-start; text-align: left; padding: 4px 10px; }
+.pt-ancien.col-une-page .col-nav .lien-equipe { width: 100%; }
+.pt-ancien.col-une-page .col-nav .tri { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.col-une-page .col-contenu > .note { font-size: 12px; }
+.pt-ancien.col-une-page .reglages:not(:has(.note, button)) { display: none; }
+.pt-ancien.col-une-page .col-nav .onglets-series { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; }
+.pt-ancien.col-une-page .col-nav .onglets-series button { width: 100%; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pt-ancien.col-une-page .col-nav .onglets-series button small { margin-left: auto; }
+.pt-ancien.col-une-page .col-contenu .eq-places { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+.pt-ancien.col-une-page .col-contenu .eq-places > * { width: auto; min-width: 0; }
+@container (max-width: 760px) {
+  .pt-ancien.col-une-page .mon-equipe { grid-template-columns: minmax(0, 1fr); }
+  .pt-ancien.col-une-page .mon-equipe .eq-coach { grid-column: 1 / -1; }
+  .pt-ancien.col-une-page .onglets-series button { min-height: 36px; font-size: 13px; }
+}
+
+/* Fusion (une page, 19/12/2026) : à gauche les prix, la recherche, les filtres et les fragments ; à droite la liste des cartes,
+   qui défile seule. */
+.pt-menu.pt-ancien.fusion-ecran { container-type: size; grid-template-columns: min(260px, 30%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.fusion-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.fusion-ecran > :is(.fu-cote, .fu-liste) { grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.fusion-ecran > .fu-cote { grid-column: 1; }
+.pt-ancien.fusion-ecran > .fu-liste { grid-column: 2; }
+.pt-ancien.fusion-ecran :is(.fu-cote, .fu-liste) > * { margin: 0; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles > * { font-size: 11px; }
+.pt-ancien.fusion-ecran .fu-cote .barre-filtres { display: grid; gap: 6px; }
+.pt-ancien.fusion-ecran .fu-cote .puces { display: flex; flex-wrap: wrap; gap: 4px; }
+.pt-ancien.fusion-ecran .fu-cote .puce { min-height: 34px; padding: 4px 9px; font-size: 12px; }
+.pt-ancien.fusion-ecran .fu-cote .fusion-recherche { min-height: 38px; }
+.pt-ancien.fusion-ecran .fu-cote .bloc { padding: 10px; }
+.pt-ancien.fusion-ecran .fu-liste .fusion-grille { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.pt-ancien.fusion-ecran .fu-liste .fusion-ligne .petit-bouton { width: 100%; min-width: 0; white-space: normal; }
+.pt-ancien.fusion-ecran .fu-cote .pastilles > * { padding: 3px 8px; }
+
+/* Mon Club (une page, 19/12/2026) : à gauche le niveau, les boîtes, le clan et les paliers ; à droite « Mes lutteurs ». */
+.pt-menu.pt-ancien.club-ecran { container-type: size; grid-template-columns: min(320px, 38%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.club-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.club-ecran > .club-gauche { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.club-ecran > .club-gauche > * { margin: 0; }
+.pt-ancien.club-ecran > .club-lutteurs { grid-column: 2; grid-row: 2; min-height: 0; margin: 0; overflow-y: auto; }
+.pt-ancien.club-ecran .club-gauche .bloc { padding: 10px; }
+.pt-ancien.club-ecran .club-lutteurs .club-places { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+
+/* Saison (une page, 19/12/2026) : à gauche les boîtes et le mot de la saison ; à droite la route des paliers en deux rangées,
+   du palier 1 (en haut à gauche) aux Jeux (en bas à droite), comme le chemin du mode histoire. */
+.pt-menu.pt-ancien.saison-ecran { container-type: size; grid-template-columns: min(240px, 28%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.saison-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.saison-ecran > .saison-cote { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.saison-ecran > .saison-cote > * { margin: 0; }
+.pt-ancien.saison-ecran > .saison-cote .bloc { padding: 10px; font-size: 12px; }
+.pt-ancien.saison-ecran > .route-saison { grid-column: 2; grid-row: 2; min-height: 0; margin: 0; padding: 0; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 8px; }
+.pt-ancien.saison-ecran > .route-saison > li { margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 4px;
+  grid-template-columns: none; font-size: 12px; }
+.pt-ancien.saison-ecran > .route-saison > li::before, .pt-ancien.saison-ecran > .route-saison > li::after { display: none; }
+.pt-ancien.saison-ecran > .route-saison > li > div { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.pt-ancien.saison-ecran > .route-saison > li :is(button, .principal, .secondaire) { margin-top: auto; min-height: 34px; font-size: 12px; padding: 4px 6px; }
+.pt-ancien.saison-ecran > .route-saison .etape-n { width: 28px; height: 28px; }
+.pt-ancien.saison-ecran > .route-saison > li :is(p, small, span) { font-size: 11.5px; line-height: 1.3; }
+.pt-ancien.saison-ecran > .route-saison > li b { font-size: 12.5px; }
+/* Le palier en cours prend deux rangées (il a sa jauge et ses boutons) ; les autres restent courts. */
+.pt-ancien.saison-ecran > .route-saison { grid-auto-flow: dense; }
+.pt-ancien.saison-ecran > .route-saison > li.en-cours { grid-row: span 2; }
+.pt-ancien.saison-ecran > .route-saison > li:not(.en-cours) :is(p, small) { font-size: 10.5px; }
+.pt-ancien.saison-ecran > .route-saison > li { padding: 6px 8px; gap: 2px; }
+.pt-ancien.saison-ecran > .route-saison .etape-n { width: 22px; height: 22px; font-size: 11px; }
+.pt-ancien.saison-ecran > .route-saison > li :is(button, .principal, .secondaire) { min-height: 30px; }
+@container (max-width: 760px) { .pt-ancien.saison-ecran > .route-saison { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .pt-ancien.saison-ecran > .route-saison > li:not(.en-cours) p { display: none; } }
+
+/* Social (une page, 19/12/2026) : les onglets Amis / Chat à gauche ; à droite les blocs en deux colonnes (Amis), ou le chat. */
+.galerie > .soc-contenu, .sous-menu:not(.social-ecran) > .soc-contenu { display: contents; }
+.pt-menu.pt-ancien.social-ecran { container-type: size; grid-template-columns: min(180px, 21%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.social-ecran > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.social-ecran > nav { grid-column: 1; grid-row: 2; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
+.pt-ancien.social-ecran > nav button { width: 100%; min-height: 44px; justify-content: flex-start; padding: 0 12px; }
+.pt-ancien.social-ecran > .soc-contenu { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; }
+.pt-ancien.social-amis > .soc-contenu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; gap: 10px; }
+.pt-ancien.social-amis > .soc-contenu > * { margin: 0; }
+.pt-ancien.social-chat > .soc-contenu { display: grid; }
+/* Deux colonnes sans trou : Mes amis puis le pôle à gauche ; l'invitation puis le transfert à droite. */
+.pt-ancien.social-amis > .soc-contenu > .mes-amis { grid-column: 1; grid-row: 1; }
+.pt-ancien.social-amis > .soc-contenu > .invitation { grid-column: 2; grid-row: 1 / span 2; }
+.pt-ancien.social-amis > .soc-contenu > .clan-social { grid-column: 1; grid-row: 2 / span 2; }
+.pt-ancien.social-amis > .soc-contenu > .invitation ~ .bloc:last-child { grid-column: 2; grid-row: 3 / span 2; }
+
+/* Profil (une page, 19/12/2026) : à gauche l'identité et les rubriques ; à droite la rubrique choisie, en deux colonnes. */
+.pt-menu.pt-ancien.profil { container-type: size; grid-template-columns: min(250px, 30%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.profil > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.profil > .pf-gauche { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.profil > .pf-gauche > * { margin: 0; }
+.pt-ancien.profil .pf-nav { display: grid; gap: 5px; }
+.pt-ancien.profil .pf-nav button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--pt-panneau-2); box-shadow: none; color: var(--pt-doux);
+  text-align: left; font: italic 900 15px/1 var(--pt-titre); text-transform: uppercase; }
+.pt-ancien.profil .pf-nav button[aria-pressed="true"] { background: #fff; color: var(--pt-encre); }
+.pt-ancien.profil > .pf-rub { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; align-content: start; gap: 10px; }
+.pt-ancien.profil > .pf-rub[hidden] { display: none; }
+.pt-ancien.profil > .pf-rub > * { margin: 0; }
+.pt-ancien.profil > .pf-rub > :only-child, .pt-ancien.profil > .pf-rub[data-rub="plus"] > *, .pt-ancien.profil > .pf-rub[data-rub="reglages"] > .pf-reglages { grid-column: 1 / -1; }
+.pt-ancien.profil > .pf-rub > .pf-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pt-ancien.profil > .pf-rub > .pf-reglages > h2 { grid-column: 1 / -1; }
+.pt-ancien.profil .pf-tete { padding: 10px; }
+.pt-ancien.profil .pf-nav button { min-height: 34px; }
+.pt-ancien.profil .pf-tete { overflow: hidden; }
+.pt-ancien.profil .pf-tete > div { min-width: 0; }
+.pt-ancien.profil .pf-tete :is(a, button, span, small) { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+@container (max-width: 760px) {
+  .pt-ancien.profil .pf-tete { grid-template-columns: 40px minmax(0, 1fr); gap: 8px; padding: 8px; }
+  .pt-ancien.profil .pf-tete .avatar { width: 40px; height: 40px; font-size: 18px; }
+  .pt-ancien.profil .pf-tete .pf-nom { font-size: 18px; overflow-wrap: anywhere; }
+  .pt-ancien.profil .pf-nav button { min-height: 32px; font-size: 13px; }
+  .pt-ancien.profil > .pf-rub { gap: 8px; }
+}
+
+/* Règles (une page, 19/12/2026) : les trois panneaux à gauche ; « Qui bat qui » à droite, puis « Toutes les règles en détail »
+   (une fenêtre qui défile) et « Essayer avec le tutoriel ». */
+.pt-menu.pt-ancien.regles { container-type: size; grid-template-columns: min(300px, 36%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.regles > :is(.entete, header.titre) { grid-column: 1 / -1; grid-row: 1; }
+.pt-ancien.regles > .regles-panneaux { grid-column: 1; grid-row: 2 / span 2; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; margin: 0; }
+.pt-ancien.regles > .regles-panneaux > * { margin: 0; padding: 8px 10px; }
+.pt-ancien.regles > .regles-panneaux p { margin: 2px 0 0; font-size: 12px; line-height: 1.35; }
+.pt-ancien.regles > .qui-bat-qui { grid-column: 2; grid-row: 2; min-height: 0; overflow-y: auto; margin: 0; padding: 10px; }
+.pt-ancien.regles .qui-bat-qui ul { margin: 4px 0; gap: 4px; }
+.pt-ancien.regles .qui-bat-qui li { min-height: 0; padding: 0; }
+.pt-ancien.regles .qui-bat-qui .qbq-fam { padding: 3px 12px; font-size: 12.5px; }
+.pt-ancien.regles .qui-bat-qui .note { margin: 0; font-size: 11px; }
+.pt-ancien.regles > .regles-actions { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pt-ancien.regles > .regles-actions > * { margin: 0; min-height: 44px; }
+.regles-fenetre { max-height: 62vh; overflow-y: auto; text-align: left; }
+
+/* Mon lutteur, étape 5 : les célébrations se choisissent (« Mettre » / « Porté ») et s'essaient en 3D dans une fenêtre. */
+.pt-ml-celeb .pt-ml-choisir { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.pt-ml-celeb .pt-ml-choisir:focus-visible { outline: 2px solid var(--pt-orange); outline-offset: 2px; }
+.pt-ml-celeb .pt-ml-tour { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 4px; background: #0e1626; margin-bottom: 4px;
+  font-size: 44px; color: var(--pt-gris); }
+.pt-ml-celeb .pt-ml-etat { margin-top: 2px; font: italic 900 11px/1.2 var(--pt-titre); text-transform: uppercase; color: var(--pt-gris); }
+.pt-ml-celeb.porte .pt-ml-etat { color: var(--pt-orange); }
+.pt-ml-celeb .pt-ml-essayer { margin-top: 4px; min-height: 30px; padding: 2px 8px; border: 0; border-radius: 3px; background: var(--pt-panneau); box-shadow: inset 0 0 0 1px #2a3348;
+  color: #fff; font: 600 12px var(--pt-texte); }
+.pt-ml-essai { width: min(420px, 70vw); height: min(300px, 52vh); margin: 8px auto; border-radius: 6px; overflow: hidden; background: #0b1226; }
+.pt-ml-essai canvas { display: block; width: 100% !important; height: 100% !important; }
+html.pt-couche .pt-ml-essai { width: min(420px, 70vh); height: min(300px, 52vw); }
+
+/* Mon lutteur, étape 6 : la fin du pass, la piste (une frise de tout ce qui se gagne) et la boutique de la semaine. */
+.pt-ml-pass { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 10px; border-radius: 4px; background: var(--pt-panneau-2);
+  box-shadow: inset 3px 0 0 var(--pt-orange); color: #fff; font-size: 12px; text-decoration: none; }
+.pt-ml-pass .pt-ml-pass-ico { width: 20px; height: 20px; }
+.pt-ml-pass b { margin-left: auto; color: var(--pt-orange); font: italic 900 12px var(--pt-titre); text-transform: uppercase; white-space: nowrap; }
+.pt-ml-piste-tete { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; margin-bottom: 8px; }
+.pt-ml-piste-tete b { font-size: 18px; }
+.pt-ml-piste-tete span { justify-self: end; font-size: 12px; color: var(--pt-doux); }
+.pt-ml-piste-jauge { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--pt-encre); overflow: hidden; }
+.pt-ml-piste-jauge u { display: block; height: 100%; background: var(--pt-orange); }
+.pt-ml-piste { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.pt-ml-piste li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 5px; background: var(--pt-panneau-2); }
+.pt-ml-piste li.a-gagner { opacity: .72; box-shadow: inset 0 0 0 1px #2a3348; }
+.pt-ml-piste-point { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pt-encre); box-shadow: inset 0 0 0 2px #2a3348;
+  color: var(--pt-encre); font: 900 12px var(--pt-texte); }
+.pt-ml-piste li.gagne .pt-ml-piste-point { background: var(--pt-orange); box-shadow: none; }
+.pt-ml-piste small { font-size: 10px; color: var(--pt-gris); text-transform: uppercase; letter-spacing: .04em; }
+.pt-ml-piste b { font-size: 12px; line-height: 1.2; }
+.pt-ml-piste em { font-style: normal; font-size: 10.5px; line-height: 1.25; color: var(--pt-doux); }
+.pt-ml-piste li.gagne em { color: var(--pt-orange); font-weight: 700; }
+.pt-ml-offre { display: grid; grid-template-columns: min(150px, 36%) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border-radius: 6px; background: var(--pt-panneau-2); }
+.pt-ml-offre img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 18%; border-radius: 4px; background: #0e1626; }
+.pt-ml-offre > div { display: flex; flex-direction: column; gap: 6px; }
+.pt-ml-offre .pt-ml-date { color: var(--pt-orange); font: italic 900 12px var(--pt-titre); text-transform: uppercase; }
+.pt-ml-offre b { font-size: 20px; }
+.pt-ml-offre p { margin: 0; font-size: 12px; color: var(--pt-doux); }
+.pt-ml-acheter { min-height: 44px; border: 0; border-radius: 3px; background: var(--pt-orange); color: var(--pt-encre); font: italic 900 15px var(--pt-titre); text-transform: uppercase; }
+.pt-ml-acheter:disabled { background: var(--pt-panneau); color: var(--pt-gris); }
+.pt-ml-manque { font-size: 11px; color: var(--pt-gris); }
+.pt-ml-message { margin: 0 0 8px; padding: 6px 10px; border-radius: 4px; background: var(--pt-panneau-2); font-size: 12px; }
+.pt-ml-message.ok { box-shadow: inset 3px 0 0 #4bd37b; }
+.pt-ml-acheter { display: grid; place-items: center; text-align: center; }
+
+/* Le tag de Mon Club (étape 7) : un petit badge aux deux couleurs du club, devant le pseudo. */
+.tag-club { display: inline-grid; place-items: center; min-width: 0; margin-right: 6px; padding: 1px 6px; border-radius: 3px; vertical-align: middle;
+  background: var(--tag-fond); box-shadow: inset 0 0 0 2px var(--tag-bord); color: var(--tag-texte);
+  font: italic 900 .78em/1.25 var(--pt-titre, 'Barlow Condensed', sans-serif); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+
+/* Mon lutteur, étape 7 : l'onglet Profil (identité de Mon Club, puis la carte Personnage et ses quêtes). */
+.pt-ml-identite { display: grid; gap: 6px; padding: 10px; border-radius: 6px; background: var(--pt-panneau-2); margin-bottom: 10px; }
+.pt-ml-identite h3 { margin: 0; font-size: 16px; color: var(--pt-orange); }
+.pt-ml-apercu-tag { margin: 0; font-size: 16px; }
+.pt-ml-apercu-tag small { color: var(--pt-gris); font-size: 12px; }
+.pt-ml-tag { display: grid; grid-template-columns: auto minmax(0, 120px) auto; align-items: center; gap: 8px; }
+.pt-ml-tag label { font-size: 11px; color: var(--pt-gris); text-transform: uppercase; letter-spacing: .05em; }
+.pt-ml-tag input { min-height: 38px; padding: 0 10px; border: 0; border-radius: 3px; background: var(--pt-encre); box-shadow: inset 0 0 0 1px #2a3348; color: #fff;
+  font: italic 900 18px var(--pt-titre); letter-spacing: .08em; text-transform: uppercase; }
+.pt-ml-tag button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 3px; background: var(--pt-orange); color: var(--pt-encre); font: italic 900 13px var(--pt-titre); text-transform: uppercase; }
+.pt-ml-aide { margin: 0; font-size: 11px; color: var(--pt-gris); }
+.pt-ml-couleurs { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; }
+.pt-ml-couleurs > span { font-size: 11px; color: var(--pt-gris); }
+.pt-ml-palette { display: flex; flex-wrap: wrap; gap: 5px; }
+.pt-ml-palette button { width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
+.pt-ml-palette button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pt-encre), 0 0 0 4px #fff; }
+.pt-ml-perso { display: grid; gap: 8px; }
+.pt-ml-perso .bloc, .pt-ml-perso .marge { margin: 0; }
+.pt-ml-perso .fenetre-carte { max-width: 200px; margin: 0 auto; }
+.pt-ml-perso .perso-resume { margin: 0; font-size: 12px; color: var(--pt-doux); }
+.pt-ml-perso .bloc { padding: 10px; border: 0; border-radius: 6px; background: var(--pt-panneau-2); box-shadow: none; color: #fff; }
+.pt-ml-perso .bloc h2 { margin: 0 0 6px; font: italic 900 16px/1.1 var(--pt-titre); text-transform: uppercase; color: #fff; text-shadow: none; }
+.pt-ml-perso .bloc :is(p, li, .note) { font-size: 12px; color: var(--pt-doux); text-shadow: none; }
+.pt-ml-perso :is(.principal, .secondaire, .puce) { border-radius: 3px; box-shadow: none; text-shadow: none; }
+.pt-ml-perso .principal { background: var(--pt-orange); color: var(--pt-encre); }
+.pt-ml-perso :is(.secondaire, .puce) { background: var(--pt-panneau); color: #fff; }
+.pt-ml-perso .puce.actif { background: #fff; color: var(--pt-encre); }
+.pt-ml-perso .styles-carte, .pt-ml-perso .perso-alerte { background: var(--pt-panneau-2); }
+.pt-ml-perso .perso-alerte { box-shadow: inset 3px 0 0 var(--pt-orange); }
+/* La licence du Tapis Libre aux couleurs de Mon Club (étape 7). */
+main.tl.avec-club .tl-licence.tl-toi .tl-fiche { box-shadow: inset 0 0 0 2px var(--licence-club); }
+main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
+/* Mon Club aux couleurs du club (étape 7) : un liseré sur le niveau et sur « Mes lutteurs ». */
+.pt-ancien.club-ecran .club-gauche > .bloc:has(.club-niveau) { box-shadow: inset 4px 0 0 var(--club-1), inset 0 -3px 0 var(--club-2); }
+.pt-ancien.club-ecran > .club-lutteurs { box-shadow: inset 0 3px 0 var(--club-1); }
+.pt-ancien.club-ecran .club-niveau .jauge-club i { background: var(--club-1); }
+
+/* La carte de fin de combat sur une page (19/12/2026) : le résultat à gauche, les gains au milieu, les progrès (les prochaines
+   récompenses) à droite, Menu / Continuer / Rejouer en bas ; le combat tour par tour s'ouvre dans une fenêtre. */
+.pt-menu.pt-ancien.fin-une-page { container-type: size; grid-template-columns: minmax(0, 32%) minmax(0, 1fr) minmax(0, 30%); grid-template-rows: minmax(0, 1fr) auto;
+  justify-content: stretch; column-gap: 12px; row-gap: 8px; overflow: hidden; }
+.pt-ancien.fin-une-page > * { margin: 0; min-height: 0; }
+.pt-ancien.fin-une-page > .verdict { grid-column: 1; grid-row: 1; overflow-y: auto; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 10px; border-radius: 6px; }
+.pt-ancien.fin-une-page > .verdict .fin-ruban { margin: 0; font-size: clamp(18px, 4.6cqh, 26px); text-align: center; }
+.pt-ancien.fin-une-page > .verdict .verdict-scene { display: flex; align-items: end; justify-content: center; gap: 6px; max-height: 42cqh; }
+.pt-ancien.fin-une-page > .verdict .verdict-carte { width: min(120px, 22cqh); }
+.pt-ancien.fin-une-page > .verdict .verdict-arbitre { height: min(150px, 30cqh); width: auto; }
+.pt-ancien.fin-une-page > .verdict :is(.score-fin) { transform: scale(.82); margin: -4px 0; }
+.pt-ancien.fin-une-page > .verdict :is(.hist, .sf-mention, .rival-fin) { margin: 0; font-size: 11px; text-align: center; }
+.pt-ancien.fin-une-page > .verdict .fin-encouragement { font-size: 11px; }
+.pt-ancien.fin-une-page > .fin-gains { grid-column: 2; grid-row: 1; overflow-y: auto; display: grid; align-content: start; gap: 8px; }
+.pt-ancien.fin-une-page > .fin-gains > * { margin: 0; }
+.pt-ancien.fin-une-page > .progres-fin { grid-column: 3; grid-row: 1; overflow-y: auto; display: grid; align-content: start; gap: 6px; }
+.pt-ancien.fin-une-page > .progres-fin:only-of-type, .pt-ancien.fin-une-page:not(:has(.progres-fin)) > .fin-gains { grid-column: 2 / -1; }
+.pt-ancien.fin-une-page > .fin-boutons { grid-column: 1 / -1; grid-row: 2; position: static; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0; background: none; box-shadow: none; }
+.pt-ancien.fin-une-page > .fin-boutons > * { margin: 0; min-height: 46px; flex: 1 1 0; }
+.pt-ancien.fin-une-page > .fin-boutons > .fin-menu { order: 1; flex: 0 1 18%; }
+.pt-ancien.fin-une-page > .fin-boutons > [data-changer] { order: 2; }
+.pt-ancien.fin-une-page > .fin-boutons > :is(.principal, .partage) { order: 3; }
+.pt-ancien.fin-une-page > .fin-boutons > .principal { flex: 1.4 1 0; }
+.pt-ancien.fin-une-page > .fin-boutons > .fin-journal-bouton { order: 4; flex: 0 0 auto; min-height: 0; font-size: 12px; }
+.pt-ancien.fin-une-page > .journal { display: none; }
+.fin-journal { max-height: 60vh; overflow-y: auto; text-align: left; }
+.pt-ancien.fin-une-page > .verdict { align-content: safe center; }
+@container (max-width: 760px) {
+  .pt-ancien.fin-une-page { grid-template-columns: minmax(0, 34%) minmax(0, 1fr) minmax(0, 30%); column-gap: 8px; }
+  .pt-ancien.fin-une-page > .verdict .fin-encouragement { display: none; }
+  .pt-ancien.fin-une-page > .verdict .verdict-arbitre { display: none; }
+  .pt-ancien.fin-une-page > .fin-boutons > * { min-height: 40px; }
+}
+
+/* Classements enrichis (19/12/2026) : en division en ligne, rang · coach (tag) · division · victoires – défaites · points. */
+.cl-entete, .liste-classement.cl-enrichi > li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 6.5em 5em 4.5em; align-items: center; gap: 6px; }
+.cl-entete { padding: 0 10px 2px; font-size: 10.5px; color: var(--pt-gris, #8b94a7); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+.liste-classement.cl-enrichi .cl-division { font-size: 12px; color: var(--pt-doux, #c9d1e0); }
+.liste-classement.cl-enrichi .cl-vd { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--pt-doux, #c9d1e0); }
+.liste-classement.cl-enrichi .cl-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 760px) { .cl-entete, .liste-classement.cl-enrichi > li { grid-template-columns: 1.8em minmax(0, 1fr) 5em 4em 3.6em; gap: 4px; } }
+
+/* Mon compte (19/12/2026) : les connexions liées, et la suppression sûre (discrète, en rouge). */
+.compte-liees { display: grid; gap: 4px; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: var(--pt-panneau-2, #1b2232); text-align: left; }
+.compte-liees h3 { margin: 0 0 2px; font-size: 12px; color: var(--pt-gris, #8b94a7); text-transform: uppercase; letter-spacing: .05em; }
+.compte-liees .cl-ligne { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.compte-liees .cl-ligne b { color: var(--pt-gris, #8b94a7); }
+.compte-liees .cl-ligne b.ok { color: #4bd37b; }
+.compte-supprimer, .compte-danger { color: #e5394a !important; }
+.compte-perdus { margin: 4px 0 8px; padding-left: 18px; text-align: left; font-size: 13px; }
+.compte-mot { display: grid; gap: 4px; font-size: 12px; text-align: left; }
+.compte-mot input { min-height: 40px; padding: 0 10px; letter-spacing: .12em; text-transform: uppercase; }

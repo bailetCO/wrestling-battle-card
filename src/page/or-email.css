@@ -33,6 +33,9 @@
 /* Un bouton secondaire : émail serti. */
 .oe-bouton { border: 2px solid transparent; border-radius: 16px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416, 0 6px 12px rgba(0, 0, 0, .3); color: #fff; font: 800 16px/1.15 var(--police); letter-spacing: .03em; }
 /* La pastille : rouge, bord or clair, chiffre blanc. */
+/* Mention « Publicité · marque » (15/12/2026) : gélule émail bordée d'or, 12 px, sous le titre du stand. */
+.mention-pub { display: table; width: max-content; max-width: 100%; margin: 6px 0; padding: 3px 9px; box-sizing: border-box; border-radius: 999px; background: #0c1d42; border: 1px solid #f8d98a; color: #fff; font: 700 12px/16px var(--police); text-shadow: none; }
+.monde-presentoir > .mention-pub { margin: 4px auto; }
 .oe-pastille { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #e5394a; border: 2px solid #fff3c4; color: #fff; font: 800 12px/18px var(--police); text-align: center; box-shadow: 0 2px 4px rgba(0, 0, 0, .4); }
 /* Le ruban orange (victoire, titre de lieu) : l'image ruban.webp, le texte posé par le code. */
 .oe-ruban { display: inline-grid; place-items: center; min-height: 64px; padding: 8px 52px 18px; white-space: nowrap; --n: 14; background: var(--oe-img-ruban) center / 100% 100% no-repeat; color: #fff; font: 800 22px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 0 rgba(120, 40, 0, .7), 0 0 10px rgba(120, 40, 0, .35); }
@@ -499,3 +502,28 @@ button.place-vide { border-color: var(--or-vif); color: var(--or-vif); font: 800
 .oe-intro .oi-passer { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; min-height: 44px; padding: 0 18px; border: 2px solid transparent; border-radius: 999px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; color: var(--or-vif); font: 800 14px/1 var(--police); letter-spacing: .06em; text-transform: uppercase; }
 .oe-intro.oi-sortie { animation: oe-film-sort var(--oe-sortie, .6s) ease-in both; pointer-events: none; } /* durée : REGLES.orEmail.intro.sortieMs */
 @keyframes oe-film-sort { to { opacity: 0; } }
+
+/* Champ de recherche (17/12/2026, GUIDE-DE-STYLE § 5) : Fusion (ancienne page) et Forge du monde. */
+.fusion-recherche, .mp-recherche input {
+  width: 100%; min-height: 44px; padding: 0 44px 0 40px; border-radius: 22px; box-sizing: border-box;
+  border: 2px solid transparent; color: #fff; font: 700 16px var(--police);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='none' stroke='%23f6d27a' stroke-width='2.6'/%3E%3Cpath d='M15 15l5.5 5.5' stroke='%23f6d27a' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") 13px 50% / 18px no-repeat,
+    linear-gradient(#0a2250, #0a2250) padding-box, var(--oe-serti) border-box;
+  -webkit-appearance: none; appearance: none;
+}
+.fusion-recherche::placeholder, .mp-recherche input::placeholder { color: #dbe6f7; opacity: .75; }
+.fusion-recherche::-webkit-search-cancel-button, .mp-recherche input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.fusion-recherche:focus-visible, .mp-recherche input:focus-visible { outline: 2px solid #fff3c4; outline-offset: 2px; }
+.fusion-filtres { margin-top: 10px; }
+.fusion-filtres .fusion-recherche { margin-bottom: 10px; }
+.mp-recherche { position: relative; margin: 8px 0 0; }
+.mp-recherche button {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid transparent; color: #fff; font: 800 15px var(--police); display: grid; place-items: center;
+  background: linear-gradient(#113772, #113772) padding-box, var(--oe-serti) border-box;
+}
+.mp-vide-filtres { margin: 24px 6px; text-align: center; color: #dbe6f7; font-size: 15px; }
+/* La Forge sur un petit écran (iPhone, 17/12/2026) : les rangées de filtres et la recherche gardent leur hauteur ; la carte rétrécit. */
+.monde-presentoir > .mp-filtres, .monde-presentoir > .mp-recherche { flex: none; }
+.monde-presentoir > .mp-filtres + .mp-filtres, .monde-presentoir > .mp-filtres + .mp-recherche { margin-top: 6px; }
+.monde-presentoir:has(.mp-recherche) .mp-centre:has(.mini-carte) { width: min(54%, 33dvh * 0.7, max(104px, (100dvh - 500px) * 0.68)); }

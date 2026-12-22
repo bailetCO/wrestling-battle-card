@@ -62,7 +62,7 @@ export async function accueillirRetour(parLien: boolean) {
     await new Promise((r) => setTimeout(r, ATTENTE_ACCUEIL_MS));
     // Déjà une fenêtre à cette ouverture : le rappel attend la prochaine.
     if (rappelCompteAuPlusTard(autreFenetre(), false) || !(await quandLibre())) return;
-    if (!['', '#', '#menu'].includes(location.hash)) return; // parti jouer entre-temps : la prochaine fois
+    if (!['', '#', '#menu', '#accueil'].includes(location.hash)) return; // parti jouer entre-temps : la prochaine fois
   } else autreFenetre();
   const pseudo = S.collection.coach ?? 'Coach';
   if (compte && etatSynchro !== 'echec') return bulle(`Bon retour, ${pseudo} !`, `☁ Connecté (${compte.email}) · progression sauvegardée en ligne`);

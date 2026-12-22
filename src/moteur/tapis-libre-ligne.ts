@@ -1,0 +1,387 @@
+// Le Tapis Libre à deux, en ligne (Corentin, 19/12/2026). Règles et dialogue seulement : ni affichage, ni réseau.
+//
+// Le téléphone qui crée la salle est l'HÔTE : il fait tourner les règles (tapis-libre.ts) et il est le seul à tirer le hasard.
+// L'INVITÉ envoie son joystick et ses boutons, et reçoit l'état du combat une dizaine de fois par seconde. L'hôte est le
+// lutteur 0, l'invité le lutteur 1 ; mais chacun se voit à gauche : l'invité regarde le combat « en miroir » (`miroir`).
+// Les messages peuvent se perdre ou arriver en retard : chaque envoi de l'invité répète ses boutons tant que l'hôte ne les a pas
+// reçus, et chaque état de l'hôte est complet. Ce fichier ne sait pas par où passent les messages (src/page s'en charge) ;
+// l'heure lui est donnée (secondes). Chiffres : REGLES.combat3d.tapisLibre.ligne.
+
+import { REGLES } from './config';
+import type { Hasard } from './hasard';
+import {
+  autre, avancer, BOUTONS, BOUTONS_REFLEXE, coupDEnvoi, gesteDuBouton, gesteReflexe, tapisNeuf,
+  type Bouton, type BoutonReflexe, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui,
+} from './tapis-libre';
+
+const C = REGLES.combat3d.tapisLibre, L = C.ligne;
+const MODES: readonly Mode[] = ['libre', 'folk', 'reflexe'];
+const PHASES_TAPIS = ['debout', 'scene', 'sol', 'replace', 'choix', 'fin'];
+const TYPES_FAIT = ['annonce', 'points', 'fin', 'scene', 'centre', 'effet', 'signal', 'erreur'];
+const TONS = ['or', 'rouge', 'bleu', ''];
+
+// ---------- Les boutons ----------
+
+/** Les gestes qu'un bouton envoie tels quels. */
+const BRUTS: readonly string[] = ['sol', 'sprawl', 'post', 'provocation', 'choix-debout', 'choix-dessus', 'choix-dessous'];
+const VISES = ['hors', 'zone', 'coeur'] as const;
+/** Demander ou retirer la revanche, une fois le combat fini. */
+export const CLE_REVANCHE = 'x:revanche';
+
+/** Le nom d'un bouton : `r:impact` (un des huit du style Réflexe), `b:jambes` (un des trois de la lutte libre et du Folkstyle),
+ *  `g:sol`, `g:provocation`, `g:choix-dessus`… (un geste tel quel), `s:zone` (la jauge du sol, avec ce que l'invité a visé sur
+ *  son écran), `x:revanche`. */
+export function cleValide(cle: string): boolean {
+  const [genre, nom, trop] = cle.split(':');
+  if (trop !== undefined || !nom) return false;
+  return genre === 'r' ? (BOUTONS_REFLEXE as readonly string[]).includes(nom) : genre === 'b' ? (BOUTONS as readonly string[]).includes(nom)
+    : genre === 'g' ? BRUTS.includes(nom) : genre === 's' ? (VISES as readonly string[]).includes(nom) : cle === CLE_REVANCHE;
+}
+/** Ce que ce bouton demande au moteur, pour ce lutteur, maintenant (le geste d'un bouton dépend de la situation). */
+export function commandeDeCle(e: EtatTapis, j: Qui, cle: string): Pick<Commande, 'geste' | 'vise'> {
+  if (!cleValide(cle)) return {};
+  const [genre, nom] = cle.split(':');
+  if (genre === 'r') return { geste: gesteReflexe(e, j, nom as BoutonReflexe) };
+  if (genre === 'b') return { geste: gesteDuBouton(e, j, nom as Bouton) };
+  if (genre === 'g') return { geste: nom };
+  if (genre === 's') return { geste: 'sol', vise: nom as (typeof VISES)[number] };
+  return {};
+}
+
+// ---------- La vue de l'invité : le combat en miroir ----------
+
+const inv = <T>(p: readonly [T, T]): [T, T] => [p[1], p[0]];
+const pt = (p: Point): Point => ({ x: -p.x || 0, z: -p.z || 0 });
+const qui = (j: Qui | null): Qui | null => (j === null ? null : autre(j));
+
+/** Le même combat vu de l'autre côté : les deux lutteurs échangent leur place (le tapis tourne d'un demi-tour). L'invité
+ *  affiche `miroir(état)` : il est le lutteur 0, à gauche, comme dans un combat contre l'ordinateur. Deux miroirs : l'état d'origine. */
+export function miroir(e: EtatTapis): EtatTapis {
+  const { aideSignal: _aide, fenetrePlus, ...reste } = e;
+  return {
+    ...reste,
+    ...(fenetrePlus ? { fenetrePlus: inv(fenetrePlus) } : {}),
+    score: inv(e.score), plusGrosse: inv(e.plusGrosse), dernier: qui(e.dernier), gagnant: qui(e.gagnant), choisi: qui(e.choisi),
+    controle: inv(e.controle), elan: inv(e.elan), atouts: inv(e.atouts), manuel: inv(e.manuel), erreur: inv(e.erreur), manches: inv(e.manches),
+    choix: e.choix ? { ...e.choix, qui: autre(e.choix.qui) } : null,
+    l: inv([0, 1].map((j) => { const l = e.l[j]; return { ...l, pos: pt(l.pos), geste: l.geste ? { ...l.geste, reaction: l.geste.reaction ? { ...l.geste.reaction } : null } : null }; }) as [EtatTapis['l'][0], EtatTapis['l'][1]]),
+    scene: e.scene ? {
+      ...e.scene, meneur: autre(e.scene.meneur), milieu: pt(e.scene.milieu), cap: e.scene.cap > 0 ? e.scene.cap - Math.PI : e.scene.cap + Math.PI,
+      points: e.scene.points ? { ...e.scene.points, qui: autre(e.scene.points.qui) } : null,
+      suite: e.scene.suite.type === 'sol' ? { ...e.scene.suite, dessus: autre(e.scene.suite.dessus) } : { type: 'debout' },
+    } : null,
+    sol: e.sol ? { ...e.sol, dessus: autre(e.sol.dessus), centres: inv(e.sol.centres), ...(e.sol.fleches ? { fleches: inv([pt(e.sol.fleches[0]), pt(e.sol.fleches[1])]) } : {}) } : null,
+    replace: e.replace ? { ...e.replace, cibles: inv([pt(e.replace.cibles[0]), pt(e.replace.cibles[1])]), sol: qui(e.replace.sol) } : null,
+  };
+}
+/** Un événement du combat, vu par l'invité : son lutteur est le 0, et les annonces lui parlent à lui (« Tu as mordu »). */
+export function faitInvite(ev: Evenement): Evenement {
+  const { ton1, texte1, sous1, ...f } = ev;
+  return { ...f, ...(f.qui !== undefined ? { qui: autre(f.qui) } : {}), ...(ton1 !== undefined ? { ton: ton1 } : {}), ...(texte1 !== undefined ? { texte: texte1 } : {}), ...(sous1 !== undefined ? { sous: sous1 } : {}) };
+}
+/** Le même événement, vu par l'hôte : sans ce qui ne sert qu'à l'invité. */
+const faitHote = (ev: Evenement): Evenement => { const { ton1: _t, texte1: _x, sous1: _s, ...f } = ev; return f; };
+
+// ---------- Les messages ----------
+
+/** Ce que chacun montre de lui : son nom, le modèle 3D de son lutteur (tenue ou skin), le tag de son club et ses deux couleurs
+ *  (fond, bord ; `#rrggbb` ou rien), sa célébration. */
+export interface Profil { nom: string; modele: string; tag: string; couleurs: [string, string]; celebration: string }
+export const PROFIL_VIDE: Profil = { nom: '', modele: '', tag: '', couleurs: ['', ''], celebration: '' };
+/** Un bouton de l'invité, numéroté : l'hôte ne le joue qu'une fois, même reçu dix fois. */
+export interface ActeLibre { id: number; cle: string }
+/** Invité → hôte. `x`, `z` : son joystick, dans SA vue. `vu`, `depuis` : le dernier état reçu et depuis combien de secondes
+ *  (l'hôte en déduit le retard du réseau). */
+export interface MessageInviteLibre { t: 'i'; n: number; moi: Profil; x: number; z: number; actes: ActeLibre[]; vu: number; depuis: number; quitte: boolean; /** Son écran est prêt (la scène 3D est chargée). */ pret: boolean }
+export type PhaseLigne = 'attente' | 'depart' | 'combat' | 'fin';
+/** Hôte → invité : l'état complet du combat. `partie` : le numéro du combat dans la salle (une revanche en ouvre un nouveau) ;
+ *  `fn` : le numéro du dernier événement, `f` : les derniers événements ; `revanche` : qui la demande (hôte, invité). */
+export interface MessageHoteLibre {
+  t: 'h'; n: number; ack: number; partie: number; phase: PhaseLigne; dans: number; profils: [Profil, Profil]; reglage: ReglageLigne;
+  e: EtatTapis | null; fn: number; f: Evenement[]; abandon: Qui | null; revanche: [boolean, boolean];
+}
+
+// Les nombres sont arrondis au millième ; un nombre sans fin (« jamais ») voyage comme un très grand nombre.
+const arrondi = (_: string, v: unknown) => (typeof v === 'number' ? (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : 1e9) : v);
+export const encoderLigne = (m: MessageInviteLibre | MessageHoteLibre): string => JSON.stringify(m, arrondi);
+
+const nombre = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+const paire = (x: unknown, ok: (v: unknown) => boolean): boolean => Array.isArray(x) && x.length === 2 && x.every(ok);
+const point = (x: unknown): boolean => { const p = x as Point | null; return !!p && nombre(p.x) && nombre(p.z); };
+/** Un texte venu de l'autre téléphone : court, sans caractère de commande (l'écran l'échappe avant de l'afficher). */
+export const textePropre = (x: unknown, max: number = L.texteMax): string => (typeof x === 'string' ? x.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
+const nomSimple = (x: unknown): string => { const t = textePropre(x); return /^[a-z0-9-]*$/.test(t) ? t : ''; }; // un nom de modèle ou de célébration
+const couleur = (x: unknown): string => (typeof x === 'string' && /^#[0-9a-fA-F]{6}$/.test(x) ? x : '');
+const profilPropre = (x: unknown): Profil => { const p = (x ?? {}) as Partial<Profil>, c = Array.isArray(p.couleurs) ? p.couleurs : []; return { nom: textePropre(p.nom, L.nomMax), modele: nomSimple(p.modele), tag: textePropre(p.tag, 8), couleurs: [couleur(c[0]), couleur(c[1])], celebration: nomSimple(p.celebration) }; };
+const objet = (texte: string): Record<string, unknown> | null => {
+  if (texte.length > L.tailleMax) return null;
+  try { const o = JSON.parse(texte) as unknown; return o && typeof o === 'object' && !Array.isArray(o) ? (o as Record<string, unknown>) : null; } catch { return null; }
+};
+
+/** Lit un message de l'invité (texte venu du réseau) : champ par champ, rien n'est cru sur parole. null : illisible. */
+export function lireMessageInviteLibre(texte: string): MessageInviteLibre | null {
+  const o = objet(texte);
+  if (!o || o.t !== 'i' || !nombre(o.n) || !nombre(o.x) || !nombre(o.z) || !nombre(o.vu) || !nombre(o.depuis) || !Array.isArray(o.actes) || o.actes.length > L.actesMax) return null;
+  const actes: ActeLibre[] = [];
+  for (const a of o.actes as Partial<ActeLibre>[]) {
+    if (!a || !nombre(a.id) || !Number.isInteger(a.id) || typeof a.cle !== 'string' || !cleValide(a.cle)) return null;
+    actes.push({ id: a.id, cle: a.cle });
+  }
+  // Le joystick : jamais plus fort que « à fond ».
+  const force = Math.hypot(o.x, o.z), k = force > 1 ? 1 / force : 1;
+  return { t: 'i', n: o.n, moi: profilPropre(o.moi), x: o.x * k, z: o.z * k, actes, vu: o.vu, depuis: Math.max(0, o.depuis), quitte: o.quitte === true, pret: o.pret === true };
+}
+
+function etatLisible(x: unknown): x is EtatTapis {
+  const e = x as Partial<EtatTapis> | null;
+  if (!e || !PHASES_TAPIS.includes(e.phase as string) || !MODES.includes(e.mode as Mode) || !nombre(e.temps) || !nombre(e.periode)) return false;
+  for (const p of [e.score, e.plusGrosse, e.controle, e.elan, e.erreur, e.manches]) if (!paire(p, nombre)) return false;
+  if (!paire(e.manuel, (v) => typeof v === 'boolean') || !paire(e.atouts, (a) => nombre((a as { attaque?: unknown })?.attaque) && nombre((a as { defense?: unknown })?.defense))) return false;
+  if (!paire(e.l, (l) => { const v = l as EtatTapis['l'][0] | null; return !!v && point(v.pos) && [v.equilibre, v.endurance, v.grande, v.fige, v.recharge, v.ouvert, v.allure, v.vers, v.repli, v.provoc].every(nombre) && (v.geste === null || (typeof v.geste?.id === 'string' && nombre(v.geste.age) && nombre(v.geste.duree))); })) return false;
+  if (e.scene !== null && !(e.scene && typeof e.scene.action === 'string' && typeof e.scene.version === 'string' && point(e.scene.milieu) && [e.scene.cap, e.scene.de, e.scene.jusqua, e.scene.age, e.scene.duree].every(nombre) && e.scene.suite && (e.scene.meneur === 0 || e.scene.meneur === 1))) return false;
+  if (e.sol !== null && !(e.sol && (e.sol.dessus === 0 || e.sol.dessus === 1) && nombre(e.sol.age) && paire(e.sol.centres, nombre) && (e.sol.fleches === undefined || paire(e.sol.fleches, point)))) return false;
+  if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente))) return false;
+  if (e.choix !== null && !(e.choix && (e.choix.qui === 0 || e.choix.qui === 1) && nombre(e.choix.age))) return false;
+  return (e.gagnant === null || e.gagnant === 0 || e.gagnant === 1) && (e.fenetrePlus === undefined || paire(e.fenetrePlus, nombre)) && (e.periodesS === undefined || (Array.isArray(e.periodesS) && e.periodesS.every(nombre)));
+}
+
+/** Lit un état envoyé par l'hôte. L'invité ne fait que l'afficher : on vérifie sa forme, pas ses règles. */
+export function lireMessageHoteLibre(texte: string): MessageHoteLibre | null {
+  const o = objet(texte) as Partial<MessageHoteLibre> | null;
+  if (!o || o.t !== 'h' || !nombre(o.n) || !nombre(o.ack) || !nombre(o.partie) || !nombre(o.dans) || !nombre(o.fn)) return null;
+  if (!(['attente', 'depart', 'combat', 'fin'] as unknown[]).includes(o.phase)) return null;
+  if (o.abandon !== null && o.abandon !== 0 && o.abandon !== 1) return null;
+  if (!Array.isArray(o.profils) || o.profils.length !== 2 || !paire(o.revanche, (v) => typeof v === 'boolean')) return null;
+  if (!Array.isArray(o.f) || o.f.length > L.faitsMax) return null;
+  const f: Evenement[] = [];
+  for (const x of o.f as Partial<Evenement>[]) {
+    if (!x || !TYPES_FAIT.includes(x.type as string) || (x.qui !== undefined && x.qui !== 0 && x.qui !== 1) || (x.n !== undefined && !nombre(x.n))) return null;
+    const ton = (t: unknown) => (TONS.includes(t as string) ? (t as Evenement['ton']) : '');
+    f.push({
+      type: x.type!, ...(x.qui !== undefined ? { qui: x.qui } : {}), ...(x.n !== undefined ? { n: x.n } : {}),
+      ...(x.texte !== undefined ? { texte: textePropre(x.texte, 80) } : {}), ...(x.sous !== undefined ? { sous: textePropre(x.sous, 120) } : {}), ...(x.ton !== undefined ? { ton: ton(x.ton) } : {}),
+      ...(x.texte1 !== undefined ? { texte1: textePropre(x.texte1, 80) } : {}), ...(x.sous1 !== undefined ? { sous1: textePropre(x.sous1, 120) } : {}), ...(x.ton1 !== undefined ? { ton1: ton(x.ton1) } : {}),
+    });
+  }
+  if (o.e !== null && !etatLisible(o.e)) return null;
+  const r = o.reglage as Partial<ReglageLigne> | undefined;
+  if (!r || !MODES.includes(r.mode as Mode)) return null;
+  return { t: 'h', n: o.n, ack: o.ack, partie: o.partie, phase: o.phase!, dans: o.dans, profils: [profilPropre(o.profils[0]), profilPropre(o.profils[1])], reglage: { mode: r.mode!, sol: r.sol === true }, e: o.e ?? null, fn: o.fn, f, abandon: o.abandon ?? null, revanche: o.revanche as [boolean, boolean] };
+}
+
+// ---------- L'hôte ----------
+
+/** Ce que l'hôte fait sur son propre téléphone : son joystick et les boutons qu'il vient de toucher. */
+export interface EntreesLocales { x: number; z: number; touches: string[] }
+/** Le style choisi par celui qui crée la salle ; `sol` : style Réflexe, le combat continue au sol. */
+export interface ReglageLigne { mode: Mode; sol?: boolean }
+
+/** Le combat côté hôte. À chaque image : `avancer(maintenant, entrees)` (rend ce qui vient de se passer, pour son écran) ;
+ *  à chaque message reçu : `recevoir` ; `message(maintenant)` rend l'état à envoyer quand c'est le moment (sinon null). */
+export class HoteLibre {
+  etat: EtatTapis | null = null;
+  phase: PhaseLigne = 'attente';
+  abandon: Qui | null = null;
+  partie = 0;
+  profilInvite: Profil | null = null;
+  revanche: [boolean, boolean] = [false, false];
+  /** L'invité a quitté la salle. */ inviteParti = false;
+  private prets: [boolean, boolean] = [false, false];
+  private v: Point = { x: 0, z: 0 };
+  private aJouer: ActeLibre[] = [];
+  private touches: string[] = [];
+  private ack = 0;
+  private vuInvite = -1; // heure du dernier message de l'invité
+  private dernierN = -1;
+  private horloge = -1;
+  private departA = 0;
+  private envoiA = -1;
+  private n = 0;
+  private faits: Evenement[] = [];
+  private fn = 0;
+  private envois = new Map<number, number>(); // heure d'envoi des derniers états
+  private retard: number | null = null; // aller et retour du réseau, lissé (secondes)
+
+  constructor(private readonly moi: Profil, private readonly hasard: Hasard, private reglage: ReglageLigne) {}
+
+  /** Le créateur change de style tant que le combat n'est pas parti. */
+  regler(r: ReglageLigne) { if (this.phase === 'attente') this.reglage = r; }
+  /** L'écran de l'hôte est prêt (sa scène 3D est chargée) : le compte à rebours part quand celui de l'invité l'est aussi. */
+  pret() { this.prets[0] = true; }
+
+  private ouvrir(maintenant: number) {
+    const m = this.reglage.mode, rx = m === 'reflexe';
+    // À deux, tout le monde est à égalité : mêmes atouts, même élan. Style Réflexe : chacun défend lui-même au signal.
+    this.etat = tapisNeuf({ mode: m, manuel: [rx, rx], ...(rx ? { sol: this.reglage.sol ?? false } : {}) });
+    this.partie++; this.phase = 'depart'; this.departA = maintenant + L.departS; this.abandon = null; this.revanche = [false, false];
+    this.aJouer = []; this.touches = []; this.faits = []; // les événements du combat d'avant ne sont pas rejoués
+  }
+
+  recevoir(m: MessageInviteLibre, maintenant: number) {
+    this.vuInvite = maintenant;
+    if (m.n <= this.dernierN) return; // un vieux message arrivé en retard
+    this.dernierN = m.n;
+    this.v = { x: -m.x || 0, z: -m.z || 0 }; // son joystick est dans sa vue en miroir
+    const envoye = this.envois.get(m.vu);
+    if (envoye !== undefined) { const r = Math.max(0, maintenant - envoye - m.depuis); this.retard = this.retard === null ? r : this.retard * 0.8 + r * 0.2; }
+    // Il quitte : pendant le combat, l'hôte gagne ; après la fin, il n'y aura pas de revanche.
+    if (m.quitte) { this.inviteParti = true; this.revanche = [false, false]; if (this.phase === 'depart' || this.phase === 'combat') { this.abandon = 1; this.phase = 'fin'; } return; }
+    if (this.phase === 'attente') { this.profilInvite = m.moi; this.prets[1] = m.pret; }
+    for (const a of m.actes) if (a.id > this.ack && !this.aJouer.some((x) => x.id === a.id)) this.aJouer.push(a);
+    this.aJouer.sort((a, b) => a.id - b.id);
+  }
+
+  /** Style Réflexe : les secondes rendues à la fenêtre de défense de l'invité (son écran a du retard sur celui de l'hôte). */
+  fenetrePlusInvite(): number { return this.retard === null ? 0 : Math.min(L.fenetrePlusMaxS, this.retard + 1 / L.envoiHoteHz); }
+
+  private noter(ev: Evenement[]) { for (const x of ev) { this.faits.push(x); this.fn++; } if (this.faits.length > L.faitsMax) this.faits.splice(0, this.faits.length - L.faitsMax); }
+
+  avancer(maintenant: number, entrees: EntreesLocales): Evenement[] {
+    const dt = this.horloge < 0 ? 0 : Math.min(L.retardMax, maintenant - this.horloge);
+    this.horloge = maintenant;
+    const vus: Evenement[] = [];
+    for (const t of entrees.touches) if (cleValide(t) && this.touches.length < L.actesMax) this.touches.push(t);
+    // Les deux sont là et leurs écrans sont prêts : le compte à rebours part.
+    if (this.phase === 'attente') { this.touches = []; this.aJouer = []; if (this.profilInvite && this.prets[0] && this.prets[1] && maintenant - this.vuInvite <= L.silenceS) this.ouvrir(maintenant); return vus; }
+    if (this.phase === 'fin') {
+      // La revanche : chacun la demande ; elle part quand les deux la veulent (jamais après un abandon).
+      if (this.touches.includes(CLE_REVANCHE)) this.revanche[0] = !this.revanche[0];
+      for (const a of this.aJouer) { if (a.cle === CLE_REVANCHE) this.revanche[1] = !this.revanche[1]; this.ack = a.id; }
+      this.touches = []; this.aJouer = [];
+      if (this.abandon === null && !this.inviteParti && this.revanche[0] && this.revanche[1] && maintenant - this.vuInvite <= L.silenceS) this.ouvrir(maintenant);
+      return vus;
+    }
+    if (this.phase === 'depart') {
+      this.touches = []; for (const a of this.aJouer) this.ack = a.id; this.aJouer = []; // rien ne se joue avant le signal
+      if (maintenant - this.vuInvite > L.absenceS) { this.abandon = 1; this.phase = 'fin'; return vus; }
+      if (maintenant < this.departA) return vus;
+      this.phase = 'combat';
+      const ev = coupDEnvoi(this.etat!);
+      // Le compte à rebours de la salle a déjà eu lieu : le style Réflexe ne recompte pas, l'arbitre fait signe.
+      if (this.etat!.replace?.rebours) { this.etat!.replace.rebours = false; this.etat!.replace.signal = C.replacement.signalS; }
+      this.noter(ev); vus.push(...ev.map(faitHote));
+      return vus;
+    }
+    if (this.phase !== 'combat' || !this.etat) return vus;
+    const e = this.etat;
+    // L'invité se tait : il ne bouge plus ; trop longtemps : il a quitté le combat.
+    const silence = maintenant - this.vuInvite;
+    if (silence > L.absenceS) { this.abandon = 1; this.phase = 'fin'; return vus; }
+    const vi = silence > L.silenceS ? { x: 0, z: 0 } : this.v;
+    if (e.mode === 'reflexe') e.fenetrePlus = [0, this.fenetrePlusInvite()];
+    for (let reste = dt; reste > 1e-6 && e.phase !== 'fin';) {
+      const pas = Math.min(L.pasS, reste);
+      // Un bouton par pas et par joueur, dans l'ordre où ils ont été touchés.
+      const mien = this.touches.shift(), sien = this.aJouer.shift();
+      if (sien) this.ack = sien.id;
+      const ev = avancer(e, pas, [{ x: entrees.x, z: entrees.z, ...(mien ? commandeDeCle(e, 0, mien) : {}) }, { x: vi.x, z: vi.z, ...(sien ? commandeDeCle(e, 1, sien.cle) : {}) }], this.hasard);
+      this.noter(ev); vus.push(...ev.map(faitHote));
+      reste -= pas;
+    }
+    if (e.phase === 'fin') this.phase = 'fin';
+    return vus;
+  }
+
+  /** Secondes depuis le dernier message de l'invité (0 tant qu'il n'est pas venu). */
+  silence(maintenant: number): number { return this.vuInvite < 0 ? 0 : Math.max(0, maintenant - this.vuInvite); }
+  /** Secondes avant le départ (le compte à rebours). */
+  dans(maintenant: number): number { return this.phase === 'depart' ? Math.max(0, this.departA - maintenant) : 0; }
+  /** L'hôte quitte le combat : l'invité gagne. */
+  quitter() { if (this.phase !== 'fin') { this.abandon = 0; this.phase = 'fin'; } this.revanche = [false, false]; }
+
+  /** L'état à envoyer à l'invité, au rythme prévu (`force` : tout de suite). null : pas encore, ou personne à qui l'envoyer. */
+  message(maintenant: number, force = false): MessageHoteLibre | null {
+    if (!this.profilInvite) return null;
+    if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiHoteHz) return null;
+    this.envoiA = maintenant; this.n++;
+    this.envois.set(this.n, maintenant); if (this.envois.size > 64) this.envois.delete(this.n - 64);
+    return { t: 'h', n: this.n, ack: this.ack, partie: this.partie, phase: this.phase, dans: this.dans(maintenant), profils: [this.moi, this.profilInvite], reglage: { mode: this.reglage.mode, sol: this.reglage.sol === true }, e: this.etat, fn: this.fn, f: [...this.faits], abandon: this.abandon, revanche: [...this.revanche] };
+  }
+
+  /** Le vainqueur (null : pas fini). Un abandon donne la victoire à l'autre. */
+  vainqueur(): Qui | null { return this.abandon !== null ? autre(this.abandon) : this.phase === 'fin' ? this.etat?.gagnant ?? null : null; }
+}
+
+// ---------- L'invité ----------
+
+/** Le combat côté invité : il envoie son joystick et ses boutons, affiche le dernier état reçu (en miroir : il est le lutteur 0). */
+export class InviteLibre {
+  phase: PhaseLigne = 'attente';
+  dans = 0;
+  partie = 0;
+  /** Celui qui a quitté, dans la vue de l'invité (0 : lui-même). */
+  abandon: Qui | null = null;
+  /** Lui d'abord, l'hôte ensuite. */
+  profils: [Profil, Profil];
+  /** Qui demande la revanche : lui d'abord, l'hôte ensuite. */
+  revanche: [boolean, boolean] = [false, false];
+  private quitte = false;
+  private recu: EtatTapis | null = null;
+  private recuA = -1;
+  private dernierN = -1;
+  private fn = 0;
+  private attente: Evenement[] = [];
+  private actes: ActeLibre[] = [];
+  private prochain = 1;
+  private n = 0;
+  private envoiA = -1;
+  /** Le style choisi par l'hôte (connu dès son premier message). */ reglage: ReglageLigne | null = null;
+  /** Son écran est prêt (la scène 3D est chargée) : à mettre à vrai, l'hôte attend ce signal pour lancer le compte à rebours. */ pret = false;
+
+  constructor(private readonly moi: Profil) { this.profils = [moi, PROFIL_VIDE]; }
+
+  recevoir(m: MessageHoteLibre, maintenant: number) {
+    if (m.n <= this.dernierN) return;
+    this.dernierN = m.n; this.recuA = maintenant;
+    if (this.quitte) return;
+    // Une revanche : un nouveau combat, on repart de zéro.
+    if (m.partie !== this.partie) { this.partie = m.partie; this.fn = m.fn - m.f.length; this.attente = []; }
+    this.phase = m.phase; this.dans = m.dans; this.abandon = qui(m.abandon); this.profils = inv(m.profils); this.revanche = inv(m.revanche); this.reglage = m.reglage;
+    this.actes = this.actes.filter((a) => a.id > m.ack);
+    // Les événements pas encore vus (ceux perdus en route au-delà des derniers joints ne reviennent pas).
+    const manque = Math.min(m.f.length, Math.max(0, m.fn - this.fn));
+    if (manque > 0) this.attente.push(...m.f.slice(-manque).map(faitInvite));
+    this.fn = Math.max(this.fn, m.fn);
+    this.recu = m.e ? miroir(m.e) : null;
+  }
+
+  /** Ce qui vient de se passer, une seule fois (annonces, points, sons), dans la vue de l'invité. */
+  evenements(): Evenement[] { const f = this.attente; this.attente = []; return f; }
+
+  /** L'invité touche un bouton : il part au prochain envoi, et sera répété jusqu'à ce que l'hôte l'ait reçu. */
+  jouer(cle: string) { if (cleValide(cle) && this.actes.length < L.actesMax) this.actes.push({ id: this.prochain++, cle }); }
+
+  /** Le message à envoyer à l'hôte, au rythme prévu (`force` : tout de suite). null : pas encore. */
+  message(maintenant: number, x: number, z: number, force = false): MessageInviteLibre | null {
+    if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiInviteHz) return null;
+    this.envoiA = maintenant;
+    return { t: 'i', n: ++this.n, moi: this.moi, x, z, actes: [...this.actes], vu: Math.max(0, this.dernierN), depuis: this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA), quitte: this.quitte, pret: this.pret };
+  }
+
+  /** L'invité quitte le combat : ses prochains messages le disent à l'hôte, qui gagne. */
+  quitter() { this.quitte = true; if (this.phase !== 'fin') { this.abandon = 0; this.phase = 'fin'; } }
+
+  /** Secondes depuis le dernier état reçu de l'hôte (0 tant qu'on n'a rien reçu). */
+  silence(maintenant: number): number { return this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA); }
+  /** L'hôte ne répond plus depuis trop longtemps. */
+  hotePerdu(maintenant: number): boolean { return this.recuA >= 0 && maintenant - this.recuA > L.absenceS; }
+
+  /** L'état à afficher : le dernier reçu, dont les chronos continuent de tourner un court instant en attendant le suivant
+   *  (au-delà, l'image se fige plutôt que d'inventer). Les positions, elles, ne sont jamais inventées. */
+  etat(maintenant: number): EtatTapis | null {
+    const e = this.recu;
+    if (!e) return null;
+    const dt = this.phase === 'combat' ? Math.max(0, Math.min(L.avanceMaxS, maintenant - this.recuA)) : 0;
+    if (dt === 0 || e.phase === 'fin' || e.phase === 'choix') return e;
+    const geste = (l: EtatTapis['l'][0]) => (l.geste ? { ...l, geste: { ...l.geste, age: Math.min(l.geste.duree, l.geste.age + dt) } } : l);
+    if (e.phase === 'replace') return { ...e, replace: e.replace && e.replace.arrives ? { ...e.replace, signal: Math.max(0, e.replace.signal - dt) } : e.replace };
+    return {
+      ...e, temps: Math.max(0, e.temps - dt), l: [geste(e.l[0]), geste(e.l[1])],
+      scene: e.scene ? { ...e.scene, age: Math.min(e.scene.duree, e.scene.age + dt) } : null,
+      sol: e.sol ? { ...e.sol, age: e.sol.age + dt } : null,
+    };
+  }
+
+  /** Le vainqueur dans la vue de l'invité (0 : lui-même ; null : pas fini). */
+  vainqueur(): Qui | null { return this.abandon !== null ? autre(this.abandon) : this.phase === 'fin' ? this.recu?.gagnant ?? null : null; }
+}

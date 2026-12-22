@@ -1,3 +1,4 @@
+import { monBadge, monIdentite } from './tag-club';
 import { blocInvitation, brancherInvitation, verifierParrainage } from './parrainage';
 // Mon Club, Social (amis, transferts entre amis) et la Boutique.
 
@@ -27,8 +28,7 @@ import { puissanceDe } from './filtres';
 import { revelerPaquet, visuelPaquet } from './fin';
 import { histoire, lienBoite, recompenseClub } from './progression';
 import { icone } from './icones';
-import { blocBoutiqueObjets, brancherBoutiqueObjets, choisirOngletObjets } from './boutique-objets';
-import { allerSection, allerSectionDemandee, brancherRaccourcis } from './defiler';
+import { brancherBoutiqueObjets, choisirOngletObjets } from './boutique-objets';
 import { jourParis } from '../phrases-chargement';
 import { evenementNoelEnCours } from '../noel';
 import { blocMarche, brancherMarche } from './marche-noel';
@@ -87,15 +87,15 @@ export function ecranMonClub(message = '') {
     return `<div class="place-vide place-verrou">${icone('cadenas')} Niveau ${nivPlace}</div>`;
   }).join('');
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu club-ecran" style="--club-1:${monIdentite().couleurs[0]};--club-2:${monIdentite().couleurs[1]}">
       ${enTete('Mon Club', `Club de ${echap(S.collection.coach ?? '')}`)}
+      <div class="club-gauche">
       ${message}
       ${lienBoite()}
-      ${blocClanClub()}
       <section class="bloc">
         <div class="club-niveau">
           <span class="club-blason" aria-hidden="true">${icone('club', 'cb-ecu')}<b>${niv}</b></span>
-          <b>Niveau ${niv}/${K.niveauPlafond} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
+          <b>${monBadge()}Niveau ${niv}/${K.niveauPlafond} · ${S.collection.club.length}/${places} lutteur${places > 1 ? 's' : ''}</b>
           <div>
             <div class="jauge-club" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression)}"><i style="width:${progression}%"></i></div>
             <small>${suivant === null ? `Niveau maximum : tes ${medaillesPourNiveau(K.niveauPlafond)} médailles comptent toutes pour la puissance de ton pôle.` : `Niveau ${niv + 1} à ${suivant} médailles (encore ${suivant - S.collection.medailles})${niv + 1 <= K.niveauMax && niv + 1 >= K.niveauBooster ? ' · 1 booster rare' : ''}${niv + 1 === K.niveauSaison ? ' · saison sportive' : ''}${niv >= K.niveauMax ? ' · puissance de ton pôle' : ''}.`}</small>
@@ -103,12 +103,14 @@ export function ecranMonClub(message = '') {
           </div>
         </div>
       </section>
-      <section class="bloc">
+      ${blocClanClub()}
+      ${paliersClub(niv)}
+      </div>
+      <section class="bloc club-lutteurs">
         <h2>Mes lutteurs</h2>
         <p>Une place par niveau. Le lutteur reste utilisable partout : c'est seulement sa place dans l'équipe.</p>
         <div class="club-places">${cases}</div>
       </section>
-      ${paliersClub(niv)}
     </main>`;
   activerReflets(app);
   void remplirClanClub(app);
@@ -281,39 +283,12 @@ export function quitterEchange() {
 // pièces, Champions du Monde, marchand), pièces et médailles fixées en haut ; Social ne garde que les
 // amis (invitation, transfert entre amis, liste d'amis).
 export const ecranSocial = (message = '') => ecranSocialOuBoutique('social', message);
-// Raccourcis de la Boutique (Corentin, 06/12/2026) : une barre collée en haut, un bouton par partie de la page.
-const RACCOURCIS_BOUTIQUE: [string, string][] = [
-  ['Offre du jour', '.boutique-jour'], ['Objets', '[data-boutique-objets]'], ['Boosters', 'section.bloc.boutique'],
-  ['Buffs', '.boutique-buffs'], ['Pièces', '.boutique-pieces'], ['Champions', '.boutique-champions'], ['Transferts', '.boutique-transferts'],
-];
-const raccourcisBoutique = () => `<nav class="raccourcis" data-collant-sous aria-label="Aller à une partie de la boutique">${RACCOURCIS_BOUTIQUE.map(([nom, cible]) => `<button type="button" data-aller="${cible}">${nom}</button>`).join('')}</nav>`;
-export const ecranBoutique = (message = '') => ecranSocialOuBoutique('boutique', message);
+// La Boutique a son écran Prime Time (17/12/2026, étape 5 du menu principal) : src/page/ecrans/boutique.ts.
 
 function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
   const refaire = (m = '') => ecranSocialOuBoutique(page, m);
   S.partie = null;
   quitterEchange();
-  const jour = jourDe();
-  // Mercato saisonnier : 1) choisir un double de la collection récente, 2) choisir la carte Classique reçue.
-  const restants = echangesRestants(S.collection.mercato, jour);
-  const doublesM = doublesMercato(S.collection);
-  if (mercatoDonne && !doublesM.some((l) => l.id === mercatoDonne)) mercatoDonne = null;
-  const donneM = mercatoDonne ? trouverLutteur(mercatoDonne) : null;
-  const TEXTE_EFFET = { nouvelle: 'Nouvelle carte', monte: 'Elle monte', exemplaire: '+1 exemplaire' };
-  const mercato = restants <= 0
-    ? '<p class="note">Échange du jour fait. Le Mercato rouvre demain.</p>'
-    : !doublesM.length
-      ? '<p class="note">Aucun double de la collection Noël pour l’instant. Reviens avec une carte de Noël en double.</p>'
-      : `<h3 class="mercato-etape">1. Ton double de Noël</h3>
-        <ul class="cartes-jour mercato-doubles">${doublesM.map((l) => `
-          <li><button class="mercato-carte ${l.id === mercatoDonne ? 'choisie' : ''}" data-mercato-donne="${l.id}" aria-pressed="${l.id === mercatoDonne}">
-            ${miniCarteLutteur(l, `${nbExemplaires(S.collection, l.id) - 1} en trop`)}</button></li>`).join('')}</ul>
-        ${donneM ? `<h3 class="mercato-etape">2. Ta carte Classique, en ${NOM_RARETE[donneM.rarete]}</h3>
-        <ul class="cartes-jour mercato-choix">${CARTES_MERCATO_CHOIX.map((l) => {
-          const a = apercuMercato(S.collection, donneM, l);
-          return `<li><button class="mercato-carte" data-mercato-recoit="${l.id}">
-            ${miniCarteLutteur(l, TEXTE_EFFET[a.effet], '', a.niveau)}</button></li>`;
-        }).join('')}</ul>` : '<p class="note">Touche le double que tu veux échanger.</p>'}`;
   const amis = listeAmis(S.collection);
   const listeA = amis.length
     ? `<ul class="amis-liste">${amis.map((a) => `
@@ -326,9 +301,10 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     : '<p class="note">Affronte un ami en ligne ou fais un transfert avec lui : il apparaîtra ici.</p>';
   const enLigne = acces() !== 'ailleurs';
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu${page === 'social' ? ` social-ecran social-${ongletSocial}` : ''}">
       ${page === 'boutique' ? enTete('Boutique', 'Boosters, buffs, pièces et transferts de lutteurs.') : enTete('Social', 'Tes amis, ton pôle et le chat de tous les coachs.')}
       ${page === 'social' ? ongletsSocial() : ''}
+      <div class="soc-contenu">
       ${message}
       ${page === 'social' && ongletSocial === 'chat' ? blocChatGeneral() : ''}
       ${page === 'social' && ongletSocial === 'amis' ? `<section class="bloc mes-amis">
@@ -337,63 +313,6 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       </section>` : ''}
       ${page === 'social' && ongletSocial === 'amis' && S.collection.coach ? blocInvitation() : ''}
       ${page === 'social' && ongletSocial === 'amis' ? blocClanSocial() : ''}
-      ${page === 'boutique' ? `${raccourcisBoutique()}<div data-boutique-noel></div>
-      ${blocBoutiqueDuJour()}
-      ${blocBoutiqueObjets(jour)}
-      <section class="bloc boutique">
-        <h2>Boutique</h2>
-        <p>Achète des boosters avec tes pièces. Tu gagnes 10 pièces toutes les 5 médailles.</p>
-        <div class="boutique-offres">
-          ${(['classique', 'rare', 'epique'] as const).map((t) => {
-            const prix = R_.economie.prixBooster[t];
-            const ok = S.collection.dollars >= prix;
-            return `<button class="boutique-offre" data-acheter="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un booster ${t} pour ${prix} pièces">
-              ${visuelPaquet({ type: t, cartes: Array(R_.collection.boosters[t].cartes).fill(''), nouvelles: [] })}
-              <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span>
-              ${ok ? '' : `<small class="offre-manque">encore ${(prix - S.collection.dollars).toLocaleString('fr-FR')} pièces</small>`}
-            </button>`;
-          }).join('')}
-        </div>
-        ${tableauChances()}
-      </section>
-      ${blocBoostersBeach(jour)}
-      <section class="bloc boutique-buffs">
-        <h2>Buffs</h2>
-        <p class="note">Un buff améliore une carte (endurance, force, récupération) pour toujours, jusqu'à +${String(R_.buffs.plafond).replace('.', ',')} % par carte. Il compte contre l'ordinateur, jamais en ligne. Pose-le ensuite depuis la Collection.</p>
-        <div class="buffs-offres">${R_.buffs.tailles.map((t) => {
-          const prix = R_.buffs.prixPieces[t];
-          const ok = S.collection.dollars >= prix;
-          return `<button class="buff-offre" data-acheter-buff="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un buff de ${t} % pour ${prix} pièces">
-            ${icone(`buff-${t}`, 'buff-offre-ico')}<b>+${t} %</b><small>Tu en as ${S.collection.buffs[String(t)] ?? 0}</small>
-            <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span></button>`;
-        }).join('')}</div>
-      </section>
-      <section class="bloc boutique-pieces">
-        <h2>Pièces</h2>
-        <p class="note">${paiementsFermes() ? 'Les achats en euros ouvriront au lancement officiel du jeu.' : 'Paiement sécurisé, pièces ajoutées à ton compte.'}</p>
-        <div class="pieces-offres">${Object.values(R_.boutiqueEuros).filter((p) => !p.pass).map((p, k) => `<button type="button" class="pieces-offre${paiementsFermes() ? ' bientot' : ''}" data-achat="${p.id}">
-          ${icone(['bourse', 'sac-pieces', 'malle-pieces', 'malle-pieces'][k] ?? 'sac-pieces', 'pieces-ico')}
-          <b>${p.pieces} ${icone('piece', 'prix-ico')}</b>${p.bonus ? `<small class="achat-bonus">+${p.bonus} %</small>` : '<small>&nbsp;</small>'}
-          <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt disponible' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
-      </section>
-      <section class="bloc boutique-champions">
-        <h2 class="ruban or">Légendaires en Champion du Monde</h2>
-        <p class="note">Chaque jour, ${R_.saison.championsParJour} Légendaires de la série de base, vendues directement au niveau Champion du Monde, les mêmes pour tous. Déjà Légendaire chez toi : elle passe Champion. Déjà Champion : un double pour ses étoiles.</p>
-        <ul class="cartes-jour">${championsDuJour(jourDe()).map((id) => {
-          const l = trouverLutteur(id);
-          const n = nbExemplaires(S.collection, l.id);
-          const ok = S.collection.dollars >= R_.saison.prixChampion;
-          const bas = !n ? 'Nouvelle carte' : niveauDe(l.id) === 'champion' ? `${n} exemplaire${n > 1 ? 's' : ''}` : 'Passe Champion';
-          return `<li class="carte-du-jour">${miniCarteLutteur(l, bas, '', 'champion')}
-            ${boutonPrix(R_.saison.prixChampion, `data-champion="${l.id}"`, ok)}</li>`;
-        }).join('')}</ul>
-        <p class="note">De nouvelles Légendaires demain.</p>
-      </section>
-      <section class="bloc boutique-transferts">
-        <h2>Mercato saisonnier</h2>
-        <p>Donne un double d’une carte de la collection Noël et choisis une carte Classique : elle arrive au niveau de ton double. Un échange par jour, et tu gardes toujours un exemplaire de ta carte.</p>
-        ${mercato}
-      </section>` : ''}
       ${page === 'social' && ongletSocial === 'amis' ? `<section class="bloc">
         <h2>Transfert entre amis</h2>
         ${enLigne ? `
@@ -406,6 +325,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
           </form>`
         : `<p>Les transferts se font sur la version du jeu ouverte à tous.</p><a class="principal lien-bouton" href="${ADRESSE_PUBLIQUE}" target="_blank" rel="noopener">Ouvrir la version ouverte à tous</a>`}
       </section>` : ''}
+      </div>
     </main>`;
   brancherInvitation(app);
   // Onglets Amis | Chat (chat général tenu par JARVIS, 04/12/2026).
@@ -422,8 +342,114 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       brancherInvitation(app);
     });
   }
+  app.querySelector('[data-ouvrir-echange]')?.addEventListener('click', () => ouvrirEchange(nouveauCode()));
+  app.querySelector('[data-rejoindre-echange]')?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const code = (app.querySelector<HTMLInputElement>('#code-echange')!.value || '').trim().toLowerCase();
+    if (!codeValide(code)) return refaire('<p class="alerte">Le code fait 4 lettres, sans chiffres.</p>');
+    ouvrirEchange(code);
+  });
+  window.scrollTo(0, 0);
+}
+
+
+// ---------- Les rayons de la boutique (17/12/2026 : la boutique Prime Time, ecrans/boutique.ts, les range en onglets) ----------
+const TEXTE_EFFET = { nouvelle: 'Nouvelle carte', monte: 'Elle monte', exemplaire: '+1 exemplaire' };
+export function blocBoosters(): string {
+  return `
+      <section class="bloc boutique">
+        <h2>Boutique</h2>
+        <p>Achète des boosters avec tes pièces. Tu gagnes 10 pièces toutes les 5 médailles.</p>
+        <div class="boutique-offres">
+          ${(['classique', 'rare', 'epique'] as const).map((t) => {
+            const prix = R_.economie.prixBooster[t];
+            const ok = S.collection.dollars >= prix;
+            return `<button class="boutique-offre" data-acheter="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un booster ${t} pour ${prix} pièces">
+              ${visuelPaquet({ type: t, cartes: Array(R_.collection.boosters[t].cartes).fill(''), nouvelles: [] })}
+              <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span>
+              ${ok ? '' : `<small class="offre-manque">encore ${(prix - S.collection.dollars).toLocaleString('fr-FR')} pièces</small>`}
+            </button>`;
+          }).join('')}
+        </div>
+        ${tableauChances()}
+      </section>`;
+}
+export function blocBuffs(): string {
+  return `
+      <section class="bloc boutique-buffs">
+        <h2>Buffs</h2>
+        <p class="note">Un buff améliore une carte (endurance, force, récupération) pour toujours, jusqu'à +${String(R_.buffs.plafond).replace('.', ',')} % par carte. Il compte contre l'ordinateur, jamais en ligne. Pose-le ensuite depuis la Collection.</p>
+        <div class="buffs-offres">${R_.buffs.tailles.map((t) => {
+          const prix = R_.buffs.prixPieces[t];
+          const ok = S.collection.dollars >= prix;
+          return `<button class="buff-offre" data-acheter-buff="${t}" ${ok ? '' : 'disabled'} aria-label="Acheter un buff de ${t} % pour ${prix} pièces">
+            ${icone(`buff-${t}`, 'buff-offre-ico')}<b>+${t} %</b><small>Tu en as ${S.collection.buffs[String(t)] ?? 0}</small>
+            <span class="prix-bouton ${ok ? 'achat' : 'indispo'}">${prix} ${icone('piece', 'prix-ico')}</span></button>`;
+        }).join('')}</div>
+      </section>`;
+}
+export function blocPieces(): string {
+  return `
+      <section class="bloc boutique-pieces">
+        <h2>Pièces</h2>
+        <p class="note">${paiementsFermes() ? 'Les achats en euros ouvriront au lancement officiel du jeu.' : 'Paiement sécurisé, pièces ajoutées à ton compte.'}</p>
+        <div class="pieces-offres">${Object.values(R_.boutiqueEuros).filter((p) => !p.pass).map((p, k) => `<button type="button" class="pieces-offre${paiementsFermes() ? ' bientot' : ''}" data-achat="${p.id}">
+          ${icone(['bourse', 'sac-pieces', 'malle-pieces', 'malle-pieces'][k] ?? 'sac-pieces', 'pieces-ico')}
+          <b>${p.pieces} ${icone('piece', 'prix-ico')}</b>${p.bonus ? `<small class="achat-bonus">+${p.bonus} %</small>` : '<small>&nbsp;</small>'}
+          <span class="prix-bouton achat">${paiementsFermes() ? 'Bientôt disponible' : prixTexte(p.centimes)}</span></button>`).join('')}</div>
+      </section>`;
+}
+export function blocChampions(): string {
+  return `
+      <section class="bloc boutique-champions">
+        <h2 class="ruban or">Légendaires en Champion du Monde</h2>
+        <p class="note">Chaque jour, ${R_.saison.championsParJour} Légendaires de la série de base, vendues directement au niveau Champion du Monde, les mêmes pour tous. Déjà Légendaire chez toi : elle passe Champion. Déjà Champion : un double pour ses étoiles.</p>
+        <ul class="cartes-jour">${championsDuJour(jourDe()).map((id) => {
+          const l = trouverLutteur(id);
+          const n = nbExemplaires(S.collection, l.id);
+          const ok = S.collection.dollars >= R_.saison.prixChampion;
+          const bas = !n ? 'Nouvelle carte' : niveauDe(l.id) === 'champion' ? `${n} exemplaire${n > 1 ? 's' : ''}` : 'Passe Champion';
+          return `<li class="carte-du-jour">${miniCarteLutteur(l, bas, '', 'champion')}
+            ${boutonPrix(R_.saison.prixChampion, `data-champion="${l.id}"`, ok)}</li>`;
+        }).join('')}</ul>
+        <p class="note">De nouvelles Légendaires demain.</p>
+      </section>`;
+}
+export function blocMercato(): string {
+  const jour = jourDe();
+  // Mercato saisonnier : 1) choisir un double de la collection récente, 2) choisir la carte Classique reçue.
+  const restants = echangesRestants(S.collection.mercato, jour);
+  const doublesM = doublesMercato(S.collection);
+  if (mercatoDonne && !doublesM.some((l) => l.id === mercatoDonne)) mercatoDonne = null;
+  const donneM = mercatoDonne ? trouverLutteur(mercatoDonne) : null;
+  const mercato = restants <= 0
+    ? '<p class="note">Échange du jour fait. Le Mercato rouvre demain.</p>'
+    : !doublesM.length
+      ? '<p class="note">Aucun double de la collection Noël pour l’instant. Reviens avec une carte de Noël en double.</p>'
+      : `<h3 class="mercato-etape">1. Ton double de Noël</h3>
+        <ul class="cartes-jour mercato-doubles">${doublesM.map((l) => `
+          <li><button class="mercato-carte ${l.id === mercatoDonne ? 'choisie' : ''}" data-mercato-donne="${l.id}" aria-pressed="${l.id === mercatoDonne}">
+            ${miniCarteLutteur(l, `${nbExemplaires(S.collection, l.id) - 1} en trop`)}</button></li>`).join('')}</ul>
+        ${donneM ? `<h3 class="mercato-etape">2. Ta carte Classique, en ${NOM_RARETE[donneM.rarete]}</h3>
+        <ul class="cartes-jour mercato-choix">${CARTES_MERCATO_CHOIX.map((l) => {
+          const a = apercuMercato(S.collection, donneM, l);
+          return `<li><button class="mercato-carte" data-mercato-recoit="${l.id}">
+            ${miniCarteLutteur(l, TEXTE_EFFET[a.effet], '', a.niveau)}</button></li>`;
+        }).join('')}</ul>` : '<p class="note">Touche le double que tu veux échanger.</p>'}`;
+  return `
+      <section class="bloc boutique-transferts">
+        <h2>Mercato saisonnier</h2>
+        <p>Donne un double d’une carte de la collection Noël et choisis une carte Classique : elle arrive au niveau de ton double. Un échange par jour, et tu gardes toujours un exemplaire de ta carte.</p>
+        ${mercato}
+      </section>`;
+}
+export { blocBoutiqueDuJour, blocBoostersBeach };
+
+/** Les achats de la boutique : chaque rayon posé dans `racine` ; `refaire` redessine la boutique (avec un message). */
+export function brancherBoutique(racine: ParentNode, refaire: (m?: string) => void): void {
+  const jour = jourDe();
   // Boutique de Noël (02/12/2026) : seulement pendant l'événement et quand l'administrateur l'a ouverte.
-  const zoneNoel = app.querySelector<HTMLElement>('[data-boutique-noel]');
+  const zoneNoel = racine.querySelector<HTMLElement>('[data-boutique-noel]');
   if (zoneNoel && evenementNoelEnCours(jour)) void boutiqueNoelOuverte().then((ouverte) => {
     if (!ouverte || !zoneNoel.isConnected) return;
     // Marché de Noël (0.95.0) : remplace la boutique de Noël en pièces ; tout se paie en jetons de Noël.
@@ -432,16 +458,14 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     // « Voir » les objets du Marché : onglet Noël de la boutique d'objets (06/12/2026).
     zoneNoel.querySelector('[data-marche-objets]')?.addEventListener('click', () => {
       choisirOngletObjets('noel'); refaire();
-      allerSection('[data-boutique-objets]');
     });
   });
-  app.querySelectorAll<HTMLButtonElement>('[data-mercato-donne]').forEach((b) =>
+  racine.querySelectorAll<HTMLButtonElement>('[data-mercato-donne]').forEach((b) =>
     b.addEventListener('click', () => {
       mercatoDonne = mercatoDonne === b.dataset.mercatoDonne ? null : b.dataset.mercatoDonne!;
       refaire();
-      allerSection('.boutique-transferts');
     }));
-  app.querySelectorAll<HTMLButtonElement>('[data-mercato-recoit]').forEach((b) =>
+  racine.querySelectorAll<HTMLButtonElement>('[data-mercato-recoit]').forEach((b) =>
     b.addEventListener('click', () => {
       if (!mercatoDonne) return;
       const donne: DefLutteur = trouverLutteur(mercatoDonne);
@@ -471,7 +495,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
         activerReflets(g);
       });
     }));
-  app.querySelectorAll<HTMLButtonElement>('[data-acheter-buff]').forEach((b) =>
+  racine.querySelectorAll<HTMLButtonElement>('[data-acheter-buff]').forEach((b) =>
     b.addEventListener('click', () => {
       const t = Number(b.dataset.acheterBuff);
       const erreur = acheterBuff(S.collection, t);
@@ -481,7 +505,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       revelerPaquet({ titre: 'Buff acheté', boosters: joindreObjets([], [objetBuff(t)]), ouvert: false }, () => refaire(`<p class="succes">Buff +${t} % acheté : pose-le depuis la Collection (touche une carte).</p>`));
     }),
   );
-  app.querySelectorAll<HTMLButtonElement>('[data-acheter]').forEach((b) =>
+  racine.querySelectorAll<HTMLButtonElement>('[data-acheter]').forEach((b) =>
     b.addEventListener('click', () => {
       const r = acheterBooster(S.collection, b.dataset.acheter as 'classique' | 'rare', Math.random);
       if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
@@ -490,7 +514,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       revelerPaquet({ titre: 'Booster acheté', boosters: [r], ouvert: false }, () => refaire());
     }),
   );
-  app.querySelectorAll<HTMLButtonElement>('[data-acheter-beach]').forEach((b) =>
+  racine.querySelectorAll<HTMLButtonElement>('[data-acheter-beach]').forEach((b) =>
     b.addEventListener('click', () => {
       const t = b.dataset.acheterBeach as TypeBoosterBeach;
       const r = acheterBoosterBeach(S.collection, t, Math.random, jourDe());
@@ -500,7 +524,7 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       revelerPaquet({ titre: NOM_BOOSTER_BEACH[t], boosters: [r], ouvert: false }, () => refaire());
     }),
   );
-  app.querySelector('[data-offre-jour]')?.addEventListener('click', () => {
+  racine.querySelector('[data-offre-jour]')?.addEventListener('click', () => {
     const r = acheterOffre(S.collection, jourDe());
     if (r !== 'classique' && r !== 'rare' && r !== 'epique') return refaire(`<p class="alerte">${echap(r)}</p>`);
     const booster = ouvrirBooster(S.collection, Math.random, r);
@@ -508,8 +532,8 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
     histoire({ type: 'achat' });
     revelerPaquet({ titre: 'Offre du jour', boosters: [booster], ouvert: false }, () => refaire());
   });
-  if (page === 'boutique') { brancherBoutiqueObjets(app, jour, (m = '') => refaire(m)); brancherRaccourcis(app); allerSectionDemandee(); }
-  app.querySelectorAll<HTMLButtonElement>('[data-carte-du-jour]').forEach((b) =>
+  brancherBoutiqueObjets(racine, jour, (m = '') => refaire(m));
+  racine.querySelectorAll<HTMLButtonElement>('[data-carte-du-jour]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.carteDuJour!;
       const r = acheterCarteDuJour(S.collection, jourDe(), id);
@@ -519,8 +543,8 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       revelerPaquet({ titre: 'Carte du jour', boosters: [{ type: 'recompense', cartes: [id], nouvelles: r.nouvelle ? [id] : [] }], ouvert: false }, () => refaire());
     }),
   );
-  app.querySelectorAll<HTMLButtonElement>('[data-achat]').forEach((b) => b.addEventListener('click', () => fenetreAchat(b.dataset.achat!)));
-  app.querySelectorAll<HTMLButtonElement>('[data-champion]').forEach((b) =>
+  racine.querySelectorAll<HTMLButtonElement>('[data-achat]').forEach((b) => b.addEventListener('click', () => fenetreAchat(b.dataset.achat!)));
+  racine.querySelectorAll<HTMLButtonElement>('[data-champion]').forEach((b) =>
     b.addEventListener('click', () => {
       const r = acheterChampion(S.collection, b.dataset.champion!, championsDuJour(jourDe()));
       if (typeof r === 'string') return refaire(`<p class="alerte">${echap(r)}</p>`);
@@ -529,14 +553,6 @@ function ecranSocialOuBoutique(page: 'social' | 'boutique', message = '') {
       revelerPaquet({ titre: 'Légendaire en Champion du Monde', boosters: [r], ouvert: false }, () => refaire());
     }),
   );
-  app.querySelector('[data-ouvrir-echange]')?.addEventListener('click', () => ouvrirEchange(nouveauCode()));
-  app.querySelector('[data-rejoindre-echange]')?.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const code = (app.querySelector<HTMLInputElement>('#code-echange')!.value || '').trim().toLowerCase();
-    if (!codeValide(code)) return refaire('<p class="alerte">Le code fait 4 lettres, sans chiffres.</p>');
-    ouvrirEchange(code);
-  });
-  window.scrollTo(0, 0);
 }
 
 export function ouvrirEchange(code: string) {

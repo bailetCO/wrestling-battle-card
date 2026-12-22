@@ -304,7 +304,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
 
 - À la première ouverture, le joueur choisit son pseudo de coach (3 à 16 caractères), modifiable ensuite. Il s'affiche dans les combats et ses amis le voient en ligne.
 - Phase « Consolider » (26/11/2026) :
-  - **Boîte à récompenses** : étapes du mode histoire, paliers de saison, quêtes et niveaux de Mon Club déposent leurs boosters dans une seule boîte, gardée dans la sauvegarde. Tuile « Récompenses » (toute la largeur, compteur), bandeau du menu et bulles d'annonce y mènent ; les écrans concernés montrent un lien « 🎁 N récompenses à ouvrir ». Une récompense quitte la boîte dès qu'on l'ouvre. Les boosters de fin de combat, de tournoi et de la boutique s'ouvrent toujours sur place.
+  - **Boîte à récompenses** : étapes du mode histoire, paliers de saison, quêtes et niveaux de Mon Club déposent leurs boosters dans une seule boîte, gardée dans la sauvegarde. Tuile « Récompenses » (toute la largeur, compteur), bandeau du menu et bulles d'annonce y mènent ; les écrans concernés montrent un lien « 🎁 N récompenses à ouvrir ». Une récompense quitte la boîte dès qu'on l'ouvre. Depuis le 18/12/2026 (Prime Time, Corentin) : « Tout ouvrir » ouvre toutes les récompenses à la suite (« Récompense 2/5 »), sans revenir à la boîte entre deux, puis un seul résumé en 3 colonnes (cartes / objets / pièces et médailles) ; ce résumé suit aussi toute autre ouverture hors du monde. Les boosters de fin de combat, de tournoi et de la boutique s'ouvrent toujours sur place.
   - **Écran de combat allégé** : chaque bouton d'action montre le nom et le coût (plus les badges ★ spéciale, Combo et la chance si elle baisse). L'effet et le combo s'affichent en appui long (le clic qui suit ne joue pas l'action) ; un bouton « Détails » les affiche en permanence (préférence gardée sur le téléphone) ; une astuce le rappelle tant que l'appui long n'a pas servi. Fenêtre de Vision de jeu : détails toujours visibles.
   - **Événements du tour, l'un après l'autre** (29/11/2026) : un tour est raconté en plusieurs événements, dans l'ordre (par exemple l'amenée réussie et ses points, puis la tentative de tombé ratée), chacun affiché `affichageCombat.evenementMs` (1,8 s) ; un appui sur l'image passe au suivant. Chaque événement a son illustration (`public/ui/combat/NN-rouge|bleu.webp`, le lutteur de cette couleur fait l'action ; liste validée par Corentin : 1 passage arrière, 2 double jambe, 3 souplesse, 4 dans le vent, 5 sortie de zone, 7 bloqué, 8 sprawl, 9 esquive, 10 contre, 11 renversement, 12 feinte, 14 tombé, 15 sauvé, 16 épuisé, 18 second souffle, 19 passivité, 20 glissade, 21 plus frais, 22 blocage). L'image d'une attaque dépend de ses points de base (1 : sortie de zone, 2 : passage arrière, 4 : double jambe, 5 : souplesse). Le jeu pose des insignes sur l'image (`public/ui/insignes/`) : Attaque spéciale, Attaque spéciale ratée, Vision de jeu, Combo et les 5 combos nommés (le nom est écrit par le jeu sur le ruban). Sans image (18 bleue et 21 pas encore faites, lutte, pénalité), l'annonce écrite seule. Fin de période ou de combat : la pause dure le temps de voir tous les événements.
   - **Fusion animée et illustration au choix** (29/11/2026, retours de Corentin) : à une fusion de rareté, la fenêtre montre l'ancienne carte qui s'illumine et tremble, un éclair, puis la nouvelle carte (nouveau cadre, nouvelle illustration) ; environ 2,6 s, un appui termine l'animation. Chaque rareté atteinte débloque son illustration : dans la fenêtre d'une carte de la collection, « Illustration de la carte » propose les illustrations débloquées (de la rareté de départ à la rareté actuelle) ; celle choisie s'affiche partout (collection, choix des cartes, combat, et chez l'ami en combat entre amis en mode collection) ; le cadre et les stats restent ceux de la rareté actuelle. Après une nouvelle fusion de rareté, la nouvelle illustration s'affiche. Tri de la collection : dans chaque section (sauf le tri « Fusions »), les cartes possédées d'abord, de la plus puissante à la moins puissante (puissance à leur rareté actuelle), puis les cartes à gagner, aussi par puissance ; une carte fusionnée reste dans la section de sa rareté de départ en tri « Rareté de base ».
@@ -314,6 +314,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
   - Réglages et modes avancés ouverts de la même façon (27/11/2026), pour ne pas noyer un débutant : ordinateur Fort à l'étape 9, combat entre amis (section « En ligne » de l'écran Combat) à l'étape 2 (avancé le 02/12/2026 par Corentin : c'est ce qui donne envie de rester et d'inviter ses amis), tutoriel des combos à l'étape 13, format Enchaînement à l'étape 14, durée infinie à l'étape 15, tutoriel du tournoi par équipe à l'étape 4 (réglable : `menu.etapeFonction`). Avant, ces choix n'apparaissent pas du tout (pas de bouton grisé). Les tutoriels courts et les quêtes du jour suivent : une quête qui demande un mode pas encore ouvert n'est jamais tirée. Un joueur déjà avancé voit ce que son étape a ouvert ; un joueur qui a déjà choisi l'ordinateur Fort le garde. Pas de raccourci « tout afficher ».
   - Bas du menu : les liens (Nouveautés, Ma sauvegarde, Installer le jeu, Donner mon avis, Signaler un bug, Confidentialité) regroupés derrière un bouton « Plus ».
   - Noms : l'arène devient la **Carrière** et le combat rapide devient l'**Entraînement** (les adresses et les sauvegardes ne changent pas ; « combat rapide » reste le nom du format en une période, en interclub et entre amis).
+  - **Entraînement à plusieurs styles** (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : à gauche les styles (Combat de cartes ; Lutte libre, Folkstyle et Réflexe sur le Tapis Libre ; Lutte de plage), au centre les réglages du style choisi sur son illustration, à droite l'essentiel des règles, « Règles complètes » (l'écran Règles pour les cartes, la fiche du jeu pour les autres) et « Combattre ». Réglages : cartes = difficulté, format, durée, adversaire (au hasard ou choisi dans la liste) ; lutte libre et Folkstyle = difficulté, défense automatique ou à la main (et, en lutte libre, l'entraînement guidé par Cocoach) ; Réflexe = niveau de 0 à 12 et le sol ; plage = adversaire (Christophe, le pêcheur, le rival) et difficulté, prise telle quelle. Les combats 3D partent tout de suite, sans leur carte d'accueil, et « Retour » ramène à l'Entraînement. Gains inchangés : ceux de l'Entraînement pour les cartes, rien pour les combats 3D. Les réglages sont retenus dans la sauvegarde (`entrainement`). **Étape 2 (19/12/2026)** : la durée se règle (lutte libre : 2 × 3 min, 1 × 3 min, sprint d'1 min ; Folkstyle : 3 périodes officielles, 3 × 1 min, 1 × 2 min ; Réflexe : 2 manches sur 3 ou 1 manche ; plage : 45 s, 1 min 30, 3 min) ; l'adversaire du tapis se choisit parmi l'ordinateur et les coachs du Nexus (Kaï_Sprawl, Léna.Folk, SableNoir, Mat_Olymp ; sans leur prime) ; les aides : « Conseils du coach » au combat de cartes (l'action que jouerait l'ordinateur Fort à ta place s'entoure d'or, étiquette « Conseil », pas pendant un tour guidé ni en auto) et « Signal ralenti » au Réflexe (ta fenêtre de défense × 1,6, l'adversaire n'en profite pas). Chiffres dans `REGLES.primeTime.entrainement`.
   - Le réglage d'épuisement disparaît : valeur fixe, tour 30.
   - Combat auto seulement contre un lutteur déjà battu en jouant soi-même (voir Combat automatique).
   - Grand tutoriel raccourci (environ 2 minutes) ; tutoriels courts ouverts tout seuls à la première visite d'un mode.
@@ -886,6 +887,7 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
 - Actions : le niveau de la carte fixe le nombre d'actions débloquées, dans un ordre fixe propre à la carte et affiché sur la carte : Commune 0, Rare 1, Épique 2, Légendaire 3, Champion du Monde 4 (toutes). Une carte rare ou plus a donc déjà des actions débloquées dès le booster, et tout Champion du Monde a accès à toutes ses actions. Une action débloquée coûte 1 d'endurance de moins que le coût de sa famille. En combat, on joue toujours avec 4 actions choisies parmi celles débloquées (au moins une de la famille spéciale).
 - La carte prend le cadre de son niveau ; Champion du Monde a un cadre rouge et or façon ceinture de champion.
 - Écran Fusion (28/11/2026) : grille compacte de 3 colonnes, comme la collection. Bouton « Tout fusionner (N cartes) » : fait d'un coup toutes les fusions de rareté possibles (pas les étoiles, qui se choisissent une par une), puis montre la liste. Étoile : toucher une action la choisit seulement (avertissement si l'action n'est pas dans les 4 actions réglées) ; un bouton « Confirmer l'étoile sur X » fait la fusion.
+- Filtres de la Fusion (17/12/2026, signalement d'un joueur ; ancienne page et Forge du monde) : rareté actuelle (fusion comprise : Toutes, Commune, Rare, Épique, Légendaire, Champion), série (Base, Classique, Noël, Beach, New York…, et les séries futures d'elles-mêmes), recherche par nom (accents et majuscules ignorés) ; seulement les raretés et séries présentes ; l'ordre reste « prêtes d'abord ». Choix gardés jusqu'à la fermeture du jeu. Avec un filtre actif, « Tout fusionner » ne fusionne que les cartes filtrées, et l'écran le dit. La Forge montre aussi les cartes New York.
 - Le marchand et les échanges comparent la rareté de départ.
 - Étoiles (une fois Champion du Monde) : chaque fusion de 2 doubles (3 exemplaires) donne une étoile (5 doubles avant le 28/11/2026), qui baisse de 1 le coût d'une action choisie (coût minimum 1). 3 étoiles maximum par action ; on peut continuer jusqu'à ce que toutes les actions débloquées aient 3 étoiles.
 - Styles de carte : un Champion du Monde débloque un nouveau style de carte à chaque quart des étoiles possibles (8 actions × 3 = 24 étoiles, soit un style toutes les 6 étoiles), jusqu'à 4 quand toutes les étoiles sont obtenues : Or massif, Nuit étoilée, Couleurs de la nation, Panthéon. Le dernier style débloqué s'affiche ; le joueur peut revenir à n'importe quel style débloqué (ou au cadre classique) depuis la Collection.
@@ -908,7 +910,7 @@ Chaque joueur crée **son propre lutteur** au début du jeu, guidé par Darius (
   - Étapes 2 à 7 (version 0.35.0, branche `refonte-visuelle`, journal : `direction-artistique/refonte-v1/JOURNAL.md`) :
     - **La carte** : face peinte (cadre de rareté de `public/ui/cadres/`, illustration dans la fenêtre, nom, médaillon de puissance ⚡, nation, style, 3 stats, 4 actions de la couleur de leur famille, étiquette de rareté), version mini (nom, puissance, nation, rareté), reflet en boucle dès Rare, holographique pour le Champion du Monde, inclinaison 3D au toucher (sauf « réduire les animations »). La fiche détaillée (coûts, effets, étoiles, déblocages, action spéciale) s'ouvre en touchant la carte.
     - **L'accueil « lobby »** : fond d'arène, barre du haut (niveau de compte, médailles, pièces), bannière du joueur (vers le profil), boutons ronds (quêtes du jour, récompense du jour, mode histoire, saison), carte vedette (la plus puissante) avec halo — **remplacée par la carte Personnage** dès qu'elle a ses 4 actions (03/12/2026, Corentin : titre « MON LUTTEUR », lien vers « Mon lutteur », pastille « ! » s'il y a une action à choisir ; le rond « Lutteur » de la colonne de droite devient alors le rond **« Saison sportive »**, avec cadenas tant que la saison n'est pas ouverte, pour ne pas avoir deux boutons « Mon lutteur »), ticket du mode en cours (Carrière), gros bouton LUTTER (écran Combat) entre **Modes** (fenêtre « Tous les modes » ; Corentin, 02/12/2026 : remplace « Équipe », qui faisait doublon avec l’onglet Club de la barre du bas, et le rond « Modes » de la colonne de gauche disparaît) et Tournois.
-    - **Combat engagé et chronomètres** (0.64.0, 01/12/2026, demandes de Corentin) : « Combat classé » est affiché au-dessus de « Trouver un adversaire ». Une fois le combat lancé (adversaire trouvé ou ordinateur à la place, ami présent dans la salle, ou bouton « Combattre » en solo : Carrière, Entraînement, Défi), le joueur a **30 s** (`REGLES.chrono.choixCarte`) pour choisir sa carte, avec un chronomètre fixe légèrement transparent ; à zéro, c'est la **dernière carte jouée dans ce mode** (classé, amis, carrière, entraînement, défi), sinon une au hasard. Pendant ce choix, plus de barre d'onglets ni de flèche retour, le bouton retour du téléphone et « Régler les actions » laissent sur le choix (corrige le retour à la salle après avoir réglé une carte contre l'ordinateur) ; seul **« Abandonner le combat »** fait sortir. En combat, **15 s** par action (10 s jusqu'au 06/12/2026 ; `REGLES.chrono.action`, **20 s** pour une séquence en Enchaînement) ; à zéro, l'action est choisie comme le ferait l'ordinateur (niveau normal). Pas de chronomètre pendant les tutoriels et les parties d'essai. Points de classement : contre un joueur, victoire +25, **défaite −4, abandon −7** ; contre l'ordinateur (personne trouvé), victoire +12, défaite −7, **abandon −10**. **Quitter depuis l'accueil** (« Quitter ce combat », après avoir fermé l'appli) un combat classé déjà commencé et pas terminé compte comme un abandon (−7), annoncé sur le bouton (0.69.5, faille T3) ; salle d'attente ou combat entre amis : rien. **Seuls les combats classés** (« Trouver un adversaire », y compris l'ordinateur quand personne n'est trouvé) font gagner ou perdre des points de classement ; les salles entre amis (avec un code) ne comptent plus (choix de Corentin, 01/12/2026). Un combat classé repris après un rechargement de la page reste classé. En ligne, abandonner pendant le choix des cartes : la carte par défaut est choisie et le combat s'arrête (perdu par abandon) dès que l'adversaire a choisi la sienne. **Joueur parti en plein combat en ligne** (0.65.0, 01/12/2026) : si un joueur n'a pas joué son tour 25 s après le début du tour (15 s de chronomètre + 10 s de marge ; application fermée ou en arrière-plan), le téléphone de l'autre joue à sa place, comme l'ordinateur de niveau normal (pile ou face compris) ; aux tours suivants, s'il est toujours absent, à la fin du temps du tour (15 s, 20 s pour une séquence). Le choix est calculé à partir du numéro du combat, du tour et du joueur : le même sur les deux téléphones, et le joueur qui revient vérifie chaque tour joué à sa place (un tour falsifié est signalé « désaccord »). Les tours joués à sa place sont publiés dans la présence (`rmp`) et comptent même s'il a joué en retard. À son retour, « En attente de synchronisation… » (affiché 1,5 s, 0.65.4 : avant, il était aussitôt remplacé), puis il reprend directement au tour en cours. Essai réel à deux navigateurs le 01/12/2026 (relais local) : l'hôte continue, l'invité reprend au tour en cours avec le même journal. S'il ne revient pas, le jeu joue jusqu'à la fin du combat (plus de « victoire par forfait » à 2 minutes). Combat classé : un joueur remplacé au moins une fois qui gagne ne reçoit que la moitié des points de victoire (12 au lieu de 25) ; défaite normale.
+    - **Combat engagé et chronomètres** (0.64.0, 01/12/2026, demandes de Corentin) : « Combat classé » est affiché au-dessus de « Trouver un adversaire ». Une fois le combat lancé (adversaire trouvé ou ordinateur à la place, ami présent dans la salle, ou bouton « Combattre » en solo : Carrière, Entraînement, Défi), le joueur a **30 s** (`REGLES.chrono.choixCarte`) pour choisir sa carte, avec un chronomètre fixe légèrement transparent ; à zéro, c'est la **dernière carte jouée dans ce mode** (classé, amis, carrière, entraînement, défi), sinon une au hasard. Pendant ce choix, plus de barre d'onglets ni de flèche retour, le bouton retour du téléphone et « Régler les actions » laissent sur le choix (corrige le retour à la salle après avoir réglé une carte contre l'ordinateur) ; seul **« Abandonner le combat »** fait sortir. En combat, **15 s** par action (10 s jusqu'au 06/12/2026 ; `REGLES.chrono.action`, **20 s** pour une séquence en Enchaînement) ; à zéro, l'action est choisie comme le ferait l'ordinateur (niveau normal). Pas de chronomètre pendant les tutoriels et les parties d'essai. Points de classement : contre un joueur, victoire +25, **défaite −4, abandon −7** ; contre l'ordinateur (personne trouvé), victoire +12, défaite −7, **abandon −10**. **Quitter depuis l'accueil** (« Quitter ce combat », après avoir fermé l'appli) un combat classé déjà commencé et pas terminé compte comme un abandon (−7), annoncé sur le bouton (0.69.5, faille T3) ; salle d'attente ou combat entre amis : rien. **Seuls les combats classés** (« Trouver un adversaire », y compris l'ordinateur quand personne n'est trouvé) font gagner ou perdre des points de classement ; les salles entre amis (avec un code) ne comptent plus (choix de Corentin, 01/12/2026). Un combat classé repris après un rechargement de la page reste classé. En ligne, abandonner pendant le choix des cartes : la carte par défaut est choisie et le combat s'arrête (perdu par abandon) dès que l'adversaire a choisi la sienne. **Joueur parti en plein combat en ligne** (0.65.0, 01/12/2026) : si un joueur n'a pas joué son tour 25 s après le début du tour (15 s de chronomètre + 10 s de marge ; application fermée ou en arrière-plan), le téléphone de l'autre joue à sa place, comme l'ordinateur de niveau normal (pile ou face compris) ; aux tours suivants, s'il est toujours absent, à la fin du temps du tour (15 s, 20 s pour une séquence). **Un joueur qui a fait sa part et qui attend l'autre n'est jamais remplacé** (15/12/2026) : s'il a déjà choisi, son délai repart du dernier geste de l'autre joueur ; et un téléphone qui dormait (`REGLES.chrono.veille`, 5 s sans activité) ou qui avait perdu le réseau laisse de nouveau tout son délai à l'ami avant de jouer à sa place. Le choix est calculé à partir du numéro du combat, du tour et du joueur : le même sur les deux téléphones, et le joueur qui revient vérifie chaque tour joué à sa place (un tour falsifié est signalé « désaccord »). Les tours joués à sa place sont publiés dans la présence (`rmp`) et comptent même s'il a joué en retard. À son retour, « En attente de synchronisation… » (affiché 1,5 s, 0.65.4 : avant, il était aussitôt remplacé), puis il reprend directement au tour en cours. Essai réel à deux navigateurs le 01/12/2026 (relais local) : l'hôte continue, l'invité reprend au tour en cours avec le même journal. S'il ne revient pas, le jeu joue jusqu'à la fin du combat (plus de « victoire par forfait » à 2 minutes). Combat classé : un joueur remplacé au moins une fois qui gagne ne reçoit que la moitié des points de victoire (12 au lieu de 25) ; défaite normale.
     - **Retouches 0.65.1** (02/12/2026, retours de Corentin) : (1) le chronomètre d'action **ne s'arrête plus** pendant la Vision de jeu ni pendant le pile ou face : il gagne `REGLES.chrono.fenetre` secondes (5) une fois par fenêtre et par tour ; à zéro, l'action en cours est gardée (Vision de jeu) ou une face est annoncée au hasard (pile ou face) ; en solo et en ligne, pas pendant les tutoriels ni les parties d'essai ; (2) écran Combat (bouton LUTTER de l'accueil), section En ligne : bouton **« Combat classé »** (lance directement la recherche d'un adversaire) au-dessus de « Combat entre amis » ; (3) **Carrière** : la page montre la nation, ses 5 adversaires (les suivants restent cachés « ? ») et l'adversaire, sans les cartes du joueur ; « Combattre » ouvre l'écran à part **« Choisis ta carte »** (contre qui, chronomètre de 30 s, filtres, cartes, « Abandonner le combat »).
     - **Débutants sans chrono** (0.69.7, choix de Corentin) : pas de chronomètre d'action pendant les **3 premiers combats contre l'ordinateur** (`REGLES.chrono.combatsSansChrono`, compteur `combatsOrdi` de la sauvegarde ; une sauvegarde d'avant la 0.69.7 avec au moins une victoire compte comme déjà 3). Le chrono du combat en ligne ne change pas.
     - **Refonte de l'écran de combat** (0.92.0, 05/12/2026, maquette validée par Corentin) : fond de page **arène** (`ui/fonds/arene.webp`), le **tapis de lutte** (`ui/fonds/tapis.webp`) dans la zone d'affichage des actions, encadré d'orange. Le chronomètre d'action se place **sous le « VS »**, entre les deux barres d'endurance, avec un anneau qui se vide (ailleurs, choix de la carte ou fenêtre Vision de jeu / pile ou face ouverte, il reste en haut de l'écran). Les **`REGLES.chrono.urgent` (5) dernières secondes** : le chrono grossit et devient rouge, chaque seconde « frappe » (le chiffre surgit en grand puis se pose), petite vibration du téléphone (`REGLES.chrono.vibration` ms, Android seulement), bords de l'écran rouges, actions qui s'allument, et une pastille **« Choisis vite ! »** transparente et non cliquable rebondit au croisement des 4 actions.
@@ -2203,6 +2205,8 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
 - **Fenêtres d'interaction au thème de l'élément** (Corentin, 09/12/2026). Hors dialogues (qui restent en bulles), la fenêtre d'un élément du monde prend son thème. **Objets : leur matière** : panneau et tableau en bois (planches, clous), boîte aux lettres en lettre par avion (liseré rouge et bleu), navette, bateaux et ponts en ticket de bateau, coffre en bois sombre et or, casiers en porte de métal. **Bâtiments : une enseigne** à la couleur du bâtiment (Boutique rouge, Club bleu, Forge fer, Vestiaire bleu ciel, Kiosque orange…). L'image du haut est retirée et remplacée par une **icône du jeu** quand il en existe une qui convient (`REGLES.monde.fenetres.icones`) ; sinon pas d'icône. Un personnage n'a pas de thème. Règle : `themeFenetre` (`src/moteur/monde.ts`) ; couleurs et icônes : `REGLES.monde.fenetres`.
 - **Les tenues du joueur dans le monde ouvert** (Corentin, 09/12/2026). Trois tenues : **aventure** (celle du départ), **sport** (gagnée à la première victoire après le tutoriel, tout combat compte, hors tutoriel et parties d'essai) et **Beach Wrestling** (gagnée à la première victoire d'un combat lancé sur l'Île du Sable ou contre un gardien du pont du Sable, en attendant les combats sur l'île ; `REGLES.tenues.beach.lieux`). Une tenue gagnée est annoncée au retour dans le monde. On change de tenue au casier **« Mes tenues » du Vestiaire** : les tenues gagnées se mettent d'un appui, les autres disent comment les gagner. Le buste du joueur dans les bulles de dialogue suit la tenue portée (image `ui/joueur-<personnage>-<tenue>.webp` ; tant qu'elle n'est pas dessinée, le buste de départ). Réglages : `REGLES.tenues` ; règles : `src/moteur/tenues.ts`.
 - **Les skins du joueur dans le monde ouvert** (Corentin, 10/12/2026). Un skin est l'apparence 3D d'une **personne réelle** du jeu, que le joueur porte à la place de son personnage. Un skin n'est proposé que si le joueur **possède une carte de la personne, n'importe laquelle** (Créateur, Classique, Noël, Summer, marque, Grand Champion). **Carte dont l'illustration montre plusieurs personnes** (Corentin, 10/12/2026) : elle donne le skin de la personne que le **nom de la carte** désigne ; si le nom désigne les deux, les deux skins ; si le nom désigne une équipe, aucun (« JO & PROZIS » : Jo ; « Cocoach » au stand WBC : Cocoach ; « StickiFlo » : StickiFlo ; « TEAM NEMEA » et « TEAM WARRIOR » : aucun ; `REGLES.skins.cartesAPlusieurs`) ; il est **gratuit**. Les skins sont **filtrés par le personnage choisi** au début (lutteuse : Jo, Améline, Manon ; lutteur : tous les autres). Toutes les personnes réelles ont un skin, sponsors compris (Marwan, Johnny, Yalouz, Yanis) ; **Team Warrior** (une équipe) n'en a pas ; **Eric** en a deux (tenue officielle, tenue Blackout Academy). Yalouz et Yanis n'ont pas encore de carte : leur skin attend. Un skin dont le modèle 3D n'est pas encore rangé dans le jeu n'est pas proposé. Le skin ne change que le personnage en 3D : **le buste des bulles de dialogue reste celui du joueur**. Si le skin porté n'est plus permis, le joueur retrouve son personnage. Le skin porté est sauvegardé (`skin`). **Où on le change** : au casier « Mes tenues » du Vestiaire, une rangée « Skins » sous les tenues (elle n'apparaît que si un skin est proposé) : « Mon personnage » puis une vignette par skin, d'un appui ; le personnage 3D change tout de suite, sans quitter le monde, et il est repris au retour dans le jeu. Et **sur la fiche d'une carte de la personne**, ouverte dans le monde : volet « Style et cadre », bloc « Skin du monde » (« Porter le skin … », puis « Reprendre mon personnage ») ; hors du monde, la fiche ne le montre pas. À ne pas confondre avec le « skin de combattant » d'une carte (pastille irisée et hologramme), qui est un style posé sur la carte. Réglages : `REGLES.skins` ; règles : `src/moteur/skins.ts`.
+- **Menu « Tapis Libre par défaut » et Luttes du monde** (Corentin, 18/12/2026). Le Tapis Libre (lutte olympique) est le mode par défaut : grande tuile du menu, « Lutter ▸ » lance le combat. L'Aventure et En ligne sont au milieu ; les tuiles numérotées sont 01 Luttes du monde, 02 Ma collection, 03 Boutique, 04 Événements. **Luttes du monde** (`#luttes`) : 12 luttes (olympique, plage, laamb, sambo, universitaire, sumo, à l'huile, bökh, à la culotte, gouren, kurash, chidaoba), chacune avec une fiche (comment on gagne, ce qui change dans le jeu, comment la débloquer, Jouer, défis dans l'aventure, épisodes du studio WATW : long YouTube, court, carrousel). Accès : la lutte olympique et la lutte de plage sont déjà jouables ; le **laamb et le sambo sont ouverts dès le début, gratuitement** ; les autres s'ouvrent quand leur premier défi de l'aventure est réussi. Une lutte ouverte dont le combat n'existe pas encore affiche « Bientôt jouable ». Liste, textes et liens : `REGLES.primeTime.luttes` ; règles : `src/moteur/luttes-monde.ts`. **Écran Tapis Libre** (`#tapis`) : quatre cartes, Contre l'ordinateur (le Tapis Libre habituel, choix du niveau et des règles), Entre amis (bientôt), Entraînement (l'entraînement guidé avec Cocoach, lancé tout de suite) et Défi du jour ; ouvert par la grande tuile du menu ou « Entraînement et défis ▸ », tandis que « Lutter ▸ » lance le combat directement. Textes : `REGLES.primeTime.tapis`.
+- **Écran « Mon lutteur »** (`#lutteur`, Corentin, 18/12/2026, étape 1 d'un chantier en 5 étapes). On l'ouvre en touchant le rond du coach dans l'en-tête du menu principal. Couché, en Prime Time : à gauche le lutteur en pied dans sa tenue (ou l'image du skin porté) devant un vestiaire, son niveau de compte et le nombre d'objets gagnés ; à droite 4 onglets. **Apparence** : lutteur ou lutteuse (un skin réservé à l'autre personnage est retiré). **Tenues** : toutes les tenues (gagnées ou avec leur condition) puis les skins proposés, filtres Tout / Tenues / Personnes réelles ; un appui met une tenue (et retire le skin) ou un skin ; un seul objet est porté. Hors du monde, les skins proposés se calculent d'après la liste des modèles rangés dans le jeu. **Célébrations** : les 3 gestes de victoire du Tapis Libre (poings serrés, bras levé, appel au public), pas encore à choisir. **Profil** : pseudo, niveau, nation, quête et victoires de la carte Personnage, liens vers la carte Personnage et Mon compte. Textes : `REGLES.primeTime.lutteur` ; règles : `src/moteur/casier.ts`.
 - **Caméra du monde** (Corentin, 09/12/2026) : la vue a reculé de 15 % dans toutes les situations (près d'un bâtiment ou d'un personnage, loin de tout, dans une salle, en dialogue), sans changer d'angle ni la taille des personnages par rapport au décor. Réglage : `REGLES.monde.camera` (recul 15, hauteur 19,6).
 - **Les personnages se promènent** (Corentin, 09/12/2026). Tous les personnages du monde marchent au hasard autour de leur point d'apparition : quelques pas (1,1 m par seconde), une pause de 2 à 6 secondes, puis ils repartent. Aucun ne quitte sa zone, dont la taille dépend de son type : un **gardien de pont** va et vient sur toute la largeur de son pont (sans quitter sa ligne, et le pont reste barré tant qu'il n'est pas battu) ; un **rival de l'Île des Lutteurs** a un disque de 4 m ; **Malik** reste sur son tapis (1,8 m) ; les autres ont 2 m dehors et 1 m dans une salle. Quand le joueur approche (distance du regard) ou lui parle, le personnage **s'arrête et le regarde** ; il repart quand le joueur s'éloigne. Son nom et son point d'interaction le suivent ; bloqué par un mur ou un élément, il fait une pause et choisit un autre endroit. À chaque arrivée dans un lieu, chacun repart de son point d'apparition. JARVIS, sur son socle, ne bouge pas. Réglages : `REGLES.monde.pnj` ; règles : `src/moteur/pnj.ts`.
 - **L'action de lutte du joueur dans le monde** (Corentin, 10/12/2026 ; premier essai). Le personnage du joueur est affiché avec un modèle 3D (celui de Cocoach ; l'ancien dessin reste en secours si le modèle ne charge pas). Il a **une action de lutte choisie** ; pour l'instant une seule : la **double jambe**. À moins de **3,4 m** d'un personnage qui a un modèle 3D (depuis le 10/12/2026 : tous les créateurs branchés, voir « Les créateurs en 3D » plus bas), un bouton **« Double jambe »** apparaît au-dessus de la barre du bas (ce n'est pas un choix de fenêtre : la limite de deux choix par fenêtre ne change pas). On le touche : le joueur prend sa distance, plonge aux jambes et renverse le personnage sur le dos. L'action dure **1,65 s** en quatre moments (approche, plongeon, renversement, au sol) et finit au sol ; puis les deux **se relèvent** (voir le point suivant). **Les poses suivent une vidéo modèle** (« Correct Double Leg », Corentin, 10/12/2026), image par image : garde basse (dos à 45°, mains basses), pas de pénétration (pied avant loin entre les pieds de l'autre), genou au sol (hanches très basses, jambe arrière allongée, dos redressé, tête contre la hanche, bras autour des genoux), poussée (il remonte, le défenseur se plie par-dessus son épaule), bascule (les hanches du défenseur tombent en arrière), au sol. La durée reste de 1,65 s ; le renversement finit à 1,46 s. Les commandes sont figées jusqu'à ce que le joueur soit relevé et la vue suit les deux lutteurs. Ce qui suit est décrit au point « La suite de la double jambe ». L'action ne donne et ne coûte rien. **Prévu, pas encore fait** : le joueur choisira son action, utilisable sur tous les personnages. Réglages et textes : `REGLES.monde.action` ; règles : `src/moteur/action-monde.ts` ; tests : `tests/action-monde.test.ts`.
@@ -2250,6 +2254,20 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   deux derniers il l'a déjà. Sa carte de collection ne change pas (`REGLES.malik.attaqueJambes`, `defMalik`).
   Ces combats ne comptent pas pour la Carrière ni pour les jetons (quêtes : comme un combat rapide). Malik et la
   Maison du club sont en alerte tant qu'il reste des affrontements à gagner aujourd'hui.
+  **Duel éclair** (Corentin, 17/12/2026, QCM) : son combat de cartes est **remplacé par le duel éclair** (Cercle de Poussière), pour tous.
+  Un seul bouton, « Lutter » : un fondu, puis le duel au **dojo de la Maison du club** (la vraie salle du monde, son tapis, trois membres
+  du club qui regardent). On lutte avec « Mon lutteur » (sinon le premier lutteur de l'équipe du monde). Ses 5 paliers deviennent les
+  niveaux du duel : 1re et 2e victoires du jour Tranquille, 3e et 4e Sérieux, 5e Redoutable (`REGLES.combat3d.duel.malik`), sa carte
+  gagne en rareté comme avant. **Mêmes gains** : 25 pièces, 5 victoires payées par jour, la Montre, l'objet rare, l'expérience de Mon
+  lutteur, les quêtes (comme un combat rapide). Écran : `src/page/ecrans/malik-duel.ts`. « S'entraîner avec lui » (un lutteur du club)
+  reste un combat de cartes contre Malik.
+  **Règlement** (Corentin, 17/12/2026) : au club, le duel se joue par défaut en **lutte olympique** (lutte libre) : mise au sol ou contre
+  2 points, sortie du cercle 1, les deux épaules 4, victoire à **10 points d'écart**, sinon le plus de points au bout d'**1 min 30**
+  (égalité : point en or). La **lutte de plage** (3 points pour gagner, 45 s) reste au choix sur la carte de Malik, et c'est la règle sur
+  le sable (`REGLES.combat3d.duel.reglements`).
+  **Lutte de plage près du sable** (Corentin, 17/12/2026) : Christophe (Île du Sable), le vieux pêcheur (port de Saint-Barth ; modèle
+  « aventurier » en attendant le sien) et Enzo Varga (quand il est sur l'Île du Sable) proposent « Lutte de plage » : un duel éclair de plage
+  sur le décor de plage, sans gain pour l'instant, chacun avec sa phrase de fin (`REGLES.combat3d.duel.plageMonde`, `duel-plage.ts`).
 - **Quentin, le champion de la place** : en alerte tant que le joueur ne lui a pas parlé une première fois
   (`REGLES.mystere.premierContact`).
 - **Mercato saisonnier** (codé le 08/12/2026) : un double d'une carte de la collection la plus récente (aujourd'hui : Noël) contre une carte choisie dans la collection Classique (hors cartes cachées) ; on garde toujours au moins un exemplaire de la carte donnée ; la carte Classique arrive **au niveau du double** (Légendaire ou Champion du Monde) : nouvelle, elle arrive à ce niveau ; possédée plus bas, elle monte à ce niveau ; possédée à ce niveau ou plus haut, on reçoit un exemplaire en plus ; **un échange par jour** (`REGLES.mercato.parJour`). Règles : `src/moteur/mercato.ts`, tests : `tests/mercato.test.ts`. L'ancien transfert a disparu de la Boutique ; dans le monde, le marchand « Mercato saisonnier » ouvre ce rayon.
@@ -3152,12 +3170,32 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   et ascendant sous 50. Une grosse prise (4 points ou plus) ne se contre presque jamais : or une fois sur 0,15.
 - **Passeport** : un tampon par victoire ; maîtrise d'un style en 5 niveaux (1, 3, 6, 10, 15 victoires) ; le maître
   n'accepte le combat qu'après ses 5 disciples battus.
-- **Clip à deux** (14/12) : une prise est jouée par les deux lutteurs sur la même horloge, en 3 versions (réussie,
-  bloquée, contrée), avec les mains posées sur l'adversaire et les pieds au tapis. **Bloquée** (Corentin, 14/12) : le
-  plongeon est stoppé net (hanches reculées, mains sur ses épaules), puis les deux reviennent en garde. **Contrée** :
-  l'attaque ralentit de moitié pendant que le défenseur la contourne et passe dans son dos ; à la fin l'attaquant est à
-  plat ventre, le contreur à genoux à côté, les mains sur son dos. **Écrasée** (validée le 14/12) : sprawl, l'attaquant
-  s'écrase à plat ventre, le défenseur reste en planche sur lui, mains sur ses épaules. **Quelle version selon le duel**
+- **Clip à deux** (14/12, refait d'après les vidéos de Corentin et validé par lui le 15/12) : une prise est jouée par
+  les deux lutteurs sur la même horloge, en 4 versions, avec les mains posées sur l'adversaire ou au tapis. Double jambe :
+  **réussie** : il prend les deux jambes, soulève l'autre sur son épaule, le renverse sur le dos et le suit ; **écrasée** :
+  sprawl, l'attaquant tombe à quatre pattes, le défenseur passe dans son dos ; **contrée** : le défenseur l'enferme, s'assoit,
+  le fait passer par-dessus lui (ralenti de moitié) et finit dessus ; **bloquée** : sprawl, puis les deux se relèvent en
+  garde. Simple jambe (relevée sur vidéo et validée par Corentin le 15/12, pas encore jouée en combat) :
+  **réussie** : il prend une jambe, se relève avec, la cale sur sa hanche, fauche l'autre et le met sur le dos en restant
+  debout ; **écrasée** : sprawl, l'attaquant à quatre pattes, le défenseur passe derrière lui ; **contrée** : la jambe tenue,
+  le défenseur fait la roue pour se libérer (ralentie à 0,6), puis soulève l'attaquant et le met sur le dos ; **bloquée** :
+  sprawl, puis les deux se relèvent en garde. **Toutes les prises du lot 1** (16/12, relevées sur les vidéos, validées par
+  Corentin le jour même, pas encore jouées en combat) : ceinture arrière, arraché, tour de hanche, bras roulé et sprawl en 4 versions
+  (au sprawl, c'est le défenseur qui plonge dans les jambes), plus six gestes de poussée debout en une version (pousser puis
+  tirer, rotation, repousser, subir, tirer le bras, tirer en bas). **Appuis et poids** (`.clips.appuis`, `.clips.physique`) :
+  un pied qui porte est à plat ou sur la pointe, jamais sur le talon ; un pied qui se déplace fait un petit pas levé ; un
+  corps porté suit avec un léger retard, sa chute accélère, puis il rebondit un peu. **Mains** (`.clips.doigts`) : elles se
+  ferment sur ce qu'elles tiennent, à plat au tapis, à demi fermées en garde ; au poing, le pouce se couche en travers des
+  doigts (`src/monde/doigts.ts`). Le tapis ne bouge pas : la caméra et la lumière suivent les lutteurs.
+  **Garde** (décrite par Corentin le 16/12, pas encore jouée en combat) : face à face, immobile, jambe avant fléchie, jambe
+  arrière prête à pousser, le dos bien penché, les deux bras repliés devant soi, mains ouvertes à hauteur du bassin, paumes vers le sol et un peu vers les jambes de l'adversaire, regard sur lui
+  (`garde-base`, en boucle) ; deux déplacements, qui commencent et finissent dans cette garde : avancer et reculer en pas
+  chassés (`garde-avancer`), tourner l'un autour de l'autre (`garde-tourner`). Les pieds ne se croisent jamais.
+  **Scènes solo** (validées par Corentin le 16/12, pas encore jouées en jeu) : un lutteur seul, une version,
+  3 à 7,5 s, d'après ses vidéos. Cinq **entrées** (salut, bras levés, doigt au ciel, roue, double roue), cinq **victoires** (bras
+  levés, grand écart, poings au ciel, appel au public, acrobatie), trois **défaites** (sur le dos, à genoux, effondré), quatre de
+  **sumo** (shiko, shiko haut, départ, poussées des paumes) et trois de **laamb** (entrée ; la danse, d'une seule traite, 14 s ; la frappe au sol). Cadrage :
+  `.clips.solo`. **Quelle version selon le duel**
   (Corentin, 14/12) : l'attaque passe → réussie ; la défense gagne → écrasée ; le contre gagne → contrée ; même famille
   et personne ne marque → bloquée ; deux défenses → rien (`versionDuDuel`, `REGLES.combat3d.clips.versionParIssue`). **Corps solides** : les deux corps ne se traversent
   jamais ; celui qui gagne l'échange mène, celui qu'il touche suit (poussé, ou soulevé s'il n'est plus debout), sans à-coup ;
@@ -3165,3 +3203,339 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   instant, l'écran tremble, la caméra se rapproche, la poussière (tapis, sable ou terre) jaillit ; en mode « animations
   réduites », ni tremblement ni rapprochement (la pause et la poussière restent). Chaque prise est un petit fichier téléchargé la première fois qu'on la joue
   (`REGLES.combat3d.clips`, `.impact`, `.fichiers`).
+- **Cercle de Poussière, le duel éclair** (lot 2, version 2 du 16/12, d'après les retours de Corentin ; maquette privée, pas encore
+  dans le jeu) : contre Malik, sur la plage de l'Île du Sable, en lutte de plage : le premier à **3 points**, ou **45 secondes** ; à
+  égalité, **point en or**.
+  - **Attaquer** : Malik découvre une zone, jamais deux fois de suite la même. Elle est **rouge** (trop tôt), puis **dorée** (la prise passe
+    souvent : de 95 % en Tranquille (Corentin, 17/12/2026) à 56 % en Redoutable, moins si on est fatigué), puis **dorée brillante** (elle passe toujours). Tête → tour de
+    hanche ; bras → bras roulé ; taille → soulevé ; jambes → double jambe, puis simple jambe.
+  - **Le premier sur le dos perd le point** (Corentin) : aucune scène où celui qui marque tombe le premier sur le dos n'est jouée (un
+    test le mesure). L'arraché et la ceinture arrière ne sont donc plus dans le duel ; le **soulevé** (fin de la simple jambe contrée,
+    rôles échangés) les remplace.
+  - **Points** : mis au sol, contré ou sorti du cercle : 1. Les deux épaules plaquées : 3, avec la **combinaison réussie** sur un lutteur qui
+    n'est plus en zone verte d'endurance, ou avec la Grande Prise (un lutteur frais protège son dos).
+  - **La combinaison** (Corentin, 17/12/2026) : après la zone qui lance la prise, 2 zones dorées s'allument sur l'autre, l'une après l'autre.
+    Toutes validées : la prise vise les deux épaules. La première laissée passer sans la toucher : simple mise au sol. Une touchée trop tôt,
+    ou laissée passer après la première : l'attaque est ratée. Une autre zone touchée ne compte pas. La qualité de l'attaque est la plus
+    basse de ses zones. En ligne, l'autre voit le signe pendant toute la combinaison ; Malik fait aussi les siennes, selon son niveau.
+  - **Se défendre** : Malik se prépare (l'écran rougit), puis des zones apparaissent l'une après l'autre sur le joueur : **4** contre une
+    attaque brillante, **1 à 3** contre une dorée (petite, moyenne, grosse prise), **2 ou 0** s'il a raté (pour le contrer, au moins
+    2 zones : Corentin, 17/12/2026). Toutes validées : bloqué ; toutes brillantes : contré. Une autre zone touchée ne compte pas ; **une
+    zone ratée** (trop tôt, ou laissée passer) **arrête la défense : sa prise passe** (contre une attaque ratée : simplement bloquée).
+  - **Tourner** : les deux se déplacent. Pendant qu'il se prépare, son attaque est annulée ; au tout dernier moment, elle part dans le vide. Puis il faut attendre (7 s de garde) avant de tourner de nouveau.
+  - **Le bord** : bloquer et réussir ses prises fait reculer l'autre. Au bord, le cercle rougit : une zone « Pousse ! » pour le sortir
+    (1 point), ou « Pivote ! » pour se sauver et échanger les places.
+  - **Passivité** (1 point pour l'autre) : 30 % du temps du duel passé en garde sans attaquer, en cumulé (les 3 secondes qui suivent une attaque ne comptent pas) ; ou trois
+    attaques subies de suite sans marquer.
+  - **Endurance** : trois zones de couleur comme dans les autres combats ; chaque geste coûte, elle revient en garde.
+  - **Feintes** : aux niveaux Sérieux et Redoutable, une zone rouge montre un éclat doré, disparaît, et la vraie s'ouvre ailleurs. Le joueur
+    peut feinter aussi : l'autre mord et se découvre, ou il attaque plus tôt.
+  - **Il comprend** : une zone attaquée plusieurs fois s'ouvre moins souvent et moins longtemps.
+  - **Grande Prise** : une jauge monte avec les réussites ; pleine, une grosse prise qui passe à coup sûr, 3 points.
+  - **Trois styles** : Presseur (fait reculer plus fort), Contreur (défend plus facilement et contre plus tôt), Technicien (brillant plus
+    large, grosses prises moins chères). **Les cartes comptent** : force, endurance et récupération de « Mon lutteur » et de la carte de
+    Malik (Épique, Légendaire, Champion du Monde selon sa force).
+  - Règles : `src/moteur/duel-eclair.ts` (écrites pour deux côtés : en ligne, les zones de défense seront celles de l'autre joueur),
+    chiffres : `REGLES.combat3d.duel`.
+  - **À deux, en ligne** (Corentin, QCM du 16/12/2026 ; règles faites, réseau et écran à venir ; entre amis, sans gain ; le classé viendra
+    quand tous les nouveaux modes seront prêts) : chacun voit des zones s'ouvrir sur l'autre, au même rythme ; **le premier qui touche
+    attaque**. L'autre voit le signe **1 seconde** (il peut tourner : l'attaque est annulée, ou part dans le vide au dernier moment), puis
+    valide ses zones (4 contre une brillante, encore plus courtes qu'avec l'ordinateur ; 1 à 3 contre une dorée ; 0 ou 1 contre une
+    ratée). **Feinte** : l'autre voit un signe et l'éclat doré ; s'il réagit (il touche ou tourne), il mord : il perd son tour pour tourner,
+    et la vraie zone s'ouvre pour l'attaquant, déjà dorée. La Grande Prise passe à coup sûr. Chacun joue « Mon lutteur ». **Largeur des
+    zones selon la division** de chacun (Bronze et Argent : Tranquille ; Or et Platine : Sérieux ; Diamant et Maître : Redoutable), même
+    contre un joueur d'une autre division. Chaque toucher est jugé sur le téléphone de celui qui touche, l'hôte vérifie et tranche.
+    Déconnexion, abandon, revanche : comme le combat au chrono à deux. En ligne, chaque zone de défense dure 30 % de plus (Corentin,
+    17/12/2026). Chaque toucher compté donne un retour : vibration (Android ; petit « tic » sur iPhone avec iOS 18), éclair vert (validé),
+    or (parfait) ou rouge (raté) sur la zone, et un petit son. Écran : `ouvrirDuelEclair()` (créer une salle de 5 lettres ou entrer le code
+    d'un ami, choisir son style ; ✕ pour quitter : l'autre gagne ; revanche quand les deux la demandent).
+- **Tapis Libre, la lutte libre en déplacement libre** (lot 5, version 2 du 17/12/2026, d'après les retours de Corentin après son essai
+  sur iPhone ; maquette privée, pas encore dans le jeu ; téléphone **à l'horizontale**). Inspiré d'un jeu mobile de lutte vu en vidéo :
+  on en reprend la façon de jouer, rien d'autre.
+  - **Le combat** : deux périodes de 3 minutes. **10 points d'écart** : victoire tout de suite. À la fin du temps : le plus de points ;
+    à égalité, la plus grosse prise, puis le dernier point ; à 0-0, **point en or**. Un **tombé** : victoire.
+  - **Se déplacer** : un joystick (à gauche). Les deux lutteurs se font toujours face ; on ne se traverse pas, et l'on ne pousse pas
+    l'autre en marchant sur lui. Le tapis : 9 m, zone rouge de 1 m, cercle d'or au centre.
+  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre**.
+  - **Le replacement** (sortie, arbitre qui relève les lutteurs, nouvelle période, scène finie trop près du bord) : **le chrono s'arrête**,
+    les deux **reviennent au centre en marchant** (jamais de téléportation ; du sol, ils se relèvent d'abord), **l'arbitre fait signe de
+    lutter**, puis le chrono et les boutons repartent ensemble. Le coup d'envoi se fait de la même façon.
+  - **L'arbitre** : toujours sur le tapis, à 3 m des lutteurs, toujours derrière eux pour la caméra (jamais devant).
+  - **Trois gros boutons** (à droite), le geste dépend de la distance :
+    **Jambes** (double jambe de près, simple jambe de plus loin : **2 points**) ;
+    **Projection** (de près ; tour de hanche, bras roulé, soulevé, arraché, chacune à son tour : **4 points**, le dos de l'autre
+    touche le tapis ; après une tirade de bras réussie : la ceinture arrière, 2 points, elle finit à plat ventre) ;
+    **Pré-action** (tête claquée au contact, tirade de bras de près, feinte de loin).
+  - **La pré-action réussie** : l'autre perd de l'équilibre, reste figé un instant et « **ouvert** » deux secondes : l'attaque
+    suivante passe mieux (la ceinture arrière encore mieux après la tirade de bras). Ratée : on perd un peu d'équilibre.
+  - **L'équilibre** (barre au-dessus de chaque lutteur) : une attaque passe mieux sur un lutteur déséquilibré, surtout les projections,
+    qui ne passent presque jamais sans préparation. Il baisse quand on rate ou qu'on subit une pré-action ; il remonte en garde.
+  - **La défense est automatique** : une attaque qui ne passe pas est bloquée ; parfois écrasée (jambes : le défenseur passe dessus, sans
+    point), parfois **contrée (2 points)** si le défenseur est bien en équilibre (simple jambe, arraché : les seuls contres filmés où
+    celui qui marque ne tombe pas le premier sur le dos). On peut aussi s'écarter pendant l'élan : l'attaque part dans le vide.
+  - **Réglage « À la main » (experts)**, à choisir avant le combat : deux boutons de plus, **Sprawl** (contre les jambes) et **Bloquer**
+    (contre les projections). **Ils n'apparaissent que pendant un assaut de l'adversaire**, feinte comprise (elle se montre comme une
+    attaque aux jambes : c'est le piège), et un court instant après. Le bon geste pendant l'élan arrête l'attaque à coup sûr ; au
+    dernier moment (barre dorée) : contre. Le bon bouton s'allume. Défendre sur une feinte, c'est mordre à coup sûr ; **sprawler sur
+    une feinte offre son dos** : la projection de l'autre devient la ceinture arrière, avec plus de chances (« Passe dans son dos ! »).
+    En échange, un lutteur qui défend à la main ne mord jamais tout seul à une feinte : seulement s'il défend dessus.
+  - **Les voyants** : chaque bouton porte la lumière de sa chance (**verte**, **orange**, **rouge** ; grise : impossible) et le nom du
+    geste qui partirait. Le **bouton conseillé s'entoure d'or**, une **phrase d'une ligne** dit quoi faire (« Feinte, puis attaque »,
+    « Il est ouvert : attaque ! », « Attention au bord »…), et **l'adversaire à prendre brille** (anneau d'or sous lui, « Attaque ! »).
+  - **Les éclats** : le corps du lutteur s'illumine un instant (seul son avatar brille, sans rayon de lumière autour de lui) : **or**
+    quand on réussit ou qu'on marque, **rouge** quand on rate ou qu'on subit, **bleu** (le bouclier) quand on bloque.
+  - **Une prise réussie se voit** (inspiré des jeux de combat : l'arrêt sur image à l'impact, les éclaboussures de couleur, le ralenti de
+    cinéma), en trois effets **gradués** : rien de plus pour 1 point ; petit pour 2 points ; fort pour 4 points ou un contre ; maximal
+    pour la Grande Prise et le tombé. **L'arrêt doré** : au moment où le corps touche le tapis, tout se fige un court instant (de 0,09
+    à 0,26 s), la salle s'assombrit, une onde d'or part du point de chute, l'image tremble, et les deux lutteurs s'illuminent (aucun rayon de lumière).
+    **L'éclaboussure** : des giclées d'or et de la couleur de celui qui marque (rouge : toi ; bleu : lui) jaillissent et retombent en
+    taches sur le tapis ; les points claquent en grand au point de chute, puis filent vers sa licence. **Le coup de projecteur**
+    (4 points et plus) : les deux lutteurs sont éclairés (sans faisceau visible), deux bandes de cinéma, la caméra tourne autour de la chute au ras du
+    tapis, de la poussière d'or monte ; les boutons s'effacent le temps de regarder. Chiffres : `REGLES.combat3d.tapisLibre.effets`.
+  - **Au sol**, après une amenée, une projection, un contre ou une attaque écrasée : **une jauge**. Un curseur va et vient ; on touche
+    quand il passe dans sa zone dorée. Celui du dessus **retourne** l'autre (**2 points**, une fois, puis l'arbitre relève) ; celui du
+    dessous **se relève** (pas de point, on reprend debout sur place). La zone s'élargit quand l'autre est déséquilibré, rétrécit avec la
+    fatigue ; celle du dessous grandit avec le temps. Raté : un temps d'attente, et la zone change de place. Sans action, l'arbitre les
+    relève après 9 secondes. **Tombé** : un retournement sur un lutteur dans le rouge d'endurance peut finir le combat.
+  - **Endurance** : trois zones de couleur ; chaque geste coûte, bouger aussi ; elle revient en garde. Fatigué, on va moins vite et on
+    rate plus.
+  - **Grande Prise** : la jauge monte avec les réussites (autour du bouton Projection) ; pleine, la projection (l'arraché) passe à coup
+    sûr : **5 points**.
+  - **Passivité** : 30 secondes debout sans attaquer : avertissement ; 15 de plus : 1 point pour l'autre, puis l'avertissement revient de
+    plus en plus vite. Celui qui recule est compté plus vite ; celui qui court après un fuyard n'est pas compté.
+  - **Les scènes** : les prises filmées (lot 1), jouées **20 % plus vite**, avec un **ralenti quand le corps tombe**. À la fin, l'arbitre
+    lève le bras du gagnant, puis le gagnant et le perdant jouent chacun leur scène (victoire, défaite).
+  - **L'ordinateur** : trois niveaux. Il joue avec les mêmes trois boutons et la même défense automatique ; ses **atouts** (attaque,
+    défense) montent avec le niveau, il prépare plus souvent ses attaques et vise mieux la jauge. Le niveau 1 est fait pour apprendre.
+    Les atouts seront plus tard ceux de la carte du lutteur (son type ouvrira des gestes, son niveau augmentera ses chances).
+  - **L'entraînement (premier combat guidé)**, proposé d'abord tant qu'il n'a pas été fait : l'entraîneur Cocoach explique dans une
+    bulle, en dix étapes, et le bouton à toucher s'entoure d'or : se déplacer ; la feinte ; l'attaque aux jambes sur un adversaire
+    ouvert ; la jauge du sol ; le retour au centre ; la pré-action de près ; la projection dans le dos ; encore le sol ; la défense
+    (le partenaire attaque) ; le bord du tapis. Le partenaire attend que le joueur réussisse ; les gestes du joueur passent à coup
+    sûr, l'attaque du partenaire est bloquée ; le chrono ne descend pas et l'entraînement ne se gagne pas. Un retournement raté ne
+    bloque pas : on reprend l'attaque. On peut le passer. Règles : `src/moteur/tapis-libre-guide.ts`.
+  - **Le style Réflexe** (Corentin, 18/12/2026 ; étape 1 : le combat debout ; chiffres : `REGLES.combat3d.tapisLibre.reflexe`). Un
+    **troisième style** à côté de la lutte libre et du Folkstyle, qui ne changent pas. On s'inspire du fonctionnement d'un combat de
+    référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), jamais de ses visuels, de ses textes ni de ses sons. Choix de Corentin (QCM) :
+    8 boutons ; on garde l'endurance, la Grande Prise et le conseil d'une ligne ; le sol en option. **Boutons, noms et rôles fixés par
+    Corentin le 18/12 après son essai sur iPhone.**
+    - **Le combat** (Corentin, 18/12) : **le premier à 10 points gagne la période** ; une période dure 2 minutes au plus, et à la fin
+      du temps celui qui mène la gagne (à égalité : 30 secondes où le premier point la donne, puis la meilleure endurance). Les
+      scores repartent de zéro à chaque période. **Deux périodes gagnées sur trois : le combat est gagné.** Pas d'écart de points.
+      Compte à rebours 3, 2, 1 au départ. Après une amenée, **pas de sol** : les points, puis retour au centre en marchant (le sol s'activera en option, étape 3).
+    - **La règle** : une attaque passe si l'autre ne l'a pas défendue. Le joueur défend lui-même, au signal ; l'ordinateur défend
+      selon une chance (son niveau, sa barre d'équilibre, s'il est tenu).
+    - **Huit boutons toujours là, en arc autour du pouce droit** (demande de Corentin) ; le joystick est fixe :
+      - **Impact 2 jambes** (le plus gros, au coin) : part de près comme de loin (jusqu'à 2,9 m) ; l'autre tombe sur le dos, **4 points**, s'il ne sprawle pas ;
+        plus loin, le jeu répond « Trop loin ».
+      - **Sprawl** : il arrête une attaque aux jambes, touché au signal. Sur un Hanché, touché au signal, il l'empêche aussi (le défenseur
+        est trop bas), sans punir l'attaquant ; mais une fois sur deux celui-ci passe dans le dos (ceinture arrière, 2 points).
+      - **Single leg** : la simple jambe, d'un peu plus loin, 2 points.
+      - **Contrôle jambe** : on attrape la jambe et on la tient sans faire tomber ; aucun point ; l'autre est tenu 2,2 s, il défend
+        moins bien : on enchaîne avec une attaque aux jambes.
+      - **Matraquage** (au contact) : on s'accroche à la tête et au bras et on tire fort vers le bas ; sa barre baisse beaucoup.
+      - **Feinte** : sa barre baisse s'il mord. Le Matraquage et la Feinte **allument le signal de sprawl chez l'adversaire**, comme
+        une vraie attaque : s'il sprawle, il a mordu, et on peut passer dans son dos.
+      - **Contrôle nuque** : une main sur la nuque, l'autre sur le poignet ; aucun point ; il prépare le haut du corps (l'autre est
+        tenu 1,9 s). **Il défend aussi** : touché au signal pendant le Hanché de l'autre, il le bloque.
+      - **Hanché** (le tour de hanche, 4 points) : il ne part que sur un adversaire contrôlé à la nuque (« Pas de contrôle »), dans son
+        dos (la ceinture arrière) ou avec la Grande Prise.
+    - **La barre d'équilibre ralentit la défense** : le signal « Maintenant » dure 0,45 s barre pleine, et jusqu'à 0,18 s barre vide.
+      On fait baisser sa barre (Matraquage, Feinte, contrôles), puis on attaque.
+    - **Le signal** : quand il attaque, le bon bouton s'entoure de blanc, puis « Maintenant » s'allume. Trop tôt, mauvais bouton ou rien :
+      l'attaque passe, et le jeu dit pourquoi (« Trop tôt », avec le temps d'avance). Tout à la fin de la fenêtre : défense parfaite,
+      pas de point, mais l'attaquant est grand ouvert. Les élans sont 1,5 fois plus longs pour qu'on voie l'attaque partir.
+    - **Une attaque arrêtée se paie** : l'attaquant reste ouvert 1,9 s et ne peut plus attaquer pendant ce temps (il peut défendre).
+      Un contrôle raté aussi, un peu moins longtemps. L'ordinateur en profite plus ou moins vite selon son niveau.
+    - **L'ordinateur en 13 niveaux, de 0 à 12** (Corentin, 18/12 ; `reflexe.niveaux`), une phrase par niveau, choisi sur l'accueil
+      (une rangée de 13 chiffres, la phrase dessous ; le niveau 1 est proposé d'abord). D'un niveau à l'autre : il défend mieux,
+      attaque plus souvent et plus vite, prépare davantage, et punit plus vite une attaque arrêtée. Le niveau 0 attend presque sans
+      attaquer (pour découvrir les boutons) ; le 12 est « le champion ». La lutte libre et le Folkstyle gardent leurs 3 niveaux. Un
+      adversaire du jeu réglé sur 3 niveaux (coach du Nexus) prend ici les niveaux 2, 6 et 10. Robots (24 combats) : un débutant
+      gagne toujours au niveau 0, 3 fois sur 4 au niveau 1, presque jamais au-delà du 6 ; un très bon joueur gagne encore 2 fois sur
+      3 au niveau 12.
+    - **La Provocation** (Corentin, 18/12 ; `reflexe.provocation`) : un petit bouton sous la licence du joueur. Le lutteur joue sa
+      célébration (une de `REGLES.primeTime.lutteur.celebrations` ; la maquette les joue à tour de rôle) pendant 1,8 s. Il ne bouge pas
+      et ne défend pas pendant ce temps, **sauf s'il touche une autre action** (un Sprawl au signal, une attaque) : elle interrompt la
+      provocation et part aussitôt. Menée au bout sans l'interrompre : sa jauge de Grande Prise gagne 15. Une fois toutes les 6 secondes.
+    - **Le glossaire des prises** (Corentin, 18/12 ; `src/moteur/tapis-libre-glossaire.ts`) : le bouton « Prises » de l'accueil ouvre
+      une fenêtre à trois thèmes (Attaquer, Préparer, Défendre), une fiche par bouton : ce qu'il fait, trois étapes, comment s'en
+      défendre. **« Essayer »** lance la prise contre un partenaire d'entraînement : il ne défend presque pas, il n'y a ni score ni
+      chrono, et **la fiche reste affichée** à gauche de l'écran. Dans la fiche du Sprawl, le partenaire attaque les jambes toutes les
+      3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. **Un quatrième thème, « Au sol »** (18/12) : huit fiches, quatre dessous
+      (Échapper, Switch, Feinte, Verrou) et quatre dessus (Bascule, Pression, Recul, Retenir). Leur essai commence directement au
+      sol, à la bonne place, et y revient après chaque essai (échappée, tombé, arbitre) ; dans les fiches Verrou, Recul et Retenir,
+      le partenaire tente l'action à défendre. En style Réflexe, « Prises » remplace
+      « Entraînement » (qui reste l'entraînement de la lutte libre).
+    - **Les boutons rangés par classe** (Corentin, 18/12, après avoir essayé deux dispositions : une seule est gardée). L'**Impact 2
+      jambes**, le plus gros, au coin. Arc intérieur, juste après lui : ceux qui défendent ou contrôlent, **Sprawl**, **Contrôle
+      nuque**, **Contrôle jambe** (émail turquoise). Arc extérieur : les attaques, **Single leg** et **Hanché** (émail bleu, comme
+      l'Impact), et les feintes, **Feinte** et **Matraquage** (émail violet). **Seuls les boutons utilisables sont bien affichés** (Corentin, 18/12) : un bouton qui ne sert pas maintenant (trop loin,
+      pas de contrôle, lutteur occupé, attaque arrêtée) s'estompe à 30 % et se grise, pour laisser voir le tapis et les lutteurs ;
+      il reste touchable, le jeu répond pourquoi. Le Sprawl (et au sol Verrou, Recul, Retenir) ne s'affiche en plein que lorsqu'une
+      attaque arrive. **Le même écran téléphone debout ou couché** : la taille de
+      l'arc suit la hauteur de l'écran (de 66 % à 100 %), les boutons ne montent jamais sur les licences.
+    - **Le sol en option, aux boutons** (Corentin, 18/12 ; `reflexe.solBoutons` ; noms choisis par lui). « Le sol : Non / Oui » sur
+      l'accueil (Non par défaut, retenu sur le téléphone). La jauge reste le sol de la **lutte libre** ; en style Réflexe, le sol se
+      joue avec les mêmes boutons que debout, qui changent de nom, et la même règle : une action passe si l'autre ne l'a pas
+      défendue au signal « Maintenant ».
+      - **Dessous** : **Échapper** (bouton Impact : il se relève, aucun point, on reprend debout), **Switch** (bouton Matraquage : il
+        passe dessus, 2 points), **Feinte** (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), **Verrou**
+        (bouton Sprawl : au signal, il bloque la Bascule).
+      - **Dessus** : **Bascule** (bouton Hanché : elle met l'autre sur le dos, 2 points), **Pression** (bouton Matraquage : la barre
+        de l'autre baisse), **Recul** (bouton Sprawl : au signal, il bloque le Switch), **Retenir** (bouton Contrôle nuque : au
+        signal, il bloque l'Échappée). Les boutons sans rôle s'effacent.
+      - **Sur le dos** (après une Bascule) : une flèche s'affiche pour chacun et change toutes les 0,9 s. Celui du dessus pousse son
+        joystick dans le sens de la sienne pour tenir : **2,6 secondes tenues, c'est le tombé, qui gagne le combat**. Celui du
+        dessous pousse dans le sens de la sienne pour faire le pont : 0,8 seconde, il est dégagé. Au bout de 5 secondes, l'arbitre
+        arrête. Dégagé ou arrêté : les lutteurs sont relevés et reviennent au centre.
+      - Une action arrêtée se paie (1,6 s sans attaquer). Sans rien tenter pendant 12 secondes, l'arbitre relève les lutteurs.
+      - L'ordinateur joue le sol avec les mêmes boutons et suit sa flèche plus ou moins bien selon son niveau.
+      - Les gestes au sol n'ont pas d'animation : les corps restent où la prise les a laissés (vidéos n° 1 à 7 et 16 à 20).
+    - **Dans le Nexus** (Corentin, 18/12) : le style Réflexe est le troisième mode du stand du Tapis Libre (fiche du stand et phrase
+      de Darius mises à jour). **Règle des fiches de stand** : jusqu'à trois modes, ils tiennent côte à côte ; au-delà, ils passent
+      en **menu glissant** (sur une seule ligne, on ne voit que deux modes entiers à la fois, rien ne dépasse ; on fait défiler sur le côté pour les autres (Corentin, 18/12/2026)).
+    - **Plus tard** (Corentin, 18/12) : les autres prises (bras roulé, soulevé, arraché…) se débloquent quand le joueur monte de niveau ;
+      il pourra changer ses touches : même action, autre animation.
+    - À venir : les vraies prises au sol (vidéos), les autres styles sur ce moteur. Le Contrôle
+      jambe, le Contrôle nuque et le Matraquage n'ont pas encore de prise filmée.
+  - **La fluidité** (Corentin, 18/12/2026, après son essai : « encore saccadé » ; pour les trois styles). **L'entrée dans une prise** :
+    pendant son élan, l'attaquant fonce vers l'autre (5 m/s au plus) et arrive à la distance où la scène filmée commence ; la scène
+    est posée sur le défenseur, dans l'axe réel des deux : plus de saut au départ. Si l'autre s'est écarté de plus de 0,7 m au-delà
+    de cette distance, l'attaque tombe dans le vide (`entree`). **Le ralenti sur la chute et l'arrêt sur image** sont réservés aux
+    grosses prises (4 points, contre, Grande Prise, tombé) ; une prise à 2 points se joue d'une traite. **La caméra** reste large et
+    à sa place pendant une prise ordinaire, ne tourne debout que si les deux sortent d'une zone de 0,32 radian, et suit doucement ;
+    elle ne passe de côté et au ras du tapis que pour une grosse prise. **Les déplacements** : la garde qui avance est jouée à
+    l'envers quand le lutteur recule, sa cadence suit sa vitesse. **Après une prise** : le lutteur se relève en passant par sa garde,
+    plus par une pose debout raide. **L'affichage** : entre deux pas des règles (1/60 s), les lutteurs sont montrés à leur place du
+    moment. Reste à filmer pour aller plus loin : les déplacements en garde, le relevé, les contrôles (fiche de tournage, n° 8 à 15).
+  - **Le Tapis Libre à deux, en ligne** (Corentin, QCM du 19/12/2026 ; étape 1 : le moteur, sans écran ; règles :
+    `src/moteur/tapis-libre-ligne.ts`, chiffres : `REGLES.combat3d.tapisLibre.ligne`, tests : `tests/tapis-libre-ligne.test.ts`).
+    - **Qui fait quoi.** Le téléphone qui crée la salle (l'hôte) fait tourner les règles du Tapis Libre et tire seul le hasard.
+      L'invité envoie son joystick et ses boutons ; chaque bouton est numéroté et répété jusqu'à réception, et n'est joué qu'une fois.
+      L'hôte renvoie l'état complet du combat 10 fois par seconde, avec les 24 derniers événements (annonces, points, sons).
+    - **Chacun se voit à gauche.** L'invité regarde le combat en miroir : son lutteur est à gauche, son joystick va dans le sens de son
+      écran, et les annonces lui parlent à lui (« Tu as mordu » pour l'un, « Il a mordu » pour l'autre, avec la bonne couleur).
+    - **Le style** est choisi par le créateur (lutte libre, Folkstyle ou Réflexe, avec ou sans sol). À deux, tout le monde est à
+      égalité (mêmes atouts, même élan). En lutte libre et en Folkstyle la défense est automatique ; en Réflexe chacun défend au signal.
+    - **Le départ** : compte à rebours de 3 secondes une fois les deux joueurs là ; rien ne se joue avant.
+    - **Le retard du réseau.** En Réflexe, le retard mesuré de l'invité est rendu à sa fenêtre de défense (0,45 s au plus) : son signal
+      s'allume plus tôt. Au sol (jauge à viser), c'est ce que l'invité a visé sur son écran qui compte.
+    - **Les coupures** : invité muet 1,5 s, l'écran le dit ; 3 s, son lutteur ne bouge plus ; 10 s, il a quitté et l'autre gagne. Si
+      c'est l'hôte qui se tait 10 s, l'invité lit « connexion perdue ». Celui qui quitte pendant le combat perd.
+    - **La revanche** part quand les deux la demandent (nouveau compte à rebours) ; jamais après un départ.
+    - **Rien n'est cru sur parole** : un message trop long, un bouton inconnu ou un état mal formé est ignoré ; les noms sont coupés.
+    - **Gains** : rien pendant l'essai (étapes 1 et 2) ; depuis l'étape 3a, voir « Ce qui compte » plus bas.
+    - **La salle (étape 2, 19/12/2026 ; `src/page/ecrans/tapis-libre-ligne.ts`).** La carte « Entre amis » de l'écran Tapis Libre
+      est ouverte à tous : elle mène au **salon**, deux cartes côte à côte. « Créer une salle » : on choisit le style (lutte libre,
+      Folkstyle, Réflexe ; en Réflexe, une case « le combat continue au sol »), puis le code de 5 lettres s'affiche en grand, à
+      donner à son ami. « Rejoindre » : on écrit le code. Dès que les deux se voient, le tapis s'ouvre chez chacun, avec **son
+      lutteur de Mon lutteur** (tenue ou skin), le tag de son club sur sa licence et sa célébration ; le compte à rebours (3, 2, 1,
+      « Luttez ! ») part quand les deux écrans sont prêts. Pas de pause à deux : le bouton pause propose les règles et « Quitter le
+      combat (ton ami gagne) ». **Carte de fin** : Victoire, Défaite ou Connexion perdue, « Sur abandon » si l'un a quitté, et le
+      bouton « Revanche » (« Revanche demandée… », « Ton ami veut sa revanche ! ») ; elle part quand les deux l'ont touché. Les
+      messages passent par les relais publics déjà utilisés par le combat entre amis (rien sur notre serveur).
+      Reste à faire : le branchement des autres entrées « en ligne » (étape 3, discussion Prime Time).
+    - **Ce qui compte (étape 3a, Corentin, QCM du 19/12/2026 : « quêtes + récompenses »** ; `src/moteur/tapis-deux-compte.ts`,
+      `REGLES.combat3d.tapisLibre.ligne.compte`). Chaque partie (revanches comprises) compte une fois. Victoire : les médailles et
+      boosters d'une victoire en ligne (plafond du jour par ami, dans la boîte « Entre amis »), la quête d'histoire « Entre amis ».
+      Victoire ou défaite : quêtes « en ligne », quête du jour, Pass, événements (Noël, Néméa, Beach) et pôle. Victoire par abandon :
+      seulement après 60 s de combat, et pas pour les quêtes. Connexion perdue : rien ne compte. Pas de carte dans ce combat : les
+      quêtes qui demandent une nation ou un niveau de carte ne bougent pas.
+    - **Les portes (étape 3a, QCM : « les deux côte à côte »).** « Combat entre amis » (#amis) propose « Sur le tapis, avec ton
+      lutteur » (le salon du Tapis à deux) au-dessus des salles de cartes, qui restent ; un code de 5 lettres y ouvre le Tapis à
+      deux (l'ancien essai « salle chrono » de l'administrateur n'y est plus). « Défier » un ami demande : sur le tapis (Lutte libre)
+      ou aux cartes ; l'appel porte alors un code de 5 lettres (règle de la base élargie à 4 ou 5 lettres : effective après la
+      publication du soir). Le style reste choisi par le créateur de la salle (aucun style n'est à débloquer aujourd'hui).
+      Le classé en lutte olympique : étape 3b, ci-dessous.
+    - **Le classé sur le tapis (étape 3b, Corentin, QCM du 19/12/2026** ; `src/moteur/classe-tapis.ts`, `REGLES.classement.tapis`,
+      écran `src/page/ecrans/recherche-tapis.ts`). Dans « Combat classé » (#amis), deux boutons côte à côte : « Classé sur le tapis »
+      (la lutte olympique, en Lutte libre, avec son lutteur de Mon lutteur) et « Classé aux cartes » ; un seul classement. Barème
+      « plus généreux au début » : victoire +30 (+15 contre l'ordinateur), défaite −4, abandon −7 (contre l'ordinateur −7 et −10,
+      comme aux cartes) ; boosters du classé (8 par jour, partagés avec les cartes) et consolation (booster rare toutes les 2
+      défaites). Recherche : la même durée et la même mise en relation que les cartes, dans sa propre file (`attenteTapis`, règle de
+      la base : effective après la publication du soir ; avant, la recherche finit contre l'ordinateur). Personne : l'ordinateur du
+      Tapis Libre, niveau 1 en Bronze et Argent, 2 en Or et Platine, 3 en Diamant et Maître ; les quêtes comptent alors comme
+      contre l'ordinateur (comme aux cartes). Quitter un combat commencé : un abandon ; fermer l'appli en plein combat aussi (noté sur le
+      téléphone au départ du combat, compté au lancement suivant, comme la faille T3 des cartes ; 0.136.3). Connexion perdue : rien ne compte. Victoire
+      par abandon de l'autre : seulement après 60 s de combat. La version de test ne met jamais en relation avec les joueurs.
+- **Déblocage des Luttes du monde (Corentin, QCM du 19/12/2026, 0.137.0** ; `src/moteur/luttes-monde.ts`, `src/page/luttes-deblocage.ts`,
+  `REGLES.primeTime.luttes`). Les 8 luttes « de l'aventure » s'ouvrent par le **premier des deux chemins** atteint, pour toujours
+  (redescendre de division ne les referme pas ; sauvegarde : `luttesOuvertes`, `luttesVues`). **Classé sur le tapis** (seule une
+  montée de division gagnée au classé sur le tapis compte) : Argent = lutte universitaire ; Or = sumo et kurash ; Platine = lutte
+  à l'huile et bökh ; Diamant = lutte à la culotte et gouren ; Maître = chidaoba. **Mode histoire** : Première nation =
+  universitaire ; Premier tournoi = sumo ; Conquête = huile ; Champion du tournoi = bökh ; Mi-parcours = culotte ; Un grand club =
+  gouren ; Presque au bout (9 nations) = kurash ; Tour du monde = chidaoba. Vérifié après chaque quête du mode histoire, après une
+  montée au classé sur le tapis et au lancement du jeu (joueurs déjà avancés). Annonce : une bulle « Nouvelle lutte débloquée »
+  qui mène à sa fiche ; « Nouveau » sur sa carte tant que sa fiche n'a pas été ouverte. Débloquée, une lutte passe « Bientôt
+  jouable » jusqu'à ce que son combat existe. Fiche d'une lutte fermée : les deux chemins, et les liens « Classé sur le tapis »
+  et « Mode histoire ».
+- **Épisodes WATW sur les fiches (Corentin, QCM du 19/12/2026, 0.137.1).** Chaque fiche de lutte montre d'abord le documentaire du
+  tour du monde (YouTube), puis l'épisode du pays, le format court et le carrousel quand ils sont publiés (`episodes` de la lutte,
+  avec `watw` : les identifiants des épisodes de l'app Studio WATW ; un épisode sans lutte dans `watwSansLutte`). Adresses
+  acceptées : https YouTube, Instagram, TikTok (test). « Nouvel épisode » sur la carte d'une lutte tant que ses liens n'ont pas
+  été vus sur sa fiche (sauvegarde : `episodesVus`). Les liens s'ajoutent par la discussion WATW ou sur demande ; filet de
+  sécurité : une tâche planifiée chaque soir (21 h 13) prévient Corentin d'un épisode publié sans lien, et JARVIS le signale.
+  - **Le son du Tapis Libre** (Corentin, QCM du 17/12/2026 ; règles : `src/moteur/tapis-libre-sons.ts`, une règle = un test). **Le sifflet
+    de l'arbitre** quand il fait signe de lutter, quand il arrête le combat (sortie, retour au centre, passivité, fuite du tapis) et à la
+    fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que
+    j'encaisse sonnent lourd ; le tombé et la Grande Prise ont le gros bruit de chute. **Le public** réagit aux belles prises (4 points,
+    contre, Grande Prise, mise en danger, tombé), un instant après l'impact. **La musique** du combat joue pendant le combat et se tait
+    à la fin (le public puis la fanfare pour une victoire) : elle suit le réglage « Musique » du joueur, actif par défaut. Le sifflet et
+    le public sont pour l'instant fabriqués par le navigateur, en attendant de vrais enregistrements. Les points font vibrer le téléphone.
+  - **Décisions du 17/12/2026 (Corentin)** : **l'arraché reste à 4 points**, même si le dos du lanceur touche le tapis en premier ; **le
+    Folkstyle n'est pas réglé pour l'instant** (scores hauts, autour de 20 à 18 dans un combat serré : Corentin veut d'abord y jouer) ; **les
+    gestes au sol seront filmés** par Corentin (fiche de tournage : `docs/monde-ouvert/plan-combats-3d.md`, lot 5).
+  - **Le Folkstyle** (lutte universitaire des États-Unis ; choix « Lutte libre / Folkstyle » sur l'accueil ; mêmes boutons, même jauge,
+    autres règles ; la lutte libre ne change pas) :
+    - **Le combat** : trois périodes courtes (1 min 30, 1 min, 1 min). **15 points d'écart** : victoire. À égalité à la fin : **mort
+      subite** d'une minute (le premier qui marque) ; encore à égalité : le temps de contrôle, puis le dernier point.
+    - **Toute amenée au sol vaut 3 points** (jambes ou projection ; un contre aussi). Une **projection sur le dos** met en plus l'autre
+      **en danger tout de suite** ; la Grande Prise aussi, avec 2 secondes d'avance (au moins 2 points de plus, 4 si elle est tenue).
+    - **Au sol, on ne relève pas les lutteurs.** Celui du **dessus** touche dans le doré pour **basculer** l'autre, puis le tient :
+      **2 secondes : 2 points ; 3 secondes : 3 ; 4 secondes : 4** (la mise en danger). Tenue jusqu'au bout sur un lutteur dans le rouge
+      d'endurance : **tombé**. Après chaque mise en danger, sa zone rétrécit.
+    - Celui du **dessous** touche dans le doré : il **s'échappe**, **1 point**, on reprend debout sur place. Au **cœur** du doré (une
+      bande blanche, un tiers de la zone) : il **renverse** l'autre, **2 points**, et passe dessus. **En danger**, toucher dans le doré
+      le **dégage** : l'autre ne marque que ce qu'il a déjà tenu. Sa zone part petite et grandit avec le temps passé dessous.
+    - **Le temps de contrôle** : le temps passé dessus est compté (affiché sous le chrono). **30 secondes de plus que l'autre : 1 point**
+      à la fin du combat.
+    - **La position** : avant la 2e période, un **tirage au sort** dit qui choisit : **debout, dessus ou dessous** ; l'autre choisit
+      avant la 3e. Le chrono attend. Dessus ou dessous : les deux se rejoignent au centre en marchant, et la période commence au sol.
+    - **Passivité au sol** : dessus sans rien tenter 10 secondes : avertissement ; 6 de plus : 1 point pour l'autre.
+    - **Sortir du tapis** ne donne pas de point : un avertissement la première fois, puis **1 point** à chaque fois (fuite du tapis).
+    - Une mise en danger en cours à la fin d'une période compte pour ce qui a été tenu.
+    - Provisoire : la position de l'arbitre (un lutteur à quatre pattes, l'autre derrière) n'a pas de vidéo ; la fin de la ceinture
+      arrière en tient lieu. Chiffres : `REGLES.combat3d.tapisLibre.folk`.
+  - À venir : l'arrivée dans le monde, puis en ligne.
+  - Provisoire : le retournement et le relevé au sol n'ont pas encore leurs mouvements filmés (les corps roulent ensemble).
+  - Règles : `src/moteur/tapis-libre.ts` (les deux côtés suivent les mêmes règles), ordinateur : `tapis-libre-ia.ts`, joueurs simulés :
+    `tapis-libre-robots.ts` (`npx tsx scripts/tapis-libre.ts`), chiffres : `REGLES.combat3d.tapisLibre`.
+
+- **Combat en ligne : garder et mettre à jour** (Corentin, 18/12/2026) : le combat de cartes en ligne (classé, salles entre amis, invitations, bouton ⚔️ Défier, classement « En ligne », quêtes en ligne) **reste en place** tant que son remplaçant n'existe pas. Le jour où le Tapis Libre à deux est prêt (codé par cette discussion, après Prime Time), chaque porte bascule dessus : « Entre amis » avec son personnage, le style choisi parmi ceux **débloqués par le créateur de la salle** ; le classé avec son personnage **en lutte olympique** ; classement, quêtes (histoire Argent, Or, Entre amis ; quête du jour ; événements Noël, Néméa, Beach, pôle) et invitations comptent alors le nouveau combat ; les choix de cartes (« Avec nos collections », « Cartes de base ») disparaissent ce jour-là, en une fois. 
+
+- **Mon lutteur, étape 2 : le casier** (Corentin, 18/12/2026). Onglet Tenues : filtres Tout, Tenues, Personnes réelles,
+  ★ Favoris ; bascule « Possédé / Tout » (Possédé : seulement ce qui est gagné) ; l'objet porté a sa coche « ✓ Porté » ;
+  une étoile sur chaque objet gagné le met en favori (les favoris passent en tête du casier ; un objet à gagner ne peut pas
+  être favori) ; un onglet vide dit pourquoi et propose la Boutique (sauf Favoris). Les favoris sont gardés dans la
+  sauvegarde (`casierFavoris`, 60 au plus). Le casier « Mes tenues » du Vestiaire du monde ouvre cet écran sur l'onglet
+  Tenues ; « Retour au Vestiaire » y ramène.
+
+- **Mon lutteur, étape 3 : l'aperçu 3D en direct** (Corentin, 18/12/2026). Dans la scène de Mon lutteur, le lutteur du
+  joueur en 3D (son skin, sinon son personnage dans la tenue portée), qui tourne lentement ; on le tourne au doigt.
+  Bascules : Entier / Zoom (tout le corps, ou le haut du corps) et Match / Entraînement (en garde, ou bras le long du corps).
+  « Aléatoire » met au hasard une tenue ou un skin gagné, autre que celui porté, parmi les favoris s'il y en a au moins
+  deux, sinon parmi tout ce qui est gagné. Sans 3D (appareil trop ancien), l'image du lutteur reste.
+
+- **Mon lutteur, étape 5 : les célébrations** (Corentin, 19/12/2026, côté Mon lutteur seulement). Onglet Célébrations : « À tour de rôle » (par défaut) et les trois gestes de victoire du Tapis Libre (les poings serrés, le bras levé, l'appel au public) ; toucher une carte la met (« Porté »), « ▶ Essayer » ouvre une fenêtre où le lutteur porté la joue en 3D, en boucle, jusqu'à « Fermer ». Le choix est gardé dans la sauvegarde (`celebration`, absent = à tour de rôle). Le Tapis Libre la jouera au bouton Provocation : branchement à faire côté Tapis Libre (option `celebration` de `demarrerTapisLibre`, déjà prête).
+- **Mon lutteur, étape 6 : piste, boutique de la semaine, fin du pass** (Corentin, 19/12/2026, QCM). Onglet **Piste** : tout ce qui se gagne pour son lutteur (tenues, personnes réelles, célébrations offertes), gagné ou non, avec la condition et le compte « 8 / 9 gagnés » ; la piste par niveau de compte viendra avec de nouveaux objets. Onglet **Boutique** : chaque semaine (jusqu'au dimanche), une des tenues pas encore gagnées est à vendre en pièces (Sport 250, Beach 400 : `REGLES.primeTime.lutteur.prixTenues`) ; achetée, elle va au casier (pas portée d'office) ; quand tout est gagné, la boutique l'annonce. **Fin du pass** : un bandeau « Pass Lutteur · fin dans … » en haut de Mon lutteur (vers l'écran Pass) et sur la tuile Boutique du menu (« … pièces · Pass : fin dans 12 j »), le pass n'ayant pas de tuile. Règles : src/moteur/piste-lutteur.ts.
+- **Mon lutteur, étape 7 : profil, tag et couleurs de Mon Club** (Corentin, 19/12/2026, QCM). L'onglet **Profil** de Mon lutteur réunit l'identité de Mon Club et la carte Personnage (ses quêtes, sa progression, sa Carrière à lui) : l'ancien écran `#personnage` y renvoie (sauf pour créer son lutteur). **Tag** : 3 à 5 lettres ou chiffres, en majuscules, devant le pseudo ; gratuit, un changement par semaine (le premier tout de suite, remettre le même ne compte pas) ; les gros mots sont refusés. **Couleurs** : 2 couleurs (principale, bord) dans une palette de 8. Le badge du tag est affiché dans Mon lutteur, le profil, le menu, la licence du Tapis Libre (liseré aux couleurs du club), l'écran Mon Club (liserés et jauge) et les classements (vu par les autres : il faut les règles du serveur, publiées le soir ; d'ici là, la ligne repart sans tag). Règles : src/moteur/identite-club.ts ; serveur : `tagClub()` dans firebase/firestore.rules.
+- **Fin de combat et avant-match (ajouts Prime Time, paire 1, Corentin, 19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5).** **Fiche de l'adversaire** avant chaque combat de cartes (Carrière, revanche de boss, Entraînement, classé, entre amis, défis, Championnat par équipe ; pas en tutoriel, essai, auto, monde ouvert ni duels de tournoi) : les deux cartes face à face, « VS » et le mode, tag et nom de chacun (l'ordinateur porte le code de sa nation), l'enjeu en une phrase, « Lutter ▸ » qui part seul au bout de 3 s (`REGLES.primeTime.avantMatch`, src/moteur/avant-match.ts). **Carte de fin de combat sur une page** : le résultat (type de victoire, score) à gauche, les gains au milieu, les progrès (médailles, quêtes, pass : les prochaines récompenses) à droite, Menu / Continuer / Rejouer en bas ; le combat tour par tour s'ouvre dans une fenêtre.
+- **Réglages en onglets et classement enrichi (ajouts Prime Time, paire 2, Corentin, 19/12/2026).** **Écran Réglages** (`#reglages`, ouvert depuis le menu, le profil, la Pause hors combat et le Hall) en onglets Son · Affichage · Jeu · Compte · Prises ; dans le monde, la Pause garde ses réglages propres avec « Tous les réglages » en tête. **Onglet Prises** : glossaire des actions rangées par famille (coût en endurance, ce qu'elle bat, battue par, son caractère ; la Fuite hors famille), et « ▶ Essayer » qui ouvre le premier tutoriel court ouvert jouant cette action, sinon l'Entraînement au niveau Facile (src/moteur/glossaire-cartes.ts, textes `REGLES.primeTime.reglagesEcran`). **Classement en ligne** : la division (déduite des points) et les victoires–défaites de la saison de chaque joueur, envoyées au serveur (champs `victoires`, `defaites`, remis à zéro à chaque saison) ; tant que les règles du serveur ne sont pas publiées, l'envoi repart sans ces champs.
+- **Compte : connexions liées et suppression sûre (ajouts Prime Time, paire 3, Corentin, 19/12/2026).** Rubrique « Connexions liées » : Google et e-mail/mot de passe cochés d'après le compte, Apple « Bientôt ». **Supprimer mon compte** : une fenêtre propose d'abord « Plutôt me déconnecter », liste ce qui sera perdu (cartes, pièces et médailles, Mon lutteur, classements et amis), puis demande d'écrire SUPPRIMER. La sauvegarde en ligne est effacée d'abord (si elle échoue, rien n'est supprimé), puis le compte de connexion, puis la collection du téléphone ; Firebase peut demander de se reconnecter avant (`REGLES.primeTime.compte`, src/page/compte.ts).
+- **Mode histoire en chemin** (Corentin, 19/12/2026, maquette https://claude.ai/artifact/N9ETJPt2pTsGn43kLSFMmq). Hors du
+  monde et du Hall, l'écran du mode histoire tient sur une page : 6 quêtes par page sur deux colonnes, reliées par une flèche
+  qui part en haut à gauche, va à droite, descend, repart à gauche, descend (orange sur le chemin parcouru) ; à droite, Darius
+  et la quête choisie (celle en cours au départ) : objectif, progression, bouton, récompense, « Revoir la scène », « Passer ».
+  « ‹ Quêtes 7 à 12 › » change de page. Règles : `src/moteur/chemin-histoire.ts` ; chiffres : `REGLES.primeTime.histoire`.
+

@@ -239,21 +239,22 @@ export function chargerHeureServeur(): Promise<number> {
   return lectureHeure;
 }
 // Lit toute la file, avec l'heure du serveur (pour juger la fraîcheur des fiches) et mon identifiant.
-export async function lireFileAttente(): Promise<{ file: Record<string, { t: number; d: number; avec?: string; code?: string }>; maintenant: number; uid: string }> {
+/** `chemin` : « attente » (classé aux cartes) ou « attenteTapis » (classé sur le tapis, étape 3b du Tapis Libre à deux). */
+export async function lireFileAttente(chemin: 'attente' | 'attenteTapis' = 'attente'): Promise<{ file: Record<string, { t: number; d: number; avec?: string; code?: string }>; maintenant: number; uid: string }> {
   const s = await connexion();
   const q = `auth=${encodeURIComponent(s.jeton)}`;
   const decalage = await chargerHeureServeur();
-  const r = await fetch(`${FIREBASE.base}/attente.json?${q}`);
+  const r = await fetch(`${FIREBASE.base}/${chemin}.json?${q}`);
   if (!r.ok) throw new Error(`File illisible (${r.status})`);
   return { file: ((await r.json()) ?? {}) as Record<string, { t: number; d: number; avec?: string; code?: string }>, maintenant: Date.now() + decalage, uid: s.uid };
 }
-export async function ecrireFicheAttente(f: { d: number; avec?: string; code?: string }): Promise<void> {
+export async function ecrireFicheAttente(f: { d: number; avec?: string; code?: string }, chemin: 'attente' | 'attenteTapis' = 'attente'): Promise<void> {
   const s = await connexion();
-  await fetch(`${FIREBASE.base}/attente/${s.uid}.json?auth=${encodeURIComponent(s.jeton)}`, { method: 'PUT', body: JSON.stringify({ ...f, t: { '.sv': 'timestamp' } }) });
+  await fetch(`${FIREBASE.base}/${chemin}/${s.uid}.json?auth=${encodeURIComponent(s.jeton)}`, { method: 'PUT', body: JSON.stringify({ ...f, t: { '.sv': 'timestamp' } }) });
 }
-export async function effacerFicheAttente(): Promise<void> {
+export async function effacerFicheAttente(chemin: 'attente' | 'attenteTapis' = 'attente'): Promise<void> {
   const s = await connexion();
-  await fetch(`${FIREBASE.base}/attente/${s.uid}.json?auth=${encodeURIComponent(s.jeton)}`, { method: 'DELETE', keepalive: true });
+  await fetch(`${FIREBASE.base}/${chemin}/${s.uid}.json?auth=${encodeURIComponent(s.jeton)}`, { method: 'DELETE', keepalive: true });
 }
 
 // ---------- Invitations au combat classé (03/12/2026, voir invitations-classe.ts) ----------

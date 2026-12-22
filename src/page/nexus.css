@@ -1,0 +1,180 @@
+/* Le Nexus WBC (Corentin, 16/12/2026) : style « Minuit Doré », docs/studio/GUIDE-DE-STYLE.md § 9.
+   La nuit noire de l'arcade, un soleil d'or, et l'or de WBC partout où l'on touche. Ce style ne vaut que pour ce monde. */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url(./polices/orbitron-latin-wght-normal.woff2) format('woff2');
+}
+:root {
+  --nx-fond: #07060f;
+  --nx-panneau: linear-gradient(#1a1626, #0b0912);
+  --nx-or: #e8b64c;
+  --nx-bord: rgba(232, 182, 76, .35);
+  --nx-doux: #cfc7b2;
+  --nx-chrome: linear-gradient(#ffffff 0%, #fff3c4 45%, #e8b64c 55%, #9a6a1f 100%);
+  --nx-action: linear-gradient(#fff3c4 0%, #f6d27a 35%, #e8902a 100%);
+  --nx-titre: 'Orbitron', 'Roboto Condensed', sans-serif;
+}
+
+/* Dans le Nexus : le bouton « Hall » en haut à gauche, à la place de la carte. */
+.monde-au-nexus .monde-plan,
+.monde-au-nexus .monde-objectif,
+.monde-au-nexus .monde-trottinette { display: none !important; } /* ni carte de voyage, ni mission de l'île, ni trottinette */
+.monde-nexus-hall {
+  position: absolute; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px;
+  min-width: 64px; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  background: var(--nx-panneau); border: 1px solid var(--nx-or); color: #fff;
+  font: 800 13px/1 var(--nx-titre); letter-spacing: .1em; text-transform: uppercase;
+  box-shadow: 0 0 16px rgba(232, 182, 76, .35), 0 4px 0 rgba(0, 0, 0, .55);
+}
+.monde-nexus-hall[hidden] { display: none; }
+
+/* La fiche d'un stand, posée en bas de l'écran. */
+.nx-voile {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 12px); background: rgba(3, 2, 8, .45);
+}
+.nx-fiche {
+  position: relative; width: 100%; max-width: 420px; box-sizing: border-box; padding: 16px 14px 14px;
+  border-radius: 20px; background: var(--nx-panneau); border: 1px solid var(--nx-bord); color: #fff;
+  font-family: 'Roboto Condensed', sans-serif; box-shadow: 0 -10px 40px rgba(0, 0, 0, .6);
+  animation: nx-monte .22s ease-out;
+}
+@keyframes nx-monte { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nx-fiche { animation: none; } }
+.nx-lisere {
+  position: absolute; top: 0; left: 24px; right: 24px; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--nx-or); box-shadow: 0 0 14px var(--nx-or); pointer-events: none;
+}
+.nx-croix {
+  position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; background: none;
+  color: var(--nx-doux); font-size: 18px; cursor: pointer;
+}
+.nx-image { display: block; width: 100%; height: 150px; object-fit: contain; margin: -4px 0 6px; filter: drop-shadow(0 0 18px rgba(232, 182, 76, .35)); }
+.nx-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-right: 40px; }
+.nx-sur { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--nx-or); }
+.nx-nom {
+  margin: 3px 0 0; font: 900 19px/1.15 var(--nx-titre); letter-spacing: .02em; text-transform: uppercase;
+  background: var(--nx-chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nx-bientot {
+  flex: none; margin-top: 2px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--nx-or);
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--nx-or);
+}
+.nx-chiffres { display: flex; gap: 6px; margin: 10px 0 0; }
+.nx-chiffres div { flex: 1; padding: 6px 0; border-radius: 9px; background: rgba(255, 255, 255, .06); text-align: center; }
+.nx-chiffres b { display: block; font: 800 16px/1.2 var(--nx-titre); }
+.nx-chiffres small { font-size: 11px; color: var(--nx-doux); }
+.nx-texte { margin: 10px 0; font-size: 14px; line-height: 1.4; color: var(--nx-doux); }
+.nx-modes { display: flex; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .5); margin-bottom: 10px; }
+.nx-mode {
+  flex: 1; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--nx-doux);
+  font: 700 12px/1.1 'Roboto Condensed', sans-serif; letter-spacing: .04em; text-transform: uppercase; cursor: pointer;
+}
+.nx-mode small { display: block; font-size: 11px; font-weight: 400; text-transform: none; opacity: .85; }
+.nx-mode[aria-checked='true'] { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px var(--nx-or); color: #fff; font-weight: 800; }
+.nx-mode.nx-gris { opacity: .6; }
+/* Plus de trois modes (Corentin, 18/12/2026) : un menu glissant. Une seule ligne, deux modes entiers à la fois, rien ne dépasse ; on glisse sur le
+   côté pour les autres. */
+.nx-modes.nx-glisse { gap: 3px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x; }
+.nx-modes.nx-glisse::-webkit-scrollbar { display: none; }
+.nx-glisse .nx-mode { flex: 0 0 calc((100% - 3px) / 2); scroll-snap-align: start; scroll-snap-stop: always; }
+.nx-entrer {
+  width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--nx-action); color: #1a0f02;
+  font: 900 19px/1 var(--nx-titre); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .55), 0 0 24px rgba(232, 182, 76, .55);
+}
+.nx-entrer:disabled { background: rgba(255, 255, 255, .1); color: var(--nx-doux); box-shadow: none; cursor: default; }
+.nx-note { margin: 8px 0 0; font-size: 12px; text-align: center; color: var(--nx-doux); }
+
+/* Le départ vers le Nexus, dans le Hall (17/12/2026) : la fenêtre, la carte d'accès, le tampon « Online ». */
+.hall-fen.hall-fen-nexus {
+  --g: #e8b64c; --g2: #0b0912; border: 1px solid var(--nx-bord); background: var(--nx-panneau);
+  box-shadow: 0 0 26px rgba(232, 182, 76, .25), 0 10px 26px rgba(0, 0, 0, .7);
+}
+.hall-fen-nexus .hall-ens { background: linear-gradient(#1a1626, #100d1a); border-bottom: 1px solid var(--nx-bord); box-shadow: 0 2px 14px rgba(232, 182, 76, .25); }
+.hall-fen-nexus .hall-ens > span { font-family: var(--nx-titre); letter-spacing: .06em; text-transform: uppercase; background: var(--nx-chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hall-fen-nexus .hall-ens small { -webkit-text-fill-color: var(--nx-doux); color: var(--nx-doux); font-family: 'Roboto Condensed', sans-serif; text-transform: none; letter-spacing: 0; }
+.hall-fen-nexus .hall-ens svg { color: var(--nx-or); }
+.hall-ticket.nx-billet { background: linear-gradient(#14111f, #0b0912); color: #fff; border: 1px solid var(--nx-bord); box-shadow: 0 0 18px rgba(232, 182, 76, .25); }
+.nx-billet .bandeau { background: linear-gradient(90deg, #6b3a12, #2a1a3a 70%); color: #fff3c4; }
+.nx-billet .trajet b { font-family: var(--nx-titre); background: var(--nx-chrome); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hall-ticket.nx-billet .trajet small, .hall-ticket.nx-billet .cases, .hall-ticket.nx-billet .cases div, .hall-ticket.nx-billet .talon small { color: var(--nx-doux); }
+.nx-billet .trajet svg { color: var(--nx-or); }
+.hall-ticket.nx-billet .cases b { color: #fff; }
+.hall-glisse.nx-glisse { background: rgba(0, 0, 0, .55); border: 1px solid var(--nx-or); color: #fff3c4; box-shadow: 0 0 16px rgba(232, 182, 76, .3); }
+.hall-glisse.nx-glisse i { background: var(--nx-action); color: #1a0f02; }
+.hp-nexus {
+  display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 10px; border-radius: 10px;
+  background: linear-gradient(#1a1626, #0b0912); border: 1px solid var(--nx-or); color: #fff3c4;
+  font: 800 12px/1.2 'Roboto Condensed', sans-serif; letter-spacing: .04em;
+}
+.hp-nexus span { padding: 3px 7px; border-radius: 6px; background: var(--nx-action); color: #1a0f02; font: 900 11px/1 var(--nx-titre); text-transform: uppercase; }
+.hp-nexus.pose { animation: nx-tampon .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes nx-tampon { from { transform: scale(1.8) rotate(-8deg); opacity: 0; } }
+
+/* La téléportation : un tunnel d'or qui fonce vers l'horizon, dans la nuit, puis un fondu sur la place. */
+.nx-teleport {
+  position: fixed; inset: 0; z-index: 9000; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 50%, #3b2108 0%, #171032 35%, #07060f 70%); perspective: 320px;
+  animation: nx-arrive .35s ease-out; transition: opacity .7s ease;
+}
+.nx-teleport.fin { opacity: 0; }
+@keyframes nx-arrive { from { opacity: 0; } }
+.nx-tunnel {
+  position: absolute; left: -50%; right: -50%; top: 50%; height: 200%;
+  background-image: linear-gradient(rgba(232, 182, 76, .7) 2px, transparent 2px), linear-gradient(90deg, rgba(232, 182, 76, .7) 2px, transparent 2px);
+  background-size: 60px 60px; transform-origin: top; transform: rotateX(78deg);
+  animation: nx-fonce .45s linear infinite;
+}
+.nx-tunnel::after {
+  content: ''; position: absolute; left: 0; right: 0; top: -100%; height: 100%;
+  background-image: inherit; background-size: inherit; transform-origin: bottom; transform: rotateX(-156deg);
+}
+@keyframes nx-fonce { to { background-position: 0 60px; } }
+.nx-tp-texte { position: relative; text-align: center; padding: 0 20px; margin-top: -32vh; } /* au-dessus de l'horizon */
+.nx-tp-texte b {
+  display: block; font: 900 24px/1.2 var(--nx-titre); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--nx-chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 12px rgba(232, 182, 76, .6));
+}
+.nx-tp-texte small { display: block; margin-top: 8px; font: 700 14px 'Roboto Condensed', sans-serif; color: var(--nx-doux); }
+@media (prefers-reduced-motion: reduce) { .nx-tunnel { animation: none; } .hp-nexus.pose { animation: none; } }
+
+/* Les actions rapides d'un bâtiment du Nexus (17/12/2026, GUIDE-DE-STYLE § 9) : tuiles de 56 px, rond d'or à gauche. */
+.nxr-fiche { max-height: calc(100% - 24px); overflow-y: auto; }
+.nxr-titre { margin: 12px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--nx-or); }
+.nxr-liste { display: flex; flex-direction: column; gap: 8px; }
+.nxr-tuile {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; width: 100%; box-sizing: border-box; padding: 8px 12px;
+  border-radius: 14px; border: 1px solid var(--nx-bord); background: #1a1626; color: #fff; font: inherit; text-align: left; cursor: pointer;
+}
+.nxr-tuile:active { border-color: var(--nx-or); box-shadow: 0 0 12px rgba(232, 182, 76, .35); }
+.nxr-picto {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #fff3c4, #f6d27a 45%, #e8902a); box-shadow: 0 2px 0 #000;
+}
+.nxr-picto svg { width: 22px; height: 22px; fill: none; stroke: #1a0f02; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nxr-mots { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.nxr-mots b { font-size: 16px; font-weight: 700; }
+.nxr-mots small { font-size: 12px; color: var(--nx-doux); }
+.nxr-fleche { flex: none; font-size: 22px; color: var(--nx-or); }
+.nxr-vide { margin: 0; font-size: 13px; line-height: 1.4; color: var(--nx-doux); }
+.nxr-fiche .nx-entrer { margin-top: 14px; }
+
+/* La visite de Darius (17/12/2026, GUIDE-DE-STYLE § 9) : il parle dans sa bulle ; ses boutons, en bas, au-dessus des gros boutons. */
+.nx-darius { position: absolute; left: 50%; width: max-content; max-width: calc(100% - 24px); bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); translate: -50% 0; z-index: 30; display: flex; gap: 10px; }
+.nx-darius button { min-height: 48px; padding: 0 18px; white-space: nowrap; border-radius: 24px; font: 800 14px/1 var(--nx-titre); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.nx-darius-oui { border: 0; background: var(--nx-action); color: #1a0f02; box-shadow: 0 3px 0 #000; }
+.nx-darius-non { border: 1px solid var(--nx-or); background: var(--nx-panneau); color: #fff; }
+/* Pendant la visite : seuls le monde, la bulle de Darius et ses boutons restent ; tout le reste revient à la fin (monde.ts, barreDarius). */
+.monde-visite > :not(#monde-scene):not(.nx-darius),
+body.nexus-visite :is(.bouton-bug, .monde-bulle, .monde-ciel, .monde-holo, .monde-test-darius, .monde-raccourcis, .monde-menus-rond, .monde-action, .monde-actions, .monde-dock, .monde-plan, .monde-objectif, .monde-titre, .monde-nexus-hall) {
+  visibility: hidden !important; pointer-events: none !important;
+}
+#monde-scene .monde-replique { z-index: 40; }
+/* La bulle de Darius pendant la visite : sous lui, la pointe vers le haut ; texte un peu plus petit (le centre reste visible). */
+.monde-replique.dessous { max-width: min(300px, calc(100vw - 32px)); font-size: 14px; line-height: 1.3; }
+.monde-replique.dessous::after { top: -8px; bottom: auto; border: 8px solid transparent; border-top: 0; border-bottom-color: #fff8e6; }

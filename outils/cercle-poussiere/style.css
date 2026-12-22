@@ -1,0 +1,4 @@
+/* La maquette du Cercle de Poussière : la page seule. L'écran du duel a sa feuille dans le jeu (src/page/duel/duel.css). */
+@import '../../src/page/duel/duel.css';
+@font-face { font-family: 'Roboto Condensed'; font-weight: 100 900; font-display: swap; src: url('../../src/page/polices/roboto-condensed-latin-wght-normal.woff2') format('woff2'); }
+html, body { margin: 0; height: 100%; background: #08193a; overscroll-behavior: none; }

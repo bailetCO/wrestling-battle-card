@@ -3,25 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WBC — La preuve en une prise : la double jambe</title>
-<meta name="claude:search" content="Une scène 3D où deux lutteurs jouent une double jambe sur un tapis de lutte, en quatre versions : réussie, bloquée, contrée et écrasée. On choisit la version, on la rejoue ou on la passe au ralenti. Fond bleu nuit, boutons or et émail, comme un jeu vidéo de sport.">
+<title>WBC — Les prises et les scènes solo en 3D d’après tes vidéos</title>
+<meta name="claude:search" content="Une scène 3D où deux lutteurs jouent une prise sur un tapis de lutte, d’après des vidéos réelles : double jambe, simple jambe, ceinture arrière, arraché, tour de hanche, bras roulé, sprawl, chacune en quatre versions (réussie, écrasée, contrée, bloquée), et six gestes de poussée debout ; plus vingt scènes d’un lutteur seul : entrées sur le tapis, victoires, défaites, rituel du sumo et danses du laamb (lutte sénégalaise). On choisit la scène, on la rejoue ou on la passe au ralenti. Fond bleu nuit, boutons or et émail, comme un jeu vidéo de sport.">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <main class="pp">
   <header class="pp-haut">
-    <p class="pp-sur">Combats 3D · lot 0 · rendez-vous iPhone</p>
-    <h1>La double jambe, en 4 versions</h1>
+    <p class="pp-sur">Combats 3D · lot 1</p>
+    <h1>Tes scènes, d’après tes vidéos</h1>
   </header>
+  <nav class="pp-familles" id="familles" aria-label="Type de scène"></nav>
+  <nav class="pp-prises" id="prises" aria-label="Prise"></nav>
   <div class="pp-scene" id="scene"><p class="pp-charge" id="charge">Chargement des lutteurs…</p></div>
-  <nav class="pp-versions" aria-label="Version de la prise">
-    <button type="button" data-version="reussie" aria-pressed="true">Réussie</button>
-    <button type="button" data-version="ecrasee" aria-pressed="false">Écrasée</button>
-    <button type="button" data-version="contree" aria-pressed="false">Contrée</button>
-    <button type="button" data-version="bloquee" aria-pressed="false">Bloquée</button>
-  </nav>
+  <nav class="pp-versions" id="versions" aria-label="Version de la prise"></nav>
   <div class="pp-bas">
     <button type="button" class="pp-ralenti" id="ralenti" aria-pressed="false">Ralenti</button>
+    <button type="button" class="pp-ralenti" id="face" aria-pressed="false">De face</button>
     <button type="button" class="pp-jouer" id="jouer">Rejouer</button>
   </div>
   <p class="pp-note" id="note"></p>

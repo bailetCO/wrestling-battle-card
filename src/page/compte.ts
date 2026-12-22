@@ -23,6 +23,9 @@ export const compteActuel = (): Compte | null => sessionActuelle()?.compte ?? nu
 
 // Les messages d'erreur de Firebase, en français simple.
 const ERREURS: Record<string, string> = {
+  // Suppression du compte (19/12/2026) : Firebase demande une connexion récente pour supprimer.
+  CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Par sécurité, déconnecte-toi, reconnecte-toi, puis recommence la suppression.',
+  SUPPRESSION_SAUVEGARDE: 'La sauvegarde en ligne n’a pas pu être effacée : rien n’a été supprimé. Réessaie plus tard.',
   EMAIL_EXISTS: 'Un compte existe déjà avec cet e-mail : connecte-toi plutôt. Tu l\'as créé avec Google ? Touche « Continuer avec Google », puis ajoute un mot de passe dans « Mon compte ».',
   COMPTE_GOOGLE: 'Cette adresse a déjà un compte Google : connecte-toi avec Google, puis ajoute un mot de passe dans « Mon compte ». Tu garderas un seul compte, avec ta progression.',
   DEJA_MOT_DE_PASSE: 'Ton compte a déjà un mot de passe. Oublié ? Utilise « Mot de passe oublié ? ».',
@@ -35,7 +38,6 @@ const ERREURS: Record<string, string> = {
   TOO_MANY_ATTEMPTS_TRY_LATER: 'Trop d\'essais : réessaie dans quelques minutes.',
   USER_DISABLED: 'Ce compte a été désactivé.',
   OPERATION_NOT_ALLOWED: 'Ce mode de connexion n\'est pas encore activé.',
-  CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Reconnecte-toi, puis réessaie.',
 };
 export function messageErreur(err: unknown): string {
   const brut = err instanceof Error ? err.message.replace(/^Firebase : /, '') : String(err);
@@ -127,6 +129,32 @@ export async function connexionGoogle(jetonGoogle: string, adresse: string): Pro
 }
 
 // Déconnexion : la collection reste sur ce téléphone ; une nouvelle session anonyme sera créée.
+/** Ce qui sera perdu si le compte est supprimé (19/12/2026) : montré avant la confirmation. */
+export function ceQuiSeraPerdu(c: Collection): string[] {
+  const n = Object.values(c.exemplaires ?? {}).filter((x) => (x ?? 0) > 0).length;
+  return [
+    `${n} carte${n > 1 ? 's' : ''} et tous leurs doubles`,
+    `${(c.dollars ?? 0).toLocaleString('fr-FR')} pièces et ${(c.medailles ?? 0).toLocaleString('fr-FR')} médailles`,
+    'Mon lutteur, ses tenues, son tag de Mon Club et sa carte Personnage',
+    'Ta place dans les classements, tes amis et ton pôle',
+  ];
+}
+
+/**
+ * Supprime le compte (19/12/2026, suppression sûre) : la sauvegarde en ligne d'abord (si elle ne part pas, rien n'est supprimé),
+ * puis le compte de connexion. Firebase peut demander une connexion récente (CREDENTIAL_TOO_OLD_LOGIN_AGAIN).
+ * L'appelant efface ensuite la collection de l'appareil.
+ */
+export async function supprimerMonCompte(): Promise<void> {
+  const s = await connexion();
+  if (!s.compte) throw new Error('Firebase : NO_ID_TOKEN');
+  const doc = `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/comptes/${s.uid}`;
+  const r = await fetch(doc, { method: 'DELETE', headers: { Authorization: `Bearer ${s.jeton}` } });
+  if (!r.ok && r.status !== 404) throw new Error('Firebase : SUPPRESSION_SAUVEGARDE');
+  await appelFirebase(`${AUTH}:delete?key=${FIREBASE.apiKey}`, { idToken: s.jeton });
+  deconnexion();
+}
+
 export function deconnexion() {
   changerSession(null);
   versionConnue = null;
@@ -283,5 +311,5 @@ export function ouvertureParLien(adresse = location.search): boolean {
 // premierJour (06/12/2026) : pas de rappel à chaque ouverture le premier jour de jeu (prise-en-main.ts).
 export function doitAccueillirRetour(o: { coach: string | null; neuve: boolean; parLien: boolean; tuto: boolean; enLigne: boolean; hash: string; premierJour?: boolean }): boolean {
   if (!o.coach || o.neuve || o.parLien || o.tuto || o.enLigne || o.premierJour) return false;
-  return ['', '#', '#menu'].includes(o.hash);
+  return ['', '#', '#menu', '#accueil'].includes(o.hash);
 }

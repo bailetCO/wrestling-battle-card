@@ -1,0 +1,72 @@
+// Le Tapis Libre dans le jeu (combats 3D, lot 5 ; Corentin, 17/12/2026) : lancé par son stand du Nexus, en lutte libre ou en Folkstyle,
+// contre l'ordinateur, ouvert à tous (Corentin, 17/12/2026). L'écran et sa logique sont ceux de la maquette (src/page/tapis-libre/) ; le monde s'efface derrière, comme pour un duel,
+// et « Retour » ramène devant le stand. Sans gain pour l'instant.
+import { monBadge } from './tag-club';
+import type { Mode } from '../../moteur/tapis-libre';
+import type { TapisLance } from '../../monde/scene-tapis-libre';
+import { GABARIT_TAPIS } from '../tapis-libre/gabarit';
+import { demarrerTapisLibre, type OptionsTapis } from '../tapis-libre/jeu';
+import { niveauTapisLibre } from '../../moteur/premier-lancement';
+import '../tapis-libre/tapis-libre.css';
+import { S, app } from './commun';
+import { ecranMonde, majAffichageMonde } from './monde';
+import { ouvrirPause } from '../pause';
+
+export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { joueur?: string; adversaire?: string }) => TapisLance }
+// Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
+export function charger(): Promise<Module3D> {
+  if (import.meta.env.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene') as Promise<Module3D>;
+  return import(/* @vite-ignore */ new URL('./monde.js', document.baseURI).href) as Promise<Module3D>;
+}
+
+let enCours: { arreter: () => void } | null = null;
+
+/** Mon lutteur, étape 7 : ton tag de Mon Club et sa couleur sur ta licence (rien sans tag). */
+export function tagLicence(): { tag?: { badge: string; couleur: string } } {
+  const id = S.collection.identiteClub;
+  return id?.tag ? { tag: { badge: monBadge(), couleur: id.couleurs[0] } } : {};
+}
+
+/** Un adversaire choisi (un coach du Nexus) : son modèle 3D, son nom, son niveau, et ce que la fin du combat lui fait dire. */
+export interface AdversaireTapis { modele: string; nom: string; niveau: number; fin: (gagne: boolean, raison?: string) => string;
+  /** Le modèle 3D de mon lutteur (classé sur le tapis, 19/12/2026) ; absent : le lutteur par défaut du Tapis Libre. */
+  joueur?: string }
+
+/**
+ * Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi ;
+ * `retour` : où l'on revient en le quittant, devant le stand par défaut, le menu principal depuis sa tuile Entraînement ;
+ * `reglages` : ceux de l'écran Entraînement, et le combat part sans la carte d'accueil).
+ */
+export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void, guideDirect?: OptionsTapis['guideDirect'],
+  reglages?: Pick<OptionsTapis, 'niveau' | 'niveauReflexe' | 'expert' | 'sol' | 'direct' | 'periodesS' | 'aideSignal'>): void {
+  enCours?.arreter();
+  S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
+  majAffichageMonde();
+  document.documentElement.classList.add('tl-ouvert'); // on joue à l'horizontale : pas de « Remets ton téléphone droit » (tapis-libre.css)
+  app.innerHTML = GABARIT_TAPIS.replace('<main class="tl"', '<main class="tl tl-jeu"');
+  const page = app.querySelector<HTMLElement>('main.tl')!;
+  let jeu: { arreter: () => void } | null = null, ferme = false;
+  const sortir = () => {
+    if (ferme) return; ferme = true;
+    jeu?.arreter(); enCours = null; S.tapisLigne = false; document.documentElement.classList.remove('tl-ouvert'); window.removeEventListener('hashchange', sortir);
+    if (app.querySelector('main.tl')) app.innerHTML = '';
+    majAffichageMonde();
+  };
+  // Le retour : le monde est resté derrière ; on le rouvre s'il le faut.
+  const rentrer = () => { sortir(); if (retour) retour(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
+  enCours = { arreter: sortir };
+  window.addEventListener('hashchange', sortir);
+  void charger().then((m) => {
+    if (ferme) return;
+    jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}) } : {}), mode, quitter: rentrer,
+      // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
+      ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
+      // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
+      pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: retour ? 'Quitter le tapis' : 'Retour au stand', faire: rentrer },
+        reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }] }),
+      // Le niveau proposé d'abord : celui de l'adversaire choisi, sinon celui de la réponse du premier lancement.
+      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: (g: boolean, info?: { raison: string }) => contre.fin(g, info?.raison) } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
+      ...(reglages ?? {}), // l'Entraînement (19/12/2026) : ses réglages passent avant le niveau proposé
+      ...(guideDirect ? { guideDirect: { court: guideDirect.court, fini: () => { sortir(); guideDirect.fini(); } } } : {}) }); // le tapis s'arrête, la page prend la suite
+  }, () => rentrer());
+}

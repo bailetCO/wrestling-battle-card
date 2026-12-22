@@ -16,9 +16,10 @@ import { maintenant } from '../heure';
 import { ameliorationNoel, devoileeLe, etoileNoel, evenementNoelEnCours, evoluerNoel, noterAnnonceVue, prixEtoileNoel, queteNoelDu, texteRecompenseNoel } from '../noel';
 import { jourDe } from '../club';
 import { evenementNemeaEnCours, marquesVisibles, quetesDeCarte } from '../marques';
+import { mentionPub } from '../stats-marques';
 import { beachVisible, cartesBeachVisibles, evenementBeachEnCours, finBeach, quetesBeach } from '../beach';
 import { estAdmin } from '../dev';
-import { LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_NY, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
+import { NOM_SERIE_FILTRE, LUTTEURS_CLASSIQUES, TOTAL_BASE, TOTAL_BEACH, TOTAL_NY, TOTAL_CLASSIQUE, TOTAL_MARQUES, baseClassique, TOTAL_NOEL, cartesHabillees, gagnerStyle, numeroSerie, poserStyle, refusStyle, serieDe, afficherStylePose, styleDe as styleDeSerie, stylePose, type IdSerie, type IdStyle, dosDe } from '../series';
 import { jouer } from '../son';
 const IMAGES = import.meta.env?.BASE_URL ?? './';
 import { blocQuetesJetons } from './marche-noel';
@@ -42,6 +43,7 @@ import { histoire, quete } from './progression';
 import { icone } from './icones';
 import { faceCarte } from '../carte';
 import { puissanceDe } from './filtres';
+import { FILTRES_FUSION, corrigerFiltres, filtreActif, filtrerFusion, raretesPresentes, seriesPresentes } from '../fusion-filtres';
 import { blocCodeCreateur, brancherCodeCreateur } from './createurs';
 import { VERROU, equipeVerrouillee, blocEquipeCarte, blocMonEquipe, brancherEquipeCarte, brancherMonEquipe } from './mon-equipe';
 import { coachDe, equipeDe, remplacerEquipe, utiliserCarte } from '../mon-equipe';
@@ -204,7 +206,9 @@ let ongletSerie: IdSerie | 'objets' | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; collectionOuverte = true; }
 surOuvrirObjets(() => { ongletSerie = 'objets'; collectionOuverte = true; });
 // Mon équipe en haut (étape 3, 04/12/2026) : la collection se dévoile avec un bouton sous l'équipe et le coach.
-let collectionOuverte = false;
+// Prime Time (famille Collection, 18/12/2026) : couché, Mon équipe tient sur une ligne ; la collection est ouverte d'emblée.
+// Dans le monde et le Hall (Or & Émail), elle reste repliée sous Mon équipe comme avant.
+let collectionOuverte = typeof document !== 'undefined' && !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {
@@ -373,6 +377,7 @@ function contenuMarques(): string {
   return `
     <section class="groupe serie-marques">
       <h2><img class="titre-serie" src="${IMAGES_MARQUES}nemea-logo.webp" alt=""> Marques &amp; Sponsors <small>${n}/${CARTES_MARQUES.length} cartes</small></h2>
+      ${mentionPub('nemea')}
       <p class="note">Les cartes de nos marques partenaires. <b>Nemea</b> : ${etat} Chaque quête réussie donne un exemplaire de sa carte et un objet Nemea ; avec les 5, ta carte monte Champion du Monde par la fusion.</p>
       ${blocs}
       ${enCours || (avant && estAdmin()) ? `<div class="stand-nemea"><p><span class="badge-nemea">Nemea</span> <b>Stand Nemea</b> : objets Nemea I (${EVENEMENT_NEMEA.objets.stand[1]} pièces) et II (${EVENEMENT_NEMEA.objets.stand[2]} pièces), jusqu'au ${dateCourte(EVENEMENT_NEMEA.fin)}, dans la Boutique (Objets de lutteur, onglet Nemea). Chaque quête donne aussi un objet Nemea.${avant ? ' <small>(aperçu administrateur)</small>' : ''}</p><button class="achat" data-stand-nemea>Ouvrir le stand</button></div>` : ''}
@@ -522,6 +527,10 @@ window.addEventListener('hashchange', () => { echangeEquipe = null; utilisation 
 // de la collection (hors équipe et coach) ne montre que deux boutons sous elle ; « Utiliser » passe en mode
 // « Sélectionne une carte à remplacer » (l'équipe et le coach bougent, la carte choisie en bas de l'écran).
 let utilisation: string | null = null;
+// Retour de Corentin (18/12/2026) : « Ma collection » n'affiche que la collection ; Mon équipe (coach et 5 places du Tournoi
+// par équipe) passe derrière le lien « Mon équipe ▸ » de l'en-tête. Dans le monde et le Hall, rien ne change.
+let voirEquipe = false;
+const horsMonde = () => typeof document !== 'undefined' && !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
 function fermerChoixCarte() {
   document.querySelectorAll('.choix-carte').forEach((x) => x.remove());
   document.querySelectorAll('.mini-carte.carte-choisie').forEach((x) => x.classList.remove('carte-choisie'));
@@ -574,7 +583,12 @@ function barreUtilisation(): string {
     <div class="bu-texte"><b>${echap(l.nom)}</b><small>Touche une place de ton équipe ou ton coach.</small>
     <button class="secondaire petit-bouton" data-utiliser-annuler>Annuler</button></div></div>`;
 }
-function rafraichirSurPlace() { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
+// La liste des cartes défile dans sa zone (une page, 19/12/2026) : on garde aussi sa position.
+function rafraichirSurPlace() {
+  const y = window.scrollY, z = app.querySelector<HTMLElement>('.col-contenu')?.scrollTop ?? 0;
+  ecranCollection(); window.scrollTo(0, y);
+  const c = app.querySelector<HTMLElement>('.col-contenu'); if (c) c.scrollTop = z;
+}
 function commencerEchange(ancien: string) {
   fermerFenetre();
   echangeEquipe = { ancien, choisi: null, message: '' };
@@ -636,12 +650,16 @@ export function ecranCollection() {
     : ongletSerie === 'personnage' ? `${groupes}${blocCartesAmis()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
-    <main class="galerie">
+    <main class="galerie${horsMonde() && collectionOuverte && !utilisation ? ' col-une-page' : ''}">
       ${enTete('Collection', compteur())}
-      ${blocMonEquipe(collectionOuverte, utilisation)}
+      <div class="col-nav">
+      ${horsMonde() && !utilisation ? `<button type="button" class="lien-equipe" data-voir-equipe aria-expanded="${voirEquipe}">${voirEquipe ? 'Masquer mon équipe' : 'Mon équipe ▸'}</button>` : ''}
+      ${collectionOuverte && !utilisation ? `${onglets}
+      ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}` : ''}
+      </div>
+      <div class="col-contenu">
+      ${!horsMonde() || utilisation || voirEquipe ? blocMonEquipe(collectionOuverte, utilisation) : ''}
       ${collectionOuverte && !utilisation ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
-      ${onglets}
-      ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
       ${groupesTexte}` : ''}
       <section class="groupe reglages">
         <h2>Réglages</h2>
@@ -655,6 +673,7 @@ export function ecranCollection() {
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
+      </div>
       ${echangeEquipe ? bandeauEchange() : ''}
       ${utilisation ? barreUtilisation() : ''}
     </main>`;
@@ -701,6 +720,7 @@ export function ecranCollection() {
     ongletSerie = 'noel';
     ecranCollection();
   });
+  app.querySelector('[data-voir-equipe]')?.addEventListener('click', () => { voirEquipe = !voirEquipe; ecranCollection(); });
   app.querySelectorAll<HTMLButtonElement>('[data-tri]').forEach((b) =>
     b.addEventListener('click', () => {
       S.collection.tri = b.dataset.tri as TriCollection;
@@ -1028,6 +1048,11 @@ export function ecranFusion(message = '') {
       return Number(fusionPrete(S.collection, b.id)) - Number(fusionPrete(S.collection, a.id))
         || nbExemplaires(S.collection, b.id) - nbExemplaires(S.collection, a.id);
     });
+  // Filtres (signalement de Mathis, 10/12/2026) : rareté actuelle, série, nom. Gardés jusqu'à la fermeture du jeu.
+  const F = FILTRES_FUSION, niv_ = (l: DefLutteur) => niveauDe(l.id), serie_ = (l: DefLutteur) => serieDe(l.id);
+  const raretes = raretesPresentes(miens, niv_), series = seriesPresentes(miens, serie_);
+  corrigerFiltres(F, raretes, series);
+  const vues = () => filtrerFusion(miens, F, niv_, serie_);
   const lignes = miens.map((l) => {
     const f = prochaineFusion(S.collection, l.id);
     const niv = niveauDe(l.id);
@@ -1039,7 +1064,7 @@ export function ecranFusion(message = '') {
     const pret = assezDoubles && S.collection.dollars >= prix;
     const prog = f ? Math.min(100, (f.doublesDispo / f.doublesNecessaires) * 100) : 100;
     return `
-      <li class="fusion-ligne ${pret ? 'pret' : ''}" data-rarete="${niv}">
+      <li class="fusion-ligne ${pret ? 'pret' : ''}" data-rarete="${niv}" data-id="${l.id}">
         <span class="fusion-image">${portrait(l, niv)}</span>
         <span class="fusion-info">
           <b>${echap(l.nom)}</b>
@@ -1050,16 +1075,22 @@ export function ecranFusion(message = '') {
         <button class="${pret ? 'principal' : 'secondaire'} petit-bouton" data-fusion="${l.id}" ${pret ? '' : 'disabled'}>${f?.type === 'etoile' ? 'Étoile' : 'Fusionner'}${f ? `<small>${prix} ${icone('piece', 'prix-ico')}</small>` : ''}</button>
       </li>`;
   }).join('');
-  // « Tout fusionner » (retour de Corentin du 28/11/2026) : seulement les fusions de rareté.
-  const pretesGrade = () => miens.filter((l) => { const f = prochaineFusion(S.collection, l.id); return f?.type === 'grade' && f.doublesDispo >= f.doublesNecessaires; });
+  // « Tout fusionner » (retour de Corentin du 28/11/2026) : seulement les fusions de rareté ; depuis le 17/12/2026,
+  // seulement celles des cartes gardées par les filtres (choix de Corentin).
+  const pretesGrade = (liste: DefLutteur[]) => liste.filter((l) => { const f = prochaineFusion(S.collection, l.id); return f?.type === 'grade' && f.doublesDispo >= f.doublesNecessaires; });
   // Le prix total des fusions de « Tout fusionner » (seulement celles qu'on peut payer, dans l'ordre).
-  const lotPayable = () => { let reste = S.collection.dollars; return pretesGrade().filter((l) => { const p = prixFusion(prochaineFusion(S.collection, l.id)); if (p > reste) return false; reste -= p; return true; }); };
-  const lot0 = lotPayable();
-  const prixLot = lot0.reduce((t, l) => t + prixFusion(prochaineFusion(S.collection, l.id)), 0);
-  const nbPretes = lot0.length;
+  const lotPayable = (liste: DefLutteur[]) => { let reste = S.collection.dollars; return pretesGrade(liste).filter((l) => { const p = prixFusion(prochaineFusion(S.collection, l.id)); if (p > reste) return false; reste -= p; return true; }); };
+  const puce = (attr: string, v: string, texte: string, actif: boolean) => `<button type="button" class="puce${actif ? ' actif' : ''}" ${attr}="${v}" aria-pressed="${actif}">${texte}</button>`;
+  const barre = miens.length > 1 ? `<div class="barre-filtres marge fusion-filtres">
+      <input type="search" class="fusion-recherche" data-f-recherche value="${echap(F.recherche)}" placeholder="Chercher un nom" aria-label="Chercher une carte par son nom" enterkeyhint="search" autocomplete="off" spellcheck="false">
+      ${raretes.length > 1 ? `<div class="puces filtres-rarete" role="group" aria-label="Filtrer par rareté">${puce('data-f-rarete', 'toutes', 'Toutes', F.rarete === 'toutes')}${raretes.map((n) => puce('data-f-rarete', n, n === 'champion' ? 'Champion' : NOM_RARETE[n], F.rarete === n)).join('')}</div>` : ''}
+      ${series.length > 1 ? `<div class="puces filtres-serie" role="group" aria-label="Filtrer par série">${puce('data-f-serie', 'toutes', 'Toutes', F.serie === 'toutes')}${series.map((x) => puce('data-f-serie', x, NOM_SERIE_FILTRE[x] ?? x, F.serie === x)).join('')}</div>` : ''}
+      <p class="note filtres-vide" hidden>Aucune carte avec ces filtres.</p>
+    </div>` : '';
   app.innerHTML = `
-    <main class="sous-menu">
-      ${enTete('Fusion', 'Monte tes cartes d\'une rareté, puis gagne des étoiles.', '#', boutonAide('fusion', 'La fusion', `<p>Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.</p>`))}
+    <main class="sous-menu fusion-ecran">
+      ${enTete('Fusion', 'Monte tes cartes d\'une rareté, puis gagne des étoiles.', '#', boutonAide('fusion', 'La fusion', `<p>Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.</p><p>Les filtres (nom, rareté, série) gardent seulement certaines cartes ; « Tout fusionner » ne fusionne alors que celles-là.</p>`))}
+      <div class="fu-cote">
       <div class="marge">${pastilles([
         { texte: `Rare · ${E.commune} cartes · ${R_.fusion.prixPieces.rare} pièces` },
         { texte: `Épique · ${E.rare} · ${R_.fusion.prixPieces.epique} pièces`, ton: 'bleu' },
@@ -1067,15 +1098,43 @@ export function ecranFusion(message = '') {
         { texte: `Champion · ${E.legendaire} · ${R_.fusion.prixPieces.champion} pièces`, ton: 'or' },
         { texte: `★ Étoile · ${R_.fusion.doublesParEtoile} doubles · ${R_.fusion.prixPieces.etoile} pièces`, ton: 'vert' },
       ])}</div>
-      ${message}
-      ${nbPretes ? `<div class="marge"><button class="principal" data-tout-fusionner>Tout fusionner (${nbPretes} carte${nbPretes > 1 ? 's' : ''} · ${prixLot} pièces)</button><p class="note">Fait les fusions de rareté prêtes que tes pièces (${S.collection.dollars}) peuvent payer. Les étoiles se choisissent une par une.</p></div>` : ''}
-      ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
+      ${barre}
       ${sectionFragments()}
+      </div>
+      <div class="fu-liste">
+      ${message}
+      <div data-zone-tout></div>
+      ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
+      </div>
     </main>`;
-  app.querySelector('[data-tout-fusionner]')?.addEventListener('click', () => {
+  // Montre les cartes gardées par les filtres et refait le bouton « Tout fusionner » pour elles, sans redessiner l'écran
+  // (le clavier du téléphone reste ouvert pendant la recherche).
+  const majVue = () => {
+    const gardees = vues(), ids = new Set(gardees.map((l) => l.id));
+    app.querySelectorAll<HTMLElement>('.fusion-ligne[data-id]').forEach((li) => { li.hidden = !ids.has(li.dataset.id!); });
+    const vide = app.querySelector<HTMLElement>('.fusion-filtres .filtres-vide');
+    if (vide) vide.hidden = gardees.length > 0;
+    app.querySelectorAll<HTMLButtonElement>('[data-f-rarete]').forEach((b) => { const a = b.dataset.fRarete === F.rarete; b.classList.toggle('actif', a); b.setAttribute('aria-pressed', String(a)); });
+    app.querySelectorAll<HTMLButtonElement>('[data-f-serie]').forEach((b) => { const a = b.dataset.fSerie === F.serie; b.classList.toggle('actif', a); b.setAttribute('aria-pressed', String(a)); });
+    const lot = lotPayable(gardees), prixLot = lot.reduce((t, l) => t + prixFusion(prochaineFusion(S.collection, l.id)), 0);
+    const zone = app.querySelector<HTMLElement>('[data-zone-tout]')!;
+    zone.className = lot.length ? 'marge' : '';
+    zone.innerHTML = lot.length ? `<button class="principal" data-tout-fusionner>Tout fusionner (${lot.length} carte${lot.length > 1 ? 's' : ''} · ${prixLot} pièces)</button>
+      <p class="note">${filtreActif(F) ? '<b>Seulement les cartes affichées par tes filtres.</b> ' : ''}Fait les fusions de rareté prêtes que tes pièces (${S.collection.dollars}) peuvent payer. Les étoiles se choisissent une par une.</p>` : '';
+  };
+  majVue();
+  const recherche = app.querySelector<HTMLInputElement>('[data-f-recherche]');
+  recherche?.addEventListener('input', () => { F.recherche = recherche.value; majVue(); });
+  recherche?.addEventListener('keydown', (e) => { if (e.key === 'Enter') recherche.blur(); }); // la touche « Rechercher » ferme le clavier
+  app.querySelectorAll<HTMLButtonElement>('[data-f-rarete]').forEach((b) => b.addEventListener('click', () => { F.rarete = b.dataset.fRarete as NiveauCarte | 'toutes'; majVue(); }));
+  app.querySelectorAll<HTMLButtonElement>('[data-f-serie]').forEach((b) => b.addEventListener('click', () => { F.serie = b.dataset.fSerie as IdSerie | 'toutes'; majVue(); }));
+  app.querySelector('[data-zone-tout]')?.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('[data-tout-fusionner]')) return;
+    // Les cartes affichées au moment de l'appui : une carte qui change de rareté en route continue de monter.
+    const cartesDuLot = vues();
     const faites: string[] = [];
     for (let tour = 0; tour < 10; tour++) {
-      const lot = pretesGrade();
+      const lot = pretesGrade(cartesDuLot);
       if (!lot.length) break;
       for (const l of lot) {
         if (fusionner(S.collection, l.id)) continue;

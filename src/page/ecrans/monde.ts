@@ -37,7 +37,7 @@ import { fenetreEquipeMondeTapis } from './equipe-monde';
 import { annonceFaite, ficheMonLutteur, gagnerXp, niveauNouveau, prendreDernierGain, texteGain } from '../mon-lutteur';
 import { fenetreMonLutteur } from './mon-lutteur';
 import { trouverLutteur } from '../../moteur';
-import { equipementsVides, equipementDuSkin, autresSkins, choisirSkin, finirQuete, possede, queteDisponible, quetesDisponibles, queteEquipement, skinChoisi } from '../../moteur/equipements';
+import { equipementsVides, equipementDuSkin, autresSkins, choisirSkin, finirQuete, possede, queteDisponible, quetesDisponibles, queteEquipement, skinChoisi, skinDe } from '../../moteur/equipements';
 import { arriveeAuLancement, hallAJour, arriveeAventure, lieuPermis, AVENTURES, aventure, aventureSortie, etapesVisite, noterVisite } from '../../moteur';
 import { guichetMetro, stationDeGare, texteTrajet, trajetPermis, visiterStation } from '../../moteur/metro';
 import { MODES_TOUR, championArene, defiArene, monteeOuverte, texteArene, texteMonteeFermee, carnetChambre, chambreACacher, abandonnerTour, absenceMontee, defiTour, duelTourDisponible, habitantTour, habitantsTourACacher, resumeTour, texteHabitantTour, tourNeuve, type ModeTour } from '../../moteur';
@@ -74,9 +74,9 @@ import { raccourciDarius } from '../../moteur/parachute';
 import { partager, type Moment } from '../partage';
 import { NOM_RARETE } from '../carte';
 import { gradeDe, nbExemplaires, niveauCompte } from '../collection';
-import { imageSkin, skinPorte, skinsProposes } from '../../moteur';
-import { contexteSkins, habillerPourLeLieu, mettreSkin, modeleJoueurAuDepart, noterSceneSkins } from './skins';
-import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, porterTenue, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
+import { ouvrirLutteurDepuisVestiaire } from './lutteur';
+import { habillerPourLeLieu, modeleJoueurAuDepart, noterSceneSkins } from './skins';
+import { LUTTEURS, NIVEAUX, niveauCarte, imageJoueur, lireTenues, tenuePortee, tenuesAnnoncees, astuceCommentateur, avisProposable, deposerAvis, estCommentateur, noterDiscussion, noterPartage, partagePropose, partageRecompense, refusAvis, remettreCarteAvis, validerAvis, type MomentFort } from '../../moteur';
 import { objectifMonde } from '../coup-de-pouce';
 import { gardiensDuPont, montreRecue, versCible, type FaitsMontre } from '../../moteur';
 import { MOTS_MISSIONS, MOTS_MONTRE, basculerRubanMission, lireRubanMission, voirRubanMission, vueRubanMission, type RubanMission, missionPrincipale, pastillesMonde, secondairesDisponibles, secondairesSuivies, signesMissions, type FaitsMissions, aLeQuad, reglerGarage, garageDe, garageEssai, tousLesVehicules, vehiculesDebloques, parlerTraces, pasDe, vueTraces, epreuveCocoach, bunkerOuvertTraces, sbhFini, duelTraces, FIN_SBH, FIN_USA, type MissionFinie } from '../../moteur';
@@ -99,7 +99,9 @@ import { ECRANS_DU_COMBAT } from '../retour-accueil';
 import { jouer, vibrer } from '../son';
 import { fenetreNouveautes } from './beta';
 import { choisirOngletObjets, modeNemea, ongletActif } from './boutique-objets';
-import { S, app, echap } from './commun';
+import { marqueDuPerso, marqueDuStand, mentionPub, textePub, type MarquePartenaire } from '../stats-marques';
+import { noterVisiteStand } from './stats';
+import { S, app, echap, nouvelleGraine } from './commun';
 import { passerCombatGagne } from './combat-passe';
 // La collection dans le monde ouvert (10/12/2026) : Carnet des lutteurs, Album, avis de recherche, lutteurs du Club.
 import { albumPourCarte, blocEnjeu, brancherCollectionMonde, montrerCarteGagnee, ouvrirAlbum, ouvrirAvis, ouvrirCarnet, ouvrirFicheCarnet, tropheeEnAttente } from './collection-monde';
@@ -110,6 +112,14 @@ import { carteGrande } from './carte-monde';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
+import { ATOUTS_MOYENS, NIVEAUX_DUEL } from '../../moteur/duel-eclair';
+import { phraseFin, primeNexus, promeneur, VISITE_NEXUS } from '../../moteur/nexus-pnj';
+import { ouvrirDuelMonde } from './duel-monde';
+import { niveauDuelMalik } from '../../moteur/malik';
+import { duelMalikDuJour, ouvrirDuelMalik } from './malik-duel';
+import { ouvrirTapisLibre } from './tapis-libre';
+import { choisirParmi, creerHasard } from '../../moteur/hasard';
+import { ouvrirDuelPlage, proposePlage } from './duel-plage';
 import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, relancerDuelTraces, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
@@ -133,9 +143,17 @@ import { etatJoueur } from './coup-de-pouce';
 import { icone } from './icones';
 import { ouvrirRecompensesALaSuite } from './progression';
 import { reclamerQuotidien } from './quotidien';
+import { ouvrirFicheNexus } from './nexus-fiche';
+import { ouvrirActionsRapides } from './nexus-rapide';
+import { ouvrirDuelEclair } from './duel-eclair';
+import { actionDuChoix, auNexus as lieuDuNexus, batimentDeSalle, noterRecent, salleNexus, type ActionNexus } from '../../moteur/nexus-interieurs';
+import { estStandNexus } from '../../moteur/nexus';
+import { lancerClasseDirect } from './amis';
+import { ouvrirPause } from '../pause';
+import { demanderSection } from './defiler';
 
 interface Ou { lieu: string; x: number; z: number; depuis?: string }
-interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
+interface Lance { rouler: (oui: boolean) => boolean; courir: (oui: boolean) => void; parachute: (oui: boolean, couleurs?: readonly [string, string] | null) => void; monterToit: () => boolean; refusPirogue: () => string | null; habiller: (modele: string) => void; modelesRanges: () => readonly string[]; holo: (e: HTMLElement | null, pres?: string | null) => void; regler: (r: ReglagesMonde) => void; arreter: () => void; placer: (x: number, z: number) => void; etat: () => Ou; figer: (oui: boolean) => void; ouvrir: (id: string) => Promise<{ x: number; y: number } | null>; refermer: () => void; voyager: (lieu: string, objet: string) => void; nommer: (id: string, nom: string) => void; feter: () => void; fleche: (oui: boolean) => void; guider: (id: string | null) => void; guide: () => string | null; alertes: (ids: string[]) => void; signes: (s: Record<string, 'principale' | 'secondaire' | 'rendre'>) => void; cacher: (ids: string[]) => void; jouerAction: (action: string, pnj: string, instant?: number, parle?: () => unknown) => Promise<boolean>; dire: (pnj: string, texte: string, ms: number, dessous?: boolean) => void; amener: (pnj: string, x: number, z: number) => void; faireSemblant: (pnj: string) => boolean; etatAction: () => { enCours: string | null } }
 interface ModuleMonde { lancerMonde: (conteneur: HTMLElement, options?: { action?: (pnj: string | null) => void; devant?: (b: Batiment | null) => void; ouvrir?: (b: Batiment) => void; depart?: Ou | null; surLieu?: (nom: string, id: string) => void; ecrase?: () => void; ascenseur?: () => void; caches?: string[]; reglages?: ReglagesMonde; modeleJoueur?: (ranges: readonly string[]) => string }) => Lance }
 
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -271,6 +289,7 @@ let veillePosition = 0, minuteurIndice = 0;
 function noterPosition(montrer = false): void {
   if (!enCours) return;
   const ici = enCours.etat();
+  if (lieuDuNexus(ici.lieu)) return; // le Nexus (et ses salles) n'est pas une place où reprendre le jeu : on y revient par la porte Online
   if (!positionANoter(S.collection.position, ici)) return;
   S.collection.position = positionNotee(ici);
   sauver(S.collection);
@@ -306,18 +325,33 @@ export function arreterMonde() {
   document.body.classList.remove('dans-monde', 'monde-fenetre');
 }
 
+// La Pause du monde (aventure et Nexus) : ses réglages propres sont la caméra, la forme et le style du monde.
+function pauseDuMonde() {
+  const ici = enCours?.etat().lieu ?? idLieu;
+  return {
+    mode: lieuDuNexus(ici) ? 'Nexus WBC' : 'Aventure',
+    horsCombat: true, // « Réglages » : « Tous les réglages » (l'écran #reglages), puis ceux du monde (19/12/2026)
+    reglages: [
+      { nom: 'Caméra', faire: () => agir({ nom: '', action: 'vue', arg: 'camera' }, '') },
+      { nom: 'Forme et style du monde', faire: () => agir({ nom: '', action: 'vue', arg: 'monde' }, '') },
+    ],
+  };
+}
+/** « Reprendre l'aventure » (menu principal) : là où il était dans l'aventure, jamais dans le Nexus (on y va par « En ligne »). */
+export function reprendreAventure(): void {
+  if (memo && lieuDuNexus(memo.lieu)) memo = null;
+  location.hash = '#monde';
+}
+/** Le joueur quitte le monde pour le menu principal : la 3D s'arrête, on retient où il était (« Reprendre » l'y ramène). */
+export function sortirDuMonde(): void {
+  oterPetite();
+  arreterMonde();
+  dedans = false;
+}
+
 // À chaque changement d'adresse : le monde ne s'arrête que si le joueur n'y est pas entré, ou pour un combat.
 export function quitterMondeSiBesoin(h: string) {
   if (!actif() || affichageMonde(h, enCombat()) === 'plein') arreterMonde();
-}
-
-// Dans le monde, l'accueil du jeu n'existe plus : y revenir (bouton « Retour » d'une section, fin d'un combat) ramène
-// au monde.
-export function retourVersMonde(h: string): boolean {
-  // Bêta 2.0 : le jeu s'ouvre sur le monde, même avant d'y être entré (l'accueil du jeu de cartes est dans Menus).
-  if (h === '#monde' || !mondeOuvert() || !S.collection.coach || affichageMonde(h, enCombat()) !== 'monde') return false;
-  location.replace('#monde');
-  return true;
 }
 
 function chargerModule(): Promise<ModuleMonde> {
@@ -332,7 +366,7 @@ function chargerModule(): Promise<ModuleMonde> {
 // en touchant à côté. Sinon elle accompagne le joueur devant un élément, sans rien bloquer.
 // `forcee` : une fenêtre qu'on ne peut pas fermer (le défi d'un fantôme de pont) : ni croix, ni appui à côté.
 // `humeur` : l'expression du portrait, quand elle ne se déduit pas de la phrase (humeurDuTexte).
-interface Petite { theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; noms?: [string, string]; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean; enjeu?: { carte: string; source: SourceCombat } }
+interface Petite { pub?: MarquePartenaire | null; theme?: ThemeFenetre | null; nom: string; image?: string | null; portrait?: boolean; visage?: string | null; visage2?: string | null; noms?: [string, string]; humeur?: HumeurMonde; texte?: string; choix: Choix[]; modale?: boolean; forcee?: boolean; enjeu?: { carte: string; source: SourceCombat } }
 let petiteModale = false;
 
 // Le personnage dont le rôle est présenté en ce moment : sa bulle garde l'onglet tant qu'on ne parle pas à un autre.
@@ -482,6 +516,161 @@ export function arriverParLaPiste(aventure?: string): void {
   memo = { lieu: p.lieu, x: p.x, z: p.z };
   dedans = true;
   location.hash = '#monde';
+}
+// La porte Online du Hall (16/12/2026) : le joueur arrive dans le Nexus WBC, devant la porte du Hall.
+export function arriverAuNexus(): void {
+  const N = REGLES.hall.online.nexus;
+  memo = { lieu: N.lieu, x: N.arrivee.x, z: N.arrivee.z };
+  dedans = true;
+  location.hash = '#monde';
+}
+// Dans le Nexus : le bouton « Hall » en haut, et pas de carte de voyage rapide (on en sort par la porte du Hall).
+function auNexus(c: HTMLElement, lieu: string): void {
+  const ici = lieuDuNexus(lieu); // la place et les salles de ses bâtiments
+  c.classList.toggle('monde-au-nexus', ici);
+  if (lieu !== REGLES.hall.online.nexus.lieu) barreDarius([]); // la visite de Darius s'arrête si l'on quitte la place
+  const h = c.querySelector<HTMLElement>('[data-nexus-hall]');
+  if (h) h.hidden = !ici;
+}
+// La fiche d'un stand du Nexus (src/page/ecrans/nexus-fiche.ts) : elle tient la place de la petite fenêtre.
+function fenetreNexus(b: Batiment): boolean {
+  if (!estStandNexus(b.id) || !couche) return false;
+  oterPetite();
+  clearTimeout(minuteur);
+  enCours?.figer(true);
+  petiteModale = true;
+  signature = `nexus:${b.id}`;
+  petite = ouvrirFicheNexus(couche, b.id, {
+    son: (q) => jouer(q),
+    fermer: () => fermerPetite(),
+    admin: estAdmin() || versionApercu, // les modes réservés (Tapis Libre) : l'administrateur et l'aperçu d'essai
+    lancer: (l) => {
+      petite = null; signature = '';
+      if (l.lance === 'duelEclair') return duelDepuisNexus(b); // le duel éclair en ligne (src/page/ecrans/duel-eclair.ts)
+      if (l.lance === 'duelPlage') return ouvrirDuelPlage(choisirParmi(creerHasard(nouvelleGraine()), Object.keys(REGLES.combat3d.duel.plageMonde))); // un des personnages du sable
+      if (l.lance === 'duelMalik') return malikDepuisNexus(b);
+      if (l.lance === 'tapisLibre') return ouvrirTapisLibre(l.arg === 'folk' ? 'folk' : l.arg === 'reflexe' ? 'reflexe' : 'libre'); // src/page/ecrans/tapis-libre.ts
+      if (l.direct) lancerClasseDirect();
+      ouvrirSection(l.titre, l.ecran);
+    },
+  });
+  return true;
+}
+// Les bâtiments du Nexus (17/12/2026, src/moteur/nexus-interieurs.ts) : une action servie dans un bâtiment (meuble de sa
+// salle ou action rapide) est notée, pour revenir dans ses actions rapides.
+function noterNexus(batiment: string | null, c: Choix): void {
+  const a = batiment ? actionDuChoix(batiment, c) : null;
+  if (!batiment || !a) return;
+  S.collection.nexusRecents = noterRecent(S.collection.nexusRecents, batiment, a.id, Date.now());
+  sauver(S.collection);
+}
+const choixNexus = (a: ActionNexus): Choix => (a.ecran ? { nom: a.nom, ecran: a.ecran } : { nom: a.nom, action: a.action as Choix['action'], ...(a.arg ? { arg: a.arg } : {}) });
+const batimentNexus = (id: string) => LIEUX[REGLES.hall.online.nexus.lieu]?.objets.find((o) => o.id === id);
+/** Les actions rapides d'un bâtiment du Nexus (src/page/ecrans/nexus-rapide.ts) : elles tiennent la place de la petite fenêtre. */
+function fenetreRapideNexus(id: string): void {
+  const b = batimentNexus(id), M = REGLES.hall.online.nexus.interieurs.mots;
+  if (!b || !couche || !salleNexus(id)) return;
+  oterPetite();
+  clearTimeout(minuteur);
+  enCours?.figer(true);
+  petiteModale = true;
+  signature = `nexus-rapide:${id}`;
+  petite = ouvrirActionsRapides(couche, id, b.nom, S.collection.nexusRecents, id === REGLES.hall.online.nexus.club.id ? M.descendre : M.entrer, {
+    son: (q) => jouer(q),
+    fermer: () => fermerPetite(),
+    agir: (a) => { petite = null; signature = ''; const c = choixNexus(a); noterNexus(id, c); agir(c, a.nom); },
+    entrer: () => { petite = null; signature = ''; entrerNexus(id); },
+  });
+}
+// Darius présente le Nexus (17/12/2026) : à la première arrivée, il accueille le joueur et propose sa visite (une seule fois ;
+// ensuite, on lui parle près du socle). La visite pose le joueur à chaque arrêt (REGLES.hall.online.nexus.darius).
+function accueilNexus(lieu: string): void {
+  if (lieu !== REGLES.hall.online.nexus.lieu || S.collection.nexusAccueil || !enCours) return;
+  S.collection.nexusAccueil = true; sauver(S.collection);
+  const D = REGLES.hall.online.nexus.darius, A = REGLES.hall.online.nexus.arrivee;
+  enCours.amener(D.id, A.x + D.pres.dx, A.z + D.pres.dz); // il vient se placer devant le joueur, sur la place
+  enCours.dire(D.id, D.texte, D.bulleMs, true);
+  barreDarius([{ nom: D.boutons.visiter, fait: () => etapeNexus(0) }, { nom: D.boutons.plusTard, fait: () => etapeNexus(-1) }]);
+}
+/** Les boutons sous la bulle de Darius (sa visite du Nexus) : une petite barre Minuit Doré en bas de l'écran (nexus.css). */
+let barreVisite: HTMLElement | null = null;
+function barreDarius(boutons: { nom: string; fait: () => void }[]): void {
+  barreVisite?.remove(); barreVisite = null;
+  // Pendant la visite, les autres boutons de l'écran sont cachés (rien ne couvre la bulle de Darius) ; ils reviennent à la fin.
+  couche?.classList.toggle('monde-visite', boutons.length > 0);
+  document.body.classList.toggle('nexus-visite', boutons.length > 0);
+  if (!couche || !boutons.length) return;
+  const b = document.createElement('div');
+  b.className = 'nx-darius'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Visite de Darius');
+  boutons.forEach((x, i) => {
+    const e = document.createElement('button'); e.type = 'button'; e.textContent = x.nom; e.className = i === 0 ? 'nx-darius-oui' : 'nx-darius-non';
+    e.addEventListener('click', () => { jouer('clic'); x.fait(); });
+    b.append(e);
+  });
+  couche.append(b); barreVisite = b;
+}
+function etapeNexus(i: number): void {
+  const D = REGLES.hall.online.nexus.darius, e = Number.isInteger(i) ? VISITE_NEXUS[i] : undefined;
+  oterPetite();
+  if (!e) { // fin de la visite (ou « Plus tard ») : Darius retourne près du socle
+    barreDarius([]); enCours?.dire(D.id, '', 1); enCours?.amener(D.id, D.x, D.z); enCours?.figer(false);
+    return;
+  }
+  enCours?.figer(true);
+  enCours?.placer(e.x, e.z);
+  enCours?.amener(D.id, e.x + D.pres.dx, e.z + D.pres.dz);
+  enCours?.dire(D.id, e.texte, D.bulleMs, true);
+  const dernier = i === VISITE_NEXUS.length - 1;
+  barreDarius([{ nom: dernier ? D.boutons.fin : D.boutons.suivant, fait: () => etapeNexus(i + 1) }]);
+}
+// Les coachs en ligne du Nexus (17/12/2026) : chacun défie dans son mode ; la première victoire du jour contre lui rapporte la prime.
+function finDefiNexus(id: string, gagne: boolean): string {
+  const p = promeneur(id), r = primeNexus(S.collection.nexusPrimes, id, jourDe(), gagne);
+  S.collection.nexusPrimes = r.etat; S.collection.dollars += r.pieces; sauver(S.collection);
+  return `${p?.nom ?? ''} : « ${phraseFin(id, gagne, r.pieces)} »`;
+}
+function defiNexus(id: string): void {
+  const p = promeneur(id), P = REGLES.hall.online.nexus.promeneurs;
+  if (!p) return;
+  oterPetite(); enCours?.figer(false);
+  const prime = () => (S.collection.nexusPrimes?.[id] === jourDe() ? 'Pour le plaisir : sa prime est prise aujourd’hui.' : `Première victoire du jour : +${P.gain} pièces.`);
+  const d = p.defi;
+  if (d.type === 'cartes') return ouvrirSection(p.bouton, d.ecran);
+  if (d.type === 'tapis') return ouvrirTapisLibre(d.mode, { modele: p.modele, nom: p.nom, niveau: d.niveau, fin: (g) => finDefiNexus(id, g) });
+  ouvrirDuelMonde({ nom: p.nom, modele: p.modele, decor: d.reglement === 'plage' ? 'plage' : 'club', lieu: 'Nexus WBC · coach en ligne', reglements: [d.reglement], retour: 'Retour au Nexus',
+    prochain: () => ({ niveau: d.niveau, atouts: ATOUTS_MOYENS, style: d.style, texte: prime() }), fin: (g) => finDefiNexus(id, g) });
+}
+/** Malik depuis le Dojo du Nexus : s'il a assez lutté aujourd'hui, une petite fenêtre le dit (le duel ne s'ouvrirait pas). */
+function malikDepuisNexus(b: Batiment): void {
+  if (!duelMalikDuJour()) { ouvrirPetite({ nom: b.nom, texte: REGLES.hall.online.nexus.textes.malikRince, choix: [] }); return; }
+  ouvrirDuelMalik();
+}
+/** Le duel éclair en ligne depuis son stand : son ✕ ramène au Hall ; on revient plutôt dans le Nexus, devant le stand. */
+function duelDepuisNexus(b: Batiment): void {
+  const dx = b.porte.x - b.x, dz = b.porte.z - b.z, d = Math.hypot(dx, dz) || 1;
+  const ici = { lieu: REGLES.hall.online.nexus.lieu, x: b.porte.x + (dx / d) * 1.2, z: b.porte.z + (dz / d) * 1.2 };
+  const retour = () => {
+    window.removeEventListener('hashchange', retour);
+    if (location.hash !== '#hall') return; // une autre destination (le menu…) : on la laisse faire
+    memo = ici; dedans = true; location.replace('#monde');
+  };
+  ouvrirDuelEclair();
+  setTimeout(() => window.addEventListener('hashchange', retour), 0); // après le nettoyage de l'adresse par le duel
+}
+/** Entrer dans la salle d'un bâtiment du Nexus (on arrive près de la porte, la sortie ramène devant le bâtiment). */
+function entrerNexus(id: string): void {
+  const s = salleNexus(id);
+  oterPetite();
+  enCours?.figer(false);
+  if (s && LIEUX[s.lieu]) { jouer('pop'); enCours?.voyager(s.lieu, 'sortie'); }
+}
+/** « Mes skins » (Vestiaire du Nexus) : les allures gagnées pour le parachute et les véhicules. */
+function fenetreSkinsNexus(): void {
+  const M = REGLES.hall.online.nexus.interieurs.mots, e = S.collection.equipements;
+  const skins = (e?.skins ?? []).map((id) => skinDe(id)).filter((k): k is NonNullable<typeof k> => !!k);
+  const autres = skins.filter((k) => skinChoisi(e, equipementDuSkin(k.id)?.id ?? '')?.id !== k.id).slice(0, REGLES.monde.choixMax);
+  ouvrirPetite({ nom: M.skins, texte: skins.length ? skins.map((k) => `${skinChoisi(e, equipementDuSkin(k.id)?.id ?? '')?.id === k.id ? '✅ ' : ''}${k.nom}`).join(' · ') : M.sansSkin,
+    choix: autres.map((k) => ({ nom: REGLES.equipements.mots.choisir.replace('{nom}', k.nom), action: 'equipementSkin' as const, arg: k.id })) });
 }
 // Depuis une annonce du hall : la section du jeu s'ouvre en fenêtre par-dessus le monde.
 export function ouvrirDepuisHall(titre: string, ecran: string): void { dedans = true; ouvrirSection(titre, ecran); }
@@ -703,6 +892,7 @@ function fenetreLecons(nom: string) {
 }
 
 function agir(c: Choix, titre: string) {
+  noterNexus(batimentDeSalle(idLieu), c); // un meuble d'une salle du Nexus : l'action revient dans ses actions rapides
   if (c.evenement === 'noel' || c.evenement === 'nemea') choisirOngletObjets(c.evenement);
   if (c.evenement === 'nemea-edition') choisirOngletObjets('nemea');
   if (c.evenement === 'yalouz') choisirOngletObjets('yalouz');
@@ -710,7 +900,8 @@ function agir(c: Choix, titre: string) {
   switch (c.action) {
     case 'cadeau': case 'recompenses': return void recompenseSurPlace(c.action);
     case 'defi': oterPetite(); return lancerDefiJour();
-    case 'malik': oterPetite(); return lancerMalik();
+    case 'malik': oterPetite(); return ouvrirDuelMalik();
+    case 'duelPlage': oterPetite(); return c.arg ? ouvrirDuelPlage(c.arg) : undefined; // la lutte de plage près du sable (17/12/2026) // le duel éclair au dojo (Corentin, 17/12/2026 : il remplace son combat de cartes)
     // La Tour des Champions universitaires (New York) : `arg` est l'épreuve (tableau, etages, sansFilet).
     case 'metro': { const de = stationDeGare(idLieu), vers = c.arg; oterPetite(); if (de && vers && trajetPermis(S.collection.metro, de, vers)) trajetMetro(vers); return; }
     case 'areneDefi': oterPetite(); if (c.arg) lancerAreneQuartier(c.arg); return;
@@ -728,7 +919,7 @@ function agir(c: Choix, titre: string) {
       return fenetreChoixLutteur('Choisis ton lutteur', `Qui affrontera ${fantomesDeLaSemaine(lundiDe(jourDe()))[i].pseudo} ? Touche une carte de ton équipe.`, (l) => lancerFantomeIle(i, l || undefined));
     }
     // Avant un combat du monde : le coach, ou un membre de l'équipe (Corentin, 08/12/2026).
-    case 'malikEquipe': oterPetite(); return fenetreChoixLutteur('Choisis ton lutteur', 'Qui affrontera Malik ? Touche une carte de ton équipe.', (l) => lancerMalik(l || undefined));
+    case 'malikEquipe': oterPetite(); return ouvrirDuelMalik(); // ancien choix (une sauvegarde, un lien) : le duel, avec Mon lutteur
     case 'gardienEquipe': {
       const id = defiGardien, g = id ? gardienDe(id) : null;
       oterPetite();
@@ -918,6 +1109,12 @@ function agir(c: Choix, titre: string) {
     // Voyage rapide (Corentin, 08/12/2026 ; règles : src/moteur/voyage.ts).
     case 'carte': return ouvrirCarte('archipel');
     case 'visiteMonde': return etapeVisite(Number(c.arg) || 0);
+    case 'nexusRapide': if (c.arg) fenetreRapideNexus(c.arg); return;
+    case 'nexusEntrer': if (c.arg) entrerNexus(c.arg); return;
+    case 'nexusSkins': return fenetreSkinsNexus();
+    case 'nexusVisite': return etapeNexus(Number(c.arg));
+    case 'nexusDefi': if (c.arg) defiNexus(c.arg); return;
+    case 'nexus': if (c.arg && couche) { const b = LIEUX[REGLES.hall.online.nexus.lieu]?.objets.find((o) => o.id === c.arg); if (b) fenetreNexus(b); } return;
     case 'hall': oterPetite(); location.hash = '#hall'; return; // la piste de l'Île principale : retour au Hall d'accueil
     // Le parachute (14/12/2026) : l'ascenseur du toit de New York ; une quête annexe d'équipement ; changer de toile.
     case 'toit': oterPetite(); if (enCours?.monterToit()) jouer('pop'); return;
@@ -1109,6 +1306,9 @@ function ouvrirPetite(f0: Petite) {
   }
   corps.append(nom);
   if (f.texte) { const t = document.createElement('p'); t.textContent = f.texte; corps.append(t); }
+  // Un forain, un comptoir ou un personnage d'une marque partenaire : la mention « Publicité » (15/12/2026).
+  const pub = f.pub ?? (devantMoi && f0.nom === devantMoi.nom ? marqueDuPerso(devantMoi.id) : null);
+  if (pub) { const m = document.createElement('span'); m.className = 'mention-pub'; m.textContent = textePub(pub); corps.append(m); }
   // Avant un combat du monde : le style de lutte de l'adversaire, un mot simple et une courte phrase (Corentin, 10/12/2026).
   const styleAdv = combat ? styleCombatMonde(combat, { gardien: defiGardien, ile: defiIle }) : null;
   if (styleAdv) {
@@ -1209,63 +1409,12 @@ function busteJoueur(img: HTMLImageElement, tenue = tenuePortee(S.collection.ten
   img.src = `${IMG}${imageJoueur(avatar, tenue)}`;
 }
 
-// Le casier « Mes tenues » du Vestiaire : les tenues gagnées se mettent d'un appui, les autres disent comment les gagner.
-// En dessous, les skins : l'apparence 3D des personnes dont le joueur possède une carte (rien si aucun n'est proposé).
+// Le casier « Mes tenues » du Vestiaire ouvre Mon lutteur sur l'onglet Tenues (Mon lutteur, étape 2, Corentin 18/12/2026 :
+// un seul casier dans tout le jeu) ; « Retour au Vestiaire » ramène ici.
 function fenetreTenues() {
   if (!couche) return;
   oterPetite();
-  signature = 'tenues';
-  petiteModale = true;
-  clearTimeout(minuteur); enCours?.figer(true);
-  const e = lireTenues(S.collection.tenues), T = REGLES.tenues;
-  const voile = document.createElement('div'), carte = document.createElement('div'), croix = document.createElement('button');
-  voile.className = 'monde-voile';
-  carte.className = 'monde-carte mc-sans-image mc-tenues';
-  carte.setAttribute('role', 'dialog');
-  carte.setAttribute('aria-label', 'Mes tenues');
-  croix.type = 'button'; croix.className = 'monde-croix'; croix.setAttribute('aria-label', 'Fermer'); croix.textContent = '✕';
-  croix.addEventListener('click', fermerPetite);
-  const nom = document.createElement('h2'), liste = document.createElement('div');
-  nom.textContent = 'Mes tenues';
-  liste.className = 'mc-choix mc-avatars';
-  for (const t of T.liste) {
-    const b = document.createElement('button'), img = document.createElement('img'), titre = document.createElement('span'), detail = document.createElement('small');
-    const gagnee = e.debloquees.includes(t);
-    b.type = 'button'; b.dataset.tenue = t; b.disabled = !gagnee;
-    b.classList.toggle('on', e.portee === t);
-    busteJoueur(img, t);
-    titre.textContent = T.noms[t];
-    detail.textContent = e.portee === t ? 'Portée' : gagnee ? 'Mettre' : `🔒 ${T.conditions[t]}`;
-    b.append(img, titre, detail);
-    b.addEventListener('click', () => { S.collection.tenues = porterTenue(S.collection.tenues, t).etat; sauver(S.collection); jouer('pop'); fenetreTenues(); });
-    liste.append(b);
-  }
-  carte.append(croix, nom, liste);
-  const ctx = contexteSkins(), skins = skinsProposes(ctx), TS = REGLES.skins.textes;
-  if (skins.length) {
-    const titre = document.createElement('h3'), aide = document.createElement('p'), rangee = document.createElement('div');
-    const porte = skinPorte(S.collection.skin, ctx)?.id ?? null;
-    titre.className = 'mc-skins-titre'; titre.textContent = TS.titre;
-    aide.className = 'mc-skins-aide'; aide.textContent = TS.aide;
-    rangee.className = 'mc-skins';
-    const bouton = (id: string | null, nomSkin: string, image: (img: HTMLImageElement) => void) => {
-      const b = document.createElement('button'), img = document.createElement('img'), t = document.createElement('span'), d = document.createElement('small');
-      b.type = 'button'; b.dataset.skin = id ?? 'aucun';
-      b.classList.toggle('on', porte === id);
-      img.alt = ''; image(img);
-      t.textContent = nomSkin;
-      d.textContent = porte === id ? TS.porte : TS.mettre;
-      b.append(img, t, d);
-      b.addEventListener('click', () => { if (mettreSkin(id)) fenetreTenues(); });
-      rangee.append(b);
-    };
-    bouton(null, TS.aucun, (img) => busteJoueur(img, e.portee));
-    for (const s of skins) bouton(s.id, s.nom, (img) => { img.src = `${IMG}${imageSkin(s)}`; });
-    carte.append(titre, aide, rangee);
-  }
-  voile.append(carte);
-  couche.append(voile);
-  petite = voile;
+  ouvrirLutteurDepuisVestiaire();
 }
 
 // ---------- Le présentoir (étape C de la refonte, Corentin 10/12/2026) : une section affichée dans le monde ----------
@@ -1279,8 +1428,47 @@ const ICONE_CLASSEUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="cur
 const ICONE_RUBAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="7.5" y="3" width="9" height="13" rx="1.5"/><rect x="2" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="18.5" y="6" width="3.5" height="8" rx="1" opacity=".55"/><rect x="4" y="19" width="16" height="2" rx="1"/></g></svg>';
 const filtresPresentoir = (o: Presentoir) => (o.filtres ?? []).map((f) => `<div class="mp-filtres" role="group" aria-label="${echap(f.nom)}">${f.choix.map((c) => `<button type="button" class="${c.on ? 'on' : ''}" data-mp-filtre="${echap(f.groupe)}" data-val="${echap(c.val)}" aria-pressed="${c.on}">${echap(c.nom)}</button>`).join('')}</div>`).join('');
 
+// Le champ « Chercher un nom » d'un présentoir (la Forge) : il s'applique quand on valide, pour ne pas fermer le clavier à
+// chaque lettre (le présentoir se redessine).
+const recherchePresentoir = (o: Presentoir) => (o.chercher ? `<div class="mp-recherche"><input type="search" data-mp-recherche value="${echap(o.recherche ?? '')}" placeholder="Chercher un nom" aria-label="Chercher une carte par son nom" enterkeyhint="search" autocomplete="off" spellcheck="false">${o.recherche ? '<button type="button" data-mp-effacer aria-label="Effacer la recherche">✕</button>' : ''}</div>` : '');
+function brancherRecherche(o: PresentoirOuvert, boite: HTMLElement) {
+  const champ = boite.querySelector<HTMLInputElement>('[data-mp-recherche]');
+  // Une seule fois : en redessinant, le champ retiré perd le focus et « change » repartirait pendant le retrait.
+  let fait = false;
+  const valider = (texte: string) => { if (fait || texte === (o.recherche ?? '')) return; fait = true; o.chercher?.(texte); ouvrirPresentoir(o.cle, 0); };
+  champ?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); valider(champ.value); } });
+  champ?.addEventListener('change', () => valider(champ.value));
+  boite.querySelector('[data-mp-effacer]')?.addEventListener('click', () => { jouer('pop'); valider(''); });
+}
+// Des filtres qui ne laissent rien : le haut du présentoir (filtres, recherche) et une phrase, pour changer de filtre.
+function fenetrePresentoirVide(o: PresentoirOuvert) {
+  if (!couche) return;
+  oterPetite();
+  signature = `presentoir-${o.cle}`;
+  petiteModale = true;
+  clearTimeout(minuteur); enCours?.figer(true);
+  const voile = document.createElement('div'), boite = document.createElement('div');
+  voile.className = 'monde-voile mp-voile';
+  boite.className = 'monde-presentoir';
+  boite.setAttribute('role', 'dialog');
+  boite.setAttribute('aria-label', o.titre);
+  boite.innerHTML = `
+    <div class="mp-haut"><h2>${echap(o.titre)}</h2>
+      <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
+    ${filtresPresentoir(o)}${recherchePresentoir(o)}
+    <p class="mp-vide-filtres">${echap(o.videFiltres ?? '')}</p>
+    <div class="mp-pastilles">${o.pastilles}</div>`;
+  boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
+  boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
+  brancherRecherche(o, boite);
+  voile.append(boite);
+  couche.append(voile);
+  petite = voile;
+}
+
 function fenetrePresentoir(o: PresentoirOuvert) {
   if (!couche) return;
+  if (!o.articles.length) return fenetrePresentoirVide(o);
   oterPetite();
   signature = `presentoir-${o.cle}`;
   petiteModale = true;
@@ -1300,8 +1488,8 @@ function fenetrePresentoir(o: PresentoirOuvert) {
       ${o.classeur ? `<button type="button" class="mp-aide-bouton mp-mode" data-mp-classeur aria-label="Voir en classeur">${ICONE_CLASSEUR}</button>` : ''}
       <button type="button" class="mp-aide-bouton" data-mp-aide aria-label="Explications" aria-expanded="${o.aideOuverte ? 'true' : 'false'}">?</button>
       <button type="button" class="monde-croix" data-mp-fermer aria-label="Fermer">✕</button></div>
-    ${filtresPresentoir(o)}
-    ${o.articles.length > 1 && !o.filtres?.length ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
+    ${o.pub ? mentionPub(o.pub) : ''}${filtresPresentoir(o)}${recherchePresentoir(o)}
+    ${o.articles.length > 1 && !o.filtres?.length && !o.chercher ? '<p class="mp-consigne">Glisse pour choisir</p>' : ''}
     <div class="mp-scene" data-mp-scene>${cote(v.avant, 'mp-avant')}${cote(v.apres, 'mp-apres')}<div class="mp-centre">${a.visuel}</div>
       ${v.avant !== null ? `<button type="button" class="mp-fleche mp-f-avant" data-mp-aller="${v.avant}" aria-label="Précédent">‹</button>` : ''}
       ${v.apres !== null ? `<button type="button" class="mp-fleche mp-f-apres" data-mp-aller="${v.apres}" aria-label="Suivant">›</button>` : ''}</div>
@@ -1317,6 +1505,7 @@ function fenetrePresentoir(o: PresentoirOuvert) {
   boite.querySelectorAll<HTMLElement>('[data-mp-aide]').forEach((b) => b.addEventListener('click', () => aller(v.rang, !o.aideOuverte)));
   boite.querySelector('[data-mp-fermer]')?.addEventListener('click', () => (o.retour ? ouvrirPresentoir(o.retour) : fermerPetite()));
   boite.querySelectorAll<HTMLElement>('[data-mp-filtre]').forEach((b) => b.addEventListener('click', () => { jouer('pop'); o.filtrer?.(b.dataset.mpFiltre!, b.dataset.val!); ouvrirPresentoir(o.cle, 0); }));
+  brancherRecherche(o, boite);
   boite.querySelector('[data-mp-acheter]')?.addEventListener('click', () => o.acheter(a, v.rang));
   boite.querySelector('[data-mp-classeur]')?.addEventListener('click', () => { jouer('pop'); enClasseur[o.cle] = true; fenetreClasseur({ ...o, rang: v.rang, aideOuverte: false }); });
   // Glisser le doigt sur la scène : au suivant ou au précédent.
@@ -1635,7 +1824,8 @@ function ouvrirPresentoir(cle: string, rang?: number) {
   montrerPresentoir(cle, P0, rang);
 }
 function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
-  if (!P.articles.length) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
+  if (!P.articles.length && !P.videFiltres) return ouvrirPetite({ nom: P.titre, texte: P.vide ?? 'Rien à voir ici pour l’instant.', choix: P.retour ? [{ nom: 'Retour', action: 'presentoir', arg: P.retour }] : [], modale: true });
+  if (P.pub) noterVisiteStand(P.pub, 'monde');
   const suite = (achat: Achat, r: number): void => {
     if (typeof achat === 'string') return ouvrirPetite({ nom: P.titre, texte: achat, choix: [{ nom: 'Retour', action: 'presentoir', arg: cle }], modale: true });
     if ('suite' in achat) return ouvrirPresentoir(achat.suite);
@@ -2266,6 +2456,7 @@ function fenetreCollection(b: Batiment): boolean {
 }
 
 function fenetreDe(b: Batiment) {
+  if (fenetreNexus(b)) return;
   if (fenetreTraces(b)) return;
   if (fenetreEquipements(b)) return;
   if (fenetreCollection(b)) return;
@@ -2334,7 +2525,7 @@ function fenetreDe(b: Batiment) {
     const d = defiRival(S.collection.rivalMonde);
     const equipe: Choix[] = aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${texteRival(S.collection.rivalMonde)} (À gagner : ${d.pieces} pièces et un objet.)`,
-      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe] });
+      choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe, ...(proposePlage(b.id) ? [{ nom: 'Lutte de plage', action: 'duelPlage' as const, arg: b.id }] : [])] });
   }
   // Un fantôme de pont : son dialogue, puis le combat, impossible à refuser (Corentin, 08/12/2026).
   if (b.gardien) {
@@ -2384,7 +2575,7 @@ function fenetreDe(b: Batiment) {
     const texte = seulYalouz ? `Notre stand est fermé, Coach.${yalouz}`
       : (edition ? 'Il nous reste quelques pièces du dernier événement Nemea. Édition limitée : prix doublé, et tout n’est pas en stock tous les jours !'
         : 'Le stand est ouvert, Coach ! Profites-en, ça ne dure que le temps de l’événement.') + yalouz;
-    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix });
+    return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte: rappelMystere(b.id) || texte, choix, pub: choix.map((c) => marqueDuStand(c.evenement)).find(Boolean) });
   }
   if (estCommentateur(b.id)) return fenetreCommentateur(b.nom);
   if (b.id === REGLES.arbitre.persoLecon) return fenetreLecons(b.nom);
@@ -2428,8 +2619,9 @@ function fenetreDe(b: Batiment) {
   }
   if (b.id === REGLES.malik.perso) { // Malik annonce l'affrontement du jour : ce qu'il rapporte, et sa force
     const M = REGLES.malik, n = M.parJour - restantsMalik(S.collection.malik, jourDe()), p = palierMalik(S.collection.malik, jourDe());
-    const force = p ? `${p.niveau === 'facile' ? 'tranquille' : p.niveau === 'normal' ? 'sérieux' : 'à fond'}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
-    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu joues avec ton lutteur.`
+    // Le duel éclair (17/12/2026) : ses paliers deviennent les niveaux du duel (REGLES.combat3d.duel.malik).
+    const force = p ? `${NIVEAUX_DUEL[niveauDuelMalik(S.collection.malik, jourDe())].nom.toLowerCase()}${p.grade > 1 ? `, carte ${p.grade === 2 ? 'Légendaire' : 'Champion du Monde'}` : ''}` : '';
+    const texte = p ? `Moi, c’est Malik, ton adversaire d’entraînement. Un duel éclair sur le tapis, en lutte olympique (ou de plage, si tu préfères) : ${REGLES.combat3d.styles.libre.ecart} points d’écart ou ${Math.floor(REGLES.combat3d.duel.reglements.olympique.dureeS / 60)} min ${String(REGLES.combat3d.duel.reglements.olympique.dureeS % 60).padStart(2, '0')}. Chaque victoire : ${M.pieces} pièces, ${M.parJour} fois par jour, et je monte en puissance à chaque fois. Affrontement ${n + 1} sur ${M.parJour} : je suis ${force}. Tu luttes avec ton lutteur.`
       : `Cinq sur cinq, bravo Coach ! Je suis rincé pour aujourd’hui. Reviens demain, on repart de zéro.`;
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), texte, choix: choix.map((c) => ({ ...c, nom: `${c.nom} · ${n + 1}/${M.parJour}` })) });
   }
@@ -2701,6 +2893,7 @@ function assurerMonde() {
   c.className = estAdmin() ? 'monde oe-admin' : 'monde'; // oe-admin : le compteur d'images (i/s) n'est montré qu'à l'administrateur (audit 13A)
   c.innerHTML = `<div class="monde-scene" id="monde-scene"></div>
     <button type="button" class="monde-plan" data-plan aria-label="Carte de l’archipel : voyage rapide"><canvas width="${REGLES.monde.miniCarte.taille * 2}" height="${REGLES.monde.miniCarte.taille * 2}"></canvas><span>Carte</span></button>
+    <button type="button" class="monde-nexus-hall" data-nexus-hall hidden aria-label="${echap(REGLES.hall.online.nexus.textes.hallAide)}">${echap(REGLES.hall.online.nexus.textes.hall)}</button>
     <button type="button" class="monde-menus-rond" data-menus aria-label="Ouvrir les menus du jeu"><img src="${IMG}ui/icones/bouton-menus.webp" alt=""></button>
     <nav class="monde-dock" aria-label="Mon sac et mes quêtes">
       <button type="button" class="monde-sac" data-sac-bouton aria-label="Mon sac à dos : mon coach et mon équipe"><img class="md-ico" src="${IMG}ui/icones/bouton-sac.webp" alt="">Sac<i class="md-pastille" hidden></i></button>
@@ -2718,8 +2911,10 @@ function assurerMonde() {
     <p class="monde-charge" id="monde-charge">Chargement du monde…</p>`;
   document.body.append(c);
   couche = c;
-  c.querySelector('[data-menus]')!.addEventListener('click', () => ouvrirSection('Menus', '#menu'));
-  c.querySelector('[data-boutique]')!.addEventListener('click', () => ouvrirSection('Boutique', '#boutique'));
+  // « Menus » (17/12/2026, version finale avant le lancement) : la Pause commune, plus l'ancien accueil des cartes par-dessus le monde.
+  c.querySelector('[data-menus]')!.addEventListener('click', () => { oterPetite(); ouvrirPause(pauseDuMonde()); });
+  c.querySelector('[data-nexus-hall]')!.addEventListener('click', () => { jouer('clic'); oterPetite(); location.hash = '#hall'; }); // le Nexus : retour au Hall
+  c.querySelector('[data-boutique]')!.addEventListener('click', () => { demanderSection('.boutique-pieces'); ouvrirSection('Boutique', '#boutique'); }); // le « + » des pièces : l'onglet Pièces
   // COURIR : un appui l'allume (le moindre glissement fait courir, turbo sur la trottinette), un autre l'éteint. Il
   // bascule dès que le doigt le touche, même si l'autre pouce fait déjà marcher le coach (appuiBascule).
   const courir = c.querySelector<HTMLButtonElement>('[data-courir]')!;
@@ -2768,7 +2963,7 @@ function assurerMonde() {
         depart: memo ? retourSurPont(memo) : rep && 'x' in rep ? { lieu: rep.lieu, x: rep.x, z: rep.z, depuis: rep.depuis } : null,
         ecrase: () => { jouer('pop'); noteMonde(REGLES.monde.toits.chute.mot); },
         ascenseur: () => jouer('pop'),
-        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
+        surLieu: (nom, id) => { setTimeout(() => visiteSiInvite(id), 600); entrerGare(id); oterHolo(); nomLieu = nom; idLieu = id; S.lieuMonde = id; habillerPourLeLieu(id); majBoutonTrottinette(id); setTimeout(guiderVersCible, 0); plusTard.clear(); actionsSubies.clear(); const t = c.querySelector('#monde-titre'); if (t) t.textContent = nom; annoncerLieu(c, nom, id); auNexus(c, id); setTimeout(() => accueilNexus(id), 900); setTimeout(rafraichirMonde, 0); setTimeout(() => noterPosition(true), 0); setTimeout(() => annoncerPont(id), 0); },
         devant: surDevant,
         ouvrir: ouvrirDevant,
         action: surAction,
@@ -2794,6 +2989,7 @@ function assurerMonde() {
       // Aperçu seulement : se donner un booster (essais automatiques de la carte gagnée, Corentin, 08/12/2026).
       if (versionApercu) (window as unknown as { __booster?: () => void }).__booster = () => { const b = ouvrirBooster(S.collection, Math.random, 'classique'); sauver(S.collection); void recompenseSurPlace('paquet', { titre: 'Booster d’essai', boosters: [b] }); };
       // Aperçu seulement : ouvrir les fenêtres de la collection du monde (Carnet, fiche, Album, avis), pour les essais.
+      if (versionApercu) (window as unknown as { __presentoir?: (cle: string) => void }).__presentoir = (cle) => ouvrirPresentoir(cle); // essais de l'aperçu : la Forge…
       if (versionApercu) (window as unknown as { __collection?: unknown }).__collection = { carnet: ouvrirCarnet, fiche: ouvrirFicheCarnet, album: ouvrirAlbum, avis: ouvrirAvis, carte: () => ouvrirCarte('archipel'), etat: () => ({ carnet: S.collection.carnet, avis: S.collection.avis }) };
       // Aperçu seulement : faire avancer la quête mystère sans jouer les quêtes d'histoire (essais automatiques).
       if (versionApercu) (window as unknown as { __mystere?: (n: number) => unknown }).__mystere = (n) => { noterMystere(mystereDe(S.collection), 'histoireEpique', n); sauver(S.collection); rafraichirMonde(); return S.collection.mystere; };
@@ -2831,7 +3027,7 @@ let adresseVue = '';
 const recompenseOuverte = () => !!document.querySelector('body > .revelation');
 const recompenseEnCours = () => ouverture || recompenseOuverte();
 // Une petite fenêtre du jeu (réglages, compte, invitation, annonce…) est ouverte par-dessus le monde.
-const fenetreDuJeu = () => !!document.querySelector('body > .voile, body > .scene-dialogue');
+const fenetreDuJeu = () => !!document.querySelector('body > .voile, body > .scene-dialogue, body > .pt-pause'); // la Pause aussi (17/12/2026)
 export function majAffichageMonde() {
   if (!surveille) {
     surveille = true;
@@ -2902,7 +3098,8 @@ export function ecranMonde() {
       <a class="principal lien-bouton" href="#">Retour</a></main>`;
     return;
   }
-  if (passerParLeHall()) return; // nouvelle partie : d'abord le Hall d'accueil
+  // Nouvelle partie : d'abord le Hall d'accueil ; sauf en route vers le Nexus (porte Online, ouverte à tous).
+  if (memo?.lieu !== REGLES.hall.online.nexus.lieu && passerParLeHall()) return;
   dedans = true;
   app.innerHTML = ''; // la section affichée dans la fenêtre s'efface, le monde reste
   majAffichageMonde();

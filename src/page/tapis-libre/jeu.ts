@@ -1,0 +1,604 @@
+// Le Tapis Libre (combats 3D, lot 5 ; Corentin, 17/12/2026) : la lutte libre en déplacement libre, contre l'ordinateur, téléphone à
+// l'horizontale. Ce fichier relie les règles (src/moteur/tapis-libre.ts) à la scène (src/monde/scene-tapis-libre.ts) et tient l'écran :
+// score, endurance, équilibre, joystick, trois gros boutons à voyants (Jambes, Projection, Pré-action), conseil d'une ligne, jauge au sol,
+// annonces. Une seule version pour la maquette privée (outils/tapis-libre/main.ts) et le jeu (src/page/ecrans/tapis-libre.ts, depuis le
+// stand du Nexus) : l'écran (./gabarit.ts) est posé dans `page`, la scène 3D est donnée par l'appelant (`scene` : dans le jeu, elle vient
+// du module 3D chargé à part). Clavier (ordinateur) : flèches pour bouger ; K jambes, L projection, J pré-action ; U sprawl et I bloquer
+// (défense à la main) ; au sol : K ou Espace.
+import { REGLES } from '../../moteur/config';
+import { creerHasard } from '../../moteur/hasard';
+import {
+  avancer, attaqueDe, chanceAttaque, chancePreparer, conseil, conseilReflexe, coupDEnvoi, gesteReflexe, signalDefense, type BoutonReflexe, curseurSol, dansLaZone, dansLeCoeur, gesteDuBouton, grandePrete, viseSol, niveauEffet, peutLancer, pointsDanger, tapisNeuf, zoneEndurance, zoneSol,
+  type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
+} from '../../moteur/tapis-libre';
+import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
+import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
+import { sonsDe } from '../../moteur/tapis-libre-sons';
+import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
+import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
+import type { TapisLance } from '../../monde/scene-tapis-libre';
+import { jouer, sonFin, vibrer } from '../son';
+
+/** Le combat à deux, en ligne (19/12/2026) : l'écran ne fait plus tourner les règles ni l'ordinateur, il suit ce meneur
+ *  (src/page/ecrans/tapis-libre-ligne.ts, qui tient le fil entre les deux téléphones). */
+export interface MeneurLigne {
+  /** Ce téléphone est l'invité (il regarde le combat en miroir, que le meneur lui donne déjà retourné). */
+  invite: boolean;
+  nomAdverse: string;
+  /** La célébration de l'adversaire (sa victoire, sa provocation). */
+  celebrationAdverse?: string;
+  /** Le tag de son club, en badge déjà prêt (HTML sûr : src/page/ecrans/tag-club.ts). */
+  badgeAdverse?: string;
+  /** L'écran est prêt (la scène 3D est chargée). */
+  pret: () => void;
+  /** À chaque image : le joystick (dans la vue du joueur) et les boutons touchés ; rend où en est le combat. `muet` : l'autre ne répond plus. */
+  image: (x: number, z: number, touches: string[]) => { etat: EtatTapis | null; faits: Evenement[]; phase: PhaseLigne; dans: number; partie: number; muet: boolean };
+  /** Le combat est fini : qui a gagné, et comment (`abandon` : l'un des deux a quitté ; `coupure` : la connexion est perdue). */
+  resultat: () => { gagne: boolean; raison: 'combat' | 'abandon' | 'coupure' };
+  /** Qui demande la revanche (moi, lui), et si elle est encore possible. */
+  revanche: () => { moi: boolean; lui: boolean; possible: boolean };
+}
+
+export interface OptionsTapis {
+  /** À deux, en ligne. */
+  ligne?: MeneurLigne;
+  /** La scène 3D, posée dans le conteneur donné. */
+  scene: (conteneur: HTMLElement) => TapisLance;
+  /** Les règles proposées d'abord (lutte libre ou Folkstyle). */
+  mode?: Mode;
+  /** Dans le jeu : rentrer (les boutons « Retour » et « Quitter le tapis » apparaissent). */
+  quitter?: () => void;
+  /** L'adversaire : son nom sur la licence (sinon le niveau de l'ordinateur) et le niveau proposé d'abord (0 à 2). */
+  nom?: string;
+  niveau?: number;
+  /** La fin d'un combat (pas de l'entraînement) : rend une phrase ajoutée à la carte de fin (les gains, par exemple). */
+  fin?: (gagne: boolean, info?: { score: [number, number]; raison: string }) => string | void;
+  /**
+   * Dans le jeu : la Pause commune (src/page/pause.ts) au lieu de la fenêtre de la maquette. Le combat est déjà figé ; elle
+   * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
+   */
+  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void }) => void;
+  /**
+   * Le premier lancement (17/12/2026) : l'entraînement guidé part tout de suite, sans la carte d'accueil, avec « Passer
+   * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
+   */
+  guideDirect?: { court: boolean; fini: () => void };
+  /**
+   * Lancé de l'Entraînement (19/12/2026) : le combat part tout de suite, sans la carte d'accueil, avec ces réglages
+   * (`niveauReflexe` : de 0 à 12 ; `expert` : la défense à la main ; `sol` : le sol du style Réflexe).
+   */
+  direct?: boolean;
+  /** Les durées des périodes choisies à l'Entraînement (pour le style `mode` seulement). */
+  periodesS?: readonly number[];
+  /** Style Réflexe : l'aide « signal ralenti » (la fenêtre de défense du joueur multipliée). */
+  aideSignal?: number;
+  niveauReflexe?: number;
+  expert?: boolean;
+  sol?: boolean;
+  /** Mon lutteur, étape 7 : le tag de Mon Club sur ta licence (badge déjà prêt) et la couleur de son liseré. */
+  tag?: { badge: string; couleur: string };
+  /** La célébration du joueur, jouée à sa victoire et par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
+  celebration?: string;
+}
+
+/** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
+export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arreter: () => void } {
+  let fini = false, boucle = 0;
+  const ecoutes: [EventTarget, string, EventListener][] = [];
+  const ecouter = (cible: EventTarget, type: string, f: (x: never) => void) => { cible.addEventListener(type, f as EventListener); ecoutes.push([cible, type, f as EventListener]); };
+  const C = REGLES.combat3d.tapisLibre, PAS = 1 / 60;
+  const id = <T extends HTMLElement = HTMLElement>(n: string) => (n === 'page' ? page : page.querySelector(`#${n}`)) as T;
+  const annonce = id('annonce'), aide = id('aide'), points = [id('points0'), id('points1')], temps = id('temps'), periode = id('periode');
+  const souffles = [id('souffle0'), id('souffle1')], tetes = [id('tete0'), id('tete1')], alerte = id('alerte');
+  const scene = o.scene(id('scene'));
+  type Etape = 'charge' | 'accueil' | 'combat' | 'fin';
+  const etape = (x: Etape) => { page.dataset.etape = x; };
+
+  // Style Réflexe : 13 niveaux (0 à 12). Un adversaire du jeu réglé sur 3 niveaux (coach du Nexus…) prend le niveau correspondant.
+  let niveauR: number = o.niveauReflexe !== undefined ? Math.min(Math.max(Math.round(o.niveauReflexe), 0), NIVEAUX_REFLEXE.length - 1)
+    : o.niveau === undefined ? C.reflexe.niveauDepart : C.reflexe.niveauxDuJeu[Math.min(Math.max(o.niveau, 0), 2)];
+  const niv = (m: Mode) => (m === 'reflexe' ? niveauR : niveau);
+  // Style Réflexe : le sol est en option (éteint par défaut), retenu sur ce téléphone si c'est possible.
+  const CLE_SOL = 'wbc-tapis-libre-sol'; let solR: boolean = C.reflexe.sol; try { const v = localStorage.getItem(CLE_SOL); if (v) solR = v === 'oui'; } catch { /* pas de mémoire */ }
+  if (o.sol !== undefined) solR = o.sol;
+  let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = !!o.expert, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
+  // Style Réflexe : la défense est toujours à la main (au signal).
+  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m, ...(m === 'reflexe' ? { sol: solR } : {}),
+    ...(o.periodesS && m === o.mode ? { periodesS: o.periodesS } : {}), ...(o.aideSignal && m === 'reflexe' ? { aideSignal: o.aideSignal } : {}) }); // la durée choisie à l'Entraînement, pour son style seulement
+  /** Le premier combat guidé (l'entraînement), quand il est en cours. */
+  let guide: Guide | null = null;
+  let e: EtatTapis = neuf(), memoire: MemoireIA = memoireIA(hasard, niv(mode), mode);
+  let demande: string | null = null, enPause = false, partie = 0;
+  const essai = { ia: true }; // pour les essais : l'ordinateur peut être mis au repos
+
+  // ---------- Les annonces ----------
+  // Les infos du combat (« Luttez ! », « Au centre », « 2e période »…) s'écrivent au centre de l'écran ; les actions d'un lutteur
+  // (sa prise, ses points, « Raté », « Bloque ! »…) sous sa licence, dans son coin.
+  let numero = 0;
+  const dire = (titre: string, sous = '', ton = '', duree = 1500) => {
+    const n = ++numero;
+    annonce.replaceChildren(); annonce.dataset.ton = ton; annonce.classList.remove('montre');
+    if (!titre) return;
+    const a = document.createElement('strong'); a.textContent = titre; annonce.append(a);
+    if (sous) { const b = document.createElement('em'); b.textContent = sous; annonce.append(b); }
+    void annonce.offsetWidth; annonce.classList.add('montre');
+    if (duree) setTimeout(() => { if (n === numero) dire(''); }, duree);
+  };
+  const actions = [id('action0'), id('action1')], numeros = [0, 0], points_el = [id('points0'), id('points1')];
+  /** Une action de ce lutteur, sous sa licence. `ton` : or (réussi), rouge (raté), bleu (bloqué), points, ou rien. */
+  const agir = (qui: Qui, titre: string, ton = '', sous = '', duree = 1700) => {
+    const x = actions[qui], n = ++numeros[qui];
+    x.replaceChildren(); x.dataset.ton = ton; x.classList.remove('montre');
+    if (!titre) return;
+    const a = document.createElement('strong'); a.textContent = titre; x.append(a);
+    if (sous) { const b = document.createElement('em'); b.textContent = sous; x.append(b); }
+    void x.offsetWidth; x.classList.add('montre');
+    setTimeout(() => { if (n === numeros[qui]) agir(qui, ''); }, duree);
+  };
+  const FK = C.folk, FINS_FOLK: Record<string, string> = { ecart: '15 points d’écart', criteres: 'À égalité : le temps de contrôle, puis le dernier point', or: 'En mort subite' };
+  const FINS: Record<string, string> = { abandon: 'Sur abandon', coupure: 'Le combat s’arrête là', periodes: 'Deux périodes gagnées', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
+  /** La réponse du défenseur à une prise, selon son issue. */
+  const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
+  /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
+  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'], 'Provocation': ['Provocation !', 'or'] };
+  // ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
+  const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), claque = id('claque');
+  const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  /** Secondes d'arrêt sur image encore à tenir : le combat ne bouge pas, les effets continuent. */
+  let gel = 0, cinema = 0;
+  /** La place d'un élément dans la page (qu'elle soit couchée ou non). */
+  const placeDe = (x: HTMLElement) => { let l = x.offsetWidth / 2, t = x.offsetHeight / 2; for (let o: HTMLElement | null = x; o && o !== page; o = o.offsetParent as HTMLElement | null) { l += o.offsetLeft; t += o.offsetTop; } return { x: l, y: t }; };
+  function frapper(qui: Qui, points: number, raison: string) {
+    const n = niveauEffet(points, raison); if (!n) return;
+    scene.impact(qui, n); gel = EF.arretS[n];
+    const p = scene.lieuImpact(), X = `${p.x.toFixed(0)}px`, Y = `${p.y.toFixed(0)}px`;
+    eclair.style.setProperty('--x', X); eclair.style.setProperty('--y', Y);
+    if (!calme) {
+      // L'éclair et l'image qui tremble : de plus en plus fort avec le niveau (pas de rayons : seul l'avatar du lutteur s'illumine).
+      eclair.animate([{ opacity: 0.25 + 0.2 * n }, { opacity: 0 }], { duration: 160 + 90 * n, easing: 'ease-out' });
+      const A = EF.secoussePx[n], pas = 9, images = Array.from({ length: pas + 1 }, (_, i) => { const k = 1 - i / pas, a = i * 2.4; return { transform: `translate(${(Math.sin(a) * A * k).toFixed(1)}px, ${(Math.cos(a * 1.3) * A * k * 0.8).toFixed(1)}px)` }; });
+      sceneEl.animate(images, { duration: EF.secousseS[n] * 1000, easing: 'linear' });
+    }
+    if (EF.projecteur[n] && !calme) { cinema = EF.sombreS[n]; page.classList.add('cinema'); }
+    // Les points claquent en grand au point de chute, tiennent un instant, puis filent vers la licence de celui qui marque.
+    if (points > 0) {
+      const but = placeDe(points_el[qui]), taille = 0.62 + 0.19 * n;
+      claque.textContent = `+${points}`; claque.dataset.qui = String(qui);
+      const ici = (x: number, y: number, e: number) => `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -50%) scale(${e})`, y0 = Math.max(110, p.y - 70);
+      claque.animate([
+        { opacity: 0, transform: ici(p.x, y0, taille * 2.6), offset: 0 }, { opacity: 1, transform: ici(p.x, y0, taille * 0.9), offset: 0.13 }, { opacity: 1, transform: ici(p.x, y0, taille), offset: 0.2 },
+        { opacity: 1, transform: ici(p.x, y0 - 8, taille * 1.04), offset: 0.66 }, { opacity: 0.9, transform: ici(but.x, but.y, 0.3), offset: 0.97 }, { opacity: 0, transform: ici(but.x, but.y, 0.25), offset: 1 },
+      ], { duration: 1150 + 220 * n, easing: 'ease-in-out' });
+    }
+  }
+  function raconter(ev: Evenement[]) {
+    // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
+    for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
+    for (const x of ev) if (x.type === 'points') vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
+    for (const x of ev) {
+      if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
+      else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
+      else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); }
+      else if (x.type === 'centre') dire('Au centre', '', '', 1400);
+      else if (x.type === 'erreur') { if (x.qui === 0) dire(x.texte ?? '', x.sous ?? '', 'rouge', 1300); }
+      else if (x.type === 'effet') scene.effet(x.qui!, x.ton ?? '');
+      else if (x.type === 'signal') scene.signal();
+      // Pendant l'essai d'une prise, un tombé ne finit rien : on recommence à la même place.
+      else if (x.type === 'fin') { if (ficheEssai) { e = essaiNeuf(ficheEssai, hasard); dire('Tombé !', 'On recommence', 'or', 1400); } else finir(x.qui!, x.texte ?? ''); }
+    }
+  }
+
+  // ---------- Le joystick et les boutons ----------
+  const manche = id('manche'), socle = id('socle'), pouce = id('pouce'), baton = { x: 0, y: 0, doigt: -1, ox: 0, oy: 0 }, RAYON = 46;
+  // Téléphone debout : la page est couchée d'un quart de tour (on joue toujours à l'horizontale, même si l'application ne tourne pas).
+  let couche = false;
+  function orienter() {
+    const L = document.body.clientWidth, H = document.body.clientHeight;
+    couche = L < H && L <= 600; document.documentElement.classList.toggle('couche', couche);
+    page.style.width = couche ? `${H}px` : ''; page.style.height = couche ? `${L}px` : ''; page.style.transform = couche ? `translateX(${L}px) rotate(90deg)` : '';
+    // L'arc des huit boutons tient dans la hauteur de l'écran (sous les licences) : il rétrécit sur un écran bas, téléphone couché.
+    const haut = couche ? L : H; page.style.setProperty('--echelle', String(Math.max(0.66, Math.min(1, (haut - 146) / 218))));
+  }
+  ecouter(window, 'resize', orienter); orienter();
+  /** Le doigt, dans le repère de la page (couchée ou non). */
+  const lieu = (x: PointerEvent) => { const b = document.body.getBoundingClientRect(); return couche ? { x: x.clientY - b.top, y: document.body.clientWidth - (x.clientX - b.left) } : { x: x.clientX - b.left, y: x.clientY - b.top }; };
+  /** Le centre du joystick, dans le repère de la page. */
+  const centreSocle = () => { let l = socle.offsetWidth / 2, t = socle.offsetHeight / 2; for (let o: HTMLElement | null = socle; o && o !== page; o = o.offsetParent as HTMLElement | null) { l += o.offsetLeft; t += o.offsetTop; } return { x: l, y: t }; };
+  manche.addEventListener('pointerdown', (x) => { if (baton.doigt !== -1) return; x.preventDefault(); const p = lieu(x); baton.doigt = x.pointerId; baton.ox = p.x; baton.oy = p.y; baton.x = baton.y = 0; manche.setPointerCapture(x.pointerId);
+    // Le joystick reste à sa place (Corentin, 18/12/2026) : le pouce part de son centre, où qu'il se pose.
+    const c = centreSocle(); baton.ox = c.x; baton.oy = c.y; bouger(p); socle.classList.add('tenu'); });
+  const bouger = (p: { x: number; y: number }) => {
+    let dx = p.x - baton.ox, dy = p.y - baton.oy; const d = Math.hypot(dx, dy);
+    if (d > RAYON) { dx *= RAYON / d; dy *= RAYON / d; }
+    baton.x = dx / RAYON; baton.y = -dy / RAYON; pouce.style.transform = `translate(${dx}px, ${dy}px)`;
+  };
+  manche.addEventListener('pointermove', (x) => { if (x.pointerId === baton.doigt) bouger(lieu(x)); });
+  const lacher = (x: PointerEvent) => { if (x.pointerId !== baton.doigt) return; baton.doigt = -1; baton.x = baton.y = 0; pouce.style.transform = ''; socle.classList.remove('tenu'); };
+  manche.addEventListener('pointerup', lacher); manche.addEventListener('pointercancel', lacher);
+  const touches = new Set<string>();
+  const CLAVIER: Record<string, Bouton> = { k: 'jambes', l: 'projection', j: 'preparer' }, CLAVIER_EXPERT: Record<string, string> = { u: 'sprawl', i: 'post' };
+  // Style Réflexe : K impact 2 jambes, O single leg, P contrôle jambe, L hanché, J matraquage, H feinte, U sprawl, I contrôle nuque.
+  const CLAVIER_R: Record<string, BoutonReflexe> = { k: 'impact', o: 'single', p: 'jambe', l: 'hanche', j: 'matraquage', h: 'feinte', u: 'sprawl', i: 'nuque' };
+  ecouter(window, 'keydown', (x: KeyboardEvent) => {
+    if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
+    if (page.dataset.etape !== 'combat') return;
+    if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) appuyer(`g:choix-${p}`); return; }
+    if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') appuyer('g:sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) appuyer(`r:${CLAVIER_R[t]}`); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) appuyer(`g:${CLAVIER_EXPERT[t]}`);
+  });
+  ecouter(window, 'keyup', (x: KeyboardEvent) => { touches.delete(x.key.length === 1 ? x.key.toLowerCase() : x.key); });
+  const direction = (): { x: number; y: number } => {
+    let x = baton.x, y = baton.y;
+    if (touches.has('ArrowLeft')) x -= 1; if (touches.has('ArrowRight')) x += 1; if (touches.has('ArrowUp')) y += 1; if (touches.has('ArrowDown')) y -= 1;
+    const n = Math.hypot(x, y); return n > 1 ? { x: x / n, y: y / n } : { x, y };
+  };
+  const demander = (g: string | null) => { if (g && page.dataset.etape === 'combat' && !enPause) demande = g; };
+  /** Un des trois boutons : le geste qui part dépend de la distance. */
+  /** Un bouton, par son nom (`r:impact`, `b:jambes`, `g:sol`… : src/moteur/tapis-libre-ligne.ts). Contre l'ordinateur, il devient
+   *  tout de suite le geste de la situation ; à deux, il part chez le meneur (l'invité joint ce qu'il a visé sur sa jauge du sol). */
+  const touchesLigne: string[] = [];
+  const appuyer = (cle: string) => {
+    if (!o.ligne) return demander(commandeDeCle(e, 0, cle).geste ?? null);
+    if (page.dataset.etape === 'combat' && touchesLigne.length < 8) touchesLigne.push(cle === 'g:sol' && o.ligne.invite ? `s:${viseSol(e, 0, 0)}` : cle);
+  };
+  const toucher = (b: Bouton) => appuyer(`b:${b}`);
+  const gros = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-bouton]')], defenses = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-geste]')], bProjection = id<HTMLButtonElement>('projection');
+  const huit = [...page.querySelectorAll<HTMLButtonElement>('#gestes-r [data-r]')], bProjectionR = id<HTMLButtonElement>('projection-r'), maintenantBouton = id('maintenant-bouton');
+  // La Provocation : la célébration choisie du joueur ; dans la maquette, les trois à tour de rôle.
+  const bProvoc = id<HTMLButtonElement>('provoc'), CELEBRATIONS = REGLES.primeTime.lutteur.celebrations.map((c) => c.id); let rangProvoc = 0;
+  const provoquer = () => { if (!peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); appuyer('g:provocation'); };
+  bProvoc.addEventListener('pointerdown', (x) => { x.preventDefault(); provoquer(); });
+  const fleche = id('fleche'), flecheTexte = id('fleche-texte'), flecheBarre = id('fleche-barre');
+  for (const b of huit) b.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer(`r:${b.dataset.r}`); });
+  // Au premier contact du doigt (pas au relâché) : c'est une question de moment.
+  for (const b of gros) b.addEventListener('pointerdown', (x) => { x.preventDefault(); toucher(b.dataset.bouton as Bouton); });
+  for (const b of defenses) b.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer(`g:${b.dataset.geste}`); });
+  const bSol = id<HTMLButtonElement>('sol-bouton'), jauge = id('jauge'), jaugeZone = id('jauge-zone'), jaugeCurseur = id('jauge-curseur'), jaugeCoeur = id('jauge-coeur'), controle = id('controle'), compte = id('compte');
+  for (const b of page.querySelectorAll<HTMLButtonElement>('#position button')) b.addEventListener('click', () => appuyer(`g:choix-${b.dataset.position}`));
+  bSol.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer('g:sol'); });
+
+  // ---------- L'écran ----------
+  const ecrire = (x: HTMLElement, t: string) => { if (x.textContent !== t) x.textContent = t; };
+  const barre = (x: HTMLElement, part: number) => { (x.firstElementChild as HTMLElement).style.transform = `scaleX(${Math.max(0, Math.min(1, part))})`; };
+  const NOMS: Record<string, string> = { ...Object.fromEntries(Object.entries(C.attaques).map(([k, v]) => [k, v.nom])), ...Object.fromEntries(Object.entries(C.preparer).map(([k, v]) => [k, v.nom])) };
+  /** L'élan d'une attaque au-dessus d'une tête : la barre se remplit ; sa fin dorée est le moment du contre (défense à la main). */
+  function elan(x: HTMLElement, g: { age: number; duree: number } | null | undefined, orPart: number) {
+    x.classList.toggle('montre', !!g); if (!g) { x.classList.remove('dore'); return false; }
+    const part = g.age / g.duree; const main = expert || e.mode === 'reflexe'; x.style.setProperty('--or', `${(main ? orPart : 0) * 100}%`); barre(x, part);
+    const dore = main && part >= 1 - orPart; x.classList.toggle('dore', dore); return dore;
+  }
+  function afficher() {
+    points.forEach((p, i) => { const v = String(e.score[i]); if (p.textContent !== v) { p.textContent = v; p.classList.remove('gagne'); void p.offsetWidth; if (v !== '0') p.classList.add('gagne'); } });
+    const s = Math.ceil(e.temps), boite = temps.parentElement!, replace = e.phase === 'replace';
+    ecrire(temps, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); ecrire(periode, replace || e.phase === 'choix' ? 'Chrono arrêté' : e.orPoint ? (e.mode === 'folk' ? 'Mort subite' : 'Point en or') : (e.periode === 1 ? '1re période' : `${e.periode}e période`) + (e.mode === 'reflexe' ? ` · ${e.manches[0]}-${e.manches[1]}` : ''));
+    // Folkstyle : le temps de contrôle d'avance, de la couleur de celui qui mène ; le choix de la position ; le décompte du danger.
+    const avance = e.controle[0] - e.controle[1], sec = Math.floor(Math.abs(avance));
+    ecrire(controle, e.mode === 'folk' && sec >= 1 ? `Contrôle ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : ''); controle.dataset.qui = avance >= 0 ? '0' : '1';
+    page.classList.toggle('choisir', e.phase === 'choix' && e.choix!.qui === 0 && page.dataset.etape === 'combat');
+    const danger = e.phase === 'sol' && e.mode !== 'reflexe' ? e.sol!.danger : null;
+    if (danger === null) compte.replaceChildren(); else { const n = pointsDanger(danger), t = `${Math.min(4, Math.floor(danger) + 1)}`; if (compte.dataset.t !== t + n) { compte.dataset.t = t + n; compte.dataset.qui = String(e.sol!.dessus); compte.innerHTML = `<strong>${t}</strong><em>${n ? `Mise en danger : ${n} points` : 'Mise en danger'}</em>`; } }
+    boite.classList.toggle('presse', s <= 10 && !e.orPoint); boite.classList.toggle('or', e.orPoint); boite.classList.toggle('arret', replace || e.phase === 'choix');
+    souffles.forEach((x, i) => { barre(x, e.l[i].endurance / C.endurance.max); x.dataset.zone = zoneEndurance(e.l[i].endurance); x.setAttribute('aria-valuenow', String(Math.round(e.l[i].endurance))); });
+    page.dataset.mode = e.phase === 'sol' ? 'sol' : e.phase === 'debout' ? 'debout' : 'scene';
+    const debout = e.phase === 'debout', K = conseil(e, 0), reflexe = e.mode === 'reflexe';
+    // Style Réflexe : le compte à rebours du départ, au centre.
+    const rebours = replace && e.replace!.rebours && e.replace!.arrives ? String(Math.max(1, Math.ceil(e.replace!.signal))) : '';
+    if (rebours !== dernierRebours) { dernierRebours = rebours; if (rebours) dire(rebours, '', 'rebours', 950); }
+    // Au-dessus des têtes : l'équilibre, et l'élan des attaques. L'adversaire à prendre brille (anneau d'or sous lui, « Attaque ! »).
+    const lieux = scene.tetes();
+    let menace = false, dore = false, famille = '';
+    tetes.forEach((x, i) => {
+      const l = e.l[i], p = lieux[i]; x.style.transform = `translate(${p.x.toFixed(1)}px, ${Math.max(8, p.y - 30).toFixed(1)}px)`;
+      barre(x.querySelector<HTMLElement>('.tl-equilibre')!, l.equilibre / C.equilibre.max); x.classList.toggle('bas', l.equilibre < C.malus.equilibreBas);
+      // Une feinte de l'adversaire se montre comme une attaque aux jambes : c'est le piège.
+      const feinte = i === 1 && debout && l.geste?.id === 'feinte', g = debout && l.geste && (attaqueDe(l.geste.id) || feinte) ? l.geste : null, d = elan(x.querySelector<HTMLElement>('.tl-elan')!, g, e.mode === 'reflexe' && g ? Math.min(1, C.reflexe.fenetreS / g.duree) : C.defense.orPart);
+      if (i === 1 && g) { menace = true; dore = d && !feinte; famille = feinte ? 'jambes' : l.geste!.grande ? 'grande' : attaqueDe(g.id)!.famille; }
+    });
+    // Les boutons de défense (à la main) n'apparaissent que pendant un assaut de l'adversaire, feinte comprise, et un court instant après.
+    page.classList.toggle('assaut', debout && (menace || e.l[1].feinteS < C.defense.mordS));
+    const ouverture = debout && K.ouverture && !menace;
+    scene.briller(ouverture ? 1 : null); tetes[1].classList.toggle('ouvert', ouverture);
+    page.classList.toggle('menace', menace);
+    ecrire(alerte, menace ? (famille === 'grande' ? 'Grande Prise !' : famille === 'jambes' ? 'Jambes !' : 'Projection !') : ouverture ? 'Attaque !' : '');
+    // Les trois boutons : le geste qui partirait, la lumière de sa chance, et le conseil qui s'entoure d'or.
+    const moi = e.l[0], prete = grandePrete(moi);
+    for (const b of gros) {
+      const bouton = b.dataset.bouton as Bouton, g = gesteDuBouton(e, 0, bouton);
+      b.disabled = !debout || !peutLancer(e, 0, g); b.dataset.couleur = debout ? K.couleurs[bouton] : 'gris'; b.classList.toggle('conseil', debout && (guide ? ETAPES[guide.rang].bouton : K.bouton) === bouton);
+      ecrire(b.querySelector('span')!, bouton === 'projection' && prete ? 'Grande Prise' : g ? NOMS[g] : 'Trop loin');
+    }
+    bProjection.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjection.classList.toggle('prete', prete);
+    // La défense à la main : le bon bouton s'entoure de blanc quand il attaque, puis d'or au moment du contre.
+    // Style Réflexe : les huit boutons. Le voyant d'une attaque dit sa chance ; le bon bouton de défense s'entoure de blanc quand il
+    // attaque, puis d'or avec « Maintenant » dans la fenêtre ; le bouton conseillé s'entoure d'or.
+    // Au sol (sol aux boutons), les mêmes boutons changent de nom et de rôle ; sur le dos, il ne reste que le joystick et la flèche.
+    const solR = reflexe && e.phase === 'sol', actif = debout || solR, SBn = C.reflexe.solBoutons.noms;
+    const S = reflexe && actif ? signalDefense(e, 0) : null, KR = reflexe ? conseilReflexe(e, 0) : null, parade = S ? (solR ? gesteReflexe(e, 0, S.bouton) : S.bouton === 'nuque' ? 'post' : 'sprawl') : '';
+    page.classList.toggle('maintenant', !!S?.maintenant && peutLancer(e, 0, parade));
+    if (S) ecrire(maintenantBouton, solR ? SBn[parade] ?? '' : S.bouton === 'sprawl' ? 'Sprawl' : 'Contrôle nuque');
+    const dos = solR && e.sol!.danger !== null && !!e.sol!.fleches; page.classList.toggle('dos', dos);
+    if (dos) {
+      // La flèche du joueur, tournée dans le sens de l'écran, et sa barre : le tombé qui monte (dessus) ou le pont (dessous).
+      const f = e.sol!.fleches![0], av = scene.avant(), dessus = e.sol!.dessus === 0, K = C.reflexe.solBoutons;
+      fleche.style.setProperty('--tour', `${Math.atan2(f.x * -av.z + f.z * av.x, f.x * av.x + f.z * av.z)}rad`);
+      ecrire(flecheTexte, dessus ? 'Tiens-le !' : 'Le pont !'); fleche.dataset.role = dessus ? 'dessus' : 'dessous';
+      flecheBarre.style.transform = `scaleX(${Math.min(1, dessus ? (e.sol!.tenu ?? 0) / K.tombeS : (e.sol!.pont ?? 0) / K.pontS)})`;
+    }
+    if (reflexe) for (const b of huit) {
+      const r = b.dataset.r as BoutonReflexe, g = gesteReflexe(e, 0, r), A = attaqueDe(g), defense = solR ? ['sol-verrou', 'sol-recul', 'sol-retenir'].includes(g) : r === 'sprawl' || g === 'post', ok = actif && peutLancer(e, 0, g);
+      // Au sol : le nom du rôle ; un bouton sans rôle s'efface.
+      b.dataset.nom ??= b.querySelector('span')!.textContent ?? ''; b.classList.toggle('vide', solR && g === 'rien');
+      if (r !== 'hanche' || solR) ecrire(b.querySelector('span')!, solR ? SBn[g] ?? '' : b.dataset.nom);
+      // Un bouton hors de portée reste touchable : le jeu répond « Trop loin ». Il ne s'éteint que quand le lutteur est occupé.
+      b.disabled = !actif || (solR && (g === 'rien' || dos)) || (!!moi.geste && moi.geste.id !== 'provocation') || moi.fige > 0 || (!defense && moi.repli > 0);
+      const p = !ok || defense ? -1 : solR ? (g === 'sol-pression' ? C.reflexe.solBoutons.pression.chance : g === 'sol-feinte' ? 0.6 : chanceAttaque(e, 0, g)) : A ? (r === 'hanche' && prete ? 1 : chanceAttaque(e, 0, g)) : C.reflexe.controles[g] ? C.reflexe.controles[g].chance : chancePreparer(e, 0, g as 'feinte');
+      b.dataset.couleur = p < 0 ? 'gris' : p >= C.conseil.vert ? 'vert' : p >= C.conseil.orange ? 'orange' : 'rouge';
+      b.classList.toggle('appel', !!S && S.bouton === r); b.classList.toggle('dore', !!S && S.bouton === r && S.maintenant);
+      b.classList.toggle('conseil', !S && KR!.bouton === r);
+      // Visibilité (Corentin, 18/12/2026) : seuls les boutons utilisables maintenant sont bien affichés ; les autres (trop loin, pas de
+      // contrôle, lutteur occupé, attaque arrêtée) s'estompent pour laisser voir le tapis. Une pure défense (Sprawl ; au sol Verrou,
+      // Recul, Retenir) ne s'affiche en plein que lorsqu'il y a quelque chose à défendre.
+      const pureDefense = solR ? defense : r === 'sprawl';
+      b.classList.toggle('repos', !ok || b.disabled || (pureDefense && !(S && S.bouton === r)));
+      if (r === 'hanche' && !solR) ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
+    }
+    bProvoc.disabled = !reflexe || !peutLancer(e, 0, 'provocation');
+    bProjectionR.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjectionR.classList.toggle('prete', prete);
+    for (const b of defenses) {
+      const g = b.dataset.geste!, bon = menace && ((famille === 'jambes' && g === 'sprawl') || (famille === 'projection' && g === 'post'));
+      b.disabled = !peutLancer(e, 0, g); b.classList.toggle('appel', bon); b.classList.toggle('dore', bon && dore);
+    }
+    if (e.phase === 'sol' && !reflexe) {
+      // La jauge : la zone dorée du joueur, le curseur qui va et vient ; le bouton s'illumine quand c'est le moment.
+      const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0;
+      jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
+      jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
+      jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
+      const folk = e.mode === 'folk', tenu = danger !== null, coeur = folk && !dessus && !tenu;
+      // Folkstyle, dessous : le cœur de la zone (la bande blanche) donne le renversement.
+      jauge.classList.toggle('coeur', coeur); if (coeur) { const l = z.largeur * FK.coeur; jaugeCoeur.style.left = `${(z.centre - l / 2) * 100}%`; jaugeCoeur.style.width = `${l * 100}%`; }
+      jauge.classList.toggle('renverse', coeur && pret && dansLeCoeur(e, 0));
+      ecrire(bSol.querySelector('span')!, !folk ? (dessus ? 'Retourner' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : 'Basculer') : tenu ? 'Se dégager' : 'S’échapper');
+      const attente = roule || (!pret && e.sol!.age < 0.8) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
+      ecrire(aide, attente ?? (!folk ? (dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever')
+        : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : touche dans le doré pour le basculer') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
+    } else ecrire(aide, guide ? '' : debout || solR ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : '');
+    if (guide && e.phase === 'sol') ecrire(aide, '');
+    socle.classList.toggle('conseil', !!guide && debout && ETAPES[guide.rang].bouton === 'joystick');
+  }
+
+  // ---------- Le combat ----------
+  function commandeJoueur(): Commande {
+    const d = direction(), av = scene.avant(), dr = { x: -av.z, z: av.x };
+    const c: Commande = { x: dr.x * d.x + av.x * d.y, z: dr.z * d.x + av.z * d.y, geste: demande };
+    demande = null; return c;
+  }
+  let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
+  function image() {
+    if (fini) return;
+    boucle = requestAnimationFrame(image);
+    const maintenant = performance.now(), dt = Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
+    if (cinema > 0 && !enPause) { cinema -= dt; if (cinema <= 0) page.classList.remove('cinema'); }
+    // L'arrêt doré : le combat se fige un court instant ; la scène, elle, continue de dessiner ses effets.
+    if (o.ligne) { if (gel > 0) gel -= dt; imageLigne(dt); } // à deux : le combat ne s'arrête jamais sur un seul téléphone
+    else if (gel > 0 && !enPause) gel -= dt;
+    else if (page.dataset.etape === 'combat' && !enPause) {
+      reste += dt;
+      while (reste >= PAS && e.phase !== 'fin') {
+        reste -= PAS; placesAvant = [e.l[0].pos, e.l[1].pos];
+        if (guide) {
+          // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
+          const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
+          if (avancerGuide(guide, e, ev, PAS)) { if (guide.fini) { finGuide(); break; } bulle(); }
+        } else if (ficheEssai) { raconter(avancer(e, PAS, [commandeJoueur(), commandePartenaireEssai(e, 1, ficheEssai, memoireEssai, PAS)], hasard)); if (ficheEssai) { entretenirEssai(e); entretenirEssaiSol(e, ficheEssai, hasard); } }
+        else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
+      }
+    }
+    // Fluidité (18/12/2026) : les règles avancent par pas de 1/60 s ; entre deux pas, on montre les lutteurs à la place qu'ils
+    // auraient à cet instant (entre celle d'avant le dernier pas et la nouvelle), puis on remet la vraie.
+    const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
+    if (!o.ligne && !enPause && gel <= 0 && (e.phase === 'debout' || e.phase === 'replace')) e.l.forEach((l, j) => { const p = placesAvant[j], d = Math.hypot(l.pos.x - p.x, l.pos.z - p.z); if (d > 1e-6 && d < 0.2) l.pos = { x: p.x + (l.pos.x - p.x) * k, z: p.z + (l.pos.z - p.z) * k }; });
+    scene.montrer(e, enPause ? 0 : dt);
+    afficher();
+    e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
+  }
+  // ---------- À deux, en ligne : l'écran suit le meneur ----------
+  let partieLigne = -1, muetVu = false, lisse: [{ x: number; z: number }, { x: number; z: number }] | null = null;
+  /** Un nouveau combat dans la salle (le premier, ou une revanche) : l'écran repart de zéro. */
+  function departLigne() {
+    partie++; page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0; lisse = null;
+    compte.replaceChildren(); agir(0, ''); agir(1, ''); dire(''); dernierRebours = ''; bLancer.hidden = false; scene.recommencer(); etape('combat');
+  }
+  function imageLigne(dt: number) {
+    const M = o.ligne!, c = commandeJoueur(), r = M.image(c.x, c.z, touchesLigne.splice(0));
+    if (page.dataset.etape === 'charge') return; // la scène charge encore
+    if (r.partie !== partieLigne && r.phase !== 'attente') { partieLigne = r.partie; departLigne(); }
+    if (r.etat && !M.invite) e = r.etat;
+    else if (r.etat) {
+      // L'invité reçoit l'état dix fois par seconde : debout, les lutteurs glissent vers la place reçue au lieu de sauter.
+      const k = Math.min(1, dt * 14), libre = r.etat.phase === 'debout' || r.etat.phase === 'replace';
+      lisse = r.etat.l.map((l, j) => { const d = lisse?.[j], p = l.pos; return !d || !libre || Math.hypot(p.x - d.x, p.z - d.z) > 1.2 ? p : { x: d.x + (p.x - d.x) * k, z: d.z + (p.z - d.z) * k }; }) as typeof lisse;
+      e = { ...r.etat, l: [{ ...r.etat.l[0], pos: lisse![0] }, { ...r.etat.l[1], pos: lisse![1] }] };
+    }
+    raconter(r.faits);
+    // Le compte à rebours de la salle, au centre.
+    if (r.phase === 'depart') { const t = String(Math.max(1, Math.ceil(r.dans))); if (t !== dernierRebours) { dernierRebours = t; dire(t, '', 'rebours', 950); } }
+    // L'autre ne répond plus : on le dit tant que ça dure (le combat reprend tout seul si le lien revient).
+    if (r.muet !== muetVu && page.dataset.etape === 'combat') { muetVu = r.muet; dire(r.muet ? `${M.nomAdverse} ne répond plus…` : '', r.muet ? 'On attend' : '', '', 0); }
+    // La fin sans dernière prise : un départ, une connexion perdue (ou l'annonce de la fin s'est perdue en route).
+    if (r.phase === 'fin' && page.dataset.etape === 'combat') { const x = M.resultat(); finir(x.gagne ? 0 : 1, x.raison === 'combat' ? e.fin ?? '' : x.raison); }
+    if (page.dataset.etape === 'fin') {
+      const v = M.revanche(); bLancer.hidden = !v.possible;
+      ecrire(bLancer, v.moi ? 'Revanche demandée…' : v.lui ? `${M.nomAdverse} veut sa revanche !` : 'Revanche');
+    }
+  }
+  function finir(gagnant: Qui, raison: string) {
+    const n = ++partie; etape('fin'); scene.finir(gagnant, gagnant === 0 ? o.celebration : o.ligne?.celebrationAdverse);
+    // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
+    page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
+    const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
+    const titre = raison === 'coupure' ? 'Connexion perdue' : gagnant === 0 ? 'Victoire !' : 'Défaite';
+    dire(titre, comment, gagnant === 0 ? 'or' : 'bleu', 0);
+    id('sur').textContent = comment; id('titre').textContent = titre;
+    id('texte').textContent = `${e.mode === 'reflexe' ? `${e.manches[0]} période${e.manches[0] > 1 ? 's' : ''} à ${e.manches[1]}` : `${e.score[0]} à ${e.score[1]}`}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
+    if (o.ligne && raison === 'abandon') id('texte').textContent = gagnant === 0 ? `${o.ligne.nomAdverse} a quitté le combat.` : 'Tu as quitté le combat.';
+    if (o.ligne && raison === 'coupure') id('texte').textContent = `${o.ligne.nomAdverse} ne répond plus.`;
+    const plus = o.fin?.(gagnant === 0, { score: [e.score[0], e.score[1]], raison }); if (plus) id('texte').textContent += ` ${plus}`;
+    id('lancer').textContent = 'Revanche';
+    page.classList.add('spectacle');
+    // La carte de fin arrive après la scène (bras levé, puis les deux danses) ; un toucher l'appelle plus tôt.
+    const montrer = () => { if (n !== partie || !page.classList.contains('spectacle')) return; page.classList.remove('spectacle'); dire(''); window.removeEventListener('pointerdown', tot); };
+    const tot = () => setTimeout(montrer, 50);
+    setTimeout(() => { if (!fini) window.addEventListener('pointerdown', tot, { once: true }); }, 1800); setTimeout(montrer, 9000);
+  }
+  // L'entraînement est proposé d'abord tant qu'il n'a pas été fait sur ce téléphone (retenu par le navigateur, si c'est possible).
+  const CLE = 'wbc-tapis-libre-entrainement';
+  const dejaEntraine = () => { try { return localStorage.getItem(CLE) === 'fait'; } catch { return false; } };
+  const bLancer = id<HTMLButtonElement>('lancer'), bEntrainer = id<HTMLButtonElement>('entrainer');
+  const TEXTES: Record<Mode, string> = {
+    libre: 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
+    folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
+    reflexe: 'Fais baisser sa barre, puis attaque. Défends au signal « Maintenant ». 10 points pour gagner une période, 2 périodes sur 3 pour gagner.',
+  };
+  let texteFixe = false;
+  // Style Réflexe : pas d'entraînement guidé (le bouton « Prises » le remplace), « Lutter » est le bouton orange.
+  function boutonsAccueil() { const premier = !dejaEntraine() && mode !== 'reflexe'; bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier); }
+  function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
+    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
+    bLancer.textContent = 'Lutter';
+    // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
+    boutonsAccueil();
+    guide = null; ficheEssai = null; page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
+  }
+  function depart(entrainement: boolean) {
+    ficheEssai = null; page.classList.remove('essai');
+    partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
+    e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niv(e.mode), e.mode); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+    if (entrainement) e.manuel = [false, false];
+    guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
+    page.dataset.style = e.mode; dernierRebours = '';
+    id('nom-lui').textContent = entrainement ? 'Partenaire' : o.nom ?? (e.mode === 'reflexe' ? NIVEAUX_REFLEXE[niveauR].nom : NIVEAUX_TAPIS[niveau].nom); page.dataset.defense = expert && !entrainement ? 'expert' : 'auto'; scene.recommencer();
+    // Le coup d'envoi : l'arbitre fait signe, puis le chrono et les boutons partent ensemble.
+    etape('combat'); raconter(coupDEnvoi(e));
+  }
+  // À deux : « Revanche » la demande (ou la retire) ; elle part quand les deux la veulent.
+  const lancer = () => (o.ligne ? void touchesLigne.push(CLE_REVANCHE) : depart(false));
+  // ---------- Le glossaire des prises (style Réflexe) et l'essai d'une prise contre le partenaire ----------
+  let ficheEssai: Fiche | null = null, ficheVue: Fiche = FICHES[0]; const memoireEssai = { dans: 2 };
+  const prises = id<HTMLDialogElement>('prises');
+  function montrerFiche(f: Fiche) {
+    ficheVue = f;
+    const liste = id('liste-prises'); liste.replaceChildren(); liste.parentElement!.dataset.theme = f.theme;
+    for (const x of FICHES.filter((y) => y.theme === f.theme)) { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.sol ? `${x.sol === 'dessus' ? 'Dessus' : 'Dessous'} · ${x.nom}` : x.nom; b.setAttribute('aria-pressed', String(x === f)); b.addEventListener('click', () => montrerFiche(x)); liste.append(b); }
+    [...id('themes').children].forEach((b, i) => b.setAttribute('aria-pressed', String(THEMES[i].id === f.theme)));
+    const a = id('fiche-prise'); a.replaceChildren();
+    const el = (balise: string, texte: string) => { const x = document.createElement(balise); x.textContent = texte; return x; };
+    const ol = document.createElement('ol'); for (const t of f.etapes) ol.append(el('li', t));
+    const d = document.createElement('p'); d.append(el('b', 'Comment s’en défendre. '), f.defendre);
+    a.append(el('h3', f.nom), el('p', f.resume), ol, d);
+  }
+  choix(id('themes'), THEMES.map((t) => t.nom), 0, (i) => montrerFiche(FICHES.find((f) => f.theme === THEMES[i].id)!));
+  id('ouvrir-prises').addEventListener('click', () => { montrerFiche(ficheVue); prises.showModal(); });
+  id('fermer-prises').addEventListener('click', () => prises.close());
+  /** L'essai : la fiche reste affichée ; le partenaire ne défend presque pas ; ni score ni chrono. */
+  function essayer(f: Fiche) {
+    prises.close(); partie++; page.classList.remove('spectacle', 'guide'); page.classList.add('tl-combat', 'essai');
+    e = essaiNeuf(f, hasard); ficheEssai = f; memoireEssai.dans = 2; guide = null; demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+    page.dataset.style = 'reflexe'; page.dataset.defense = 'auto'; dernierRebours = ''; id('nom-lui').textContent = 'Partenaire'; scene.recommencer();
+    id('essai-nom').textContent = f.nom; const ol = id('essai-etapes'); ol.replaceChildren(); for (const t of f.etapes) { const li = document.createElement('li'); li.textContent = t; ol.append(li); }
+    etape('combat'); if (!f.sol) raconter(coupDEnvoi(e));
+  }
+  id('essayer').addEventListener('click', () => essayer(ficheVue));
+  id('essai-quitter').addEventListener('click', () => { partie++; accueil(); montrerFiche(ficheVue); prises.showModal(); });
+  /** La bulle de l'entraîneur : la phrase de l'étape, et où l'on en est. */
+  function bulle() {
+    if (!guide) return;
+    const x = id('guide-texte'); x.textContent = texteEtape(guide.rang, !!o.guideDirect?.court); id('guide-rang').textContent = `${guide.rang + 1} / ${ETAPES.length}`;
+    const b = id('guide'); b.classList.remove('montre'); void b.offsetWidth; b.classList.add('montre');
+  }
+  function finGuide() {
+    try { localStorage.setItem(CLE, 'fait'); } catch { /* pas de mémoire : il sera proposé de nouveau */ }
+    if (o.guideDirect) { partie++; guide = null; page.classList.remove('guide'); return o.guideDirect.fini(); } // premier lancement : la page prend la suite
+    partie++; accueil('Tu es prêt !', 'Entraînement terminé', 'Prépare, attaque quand il brille, vise le doré au sol, et reste dans le cercle. Choisis ton adversaire.');
+  }
+
+  /** Une rangée de choix (un seul allumé). */
+  function choix(boite: HTMLElement, noms: readonly string[], depart: number, choisir: (i: number) => void) {
+    noms.forEach((nom, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = nom; b.setAttribute('aria-pressed', String(i === depart));
+      b.addEventListener('click', () => { [...boite.children].forEach((x, k) => x.setAttribute('aria-pressed', String(k === i))); choisir(i); });
+      boite.append(b);
+    });
+  }
+  const PHRASES_DEFENSE = ['Ton lutteur se défend seul : garde ton équilibre et ton endurance.', 'Pour les experts : Sprawl contre les jambes, Bloquer contre les projections.'];
+  const MODES: readonly Mode[] = ['libre', 'folk', 'reflexe'], NOMS_MODES: Record<Mode, string> = { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' };
+  const reglesDe = (m: Mode) => { for (const x of MODES) id(`regles-${x}`).hidden = x !== m; };
+  const montrerRegles = () => reglesDe(mode);
+  // Style Réflexe : la défense est toujours à la main, le choix « Ta défense » ne sert pas.
+  const reglerDefense = () => { id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('niveaux').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('boite-niveaux-r').style.display = mode === 'reflexe' ? '' : 'none'; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
+  choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; page.dataset.choix = mode; boutonsAccueil(); montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
+  choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
+  const direNiveauR = () => { id('niveau-r').textContent = String(niveauR); id('phrase-niveau').textContent = NIVEAUX_REFLEXE[niveauR].phrase; };
+  choix(id('niveaux-r'), NIVEAUX_REFLEXE.map((_, i) => String(i)), niveauR, (i) => { niveauR = i; direNiveauR(); });
+  direNiveauR();
+  choix(id('sols'), ['Non', 'Oui'], solR ? 1 : 0, (i) => { solR = i === 1; try { localStorage.setItem(CLE_SOL, solR ? 'oui' : 'non'); } catch { /* tant pis */ } });
+  choix(id('defenses'), ['Automatique', 'À la main'], expert ? 1 : 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
+  reglerDefense();
+  bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
+  id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
+  const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
+  id('ouvrir-regles').addEventListener('click', () => { montrerRegles(); regles.showModal(); }); id('fermer-regles').addEventListener('click', () => regles.close());
+  const repartir = () => { enPause = false; dernier = performance.now(); };
+  const montrerReglesPause = () => { reglesDe(e.mode); regles.showModal(); };
+  id('pause').addEventListener('click', () => {
+    // À deux, pas de pause : le combat continue ; la fenêtre propose les règles et de quitter.
+    if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined }); return; }
+    enPause = true;
+    if (!o.pause) return menu.showModal();
+    o.pause({
+      reprendre: repartir,
+      regles: () => { montrerReglesPause(); regles.addEventListener('close', repartir, { once: true }); },
+      recommencer: () => { repartir(); partie++; accueil(); },
+    });
+  });
+  menu.addEventListener('close', repartir);
+  id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', montrerReglesPause);
+  id('abandon').addEventListener('click', () => { menu.close(); partie++; accueil(); });
+  ecouter(document, 'visibilitychange', () => { dernier = performance.now(); });
+  ecouter(window, 'contextmenu', (x: Event) => x.preventDefault());
+
+  // Dans le jeu : « Retour » sur la carte, « Quitter le tapis » dans la pause.
+  if (o.quitter) {
+    const q = o.quitter;
+    id('quitter').hidden = false; id('quitter-pause').hidden = false;
+    id('quitter').addEventListener('click', () => q());
+    id('quitter-pause').addEventListener('click', () => { menu.close(); q(); });
+  }
+  image();
+  // Premier lancement : l'entraînement guidé part dès que la scène est prête ; ailleurs, la carte d'accueil.
+  /** À deux : la scène est prête, on le dit au meneur ; le tapis s'affiche en attendant le compte à rebours. */
+  function attendreLigne() {
+    const M = o.ligne!;
+    page.classList.add('tl-ligne', 'tl-combat'); page.dataset.style = mode; page.dataset.defense = 'auto'; id('nom-lui').textContent = M.nomAdverse; if (M.badgeAdverse) id('nom-lui').insertAdjacentHTML('afterbegin', M.badgeAdverse);
+    if (M.celebrationAdverse) scene.celebrer?.(1, M.celebrationAdverse);
+    scene.recommencer(); etape('combat'); dire('Prêt ?', `On attend ${M.nomAdverse}`, '', 0); M.pret();
+  }
+  const ouvrir = () => (o.ligne ? attendreLigne() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
+  if (o.guideDirect) {
+    const bEtape = id<HTMLButtonElement>('guide-etape');
+    bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
+    bEtape.addEventListener('click', () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
+  }
+  if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
+  void scene.prets().then(ouvrir, ouvrir);
+  // Pour les essais (robot, captures) : l'état du combat et la scène.
+  Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, hasard: (h: () => number) => { hasard = h; } } });
+  return {
+    arreter: () => {
+      if (fini) return; fini = true; partie++;
+      cancelAnimationFrame(boucle);
+      for (const [cible, type, f] of ecoutes) cible.removeEventListener(type, f);
+      document.documentElement.classList.remove('couche');
+      scene.arreter();
+    },
+  };
+}

@@ -37,6 +37,11 @@ export function impactA(action: string, version: string, tReel: number, calme = 
 /** Les ralentis d'une prise et d'une version : [début, fin (secondes de clip), vitesse]. */
 export const ralentis = (action: string, version: string): [number, number, number][] => I.ralentis[action]?.[version] ?? [];
 
+/** Combien de fois plus large la vue doit être à l'instant `tClip` (1 : normale), pour qu'un geste ample reste à l'écran. */
+export function largeurVue(action: string, version: string, tClip: number): number {
+  return (I.vues[action]?.[version] ?? []).reduce((l, [d, a, v]) => Math.max(l, 1 + (v - 1) * Math.min(doux((tClip - d) / I.vueFonduS), doux((a - tClip) / I.vueFonduS))), 1);
+}
+
 /**
  * L'horloge d'un clip : quel instant du clip montrer `tReel` secondes après son début. L'image se fige `arretMs` à chaque
  * instant fort, et avance moins vite pendant un ralenti. `depuis` : temps réel écoulé depuis le dernier instant fort
