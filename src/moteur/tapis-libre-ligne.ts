@@ -192,6 +192,7 @@ export class HoteLibre {
   private touches: string[] = [];
   private ack = 0;
   private vuInvite = -1; // heure du dernier message de l'invité
+  private commandeA = -1; // F3 : heure d'arrivée de son dernier joystick (message le plus récent) ; trop vieux, il ne vaut plus
   private dernierN = -1;
   private horloge = -1;
   private departA = 0;
@@ -219,8 +220,8 @@ export class HoteLibre {
 
   recevoir(m: MessageInviteLibre, maintenant: number) {
     this.vuInvite = maintenant;
-    if (m.n <= this.dernierN) return; // un vieux message arrivé en retard
-    this.dernierN = m.n;
+    if (m.n <= this.dernierN) return; // un vieux message arrivé en retard (il dit « je suis là », mais ne relance pas la commande)
+    this.dernierN = m.n; this.commandeA = maintenant;
     this.v = { x: -m.x || 0, z: -m.z || 0 }; // son joystick est dans sa vue en miroir
     const envoye = this.envois.get(m.vu);
     if (envoye !== undefined) { const r = Math.max(0, maintenant - envoye - m.depuis); this.retard = this.retard === null ? r : this.retard * 0.8 + r * 0.2; }
@@ -230,6 +231,10 @@ export class HoteLibre {
     for (const a of m.actes) if (a.id > this.ack && !this.aJouer.some((x) => x.id === a.id)) this.aJouer.push(a);
     this.aJouer.sort((a, b) => a.id - b.id);
   }
+
+  /** F3 (22/12/2026) : l'hôte revient sur le jeu. Ses règles se sont arrêtées avec sa page cachée : le combat reprend où il
+   *  était, sans rattraper d'un coup `retardMax` (le lutteur de l'invité faisait un bond de près de 1 m). */
+  reprendre(maintenant: number) { if (this.horloge >= 0) this.horloge = maintenant; }
 
   /** Style Réflexe : les secondes rendues à la fenêtre de défense de l'invité (son écran a du retard sur celui de l'hôte). */
   fenetrePlusInvite(): number { return this.retard === null ? 0 : Math.min(L.fenetrePlusMaxS, this.retard + 1 / L.envoiHoteHz); }
@@ -264,10 +269,10 @@ export class HoteLibre {
     }
     if (this.phase !== 'combat' || !this.etat) return vus;
     const e = this.etat;
-    // L'invité se tait : il ne bouge plus ; trop longtemps : il a quitté le combat.
-    const silence = maintenant - this.vuInvite;
-    if (silence > L.absenceS) { this.abandon = 1; this.phase = 'fin'; return vus; }
-    const vi = silence > L.silenceS ? { x: 0, z: 0 } : this.v;
+    // L'invité se tait : son dernier joystick ne vaut que `commandeMaxS` (F3, 22/12/2026 : avant, 3 s, et son lutteur sortait du
+    // tapis tout seul) ; trop longtemps : il a quitté le combat.
+    if (maintenant - this.vuInvite > L.absenceS) { this.abandon = 1; this.phase = 'fin'; return vus; }
+    const vi = maintenant - this.commandeA > L.commandeMaxS ? { x: 0, z: 0 } : this.v;
     if (e.mode === 'reflexe') e.fenetrePlus = [0, this.fenetrePlusInvite()];
     for (let reste = dt; reste > 1e-6 && e.phase !== 'fin';) {
       const pas = Math.min(L.pasS, reste);
@@ -347,6 +352,10 @@ export class InviteLibre {
 
   /** Ce qui vient de se passer, une seule fois (annonces, points, sons), dans la vue de l'invité. */
   evenements(): Evenement[] { const f = this.attente; this.attente = []; return f; }
+
+  /** F3 (22/12/2026) : l'invité cache son appli ; un message part tout de suite, joystick au neutre (ses boutons en attente y
+   *  restent). Sa page cachée n'envoie plus rien : sans ce dernier mot, l'hôte garderait sa direction. */
+  cacher(maintenant: number): MessageInviteLibre { return this.message(maintenant, 0, 0, true)!; }
 
   /** L'invité touche un bouton : il part au prochain envoi, et sera répété jusqu'à ce que l'hôte l'ait reçu. */
   jouer(cle: string) { if (cleValide(cle) && this.actes.length < L.actesMax) this.actes.push({ id: this.prochain++, cle }); }

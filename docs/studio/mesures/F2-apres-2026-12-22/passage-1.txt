@@ -1,0 +1,27 @@
+Passage 1 · apres · 22/12/2026 03:04:33
+Adresse : http://localhost:5191/wrestling-battle-card/?mesure
+Navigateur : Chromium sans fenêtre (Playwright), 844×390, ANGLE (Intel, ANGLE Metal Renderer: Intel(R) Iris(TM) Plus Graphics, Unspecified Version)
+Séquence partie à 7.6 s après l'ouverture ; fin à 98.8 s ; score [10,2]
+Réponses en erreur (4) : 404 /v1/projects/wrestling-battle-card/databases/(default)/documents/reglages/beach · 404 /v1/projects/wrestling-battle-card/databases/(default)/documents/reglages/evenements · 400 /.info/serverTimeOffset.json?auth=…
+Erreurs de page : aucune
+
+Diagnostic WBC — 22/12/2026 03:04:32
+Version 0.137.4 (local-1797922944718, normal) · Mac · Chrome · dpr 1 · toile 844×390
+Images : 5393 · 59.8 i/s en moyenne (59 à l'instant) · écran 60 Hz
+Temps par image : moyen 16.7 ms · médian 16.5 ms · P95 17.5 ms · pire 89.9 ms
+Retards : 0.2 % des images manquent au moins 1 image d'écran · 0.1 % au moins 2 · ralenti 0 ms
+Calcul par image : règles 0.14 ms · 3D 1.39 ms · écran 0.32 ms
+Prises : 19 prêtes · 0 en cours · 0 en échec
+Calculs de secours pendant la mesure : 0 en attente · 0 après échec · 0 ms en tout
+version=0.137.4 build=local-1797922944718 canal=normal dpr=1 images=5393 ips=59.8 moy_ms=16.7 med_ms=16.5 p95_ms=17.5 pire_ms=89.9 retard1_pct=0.2 retard2_pct=0.1 ralenti_ms=0 hz=60 regles_ms=0.14 scene_ms=1.39 ecran_ms=0.32 prises_ok=19 prises_ko=0 secours=0
+Séquence de mesure : 90 s de jeu en 90.6 s réelles (×1.01)
+0–10 s · Garde : 10.6 s réelles · 56.2 i/s · médian 16.5 ms · P95 17.5 ms · pire 698.9 ms · retards 0.2 %
+10–20 s · Marche et recul : 10 s réelles · 60 i/s · médian 16.5 ms · P95 17.5 ms · pire 18.4 ms · retards 0 %
+20–30 s · Déplacements circulaires : 10 s réelles · 60 i/s · médian 16.5 ms · P95 17.5 ms · pire 17.8 ms · retards 0 %
+30–40 s · Réactivité et feintes : 10 s réelles · 60 i/s · médian 16.5 ms · P95 17.5 ms · pire 17.8 ms · retards 0 %
+40–50 s · Double jambe : 10 s réelles · 59.4 i/s · médian 16.5 ms · P95 17.5 ms · pire 84.3 ms · retards 0.5 %
+50–60 s · Simple jambe : 10 s réelles · 59.5 i/s · médian 16.5 ms · P95 17.5 ms · pire 83 ms · retards 0.3 %
+60–70 s · Tour de hanche : 10 s réelles · 59.6 i/s · médian 16.5 ms · P95 17.5 ms · pire 76.8 ms · retards 0.3 %
+70–80 s · Sprawl et contre : 10 s réelles · 59.4 i/s · médian 16.5 ms · P95 17.5 ms · pire 89.9 ms · retards 0.3 %
+80–90 s · Passage au sol : 10 s réelles · 60 i/s · médian 16.5 ms · P95 17.5 ms · pire 17.8 ms · retards 0 %
+seq_reel_s=90.6 t1_reel_s=10.6 t1_ips=56.2 t1_med_ms=16.5 t1_pire_ms=698.9 t2_reel_s=10 t2_ips=60 t2_med_ms=16.5 t2_pire_ms=18.4 t3_reel_s=10 t3_ips=60 t3_med_ms=16.5 t3_pire_ms=17.8 t4_reel_s=10 t4_ips=60 t4_med_ms=16.5 t4_pire_ms=17.8 t5_reel_s=10 t5_ips=59.4 t5_med_ms=16.5 t5_pire_ms=84.3 t6_reel_s=10 t6_ips=59.5 t6_med_ms=16.5 t6_pire_ms=83 t7_reel_s=10 t7_ips=59.6 t7_med_ms=16.5 t7_pire_ms=76.8 t8_reel_s=10 t8_ips=59.4 t8_med_ms=16.5 t8_pire_ms=89.9 t9_reel_s=10 t9_ips=60 t9_med_ms=16.5 t9_pire_ms=17.8

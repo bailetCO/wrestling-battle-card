@@ -58,6 +58,9 @@ export interface MesuresScene {
 }
 const VICTOIRES = ['victoire-poings', 'victoire-bras', 'victoire-appel'], DEFAITES = ['defaite-genoux', 'defaite-effondre'];
 const GARDES = ['garde-base', 'garde-avancer'];
+/** Les prises attendues avant d'ouvrir (`prets`) : les gardes, et la garde qui tourne du décor (les deux lutteurs du fond, montrés
+ *  à chaque image dès la carte d'accueil). Sans elle, sur un réseau lent, sa pose serait calculée en direct à chaque image (WBC-06). */
+const PREMIERES = [...GARDES, 'garde-tourner'];
 const doux = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };
 function toile(l: number, h: number, peindre: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
   const t = document.createElement('canvas'); t.width = l; t.height = h; peindre(t.getContext('2d')!);
@@ -409,7 +412,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
   let tout: Promise<unknown> = new Promise(() => undefined);
   return {
-    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...GARDES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled(charger.map(prechargerPrise)); }),
+    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled(charger.map(prechargerPrise)); }),
     toutCharge: () => tout.then(() => undefined),
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },

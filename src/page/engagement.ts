@@ -30,3 +30,19 @@ export function pertesClassement(contreOrdi: boolean): { defaite: number; abando
 // Faille T3 (correctif 0.69.5, 02/12/2026) : quitter depuis l'accueil un combat classé déjà commencé (et pas
 // encore terminé) compte comme un abandon. Salle d'attente, combat entre amis ou combat fini : rien.
 export const abandonEnQuittant = (session: { cl?: boolean; jeu?: boolean } | null): boolean => !!session?.cl && !!session.jeu;
+
+// F4 (lot F, 22/12/2026) : ce que compte la fin d'un combat classé aux cartes contre un joueur, vu d'un téléphone.
+// Sur un abandon, le moteur n'a pas de vainqueur (le combat ne va pas au bout) : l'ancienne garde (« un vainqueur existe ») ne
+// comptait donc jamais la perte de celui qui abandonne, alors que la règle dit −7.
+export type IssueClasseCartes = 'victoire' | 'defaite' | 'abandon' | null;
+export function issueClasseCartes(f: { abandon: 'moi' | 'ami' | null; vainqueurEstMoi: boolean | null; tourGlobal: number }): IssueClasseCartes {
+  if (f.abandon === 'moi') return 'abandon';
+  if (f.abandon === 'ami') return f.tourGlobal >= REGLES.classement.toursVictoireAbandon ? 'victoire' : null;
+  if (f.vainqueurEstMoi === null) return null;
+  return f.vainqueurEstMoi ? 'victoire' : 'defaite';
+}
+
+// F4 : la session réécrite à la (re)connexion garde la marque « combat classé commencé » (jeu) de la même salle ; sans elle,
+// « Abandonner ce combat » (écrans « Connexion… », recherche de la salle, salle) ne comptait rien (faille T3 rouverte).
+export const sessionReprise = <R extends string>(avant: { code: string; jeu?: boolean } | null, code: string, role: R, cl: boolean): { code: string; role: R; cl: boolean; jeu?: true } =>
+  ({ code, role, cl, ...(avant?.code === code && avant.jeu ? { jeu: true as const } : {}) });
