@@ -22,8 +22,8 @@ export interface GardeChargement {
 export function garderChargement(page: HTMLElement, o: { retour: () => void; reessayer: () => void },
   sortieMs = REGLES.combat3d.tapisLibre.chargement.sortieS * 1000): GardeChargement {
   const C = REGLES.combat3d.tapisLibre.chargement.echec;
-  const $ = (n: string) => page.querySelector<HTMLElement>(`#${n}`)!;
-  const boutons = $('charge-boutons'), bRetour = $('charge-retour'), bReessayer = $('charge-reessayer');
+  const el = (n: string) => page.querySelector<HTMLElement>(`#${n}`)!;
+  const boutons = el('charge-boutons'), bRetour = el('charge-retour'), bReessayer = el('charge-reessayer');
   let fini = false;
   const minuteur = setTimeout(() => { if (!fini && page.dataset.etape === 'charge') boutons.hidden = false; }, sortieMs);
   const arreter = () => { fini = true; clearTimeout(minuteur); };
@@ -36,8 +36,8 @@ export function garderChargement(page: HTMLElement, o: { retour: () => void; ree
       clearTimeout(minuteur);
       if (erreur !== undefined) console.error('[tapis] la 3D ne démarre pas', erreur);
       page.dataset.etape = 'charge'; page.dataset.echec = cause;
-      $('charge-texte').hidden = true;
-      const titre = $('charge-titre'), texte = $('charge-echec');
+      el('charge-texte').hidden = true;
+      const titre = el('charge-titre'), texte = el('charge-echec');
       titre.textContent = C.titre; titre.hidden = false;
       texte.textContent = cause === 'reseau' ? C.texteReseau : C.texte; texte.hidden = false;
       bReessayer.hidden = false; boutons.hidden = false;
