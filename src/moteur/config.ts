@@ -4013,6 +4013,13 @@ export const REGLES = {
     // quand on la joue. `ips` : images par seconde gardées ; `decimales` : précision des angles ; `doigts` : les os qu'on
     // jette (mots cherchés dans leur nom, pour les mouvements filmés du lot 1) ; `ecartDepart` : la garde de départ (en tailles).
     fichiers: { ips: 20, decimales: 3, dossier: 'clips/', ecartDepart: 1.25, doigts: ['doigt', 'pouce', 'finger', 'thumb', 'index', 'middle', 'ring', 'pinky'] },
+    // Le compteur de performances de l'administrateur (lot F2, 22/12/2026 ; src/page/mesure-images.ts). `rafraichissementMs` :
+    // l'encart se met à jour à ce rythme (pas à chaque image, pour ne pas fausser la mesure) ; `fenetreInstantMs` : les images
+    // par seconde « instantanées » comptent les images de cette dernière durée ; `seuilsMs` : les images plus longues sont des
+    // saccades (33 ms : moins de 30 i/s ; 50 ms : saccade visible) ; `plafondMs` : au-delà, le combat tourne au ralenti (le pas
+    // de jeu est plafonné à 0,1 s dans src/page/tapis-libre/jeu.ts) ; `histogrammeMs` : cases d'1 ms pour la médiane et le P95
+    // (au-delà, la dernière case) ; `frequencesHz` : les rythmes d'écran reconnus (ProMotion 120, économie d'énergie 30…).
+    diagnostic: { rafraichissementMs: 500, fenetreInstantMs: 1000, seuilsMs: [33, 50] as const, plafondMs: 100, histogrammeMs: 250, frequencesHz: [120, 90, 60, 30] as const },
     clips: {
       recalS: 0.3,
       ik: { pas: [0.4, 0.15, 0.05, 0.015], tours: 40, precision: 0.015, bornes: { bras: [-0.6, 3.1], avantBras: [0, 2.6], ecarteBras: [-1.4, 1.2] } },
