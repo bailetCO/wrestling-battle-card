@@ -22,4 +22,24 @@ git for-each-ref --format='%(committerdate:unix) %(refname:short)' refs/remotes/
   git log --oneline -3 "HEAD..$ref"
   git diff --name-only "HEAD...$ref" | head -15 | sed 's/^/    fichier touché : /'
 done
+# Alerte de taille (22/12/2026, décision n° 29 de Corentin, question 10) : silencieuse tant que tout est sous son
+# plafond ; sinon une ligne par document « à lire en arrivant » trop lourd (le ranger : résumé + archive mot pour mot,
+# méthode dans studio-commun, protocoles/rangement.md partie 1). Lecture seule.
+alerte() { # fichier plafond_en_octets
+  [ -f "$1" ] || return 0
+  t=$(wc -c < "$1" | tr -d ' ')
+  if [ "$t" -gt "$2" ]; then echo "Alerte de taille : $1 fait $t octets (plafond $2) : à ranger (résumé + archive mot pour mot)."; fi
+  return 0
+}
+alerte CLAUDE.md 8000
+alerte docs/studio/JOURNAL-DE-BORD.md 60000
+alerte docs/monde-ouvert/decisions-suite.md 40000
+sc="${STUDIO_COMMUN:-$HOME/Projects/studio-commun}"
+if [ -d "$sc" ]; then
+  alerte "$sc/A-LIRE-EN-ARRIVANT.md" 8000
+  find "$sc" -name '*.md' -not -path '*/.git/*' -size +20000c | while read -r f; do alerte "$f" 20000; done
+  pieces=$(cat "$sc"/agents/*.md "$sc"/competences/README.md "$sc"/competences/textes-perimes.md "$sc"/protocoles/direction.md \
+    "$sc"/protocoles/ecran-aujourdhui.md "$sc"/protocoles/rangement*.md 2>/dev/null | wc -c | tr -d ' ')
+  if [ "${pieces:-0}" -gt 110000 ]; then echo "Alerte de taille : les pièces du Studio font $pieces octets (plafond environ 110 000)."; fi
+fi
 exit 0
