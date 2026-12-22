@@ -1,7 +1,10 @@
 ---
 name: relais
-description: Relie la discussion en cours à l'onglet Projets 🎖️ de l'app JARVIS. Dépose dans le pont (dépôt privé bailetCO/jarvis-pont) les questions en attente de Corentin, avec leurs choix, puis relève ses réponses et exécute seulement les commandes qu'il a validées avec « Je lance ». Déclenché par /relais, ou par la routine « JARVIS – Relais » toutes les heures.
+description: Relie la discussion en cours à l'onglet Projets 🎖️ de l'app JARVIS. Dépose dans le pont (dépôt privé bailetCO/jarvis-pont) les questions en attente de Corentin, avec leurs choix, puis relève ses réponses et exécute seulement les commandes qu'il a validées avec « Je lance ». À utiliser chaque fois qu'une question attend Corentin (choix, validation, « Je lance ? »), par /relais, ou par la routine « JARVIS – Relais » une fois par jour.
 ---
+
+<!-- Version unique (22/12/2026) : ce texte est identique dans le dépôt du jeu (.claude/skills/relais), sur le compte du Mac
+     (~/.claude/skills/relais) et dans la bibliothèque bailetCO/studio-commun (competences/relais). Changer les trois ensemble. -->
 
 # /relais — le Relais de JARVIS
 
@@ -38,7 +41,7 @@ Fichier `attente/<id>.json` ; `id` = 6 à 64 caractères `a-z 0-9 -`, unique et 
   "resultat": ""
 }
 ```
-- `projet` : WBC, Réseaux, Partenaires, JARVIS, ou un autre nom court et stable.
+- `projet` : l'un des quatre projets de Corentin — `WBC`, `Réseaux`, `Partenaires`, `JARVIS` (écrits exactement ainsi). Un autre nom seulement si aucun ne convient.
 - Questions courtes (téléphone), choix clairs ; `commande` seulement pour une action précise, décrite en une phrase.
 - 6 choix au plus. Ne redépose pas une question qui existe déjà.
 
@@ -62,5 +65,5 @@ Messages de commit : `Relais : <id> (<projet>)`. Fais un `git pull --rebase` ava
 
 ## 4. Suivre
 - Locale : propose `/loop 1h /relais` pour relever les réponses toutes les heures tant que la session est ouverte.
-- Cloud : la routine « JARVIS – Relais » passe toutes les heures.
+- Cloud : la routine « JARVIS – Relais » passe une fois par jour, vers 14 h (heure de Paris) (vérifié le 22/12/2026).
 Termine par un mot à Corentin : questions déposées, réponses exécutées, ce qui reste en attente.

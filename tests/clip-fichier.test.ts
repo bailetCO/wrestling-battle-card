@@ -60,3 +60,33 @@ test('la réserve ne demande chaque prise qu’une fois, et redemande après un 
   assert.equal(appels, 2);
   assert.equal(c.deja('x'), faux);
 });
+
+// Lot F2.1b (22/12/2026) : le diagnostic de l'administrateur voit les prises en échec (avant, un 404 ne laissait aucune trace).
+test('la réserve note les prises en échec, avec le message et le nombre d’essais, et les oublie après un succès', async () => {
+  let rate = 2;
+  const faux = { v: 1, action: 'x', ips: 20, ecartDepart: 1, champs: [], versions: {} } as FichierClip;
+  const c = cacheClips(async (a) => { if (a === 'x' && rate > 0) { rate--; throw new Error(`prise ${a} : 404`); } return faux; });
+  assert.deepEqual(c.bilan(), { pretes: 0, enCours: 0, echecs: [] });
+  const enCours = c.obtenir('y');
+  assert.equal(c.bilan().enCours, 1, 'téléchargement en cours');
+  await enCours;
+  await assert.rejects(c.obtenir('x'));
+  await assert.rejects(c.obtenir('x'));
+  assert.equal(c.echoue('x'), true);
+  assert.equal(c.echoue('y'), false);
+  assert.deepEqual(c.bilan(), { pretes: 1, enCours: 0, echecs: [{ action: 'x', message: 'prise x : 404', essais: 2 }] });
+  await c.obtenir('x'); // le réseau revient
+  assert.equal(c.echoue('x'), false);
+  assert.deepEqual(c.bilan(), { pretes: 2, enCours: 0, echecs: [] });
+  c.vider();
+  assert.deepEqual(c.bilan(), { pretes: 0, enCours: 0, echecs: [] });
+});
+
+test('le diagnostic des prises est branché : calcul de secours compté, scène du Tapis Libre qui le rend à la page', () => {
+  const lire = (f: string) => readFileSync(new URL(`../src/monde/${f}`, import.meta.url), 'utf8');
+  const l = lire('lutteurs3d.ts'), s = lire('scene-tapis-libre.ts');
+  assert.match(l, /prises\.echoue\(action\)\) secours\.apresEchec\+\+; else secours\.attente\+\+/);
+  assert.match(l, /export const mesuresPrises/);
+  assert.match(s, /mesures\?: \(\) => MesuresScene/);
+  assert.match(s, /mesures: \(\) => \(\{\s*\.\.\.mesuresPrises\(\)/);
+});

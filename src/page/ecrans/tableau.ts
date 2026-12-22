@@ -6,6 +6,7 @@
 // illustration (ChatGPT, style Noël) et dépose l'image stylisée, la seule visible chez les joueurs. Les photos
 // déjà acceptées sont listées aussi, pour leur déposer une image stylisée.
 
+import { copierTexte } from '../presse-papiers';
 import { ouvrirFicheJoueur } from './fiche-joueur';
 import { ETAPES } from '../histoire';
 import { nomObjet } from '../objets';
@@ -487,17 +488,7 @@ function remplirSujets(zone: HTMLElement) {
   }).catch(() => { /* pas administrateur */ });
 }
 
-// Copie dans le presse-papiers ; si le navigateur la refuse, sélection d'une zone de texte (anciens Safari).
-async function copierTexte(t: string): Promise<boolean> {
-  try { await navigator.clipboard.writeText(t); return true; } catch { /* repli ci-dessous */ }
-  const z = document.createElement('textarea');
-  z.value = t; z.setAttribute('readonly', ''); z.style.position = 'fixed'; z.style.opacity = '0';
-  document.body.appendChild(z); z.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch { ok = false; }
-  z.remove();
-  return ok;
-}
+// La copie dans le presse-papiers : src/page/presse-papiers.ts (commune au diagnostic de la Pause, 22/12/2026).
 
 // Accord pour JARVIS (03/12/2026, demande de Corentin) : un signalement de joueur ne déclenche rien (serveur,
 // GitHub, Claude) tant qu'il n'est pas approuvé ici. Les signalements de Corentin sont traités automatiquement.

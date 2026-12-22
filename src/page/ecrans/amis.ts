@@ -30,7 +30,8 @@ import { ecranRechercheTapis } from './recherche-tapis';
 import { NOM_RARETE, activerReflets } from '../carte';
 import { MAX_RECOMPENSES_EN_LIGNE, consoler, texteBoostersDuJour, type SourceBoosters, niveauCompte, deckDe, etoilesDe, gradeDe, possede, recompenser, sauver, styleDe, illustrationDe, objetsDe } from '../collection';
 import { noterAmi } from '../club';
-import { revenir } from './menu-principal';
+import { ouvrirMenuPrincipal, revenir } from './menu-principal';
+import { doitDessinerSalle, htmlConnexion, oublierAffichageSalle } from './connexion-salle';
 import { ecouterReactionsAmi } from './reactions-combat';
 import { cartes } from './collection';
 import { autoDispo, boutonsActions, brancherStyle, chronoFenetre, demanderSpeciale, ecranCombat, fenetreDerniereAction, fermerFenetre, htmlTourAncien, ouvrirFenetre, quetesLigneComptees, reglagesStyle } from './combat';
@@ -192,7 +193,17 @@ export function ecranAmis(message = '') {
 }
 
 export async function connecter(code: string, role: Role, modeSalle?: ModeSalle, rapide = false, enchainement = false, infini = false, epuisement?: number) {
-  app.innerHTML = '<main class="amis"><header class="titre"><h1>Connexion…</h1><p>Ouverture de la salle.</p></header></main>';
+  // « Connexion… » a toujours une sortie, et la salle est toujours redessinée (./connexion-salle.ts, 21/12/2026).
+  const avecAbandon = abandonEnQuittant(sessionLigne());
+  app.innerHTML = htmlConnexion(avecAbandon);
+  app.querySelector('[data-quitter-salle]')?.addEventListener('click', () => {
+    abandonSessionClassee(); // combat classé commencé : compté comme un abandon, comme « Quitter ce combat » de l'ancien accueil
+    oublierSession();
+    quitterLigne();
+    ouvrirMenuPrincipal();
+  });
+  S.duel?.fermer(); // une salle restée ouverte en arrière-plan (partie quittée par une adresse) ne tourne plus en double
+  oublierAffichageSalle(S);
   const a = acces();
   if (a === 'ailleurs') return ecranAmis();
   const perso = relaisPerso();
@@ -276,7 +287,7 @@ export function rafraichirLigne(v: Vue) {
   else if (S.engage && (S.engage.mode === 'classe' || S.engage.mode === 'amis')) desengager();
   if (v.phase === 'attente-ami' || v.phase === 'choix-lutteur') {
     const sig = `${!!S.engage}|${v.enchainement}|${v.infini}|${v.rapide}|${S.duel?.role}|${S.duel?.peutChangerRegles()}|${v.phase}|${v.amiPresent}|${v.monLutteur}|${v.amiLutteur}|${v.attente}|${S.salleActive?.connecte()}|${v.modeSalle}|${v.amiCoach}|${v.autoMoi}|${v.autoAmi}`;
-    if (sig !== S.signatureSalle) ecranSalle(v);
+    if (doitDessinerSalle(sig, S)) ecranSalle(v);
     S.signatureSalle = sig;
     return;
   }

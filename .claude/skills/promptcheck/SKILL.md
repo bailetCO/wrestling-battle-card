@@ -24,7 +24,7 @@ améliorations à faire (CLAUDE.md : une étape à la fois, plan d'abord).
 - `direction-artistique/refonte-v1/analyse-design.md` : l'analyse du 28/11 (notes sur 10, références déjà
   étudiées : EA FC, Marvel Snap, Pokémon TCG Pocket, Clash Royale). Comparer : qu'est-ce qui a progressé,
   qu'est-ce qui reste à faire ?
-- CLAUDE.md : les 13 fonds (`src/page/fonds.ts`), le patron des cartes (collection Noël, `src/page/carte-serie.ts`).
+- CLAUDE.md : les 17 fonds (`src/page/fonds.ts`), le patron des cartes (collection Noël, `src/page/carte-serie.ts`).
 - Les illustrations des lutteurs et des personnages sont **verrouillées** : on juge tout ce qui les entoure.
 
 ## 1. Se mettre à jour
@@ -59,7 +59,7 @@ Pour chaque écran, noter de 1 à 10 et relever les zones faibles avec cette gri
 | Mise en valeur des illustrations | L'interface les étouffe-t-elle (petits cadres, fonds plats, trop de cases) ? |
 | Plaisir (« juice ») | Ouvrir, gagner, monter de niveau : y a-t-il une mise en scène, une animation, un son ? |
 | Icônes | Emojis mélangés aux icônes peintes ? Une icône manque-t-elle (prompt ChatGPT à préparer) ? |
-| Fond | L'une des 13 illustrations, en lien avec la section ? Lisibilité du texte par-dessus ? |
+| Fond | L'une des 17 illustrations, en lien avec la section ? Lisibilité du texte par-dessus ? |
 | Lisibilité téléphone | Texte trop petit (< 12 px), contraste faible, bouton < 44 px, élément collé au bord, tout tient sans zoom ? |
 | États | Écran vide accueillant, chargement visible, erreur expliquée simplement ? |
 | Constance | Même composant dessiné de deux façons sur deux écrans (titres, onglets, jauges, pastilles) ? |

@@ -10,6 +10,7 @@ import { fenetreReglagesSon } from './ecrans/reglages-son';
 import { fenetreNotifications } from './ecrans/notifications';
 import { fenetreCompte } from './ecrans/compte';
 import { ouvrirMenuPrincipal } from './ecrans/menu-principal';
+import { copierTexte } from './presse-papiers';
 
 const T = REGLES.primeTime.pause;
 
@@ -30,6 +31,21 @@ export interface OptionsPause {
   /** Hors combat (le monde, le Hall) : « Réglages » mène à l'écran Réglages (#reglages, 19/12/2026) ; un mode qui a ses
    * propres réglages les garde dans le panneau, sous « Tous les réglages ». Absent (un combat) : le panneau du combat. */
   horsCombat?: boolean;
+  /** Le diagnostic de l'administrateur (lot F2.1d, 22/12/2026) : seulement si la porte est ouverte (src/page/perf-admin.ts).
+   *  Une page DANS la Pause (Réglages › Diagnostic), pas une fenêtre : elle tourne avec la Pause quand le téléphone est debout,
+   *  et la toucher ne ferme pas la Pause. */
+  diagnostic?: DiagnosticPause;
+  /** La Pause s'ouvre directement sur la page Diagnostic (lot F2.2b : la fin de la séquence de mesure, pour copier son bilan). */
+  surDiagnostic?: boolean;
+}
+export interface DiagnosticPause {
+  /** Le texte à copier, calculé au moment où on l'affiche. */
+  texte: () => string;
+  /** L'interrupteur du compteur (gardé sur ce téléphone). */
+  allume: () => boolean;
+  regler: (oui: boolean) => void;
+  /** Lance la séquence de mesure de 90 s (lot F2.2b) : la Pause se ferme, la séquence part. Absent : pas de bouton. */
+  mesurer?: () => void;
 }
 
 let ouverte: { el: HTMLElement; o: OptionsPause } | null = null;
@@ -63,7 +79,7 @@ export function ouvrirPause(o: OptionsPause, reglagesSeuls = false): void {
   document.addEventListener('keydown', clavier);
   // Toucher le voile, à côté du panneau : on reprend.
   el.addEventListener('click', (e) => { if (e.target === el) { jouer('clic'); fermerPause(true); } });
-  if (reglagesSeuls) dessinerReglages(el, o, true); else dessinerAccueil(el, o);
+  if (reglagesSeuls) dessinerReglages(el, o, true); else if (o.surDiagnostic && o.diagnostic) dessinerDiagnostic(el, o, false); else dessinerAccueil(el, o);
   jouer('pop');
 }
 
@@ -107,7 +123,7 @@ function dessinerReglages(el: HTMLElement, o: OptionsPause, seuls = false): void
   ];
   const tous = o.horsCombat ? [{ nom: REGLES.primeTime.reglagesEcran.tous, faire: ouvrirEcranReglages }, ...(o.reglages ?? [])] : [...communs, ...(o.reglages ?? [])];
   el.innerHTML = `<div class="pt-pause-panneau">${seuls ? haut({ mode: T.reglages }) : haut(o, T.reglages)}
-    <div class="pt-liste">${tous.map((c, i) => `<button type="button" data-reglage="${i}">${echap(c.nom)}</button>`).join('')}</div>
+    <div class="pt-liste">${tous.map((c, i) => `<button type="button" data-reglage="${i}">${echap(c.nom)}</button>`).join('')}${o.diagnostic ? `<button type="button" data-pause="diagnostic">${echap(T.diagnostic.titre)}</button>` : ''}</div>
     <button type="button" class="pt-retour" data-pause="retour">${echap(T.retour)}</button>
   </div>`;
   el.querySelectorAll<HTMLElement>('[data-reglage]').forEach((b) => b.addEventListener('click', () => {
@@ -117,7 +133,37 @@ function dessinerReglages(el: HTMLElement, o: OptionsPause, seuls = false): void
     fermerPause(false);
     c?.faire();
   }));
+  // Le diagnostic reste DANS la Pause (une page de plus, pas une fenêtre : la Pause ne se ferme pas).
+  el.querySelector('[data-pause="diagnostic"]')?.addEventListener('click', () => { jouer('clic'); dessinerDiagnostic(el, o, seuls); });
   el.querySelector('[data-pause="retour"]')!.addEventListener('click', () => { jouer('clic'); if (seuls) fermerPause(true); else dessinerAccueil(el, o); });
+}
+
+/** La page « Diagnostic » de la Pause (administrateur, lot F2.1d) : l'interrupteur du compteur, le texte, Copier (et Partager
+ *  si le téléphone sait le faire). Le texte est préparé AVANT le toucher : Safari refuse une copie faite après une attente. */
+function dessinerDiagnostic(el: HTMLElement, o: OptionsPause, seuls: boolean): void {
+  const d = o.diagnostic!, D = T.diagnostic, texte = d.texte(), partage = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  el.innerHTML = `<div class="pt-pause-panneau pt-diagnostic">${haut({ mode: D.titre }, D.phrase)}
+    <button type="button" class="pt-gros clair" data-diag="interrupteur" aria-pressed="${d.allume()}">${echap(d.allume() ? D.allume : D.eteint)}</button>
+    <p>${echap(D.effet)}</p>
+    ${d.mesurer ? `<button type="button" class="pt-gros contour" data-diag="mesurer">${echap(D.mesurer)}</button><p>${echap(D.mesurerPhrase)}</p>` : ''}
+    <textarea class="pt-diag-texte" readonly rows="8" aria-label="${echap(D.titre)}">${echap(texte)}</textarea>
+    <button type="button" class="pt-gros vif" data-diag="copier">${echap(D.copier)}</button>
+    ${partage ? `<button type="button" class="pt-gros contour" data-diag="partager">${echap(D.partager)}</button>` : ''}
+    <p class="pt-diag-etat" aria-live="polite"></p>
+    <button type="button" class="pt-retour" data-pause="retour">${echap(T.retour)}</button>
+  </div>`;
+  const etat = el.querySelector<HTMLElement>('.pt-diag-etat')!, zone = el.querySelector<HTMLTextAreaElement>('.pt-diag-texte')!;
+  el.querySelector('[data-diag="interrupteur"]')!.addEventListener('click', () => { jouer('clic'); d.regler(!d.allume()); dessinerDiagnostic(el, o, seuls); });
+  el.querySelector('[data-diag="copier"]')!.addEventListener('click', () => {
+    jouer('clic');
+    void copierTexte(texte).then((ok) => { etat.textContent = ok ? D.copie : D.refuse; if (!ok) { zone.focus(); zone.select(); } });
+  });
+  // La séquence de mesure : la Pause se ferme sans « Reprendre » (la séquence remet elle-même le combat en route).
+  el.querySelector('[data-diag="mesurer"]')?.addEventListener('click', () => { jouer('clic'); const m = d.mesurer!; fermerPause(false); m(); });
+  el.querySelector('[data-diag="partager"]')?.addEventListener('click', () => { jouer('clic'); void navigator.share({ text: texte }).catch(() => undefined); });
+  // Toucher le texte le sélectionne en entier (le repli quand la copie est refusée).
+  zone.addEventListener('focus', () => zone.select());
+  el.querySelector('[data-pause="retour"]')!.addEventListener('click', () => { jouer('clic'); dessinerReglages(el, o, seuls); });
 }
 
 /** Le mode repart quand la fenêtre du réglage (posée sur la page) s'est refermée et que rien d'autre ne couvre l'écran. */

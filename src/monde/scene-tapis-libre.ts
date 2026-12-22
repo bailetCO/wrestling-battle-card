@@ -9,13 +9,17 @@ import { TAILLE_M, attaqueDe, autre, capVers, clipPour, elanClip, horlogeScene, 
 import { instantsForts } from '../moteur/impact';
 import { animateurDe, type Animateur } from './animations';
 import { HAUTEUR_PERSONNAGE } from './modeles';
-import { bassinDe, creerLutteur, creerPoussiere, dureeDe, instantDe, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
+import { bassinDe, creerLutteur, creerPoussiere, dureeDe, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
+import type { BilanPrises } from '../moteur/clip-fichier';
 
 const C = REGLES.combat3d.tapisLibre, FIN = REGLES.combatBD.hologramme.fin;
 /** Un point à l'écran (pixels, depuis le coin du conteneur). */
 export interface PointEcran { x: number; y: number }
 export interface TapisLance {
   prets: () => Promise<void>;
+  /** Toutes les prises ont fini de se charger (réussies ou en échec), après `prets` (lot F2.2b : la séquence de mesure lancée
+   *  par ?mesure les attend). Facultatif, comme `mesures`. */
+  toutCharge?: () => Promise<void>;
   /** Montre le combat à cet instant, et dessine. `dt` : les secondes écoulées depuis la dernière image. */
   montrer: (e: EtatTapis, dt: number) => void;
   /** Un éclat sur un lutteur : or (réussi), rouge (raté ou subi), bleu (bloqué). */
@@ -35,6 +39,22 @@ export interface TapisLance {
   /** Au-dessus de la tête de chacun, à l'écran. */ tetes: () => [PointEcran, PointEcran];
   /** Sur le tapis, la direction du haut de l'écran : le joystick se lit dans le sens de la caméra. */ avant: () => { x: number; z: number };
   arreter: () => void;
+  /** Le diagnostic de l'administrateur (lot F2.1b, 22/12/2026) : prises, calculs de secours, rendu, toile. Facultatif : les
+   *  autres scènes qui suivent cette forme (le Nexus, la maquette, les tests) n'ont pas à le fournir. La page le lit par la
+   *  scène, jamais par un module partagé : en ligne, monde.js a sa propre copie des modules. */
+  mesures?: () => MesuresScene;
+}
+/** Ce que la scène 3D sait de ses performances (lot F2.1b). Les compteurs sont CUMULÉS depuis le chargement de la 3D (et
+ *  communs au Nexus, au duel…) : la page en garde une valeur de départ et ne retient que la différence pendant les images
+ *  qu'elle mesure (relecture du 22/12/2026). */
+export interface MesuresScene {
+  prises: BilanPrises;
+  secours: { attente: number; apresEchec: number; ms: number };
+  /** Le temps total passé à envoyer le dessin (r.render, en ms) et le nombre d'images dessinées par cette scène ; le dernier
+   *  nombre d'appels et de triangles dessinés. */
+  rendu: { ms: number; images: number; appels: number; triangles: number };
+  toile: { largeur: number; hauteur: number };
+  dpr: number;
 }
 const VICTOIRES = ['victoire-poings', 'victoire-bras', 'victoire-appel'], DEFAITES = ['defaite-genoux', 'defaite-effondre'];
 const GARDES = ['garde-base', 'garde-avancer'];
@@ -377,12 +397,20 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     viser(but, dt, e.phase === 'scene' ? (e.scene?.lent !== false ? 5 : 1.6) : finDepuis >= 0 ? 3.2 : 1.5);
     salle.eclairer(milieu.x, milieu.z);
     poussiere(calme ? 0 : force, tChoc, milieu.x, milieu.z);
+    const t0 = performance.now();
     r.render(scene, camera);
+    dessin.ms += performance.now() - t0; dessin.n++;
   };
+  /** Le temps passé à envoyer le dessin (lot F2.1b) : deux lectures d'horloge par image (environ une microseconde, pour
+   *  tous les joueurs ; assumé, relecture du 22/12/2026), rien d'autre. */
+  const dessin = { ms: 0, n: 0 };
 
   const charger = [...GARDES, 'garde-tourner', ...Object.keys(C.attaques), 'sprawl', 'poussee-bas', 'poussee-bras', 'poussee-repousser', ...VICTOIRES, ...DEFAITES];
+  // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
+  let tout: Promise<unknown> = new Promise(() => undefined);
   return {
-    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...GARDES.map(prechargerPrise)]).then(() => { for (const c of charger) void prechargerPrise(c); }),
+    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...GARDES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled(charger.map(prechargerPrise)); }),
+    toutCharge: () => tout.then(() => undefined),
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },
     briller: (qui) => { brille = qui; },
@@ -395,6 +423,12 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },
+    mesures: () => ({
+      ...mesuresPrises(),
+      rendu: { ms: dessin.ms, images: dessin.n, appels: r.info.render.calls, triangles: r.info.render.triangles },
+      toile: { largeur: r.domElement.width, hauteur: r.domElement.height },
+      dpr: r.getPixelRatio(),
+    }),
   };
 }
 export type { Lutteur3D };

@@ -11,6 +11,7 @@ import '../tapis-libre/tapis-libre.css';
 import { S, app } from './commun';
 import { ecranMonde, majAffichageMonde } from './monde';
 import { ouvrirPause } from '../pause';
+import { diagnosticPause } from '../diagnostic-pause';
 
 export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { joueur?: string; adversaire?: string }) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
@@ -38,7 +39,7 @@ export interface AdversaireTapis { modele: string; nom: string; niveau: number; 
  * `reglages` : ceux de l'écran Entraînement, et le combat part sans la carte d'accueil).
  */
 export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis, retour?: () => void, guideDirect?: OptionsTapis['guideDirect'],
-  reglages?: Pick<OptionsTapis, 'niveau' | 'niveauReflexe' | 'expert' | 'sol' | 'direct' | 'periodesS' | 'aideSignal'>): void {
+  reglages?: Pick<OptionsTapis, 'niveau' | 'niveauReflexe' | 'expert' | 'sol' | 'direct' | 'periodesS' | 'aideSignal' | 'mesure'>): void {
   enCours?.arreter();
   S.tapisLigne = true; // le monde s'efface, comme pour un combat (ecrans/monde.ts)
   majAffichageMonde();
@@ -63,7 +64,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
       pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: retour ? 'Quitter le tapis' : 'Retour au stand', faire: rentrer },
-        reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }] }),
+        reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }], diagnostic: diagnosticPause(p.diagnostic), ...(p.surDiagnostic ? { surDiagnostic: true } : {}) }),
       // Le niveau proposé d'abord : celui de l'adversaire choisi, sinon celui de la réponse du premier lancement.
       ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: (g: boolean, info?: { raison: string }) => contre.fin(g, info?.raison) } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
       ...(reglages ?? {}), // l'Entraînement (19/12/2026) : ses réglages passent avant le niveau proposé

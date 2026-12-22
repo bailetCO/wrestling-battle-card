@@ -385,3 +385,9 @@ html.tl-ouvert #tourner { display: none !important; }
 /* Sur le tapis, à deux : la carte de fin ne propose ni réglages, ni entraînement, ni glossaire. */
 .tl.tl-ligne :is(#modes, .tl-reglages, #entrainer, #ouvrir-prises) { display: none; }
 .tl.tl-ligne #lancer[hidden] { display: none; }
+
+/* Le compteur de performances de l'administrateur (lot F2.1c, 22/12/2026 ; guide de style § 10, « Le compteur de
+   performances ») : deux lignes discrètes sous la licence, jamais d'orange, rouge pour une valeur hors objectif. */
+.tl-perf { position: absolute; top: 58px; left: 10px; z-index: 40; display: grid; gap: 1px; padding: 4px 7px; border-radius: 3px; background: rgba(10, 14, 23, .7); color: #9AA3B5; font: 700 11px/1.25 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.tl-perf b { color: #fff; font-weight: 700; }
+.tl-perf b.ko { color: #FF3B47; }

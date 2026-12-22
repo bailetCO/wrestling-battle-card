@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { estSolo, imageClip, dureeClip, doigts, type Version } from '../moteur/clip-a-deux';
 import { avanceesAction, type PoseAction, type PosePantin } from '../moteur/action-monde';
-import { cacheClips, dureeFichier, imageFichier, type FichierClip } from '../moteur/clip-fichier';
+import { cacheClips, dureeFichier, imageFichier, type BilanPrises, type FichierClip } from '../moteur/clip-fichier';
 import { REGLES } from '../moteur/config';
 import { poussiereDu } from '../moteur/impact';
 import { chargerModeleNomme, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
@@ -18,7 +18,21 @@ const prises = cacheClips((action) => fetch(`${import.meta.env.BASE_URL}${F.doss
 /** Télécharge une prise à l'avance (sans attendre de la jouer). Un échec n'empêche rien : elle sera calculée. */
 export const prechargerPrise = (action: string): Promise<boolean> => prises.obtenir(action).then(() => true, () => false);
 export const dureeDe = (action: string, version: Version): number => { const f = prises.deja(action); return f ? dureeFichier(f, version) : dureeClip(action, version); };
-export const imageDe = (action: string, version: Version, t: number): PoseAction | null => { const f = prises.deja(action); return f ? imageFichier(f, version, t) : imageClip(action, version, t, F.ecartDepart); };
+/** Les calculs de secours (la pose calculée en direct, faute de fichier) : en attendant un téléchargement, après un échec,
+ *  et leur temps total en ms (lot F2.1b, diagnostic de l'administrateur). Chronométrés seulement dans cette branche :
+ *  aucun coût quand la prise est lue dans son fichier. Compteurs CUMULÉS depuis le chargement de la 3D (communs à tous
+ *  ses écrans) : la page n'en garde que la différence pendant les images qu'elle mesure. */
+const secours = { attente: 0, apresEchec: 0, ms: 0 };
+export const imageDe = (action: string, version: Version, t: number): PoseAction | null => {
+  const f = prises.deja(action);
+  if (f) return imageFichier(f, version, t);
+  const t0 = performance.now(), p = imageClip(action, version, t, F.ecartDepart);
+  secours.ms += performance.now() - t0;
+  if (prises.echoue(action)) secours.apresEchec++; else secours.attente++;
+  return p;
+};
+/** Le bilan des prises et des calculs de secours, lu par la page à travers la scène (lot F2.1b). */
+export const mesuresPrises = (): { prises: BilanPrises; secours: { attente: number; apresEchec: number; ms: number } } => ({ prises: prises.bilan(), secours: { ...secours } });
 
 let rendu: THREE.WebGLRenderer | null = null;
 /** Le moteur d'affichage partagé (créé une fois : l'iPhone n'aime pas qu'on en crée plusieurs). */

@@ -16,7 +16,14 @@ import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, saute
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
-import type { TapisLance } from '../../monde/scene-tapis-libre';
+import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
+import { surAppui } from '../appui-fiable';
+import { compteurAllume, diagnosticPermis } from '../perf-admin';
+import type { BaseDiagnostic } from '../diagnostic-pause';
+import { bilanImages, mesureNeuve, noterImage, oublierProchaine, texteDiagnostic } from '../mesure-images';
+import { avancerMesure, commandesMesure, etatMesure, hasardMesure, sequenceNeuve, TRANCHES_MESURE, type SequenceMesure } from '../../moteur/tapis-libre-mesure';
+import { entrerTranche, finirSuivi, gelerTranche, noterTranche, oublierTranche, reelTotal, suiviNeuf, texteTranches, type SuiviTranches } from '../mesure-sequence';
+import type { MesuresScene, TapisLance } from '../../monde/scene-tapis-libre';
 import { jouer, sonFin, vibrer } from '../son';
 
 /** Le combat à deux, en ligne (19/12/2026) : l'écran ne fait plus tourner les règles ni l'ordinateur, il suit ce meneur
@@ -57,7 +64,8 @@ export interface OptionsTapis {
    * Dans le jeu : la Pause commune (src/page/pause.ts) au lieu de la fenêtre de la maquette. Le combat est déjà figé ; elle
    * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
    */
-  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void }) => void;
+  /** `diagnostic` : seulement pour l'administrateur (lot F2.1d) ; la page y ajoute la version et l'appareil. */
+  pause?: (p: { reprendre: () => void; regles: () => void; recommencer: () => void; diagnostic?: { texte: (base: BaseDiagnostic) => string; mesurer?: () => void }; surDiagnostic?: boolean }) => void;
   /**
    * Le premier lancement (17/12/2026) : l'entraînement guidé part tout de suite, sans la carte d'accueil, avec « Passer
    * l'étape » et « Passer le tuto » ; `court` : les phrases courtes de Cocoach ; `fini` : à la fin du guide (fini ou passé).
@@ -68,6 +76,9 @@ export interface OptionsTapis {
    * (`niveauReflexe` : de 0 à 12 ; `expert` : la défense à la main ; `sol` : le sol du style Réflexe).
    */
   direct?: boolean;
+  /** Lot F2.2b (22/12/2026) : la séquence de mesure de 90 s part tout de suite, sans la carte d'accueil (adresse ?mesure,
+   *  administrateur ou Mac seulement : src/page/perf-admin.ts). */
+  mesure?: boolean;
   /** Les durées des périodes choisies à l'Entraînement (pour le style `mode` seulement). */
   periodesS?: readonly number[];
   /** Style Réflexe : l'aide « signal ralenti » (la fenêtre de défense du joueur multipliée). */
@@ -189,12 +200,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   }
 
   // ---------- Le joystick et les boutons ----------
-  const manche = id('manche'), socle = id('socle'), pouce = id('pouce'), baton = { x: 0, y: 0, doigt: -1, ox: 0, oy: 0 }, RAYON = 46;
+  const manche = id('manche'), socle = id('socle'), pouce = id('pouce'), baton = mancheNeuf(), RAYON = 46, touches = new Set<string>();
   // Téléphone debout : la page est couchée d'un quart de tour (on joue toujours à l'horizontale, même si l'application ne tourne pas).
   let couche = false;
   function orienter() {
-    const L = document.body.clientWidth, H = document.body.clientHeight;
+    const L = document.body.clientWidth, H = document.body.clientHeight, avant = couche;
     couche = L < H && L <= 600; document.documentElement.classList.toggle('couche', couche);
+    // Le téléphone a vraiment tourné : l'ancien repère du doigt ne vaut plus (WBC-01). Une simple barre du navigateur qui bouge ne coupe rien.
+    if (couche !== avant) neutraliser();
     page.style.width = couche ? `${H}px` : ''; page.style.height = couche ? `${L}px` : ''; page.style.transform = couche ? `translateX(${L}px) rotate(90deg)` : '';
     // L'arc des huit boutons tient dans la hauteur de l'écran (sous les licences) : il rétrécit sur un écran bas, téléphone couché.
     const haut = couche ? L : H; page.style.setProperty('--echelle', String(Math.max(0.66, Math.min(1, (haut - 146) / 218))));
@@ -204,18 +217,27 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const lieu = (x: PointerEvent) => { const b = document.body.getBoundingClientRect(); return couche ? { x: x.clientY - b.top, y: document.body.clientWidth - (x.clientX - b.left) } : { x: x.clientX - b.left, y: x.clientY - b.top }; };
   /** Le centre du joystick, dans le repère de la page. */
   const centreSocle = () => { let l = socle.offsetWidth / 2, t = socle.offsetHeight / 2; for (let o: HTMLElement | null = socle; o && o !== page; o = o.offsetParent as HTMLElement | null) { l += o.offsetLeft; t += o.offsetTop; } return { x: l, y: t }; };
-  manche.addEventListener('pointerdown', (x) => { if (baton.doigt !== -1) return; x.preventDefault(); const p = lieu(x); baton.doigt = x.pointerId; baton.ox = p.x; baton.oy = p.y; baton.x = baton.y = 0; manche.setPointerCapture(x.pointerId);
+  // Le joystick (règles sans affichage : ./manche.ts, ticket WBC-01 du 21/12/2026). Un doigt qui se pose prend toujours la main,
+  // même si l'ancien n'a jamais été relâché ; tout doigt perdu (capture perdue, relâché ailleurs, appli cachée, pause) remet au neutre.
+  const dessiner = (d: { x: number; y: number } | null) => { if (d) pouce.style.transform = `translate(${d.x}px, ${d.y}px)`; };
+  function auNeutre() { pouce.style.transform = ''; socle.classList.remove('tenu'); }
+  manche.addEventListener('pointerdown', (x) => {
+    x.preventDefault();
     // Le joystick reste à sa place (Corentin, 18/12/2026) : le pouce part de son centre, où qu'il se pose.
-    const c = centreSocle(); baton.ox = c.x; baton.oy = c.y; bouger(p); socle.classList.add('tenu'); });
-  const bouger = (p: { x: number; y: number }) => {
-    let dx = p.x - baton.ox, dy = p.y - baton.oy; const d = Math.hypot(dx, dy);
-    if (d > RAYON) { dx *= RAYON / d; dy *= RAYON / d; }
-    baton.x = dx / RAYON; baton.y = -dy / RAYON; pouce.style.transform = `translate(${dx}px, ${dy}px)`;
-  };
-  manche.addEventListener('pointermove', (x) => { if (x.pointerId === baton.doigt) bouger(lieu(x)); });
-  const lacher = (x: PointerEvent) => { if (x.pointerId !== baton.doigt) return; baton.doigt = -1; baton.x = baton.y = 0; pouce.style.transform = ''; socle.classList.remove('tenu'); };
-  manche.addEventListener('pointerup', lacher); manche.addEventListener('pointercancel', lacher);
-  const touches = new Set<string>();
+    dessiner(poser(baton, x.pointerId, centreSocle(), lieu(x), RAYON)); socle.classList.add('tenu');
+    try { manche.setPointerCapture(x.pointerId); } catch { /* capture refusée : les écoutes de la fenêtre prennent le relais */ }
+  });
+  manche.addEventListener('pointermove', (x) => dessiner(deplacer(baton, x.pointerId, lieu(x), RAYON)));
+  // Un doigt encore posé sur la zone reprend la main au neutre : le joystick reste « tenu », le pouce revient au centre.
+  const lacherDoigt = (x: PointerEvent) => { if (lacher(baton, x.pointerId)) { if (baton.doigt === -1) auNeutre(); else pouce.style.transform = ''; } };
+  manche.addEventListener('pointerup', lacherDoigt); manche.addEventListener('pointercancel', lacherDoigt);
+  manche.addEventListener('lostpointercapture', lacherDoigt as EventListener);
+  // Relâché hors du joystick sans capture : la fenêtre l'entend quand même.
+  ecouter(window, 'pointerup', lacherDoigt); ecouter(window, 'pointercancel', lacherDoigt);
+  /** Tout au neutre : joystick et touches du clavier tenues (appli cachée, fenêtre quittée, pause, téléphone tourné). */
+  function neutraliser() { neutre(baton); auNeutre(); touches.clear(); }
+  ecouter(document, 'visibilitychange', () => { if (document.hidden) neutraliser(); });
+  ecouter(window, 'blur', neutraliser); ecouter(window, 'pagehide', neutraliser);
   const CLAVIER: Record<string, Bouton> = { k: 'jambes', l: 'projection', j: 'preparer' }, CLAVIER_EXPERT: Record<string, string> = { u: 'sprawl', i: 'post' };
   // Style Réflexe : K impact 2 jambes, O single leg, P contrôle jambe, L hanché, J matraquage, H feinte, U sprawl, I contrôle nuque.
   const CLAVIER_R: Record<string, BoutonReflexe> = { k: 'impact', o: 'single', p: 'jambe', l: 'hanche', j: 'matraquage', h: 'feinte', u: 'sprawl', i: 'nuque' };
@@ -253,7 +275,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   for (const b of gros) b.addEventListener('pointerdown', (x) => { x.preventDefault(); toucher(b.dataset.bouton as Bouton); });
   for (const b of defenses) b.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer(`g:${b.dataset.geste}`); });
   const bSol = id<HTMLButtonElement>('sol-bouton'), jauge = id('jauge'), jaugeZone = id('jauge-zone'), jaugeCurseur = id('jauge-curseur'), jaugeCoeur = id('jauge-coeur'), controle = id('controle'), compte = id('compte');
-  for (const b of page.querySelectorAll<HTMLButtonElement>('#position button')) b.addEventListener('click', () => appuyer(`g:choix-${b.dataset.position}`));
+  // Les choix au sol répondent aussi au second doigt (lot F1).
+  for (const b of page.querySelectorAll<HTMLButtonElement>('#position button')) surAppui(b, () => appuyer(`g:choix-${b.dataset.position}`));
   bSol.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer('g:sol'); });
 
   // ---------- L'écran ----------
@@ -372,20 +395,121 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const c: Commande = { x: dr.x * d.x + av.x * d.y, z: dr.z * d.x + av.z * d.y, geste: demande };
     demande = null; return c;
   }
+  // ---------- Le compteur de performances (administrateur, lot F2.1c, 22/12/2026 ; src/page/perf-admin.ts) ----------
+  // Éteint (null) pour tous les joueurs : alors la boucle ne fait rien de plus qu'avant. Allumé : l'écart BRUT entre deux
+  // images (avant le plafond de 0,1 s), le temps de calcul (règles, 3D, écran), et un encart mis à jour 2 fois par seconde.
+  // Les compteurs de la 3D sont cumulés depuis son chargement (et communs au Nexus, au duel…) : on ne garde que ce qu'elle a
+  // fait PENDANT les images mesurées, d'une image mesurée à la suivante (relecture du 22/12/2026).
+  type Ecart3D = { attente: number; apresEchec: number; ms: number; rendusMs: number; rendus: number };
+  const zero3D = (): Ecart3D => ({ attente: 0, apresEchec: 0, ms: 0, rendusMs: 0, rendus: 0 });
+  const perfNeuf = () => ({ m: mesureNeuve(), el: creerEncart(), prochain: 0, prec: null as MesuresScene | null, d3: zero3D() });
+  // La séquence de mesure (lot F2.2b) l'allume pour elle-même, même éteint.
+  let perf = compteurAllume() ? perfNeuf() : null, perfDeMesure = false;
+  function creerEncart(): HTMLElement {
+    const d = document.createElement('div'); d.className = 'tl-perf'; d.setAttribute('aria-hidden', 'true'); page.append(d); return d;
+  }
+  /** Un nouveau combat (départ, essai d'une prise, nouvelle partie à deux) : la mesure repart de zéro. */
+  function perfRepartir(pourMesure = false) {
+    // Le compteur allumé par la séquence de mesure (interrupteur éteint) s'éteint au combat suivant (relecture du 22/12/2026).
+    if (perfDeMesure && !pourMesure) { perf?.el.remove(); perf = null; perfDeMesure = false; }
+    if (!perf) return; perf.m = mesureNeuve(); perf.prec = null; perf.d3 = zero3D(); oublierProchaine(perf.m);
+  }
+  /** Après une image : si elle est mesurée, ajoute ce que la 3D a fait depuis l'image mesurée d'avant. */
+  function noter3D(compter: boolean) {
+    if (!perf) return;
+    const s = compter ? scene.mesures?.() ?? null : null, p = perf.prec, d = perf.d3;
+    if (s && p) {
+      d.attente += s.secours.attente - p.secours.attente; d.apresEchec += s.secours.apresEchec - p.secours.apresEchec; d.ms += s.secours.ms - p.secours.ms;
+      d.rendusMs += s.rendu.ms - p.rendu.ms; d.rendus += s.rendu.images - p.rendu.images;
+    }
+    perf.prec = s;
+  }
+  function majEncart(maintenant: number) {
+    if (!perf || maintenant < perf.prochain) return;
+    perf.prochain = maintenant + REGLES.combat3d.diagnostic.rafraichissementMs;
+    const b = bilanImages(perf.m, maintenant), ko = perf.prec ? perf.prec.prises.echecs.length : 0, secours = perf.d3.attente + perf.d3.apresEchec;
+    const v = (x: number | string, mauvais: boolean) => `<b${mauvais ? ' class="ko"' : ''}>${String(x).replace('.', ',')}</b>`; // des nombres seulement, virgule française
+    perf.el.innerHTML = `<span>${v(b.ipsInstant, b.ipsInstant < 50)} i/s · moy ${v(b.ipsMoyen, b.ipsMoyen < 50)} · P95 ${v(`${b.p95Plafond ? '≥' : ''}${b.p95Ms} ms`, b.p95Ms > 33)}</span>`
+      + `<span>retards ${v(`${b.partRetard[0]} %`, b.partRetard[0] > 5)} · secours ${v(secours, secours > 0)} · prises KO ${v(ko, ko > 0)}</span>`;
+  }
+  /** Le diagnostic de la Pause (lot F2.1d) : seulement si la porte est ouverte ; le texte est calculé quand on ouvre la page. */
+  // La séquence de mesure (lot F2.2b) : seul ce téléphone-ci, en solo, et jamais par-dessus un combat qui compte (o.fin : classé,
+  // défi) ni le tutoriel du premier lancement : il serait abandonné sans le dire (relecture du 22/12/2026).
+  const mesurable = !o.ligne && !o.fin && !o.guideDirect;
+  const diag = diagnosticPermis() ? { texte: (base: BaseDiagnostic) => texteDuCombat(base), ...(mesurable ? { mesurer: () => mesurer() } : {}) } : undefined;
+  function texteDuCombat(base: BaseDiagnostic): string {
+    if (!perf) return `${REGLES.primeTime.pause.diagnostic.eteintTexte}\nVersion ${base.version} (${base.build}, ${base.canal}) · ${base.appareil}`;
+    const s = scene.mesures?.(), maintenant = performance.now();
+    const texte = texteDiagnostic(bilanImages(perf.m, maintenant), {
+      ...base, dpr: s?.dpr ?? (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1), ...(s ? { toile: s.toile, prises: s.prises } : {}),
+      secours: { attente: perf.d3.attente, apresEchec: perf.d3.apresEchec, ms: perf.d3.ms },
+    });
+    // Après (ou pendant) la séquence de mesure : son bilan tranche par tranche, sous le diagnostic du combat.
+    const t = suivi ?? suiviFini;
+    return t ? `${texte}\n${texteTranches(TRANCHES_MESURE, t, maintenant)}` : texte;
+  }
+  // ---------- La séquence de mesure (lot F2.2, 22/12/2026 ; src/moteur/tapis-libre-mesure.ts) ----------
+  // 90 s de jeu écrites à l'avance, en lutte libre, les deux lutteurs pilotés par le script : identiques à chaque passage, sur
+  // tous les appareils (les règles avancent par pas fixes). Elle suit les 9 tranches de la grille de ChatGPT ; le compteur
+  // s'allume pour elle et note, tranche par tranche, les images et le temps réel (src/page/mesure-sequence.ts).
+  let seqMesure: SequenceMesure | null = null, suivi: SuiviTranches | null = null, suiviFini: SuiviTranches | null = null;
+  function mesurer() {
+    if (!mesurable || !diagnosticPermis()) return;
+    partie++; guide = null; ficheEssai = null; page.classList.remove('essai', 'guide', 'spectacle', 'cinema'); page.classList.add('tl-combat');
+    if (!perf) { perf = perfNeuf(); perfDeMesure = true; }
+    perfRepartir(true); veiller(true);
+    e = etatMesure(); seqMesure = sequenceNeuve(e); suivi = suiviNeuf(TRANCHES_MESURE.length); suiviFini = null;
+    demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; dernier = performance.now(); compte.replaceChildren(); agir(0, ''); agir(1, ''); dire('');
+    page.dataset.style = 'libre'; page.dataset.defense = 'auto'; dernierRebours = ''; id('nom-lui').textContent = 'Mesure'; scene.recommencer();
+    etape('combat'); raconter(seqMesure.depart); // le coup d'envoi : l'arbitre fait signe, puis le chrono part
+  }
+  /** La séquence est finie : la carte d'accueil donne le temps réel ; le détail se copie depuis la Pause (Réglages › Diagnostic). */
+  function finMesure(quand: number) {
+    if (!suivi) return;
+    finirSuivi(suivi, quand); suiviFini = suivi; suivi = null; seqMesure = null;
+    const reel = reelTotal(suiviFini), M = REGLES.primeTime.pause.diagnostic;
+    partie++; accueil(M.mesureFin, M.mesureSur, `${M.mesureJeu.replace('{reel}', reel === null ? '?' : String(Math.round(reel * 10) / 10).replace('.', ','))} ${M.mesureCopier}`);
+    // Sur la carte de fin, le bouton Pause est caché : la Pause s'ouvre seule, sur le Diagnostic, prête à copier (relecture).
+    if (o.pause && diag) { enPause = true; o.pause({ reprendre: repartir, regles: () => { montrerReglesPause(); regles.addEventListener('close', repartir, { once: true }); }, recommencer: () => { repartir(); partie++; accueil(); }, diagnostic: diag, surDiagnostic: true }); }
+  }
+  /** ?mesure : la séquence attend que le jeu ait fini de s'ouvrir (l'écran de chargement, toutes les prises), pour que ses
+   *  premières tranches se comparent à une séquence lancée depuis la Pause (relecture du 22/12/2026). Au plus `attenteMaxS`. */
+  function attendreMesure() {
+    const p = partie, A = REGLES.combat3d.tapisLibre.mesure.ouverture, M = REGLES.primeTime.pause.diagnostic;
+    accueil(M.mesureSur, '', M.mesureAttente);
+    const ecranOuvert = new Promise<void>((ok) => { const voir = () => (document.getElementById('chargement') ? setTimeout(voir, A.pasMs) : ok()); voir(); });
+    const plafond = new Promise<void>((ok) => setTimeout(ok, A.attenteMaxS * 1000));
+    void Promise.race([Promise.all([ecranOuvert, scene.toutCharge?.() ?? Promise.resolve()]), plafond])
+      .then(() => new Promise((ok) => setTimeout(ok, A.calmeMs)))
+      .then(() => { if (p === partie && !fini && page.dataset.etape === 'accueil') mesurer(); });
+  }
+  /** L'écran reste allumé pendant la séquence (sinon le téléphone se verrouille et la fige). Sans l'API : rien, sans erreur. */
+  let veille: { release: () => Promise<void> } | null = null;
+  function veiller(oui: boolean) {
+    if (!oui) { const v = veille; veille = null; void v?.release().catch(() => undefined); return; }
+    const n = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
+    void n.wakeLock?.request('screen').then((v) => { veille = v; }, () => undefined);
+  }
+
   let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
   function image() {
     if (fini) return;
     boucle = requestAnimationFrame(image);
-    const maintenant = performance.now(), dt = Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
+    const maintenant = performance.now(), brut = maintenant - dernier, dt = Math.min(0.1, brut / 1000); dernier = maintenant;
     if (cinema > 0 && !enPause) { cinema -= dt; if (cinema <= 0) page.classList.remove('cinema'); }
     // L'arrêt doré : le combat se fige un court instant ; la scène, elle, continue de dessiner ses effets.
     if (o.ligne) { if (gel > 0) gel -= dt; imageLigne(dt); } // à deux : le combat ne s'arrête jamais sur un seul téléphone
-    else if (gel > 0 && !enPause) gel -= dt;
+    else if (gel > 0 && !enPause) { gel -= dt; if (suivi) gelerTranche(suivi, dt * 1000); } // figé exprès : pas du retard
     else if (page.dataset.etape === 'combat' && !enPause) {
       reste += dt;
       while (reste >= PAS && e.phase !== 'fin') {
         reste -= PAS; placesAvant = [e.l[0].pos, e.l[1].pos];
-        if (guide) {
+        if (seqMesure) {
+          // La séquence de mesure (lot F2.2) : les deux lutteurs suivent le script, pas après pas.
+          const ev = avancer(e, PAS, commandesMesure(seqMesure, e), hasardMesure(seqMesure)); raconter(ev); avancerMesure(seqMesure, e, ev, PAS);
+          if (suivi) entrerTranche(suivi, seqMesure.tranche, maintenant);
+          if (seqMesure.fini) { finMesure(maintenant); break; }
+        } else if (guide) {
           // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
           const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
           if (avancerGuide(guide, e, ev, PAS)) { if (guide.fini) { finGuide(); break; } bulle(); }
@@ -397,19 +521,34 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // auraient à cet instant (entre celle d'avant le dernier pas et la nouvelle), puis on remet la vraie.
     const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
     if (!o.ligne && !enPause && gel <= 0 && (e.phase === 'debout' || e.phase === 'replace')) e.l.forEach((l, j) => { const p = placesAvant[j], d = Math.hypot(l.pos.x - p.x, l.pos.z - p.z); if (d > 1e-6 && d < 0.2) l.pos = { x: p.x + (l.pos.x - p.x) * k, z: p.z + (l.pos.z - p.z) * k }; });
+    const tRegles = perf ? performance.now() : 0;
     scene.montrer(e, enPause ? 0 : dt);
+    const tScene = perf ? performance.now() : 0;
     afficher();
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
+    if (perf) {
+      // On ne mesure que le combat qui se joue : ni l'accueil, ni la pause, ni un onglet caché (l'image d'après ne compte pas) ;
+      // à deux, ni l'attente de l'adversaire ni le compte à rebours, et pas de « ralenti » (le jeu ne suit pas le plafond du solo).
+      const compter = (o.ligne ? phaseLigneVue === 'combat' : page.dataset.etape === 'combat' && !enPause) && !document.hidden;
+      const calcul = { regles: tRegles - maintenant, scene: tScene - tRegles, ecran: performance.now() - tScene };
+      if (compter) { noterImage(perf.m, maintenant, brut, calcul, !o.ligne); if (suivi) noterTranche(suivi, maintenant, brut, calcul); }
+      else { oublierProchaine(perf.m); if (suivi) oublierTranche(suivi); }
+      noter3D(compter);
+      majEncart(maintenant);
+    }
   }
   // ---------- À deux, en ligne : l'écran suit le meneur ----------
   let partieLigne = -1, muetVu = false, lisse: [{ x: number; z: number }, { x: number; z: number }] | null = null;
+  /** La phase de la salle à la dernière image (compteur de performances : à deux, seul le combat se mesure). */
+  let phaseLigneVue: PhaseLigne | '' = '';
   /** Un nouveau combat dans la salle (le premier, ou une revanche) : l'écran repart de zéro. */
   function departLigne() {
-    partie++; page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0; lisse = null;
+    partie++; perfRepartir(); page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0; lisse = null;
     compte.replaceChildren(); agir(0, ''); agir(1, ''); dire(''); dernierRebours = ''; bLancer.hidden = false; scene.recommencer(); etape('combat');
   }
   function imageLigne(dt: number) {
     const M = o.ligne!, c = commandeJoueur(), r = M.image(c.x, c.z, touchesLigne.splice(0));
+    phaseLigneVue = page.dataset.etape === 'charge' ? '' : r.phase;
     if (page.dataset.etape === 'charge') return; // la scène charge encore
     if (r.partie !== partieLigne && r.phase !== 'attente') { partieLigne = r.partie; departLigne(); }
     if (r.etat && !M.invite) e = r.etat;
@@ -467,11 +606,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     bLancer.textContent = 'Lutter';
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     boutonsAccueil();
-    guide = null; ficheEssai = null; page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
+    guide = null; ficheEssai = null; seqMesure = null; suivi = null; veiller(false); page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
   }
   function depart(entrainement: boolean) {
-    ficheEssai = null; page.classList.remove('essai');
+    ficheEssai = null; seqMesure = null; suivi = null; suiviFini = null; page.classList.remove('essai');
     partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
+    perfRepartir();
     e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niv(e.mode), e.mode); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
     guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
@@ -502,7 +642,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** L'essai : la fiche reste affichée ; le partenaire ne défend presque pas ; ni score ni chrono. */
   function essayer(f: Fiche) {
     prises.close(); partie++; page.classList.remove('spectacle', 'guide'); page.classList.add('tl-combat', 'essai');
-    e = essaiNeuf(f, hasard); ficheEssai = f; memoireEssai.dans = 2; guide = null; demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+    perfRepartir();
+    e = essaiNeuf(f, hasard); ficheEssai = f; seqMesure = null; suivi = null; suiviFini = null; memoireEssai.dans = 2; guide = null; demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     page.dataset.style = 'reflexe'; page.dataset.defense = 'auto'; dernierRebours = ''; id('nom-lui').textContent = 'Partenaire'; scene.recommencer();
     id('essai-nom').textContent = f.nom; const ol = id('essai-etapes'); ol.replaceChildren(); for (const t of f.etapes) { const li = document.createElement('li'); li.textContent = t; ol.append(li); }
     etape('combat'); if (!f.sol) raconter(coupDEnvoi(e));
@@ -544,26 +685,29 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   choix(id('defenses'), ['Automatique', 'À la main'], expert ? 1 : 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();
   bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
-  id('guide-passer').addEventListener('click', () => { partie++; finGuide(); });
+  surAppui(id('guide-passer'), () => { partie++; finGuide(); }); // touché pendant le tutoriel, pouce sur le joystick (lot F1)
   const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
   id('ouvrir-regles').addEventListener('click', () => { montrerRegles(); regles.showModal(); }); id('fermer-regles').addEventListener('click', () => regles.close());
   const repartir = () => { enPause = false; dernier = performance.now(); };
   const montrerReglesPause = () => { reglesDe(e.mode); regles.showModal(); };
-  id('pause').addEventListener('click', () => {
+  // La pause répond au second doigt, pouce posé sur le joystick (lot F1 : Safari n'envoie pas de clic dans ce cas).
+  surAppui(id('pause'), () => {
+    neutraliser(); // une direction tenue avant la pause ne repart pas toute seule à la reprise (WBC-01)
     // À deux, pas de pause : le combat continue ; la fenêtre propose les règles et de quitter.
-    if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined }); return; }
+    if (o.ligne) { o.pause?.({ reprendre: () => undefined, regles: montrerReglesPause, recommencer: () => undefined, ...(diag ? { diagnostic: diag } : {}) }); return; }
     enPause = true;
     if (!o.pause) return menu.showModal();
     o.pause({
       reprendre: repartir,
       regles: () => { montrerReglesPause(); regles.addEventListener('close', repartir, { once: true }); },
       recommencer: () => { repartir(); partie++; accueil(); },
+      ...(diag ? { diagnostic: diag } : {}),
     });
   });
   menu.addEventListener('close', repartir);
   id('reprendre').addEventListener('click', () => menu.close()); id('regles-pause').addEventListener('click', montrerReglesPause);
   id('abandon').addEventListener('click', () => { menu.close(); partie++; accueil(); });
-  ecouter(document, 'visibilitychange', () => { dernier = performance.now(); });
+  ecouter(document, 'visibilitychange', () => { dernier = performance.now(); if (perf) oublierProchaine(perf.m); if (suivi) oublierTranche(suivi); });
   ecouter(window, 'contextmenu', (x: Event) => x.preventDefault());
 
   // Dans le jeu : « Retour » sur la carte, « Quitter le tapis » dans la pause.
@@ -582,23 +726,23 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (M.celebrationAdverse) scene.celebrer?.(1, M.celebrationAdverse);
     scene.recommencer(); etape('combat'); dire('Prêt ?', `On attend ${M.nomAdverse}`, '', 0); M.pret();
   }
-  const ouvrir = () => (o.ligne ? attendreLigne() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
+  const ouvrir = () => (o.ligne ? attendreLigne() : o.mesure ? attendreMesure() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
   if (o.guideDirect) {
     const bEtape = id<HTMLButtonElement>('guide-etape');
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
-    bEtape.addEventListener('click', () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
+    surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
   void scene.prets().then(ouvrir, ouvrir);
   // Pour les essais (robot, captures) : l'état du combat et la scène.
-  Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, hasard: (h: () => number) => { hasard = h; } } });
+  Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, ...(diagnosticPermis() ? { mesurer, mesure: () => ({ enCours: !!seqMesure, t: seqMesure?.t ?? null, tranche: seqMesure?.tranche ?? null, texte: suivi ?? suiviFini ? texteTranches(TRANCHES_MESURE, (suivi ?? suiviFini)!, performance.now()) : null }) } : {}), hasard: (h: () => number) => { hasard = h; } } });
   return {
     arreter: () => {
       if (fini) return; fini = true; partie++;
       cancelAnimationFrame(boucle);
       for (const [cible, type, f] of ecoutes) cible.removeEventListener(type, f);
       document.documentElement.classList.remove('couche');
-      scene.arreter();
+      scene.arreter(); veiller(false);
     },
   };
 }

@@ -1,6 +1,6 @@
 ---
 name: signalement
-description: Diagnostic des signalements envoyés depuis le jeu (bouton JARVIS) pour Wrestling Battle Card - relève les signalements visibles par JARVIS (ceux de l'administrateur et ceux qu'il a approuvés), traite automatiquement ceux de l'administrateur (en gras dans la demande de publication), pose ses questions à l'administrateur dans le jeu et lit ses réponses, et prépare un plan à valider pour ceux des joueurs. Lancé aussi automatiquement toutes les heures par une tâche planifiée. À utiliser quand l'utilisateur dit « /signalement », « /signalements », « regarde les signalements », « diagnostic des signalements », « est-ce qu'il y a des signalements ».
+description: Diagnostic des signalements envoyés depuis le jeu (bouton JARVIS) pour Wrestling Battle Card - relève les signalements visibles par JARVIS (ceux de l'administrateur et ceux qu'il a approuvés), traite automatiquement ceux de l'administrateur (en gras dans la demande de publication), pose ses questions à l'administrateur dans le jeu et lit ses réponses, et prépare un plan à valider pour ceux des joueurs. Une relève silencieuse passe aussi automatiquement 4 fois par jour (8 h, 13 h, 18 h, 22 h). À utiliser quand l'utilisateur dit « /signalement », « /signalements », « regarde les signalements », « diagnostic des signalements », « est-ce qu'il y a des signalements ».
 ---
 
 # /signalement : diagnostic des signalements
@@ -14,8 +14,9 @@ Support ou fenêtre de signalement).
   Une fois approuvés, ils reçoivent un diagnostic et un plan, qui attendent sa validation. S'il a choisi
   « Demander une correction à JARVIS » (`corriger: true`), la correction est faite directement (section 6b).
 
-**Passage automatique** : deux tâches planifiées lancent ce skill toutes les heures, jour et nuit, à
-7 minutes après l'heure (heure de Paris).
+**Passage automatique** (vérifié le 22/12/2026) : une routine cloud, « /signalement — relève silencieuse », passe
+4 fois par jour, à 8 h 07, 13 h 07, 18 h 07 et 22 h 07 (heure de Paris). Elle relève seulement les signalements et note
+une ligne dans le « Journal des signalements » : elle ne corrige rien. Le diagnostic complet se fait quand on lance /signalement.
 - Corentin voulait toutes les 30 minutes de 16 h à 4 h, mais le système impose au moins une heure entre deux
   lancements.
 - Ne pas contourner cette limite (par exemple avec une 3e tâche décalée).

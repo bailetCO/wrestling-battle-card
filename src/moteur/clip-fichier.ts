@@ -73,20 +73,34 @@ export function imageFichier(f: FichierClip, version: Version, t: number): PoseA
   return { ecart: val(f.champs.indexOf('ecart')), recul: val(f.champs.indexOf('recul')), attaquant: corps('a'), defenseur: corps('d') };
 }
 
-/** La réserve des prises chargées : `obtenir` ne demande chaque prise qu'une fois (même deux appels à la suite). */
+/** Une prise qui n'a pas pu être téléchargée : le dernier message d'erreur et le nombre d'essais (lot F2.1b). */
+export interface EchecPrise { action: string; message: string; essais: number }
+/** L'état de la réserve, pour le diagnostic de l'administrateur (lot F2.1b, 22/12/2026). */
+export interface BilanPrises { pretes: number; enCours: number; echecs: EchecPrise[] }
+
+/** La réserve des prises chargées : `obtenir` ne demande chaque prise qu'une fois (même deux appels à la suite).
+ *  Un échec n'est pas gardé en réserve (la prise sera redemandée), mais il est noté pour le diagnostic (lot F2.1b :
+ *  avant, une prise en 404 ne laissait aucune trace et ressemblait à une prise jamais demandée). */
 export function cacheClips(charger: (action: string) => Promise<FichierClip>) {
-  const reserve = new Map<string, Promise<FichierClip>>(), prets = new Map<string, FichierClip>();
+  const reserve = new Map<string, Promise<FichierClip>>(), prets = new Map<string, FichierClip>(), echecs = new Map<string, EchecPrise>();
   return {
     obtenir(action: string): Promise<FichierClip> {
       let p = reserve.get(action);
       if (!p) {
-        p = charger(action).then((f) => { prets.set(action, f); return f; }, (e) => { reserve.delete(action); throw e; });
+        p = charger(action).then((f) => { prets.set(action, f); echecs.delete(action); return f; }, (e) => {
+          reserve.delete(action);
+          echecs.set(action, { action, message: e instanceof Error ? e.message : String(e), essais: (echecs.get(action)?.essais ?? 0) + 1 });
+          throw e;
+        });
         reserve.set(action, p);
       }
       return p;
     },
     /** La prise si elle est déjà là (sinon null : on la calcule en direct en attendant). */
     deja: (action: string): FichierClip | null => prets.get(action) ?? null,
-    vider: () => { reserve.clear(); prets.clear(); },
+    /** Vrai si le dernier téléchargement de cette prise a échoué (et qu'aucun n'a réussi depuis). */
+    echoue: (action: string): boolean => echecs.has(action) && !prets.has(action),
+    bilan: (): BilanPrises => ({ pretes: prets.size, enCours: [...reserve.keys()].filter((a) => !prets.has(a)).length, echecs: [...echecs.values()].map((x) => ({ ...x })) }),
+    vider: () => { reserve.clear(); prets.clear(); echecs.clear(); },
   };
 }
