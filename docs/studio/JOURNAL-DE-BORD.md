@@ -2164,6 +2164,57 @@ Celles déjà notées dans les sources. Statut : **décidée** (Corentin a dit o
   un petit script Playwright sur le modèle de docs/monde-ouvert/annonce-beta2/slides.cjs. Leçon : une page bâtie en mémoire
   (setContent) ne charge ni les images ni les polices locales : écrire le fichier puis l'ouvrir en file://.
 
+### 22/12/2026 — Clôture de la discussion « Ajouts Prime Time et Tapis Libre à deux, étape 3 » (rien ne change dans le jeu)
+- **Fait et fusionné (19/12/2026)** : les 5 ajouts Prime Time (#306 à #308 : fin de combat une page, fiche avant-match,
+  classements enrichis, réglages en onglets avec glossaire des prises, compte) ; Tapis Libre à deux étape 3 (#310 : ce qui
+  compte, tapis et cartes côte à côte, Défier sur le tapis ; #312 : classé sur le tapis +30 ; #313 : abandon si l'appli est
+  fermée) ; Luttes du monde (#314 : déblocage par le classé sur le tapis ou le mode histoire ; #315 : épisodes WATW, documentaire,
+  « Nouvel épisode ») ; contrôle de fin de lot (#316 : 4 aides complétées). Kit communication : carrousel 0.137 en tête.
+- **Laissé en place pour les autres** : la tâche planifiée « Épisodes WATW : liens dans le jeu » (chaque soir 21 h 13, Sonnet,
+  notification seulement s'il manque un lien) ; la ligne du brief de JARVIS (même contrôle) ; la marche à suivre de la
+  discussion WATW (PROMPT-STUDIO-WATW.md, « Après une publication »).
+- **Reste à faire, pour une prochaine discussion** : le combat de chaque Lutte du monde (laamb et sambo d'abord, moteur du
+  Tapis Libre) ; la lutte au sol, la gréco et la plage (IDEES.md) ; le code mort de l'ancienne « salle chrono »
+  (src/page/ecrans/tapis-ligne.ts, gardé par choix de Corentin) ; la quête du jour « contre un ami » qui compte tout combat
+  en ligne gagné (gardée telle quelle). À vérifier sur deux iPhone : le classé sur le tapis entre vrais joueurs (file
+  `attenteTapis`) et le défi sur le tapis (code de 5 lettres), qui dépendent des règles du serveur publiées le soir.
+
+### 22/12/2026 — Clôture de la discussion « Carte du mode Online dans le Hall » (archivée)
+- **Tout est sur main** (versions 0.130.0 à 0.133.0, publiées et validées par Corentin). La branche `claude/carte-online-hall` n'a
+  plus rien d'avance sur main. Aucune action de Corentin n'est en attente de cette discussion.
+- **Ce qu'elle a fait** : le Nexus WBC derrière la porte Online du Hall (billet, tampon « Online », téléportation ; style Minuit
+  Doré, GUIDE-DE-STYLE § 9) ; les Terrasses à trois étages, les lignes de lumière, le sol à grille et reflets, la route de lumière,
+  les lieux secrets ; les intérieurs des bâtiments (« Actions rapides » / « Entrer ») et le club clandestin ; les stands branchés
+  sur le duel éclair en ligne, la lutte de plage, le Dojo de Malik et le Tapis Libre ; Darius qui accueille et fait visiter (bulle
+  sous lui, autres boutons cachés pendant la visite) ; cinq coachs en ligne à défier (prime de 10 pièces par jour chacun) ; les
+  mannequins qui luttent sur les tapis de la place.
+- **Où reprendre** : réglages dans `REGLES.hall.online.nexus` (config.ts) ; règles dans `src/moteur/nexus.ts`,
+  `nexus-interieurs.ts`, `nexus-pnj.ts` ; lieu et salles dans `src/monde/nexus.ts` ; dessin 3D dans `src/monde/nexus3d.ts` ;
+  écrans dans `src/page/ecrans/` (`monde.ts` : fiche des stands, actions rapides, visite de Darius, défis des coachs ;
+  `nexus-fiche.ts`, `nexus-rapide.ts`, `tapis-libre.ts`) ; tests `tests/nexus*.test.ts`. L'écran du Tapis Libre est unique et partagé
+  avec sa maquette : `src/page/tapis-libre/`.
+- **Idées laissées pour plus tard** : voir les vrais joueurs connectés dans le Nexus (et interagir : émote, chat, duel, cadeau,
+  échange) ; un Classé pour le Cercle de Poussière ; l'illustration du Tapis Libre à refaire si Corentin veut un sprawl complet
+  (question posée par JARVIS · Synchronisation) ; le bouton « Retour au club » du duel de Malik s'affiche aussi depuis le Nexus.
+
+### 18/12/2026 — Reel « Les véhicules arrivent » publié
+- Envoyé à @wrestlingbattlecard le vendredi 18/12 à 7 h (heure de Saint-Barth), avec la description validée le 14/12 et le
+  « oui » de Corentin le jour même (post vidIQ ea8e9115…). En ligne : https://www.instagram.com/reel/DhFn4rHT1Ek/ (Instagram a mis
+  plusieurs minutes à le traiter : vidIQ affiche « submitted » tout ce temps, sans erreur ; ne pas republier).
+- Appris : l'outil vidIQ `vidiq_instagram_publish_reel` a disparu entre la programmation et le jour J ; il est remplacé par
+  `vidiq_video_upload` (la vidéo entre dans la bibliothèque) → `vidiq_social_post_draft_create` → `vidiq_social_post_publish`,
+  qui demande l'accord de Corentin sur le brouillon lui-même. Une publication programmée doit donc prévoir un « oui » le jour J.
+
+### 22/12/2026 — Clôture de la discussion « véhicules » (branche claude/beautiful-cori-vkhp6x)
+- Tout le travail du jeu est sur main depuis la 0.129.1 (15/12) : véhicules reliés à l'histoire (skate, pirogue, 4×4 du
+  rallye), pirogue sur les lacs de Central Park et caméra en mer, boutons Toit / Ascenseur, défi du skateur, JARVIS en
+  hologramme 3D, cartouche prénom + rôle au-dessus des personnages, prénoms des habitants de New York.
+- Reel « Les véhicules arrivent » publié le 18/12 (lien plus haut). Section « Monde ouvert 0.129 » ajoutée en tête du Kit
+  communication WBC.
+- Pour la suite : la clé API Meshy est rangée dans l'environnement (1 100 crédits/mois, `api.meshy.ai`) ; un nouveau
+  personnage 3D se fait par l'API Meshy puis `outils/squelette-meshy/convertir.py` (voir l'entrée du 14/12 soir).
+- Rien en attente de Corentin. Discussion archivée.
+
 ### 18/12/2026 — Le robot du monde remis à niveau après trois refontes d'écran (discussion secondaire du monde ouvert)
 
 - **Erreur d'équipe** : l'écran du monde au plan complet (gros bouton orange), puis le menu Prime Time (pause du monde,
