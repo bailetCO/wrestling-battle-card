@@ -9,6 +9,8 @@
 
 import * as THREE from 'three';
 export { lancerHologramme } from './hologramme'; // l'hologramme en pied du combat BD : publié dans le même fichier (monde.js)
+export { lancerClip } from './scene-clip'; // Mon lutteur, étape 5 : « Essayer » une célébration (un lutteur seul, clip de victoire)
+export { lancerApercuLutteur } from './apercu-lutteur'; // l'aperçu 3D de Mon lutteur (étape 3), dans le même fichier (monde.js)
 export { lancerTapis } from './tapis'; // le tapis du combat au chrono : publié dans le même fichier (monde.js)
 export { lancerDuel } from './scene-duel'; // le duel éclair, le Cercle de Poussière : publié dans le même fichier (monde.js)
 export { prechargerPrise } from './lutteurs3d';

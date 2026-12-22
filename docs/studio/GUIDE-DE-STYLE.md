@@ -110,6 +110,7 @@ Arrondis : 26 px (carte), 18-22 px (panneaux), 20 px (tuiles), rond pour les bou
 | Champ de recherche (17/12/2026, Fusion et Forge) | gélule de 44 px de haut au moins, émail profond (`#0a2250`) serti d'or 2 px, texte blanc 16 px (16 px : le téléphone ne zoome pas), indice « Chercher un nom » en blanc doux ; loupe or à gauche ; un ✕ rond émail serti d'or (36 px) l'efface. Il se place sous les rangées de filtres (pastilles), toute la largeur ; jamais d'orange (`.fusion-recherche`, `.mp-recherche`) |
 | Porte Online du Hall (14/12/2026) | au fond du Hall, devant la baie vitrée, centrée sur l'allée dorée : l'illustration `online.webp` (arche émail et or, globe), étiquette « ONLINE » en gélule émail sertie d'or (800, majuscules, contour émail) ; ouverte pour tous, sans cadenas. Sa fenêtre suit la règle générale (voile nuit, panneau émail serti, titre en ruban) : 4 **tuiles de mode** en colonne (icône peinte du jeu qui dépasse à gauche, titre 800, une ligne d'explication, état en petite gélule) : Combat classé, Combat entre amis, D1 par équipe, Classement. Une tuile indisponible (D1 sans championnat) est grisée, son état dit quand ; jamais d'orange dans la fenêtre (l'orange reste à l'action du monde) |
 | Combat à l'horizontale : Tapis Libre (17/12/2026, version 2) | le seul écran du jeu tenu à l'horizontale (`outils/tapis-libre/style.css`, classes `.tl-…`). **Haut de l'écran** (version 3, demande de Corentin : le milieu reste libre pour voir le tapis) : dans chaque coin, la **licence** du lutteur (gélule émail sertie d'or de 54 px : portrait carré de 42 px bordé d'or clair sur fond de sa couleur, « LICENCE WBC » en or 9,5 px, son nom 16 px, son endurance en barre verte, orange ou rouge) et, accroché côté tapis, son **score** sur une plaque de 46 px de sa couleur (rouge = toi, bleu = l'adversaire). **Sous la licence**, les actions du lutteur : le nom de sa prise (blanc, 20 px, majuscules, contour émail), ses points (« +2 » en or 27 px, la raison dessous), « Raté » en rouge, « Bloque ! » en bleu ; elles glissent de 8 px et s'effacent seules. **Au centre en haut**, le chrono seul : gélule émail sertie d'or, le bouton pause dedans, l'état de la manche dessous (« 1re période », « Chrono arrêté », « Point en or »). **Infos du combat** (« Luttez ! », « Au centre », « 2e période », « Au sol ») : au milieu de l'écran, 38 px, un peu transparentes (84 %). **Joystick** : en bas à gauche, un socle rond de 112 px (émail translucide serti d'or) et son pouce de 52 px ; il se pose là où le doigt touche. **Trois gros boutons** de 88 px en arc sous le pouce droit (Jambes au coin, Projection au-dessus, Pré-action à gauche), en émail serti d'or : en haut la famille en majuscules, dessous le nom du geste qui partirait. **Voyant** : une couronne de lumière autour du bouton, de la couleur de sa chance : vert `#59c06c`, orange `#f6922a`, rouge `#e5394a` ; aucune quand le geste est impossible (bouton grisé). **Bouton conseillé** : un large halo d'or qui pulse. L'orange « gemme » n'est donc plus sur ces boutons (il reste au bouton du sol, à Lutter et à la Grande Prise prête). **Conseil d'une ligne** : gélule émail sertie d'or, en bas au centre, 14 px. **Défense à la main** (réglage) : deux boutons de 60 px en émail clair serti d'argent (Sprawl, Bloquer), qui n'apparaissent (grossissement de 0,7 à 1, 0,12 s) que pendant un assaut de l'adversaire ; le bon s'entoure de blanc, puis d'or au moment du contre. **Folkstyle** : sur l'accueil, deux boutons « Lutte libre / Folkstyle » dans la même rangée de choix que les niveaux ; sous le chrono, le temps de contrôle en 11 px, rouge clair si tu es en avance, bleu clair si c'est lui ; *le choix de la position* : panneau émail serti d'or au centre, titre or en majuscules, trois boutons émail sertis de 132 × 66 px (le mot en 18 px, une ligne d'explication en 12 px), jamais d'orange ; *le décompte de la mise en danger* : un grand chiffre de 62 px en haut au centre (or si tu tiens, rouge clair si tu es tenu), les points gagnés dessous ; *le cœur de la zone* du dessous : une bande blanche dans la zone dorée de la jauge. **Bulle de l'entraîneur** (entraînement) : panneau émail serti d'or en bas au centre (390 px au plus ; sous le chrono quand la jauge du sol est là), portrait rond de 48 px bordé d'or clair, son nom sur un ruban d'or, la phrase en 14 px, « 3 / 10 » en or, un petit bouton « Passer » en gélule ; le bouton ou le joystick de l'étape s'entoure du halo d'or. **Grande Prise** : sa jauge d'or fait le tour du bouton Projection, à l'intérieur ; pleine, le bouton devient une gemme. **Au-dessus des têtes** : la barre d'équilibre (78 × 10 px, or sur émail nuit ; rouge quand elle est basse) et la barre d'élan d'une attaque ; l'adversaire à prendre : sa barre s'entoure d'or, « ATTAQUE ! » en or, un anneau d'or pulse sous lui sur le tapis. **Jauge du sol** : gélule émail nuit sertie d'or (300 × 30 px), zone dorée, curseur blanc ; le bouton (gemme orange) s'entoure d'or quand le curseur est dans la zone. **Prise réussie** (version 5, graduée sur 3 niveaux : 2 points, 4 points ou contre, Grande Prise ou tombé) : *l'arrêt doré* (arrêt sur image de 0,09 à 0,26 s, salle assombrie, onde d'or `#ffb82e` sur le tapis, éclair or clair au point de chute, image qui tremble de 5 à 16 px ; pas de traits ni de rayons) ; *l'éclaboussure* (giclées or `#ffc23a`, or clair et couleur de celui qui marque, qui retombent en taches et sèchent en 2,4 s ; les points en 92 px, or pour toi, bleu clair pour lui, contour émail, qui claquent au point de chute puis filent vers la licence) ; *le coup de projecteur* à partir de 4 points (les lutteurs éclairés, sans faisceau visible, deux bandes nuit `#020611` de 11 % en haut et en bas, poussière d'or, boutons effacés le temps de regarder). Tout est coupé, sauf la salle assombrie et les points, si le joueur préfère moins d'animations. **Éclats sur le lutteur** (0,8 s) : le corps s'illumine (seul l'avatar brille : pas de colonne ni de rayon de lumière, choix de Corentin), un anneau s'ouvre à ses pieds : or `#ffd166` (réussi), rouge `#ff4654` (raté, subi), bleu `#6fb0ff` (bloqué) ; coupés si le joueur préfère moins d'animations. Téléphone debout : tout l'écran se couche d'un quart de tour. |
+| Tapis Libre, style Réflexe (18/12/2026) | huit boutons ronds toujours visibles, en arc autour du pouce droit (`.tl-reflexe`, demande de Corentin du 18/12 après essai sur iPhone) : Impact 2 jambes, le plus gros, au coin ; Sprawl à sa gauche ; Feinte et Matraquage sur l'arc intérieur ; Contrôle jambe, Single leg, Hanché et Contrôle nuque sur l'arc extérieur ; le joystick est fixe ; les boutons qui défendent (Sprawl, Contrôle nuque) sont turquoise, les autres bleus. Voyant de chance autour des attaques (vert, orange, rouge). Défense : le bon bouton s'entoure de blanc, puis d'or, et une plaque turquoise sertie d'or « Maintenant ! » s'allume à gauche de l'arc (`.tl-maintenant`). Compte à rebours en grand chiffre doré au centre ; messages d'échec au centre, titre rouge et une ligne de conseil. Le conseil d'une ligne se range entre le joystick et les boutons. **Rangés par classe** (Corentin, 18/12) : l'Impact 2 jambes au coin ; arc intérieur : ceux qui défendent ou contrôlent (Sprawl, Contrôle nuque, Contrôle jambe) ; arc extérieur : les attaques et les feintes (Single leg, Hanché, Feinte, Matraquage). Attaquer en émail bleu, défendre ou contrôler en émail turquoise, feinter en émail violet (`#6a4bb0` → `#2a1763`). L'arc rétrécit avec la hauteur de l'écran (`--echelle`), jamais sous 66 %. **Au sol** (sol aux boutons) : les mêmes huit boutons restent à leur place et changent de nom ; ceux qui n'ont pas de rôle s'effacent (`.vide`). **Sur le dos** (`.tl.dos`) : les boutons s'estompent, le joystick revient, et une grande flèche dorée cernée de bleu nuit (`.tl-fleche`) s'affiche à droite du joystick, avec un mot (« Tiens-le ! », « Le pont ! ») et une barre : or pour celui du dessus, bleue pour celui du dessous. **Provocation** : une petite pastille bleue sertie d'or sous la licence du joueur (`.tl-provoc`). **Choix du niveau** : une rangée de 13 chiffres (`.tl-treize`), la phrase du niveau dessous. **Glossaire** (`.tl-prises`) : fenêtre large, trois thèmes en haut, la liste à gauche, la fiche à droite (titre doré), « Essayer » en gemme orange ; pendant l'essai, la fiche reste dans un petit panneau à gauche sous la licence (`.tl-essai`), le chrono et les points sont cachés. |
 
 ### Dans le code (13/12/2026)
 
@@ -424,6 +425,123 @@ de pièces dans une gélule panneau (à droite).
 - **À gagner** : les skins (véhicules, parachutes) en cartes, avec l'endroit où on les gagne ; rien ne s'achète. Un skin déjà
   gagné le dit (« Gagné ✓ ») et prend un bord vert de 2 px.
 
+### Boosters et récompenses (`#recompenses` et l'ouverture, étape C du plan Prime Time partout, 18/12/2026)
+QCM de Corentin : les médailles vont avec les pièces ; tout le reste (styles, cadres, badges, buffs, fragments, pass) dans
+« Objets » ; le même résumé après toute ouverture (boîte, boutique, fin de combat).
+- **L'ouverture** (`revelerPaquet`, `src/page/ecrans/fin.ts`) garde le sachet, sa déchirure et les cartes de dos puis de face.
+  Autour : fond encre avec un halo panneau au centre (pas de rayons dorés), en-tête en petite étiquette grise (« BOOSTER RARE ·
+  5 CARTES ») précédée, quand plusieurs récompenses s'enchaînent, de l'étiquette orange « RÉCOMPENSE 2/5 » ; « PASSER » en
+  contour blanc (Barlow 16 px, 44 px) ; la consigne dans un panneau (Inter 12 px). Couchée comme le menu (téléphone debout).
+  Le sachet et la carte se règlent sur la hauteur utile (`--rev-h`). **Dans le monde du mode histoire, l'ouverture garde Or & Émail.**
+- **Le résumé final** : étiquette orange « TES GAINS », le titre (Barlow 26 px), « CONTINUER ▸ » orange (la seule action
+  vive) ; dessous, **3 colonnes** (1,5 / 1 / 0,8) en panneaux : **Cartes** (compteur orange, « 2 nouvelles · 6 doubles »,
+  mini-cartes marquées « NOUVELLE » en orange ou « DOUBLE » en panneau clair), **Objets** (icône 28 px, nom, ligne grise),
+  **Pièces et médailles** (chiffres Barlow 34 px, le total en bas en gris). Une colonne vide le dit en gris.
+- **La boîte** (`#recompenses`) : couchée, en-tête Prime Time (« ‹ Retour », « RÉCOMPENSES », pièces). À gauche, la prochaine
+  récompense en grand (sachet qui se balance, « À OUVRIR » orange + sa source, son titre en Barlow 30 px, son contenu, bouton
+  « TOUT OUVRIR (3) ▸ ») ; à droite, la liste numérotée 01, 02… (source, titre, contenu). Tout s'ouvre à la suite, sans
+  revenir à la boîte entre deux, puis un seul résumé ; « Continuer » ramène à la page d'avant. Vide : le cadeau, « RIEN À
+  OUVRIR », une phrase et « JOUER ▸ ».
+
+### Mon lutteur (`#lutteur`, étape 1, 18/12/2026, maquette validée par Corentin)
+Maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf. On l'ouvre en touchant le rond du coach dans l'en-tête du menu.
+- Couché, en-tête Prime Time (« ‹ Retour », « MON LUTTEUR », pièces). Deux colonnes (0,95 / 2).
+- **À gauche, la scène** : le fond du vestiaire (`fond-mon-lutteur`, assombri par le bas), le lutteur **en pied** dans sa tenue
+  portée (`pied-<lutteur|lutteuse>-<tenue>` ; un skin garde son image), en haut « NIVEAU 1 » (chiffre orange Barlow 22 px) et
+  « 3 / 4 OBJETS », en bas le pseudo (Barlow 24 px) et l'objet porté (gris 11 px).
+- **À droite** : 4 onglets (40 px, l'actif orange) et un panneau qui défile. **Apparence** : lutteur ou lutteuse (deux
+  vignettes rondes, la choisie cerclée d'orange) ; **Tenues** : filtres en gélules blanches (Tout · Tenues · Personnes réelles)
+  et grille de vignettes (étiquette PORTÉ orange, GAGNÉ encre, À GAGNER grisée avec sa condition) ; **Célébrations** : les
+  3 gestes de victoire en vignettes ; **Profil** : lignes étiquette grise / valeur blanche, « MA CARTE PERSONNAGE ▸ » orange
+  et « MON COMPTE » en contour.
+- Ce qui n'est pas encore là s'annonce dans un bandeau panneau clair (« Bientôt : … »).
+
+### Les fenêtres communes (étape B, 18/12/2026)
+Toutes les fenêtres du jeu passent par `ouvrirFenetre` (combat.ts) : hors du monde du mode histoire, elles prennent la classe
+`pt-fenetre` (dans le monde, elles gardent Or & Émail). Même panneau que la Pause : voile encre à 82 %, panneau `#151B28`
+centré (560 px au plus, coins 6 px), titre Barlow 28 px blanc, texte Inter 14 px gris doux ; boutons de 48 px : l'action
+principale orange (texte encre), les autres en panneau clair, les liens gris soulignés ; champs encre avec un contour orange au
+focus ; croix en panneau clair. Les fenêtres qui avaient leur cadre (Nouveautés : bord orange arrondi ; Compte : onglets
+colorés) sont ramenées à ce panneau. Les annonces d'événements gardent leur illustration avec le cadre Prime Time. Sur un
+écran couché, la fenêtre tourne avec lui (`html.pt-couche`).
+
+### Le menu « Tapis Libre par défaut » et les Luttes du monde (étape D, 18/12/2026, validé par Corentin)
+Maquette : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc. **Remplace** la grille du menu décrite plus haut (colonnes
+1,3 / 1,05 / 0,95) :
+1. **Tuile Tapis Libre** (la grande) : illustration `carte-tapis-libre`, étiquettes « LUTTE OLYMPIQUE » (orange) et « MODE PAR
+   DÉFAUT », titre Barlow 44 px, une phrase, **« LUTTER ▸ »**, le seul bouton orange du menu. Toucher la tuile lance aussi le combat.
+2. **Au milieu, deux tuiles empilées** (1,15 / 1) : l'**Aventure** (étiquettes grises, titre de la mission Barlow 20-28 px,
+   « REPRENDRE ▸ » ou « COMMENCER ▸ » en contour blanc, la barre d'avancement, « Tous les modes ▸ ») ; **En ligne** (point rouge,
+   titre Barlow 22 px, les chiffres vivants ; toucher la tuile ouvre l'écran En ligne).
+3. **Tuiles numérotées** : **01 Luttes du monde** (cerclée d'orange tant qu'elle est nouvelle), 02 Ma collection, 03 Boutique,
+   04 Événements. L'ancienne 04 Entraînement se lance depuis le Tapis Libre.
+- **Écran Tapis Libre** (`#tapis`, couché) : le patron de l'écran Aventure (« ‹ Retour », titre, pièces ; quatre cartes
+  verticales) : **Contre l'ordinateur** (étiquette et bouton « LUTTER ▸ » orange), **Entre amis** (étiquette « BIENTÔT », carte
+  désaturée, bouton éteint), **Entraînement** (« Avec Cocoach », lance l'entraînement guidé), **Défi du jour**. On l'ouvre en
+  touchant la grande tuile du menu ou son lien « Entraînement et défis ▸ » ; « Lutter ▸ » lance le combat sans passer par lui.
+- **Luttes du monde** (`#luttes`, couché) : filtres en gélules (Toutes · Jouables · À découvrir), compteur « 2 / 12 JOUABLES » à
+  droite, puis une rangée de cartes verticales qui défile au doigt (illustration plein cadre assombrie par le bas, pays en
+  petite étiquette, nom Barlow 22 px, « comment on gagne » en gris ; étiquette d'état en haut à gauche : JOUABLE orange, BIENTÔT
+  JOUABLE blanche, DANS L'AVENTURE encre, carte désaturée ; pastille vidéo ronde en haut à droite quand un épisode WATW existe).
+- **Fiche d'une lutte** : trois colonnes (0,95 / 1,35 / 0,9) : le visuel avec ses étiquettes et son nom ; « Comment on gagne »,
+  « Dans le jeu », « Pour la débloquer », puis « JOUER ▸ » orange (ou « Pas encore jouable » en panneau) et « DÉFIS DANS
+  L'AVENTURE » en contour ; les **épisodes WATW** (épisode long 16:9, format court et carrousel 9:16, « Bientôt » tant qu'ils
+  ne sont pas sortis).
+
+### Les anciens écrans habillés (étape D, 18/12/2026, choix de Corentin : « habillage commun d'abord »)
+Collection, quêtes, pass, saison, club, classements, tournois, profil, règles, histoire des cartes… : leur `<main>` (classes
+`sous-menu`, `menu`, `galerie`) prend `.pt-menu .pt-ecran .pt-ancien` (onglets.ts) et se couche comme le menu. Hors du monde
+et du Hall (Or & Émail).
+- Une colonne centrée de 820 px au plus, qui défile ; l'**en-tête Prime Time** collé en haut : « ‹ RETOUR » (panneau, Barlow
+  15 px), le titre en Barlow 26 px majuscules, le sous-titre gris 12 px à côté, les pièces à droite. La barre des ressources
+  d'avant disparaît sur ces écrans.
+- Blocs en panneaux `#151B28` (bord `#232B3D`, coins 6 px, sans sertissage doré ; les blocs illustrés gardent leur image),
+  titres Barlow ; action principale orange (texte encre), boutons secondaires en panneau clair, liens gris soulignés ;
+  alertes avec un trait rouge à gauche.
+- **Collection** (Corentin : « si beaucoup de cartes, sur deux lignes ») : les cartes par pages de **2 rangées de 6** (12),
+  qu'on fait glisser de côté (`CARTES_PAR_PAGE_PT`, glissant.ts) ; Mon équipe en cartes de 118 px sur une ligne.
+- **Famille Collection, mises en page couchées** : Mon équipe compacte (onglets et titre, puis les 5 places de 92 px et le coach
+  côte à côte, le bonus dessous ; la collection est ouverte d'emblée) ; Fusion sur 6 colonnes ; la page de la carte Personnage
+  en deux colonnes (la carte à gauche, collée en haut ; les blocs à droite) ; les onglets des séries en gélules (l'ouverte en
+  blanc).
+- **Famille Progression** : les quêtes en panneaux (bord gauche orange pour celle en cours, pastille numérotée orange, verte
+  une fois faite) ; les 3 quêtes du jour côte à côte ; boutons d'une quête en contour (le seul orange plein reste l'action
+  principale de l'écran) ; le Pass garde ses deux rangées (gratuite en panneau, payante en brun orangé), sa bannière fait
+  140 px de haut ; les onglets (Récompenses / Quêtes du pass, classements) en plaques, l'ouvert en blanc.
+- Une grille d'ancien écran plus haute que la page : `grid-auto-rows: max-content` (sinon un bloc qui défile s'écrase).
+- **Famille Ensemble** : l'en-tête « titre » (Retour en haut à droite dans l'ancien style) prend la forme commune (Retour à
+  gauche, titre, sous-titre, pièces) ; les rubans dorés deviennent des titres de bloc ; les jauges : fond encre, remplissage
+  orange ; les choix de réglage (Durée…) en plaques, le choisi bordé d'orange ; boutons au texte centré.
+- **Famille Compétitions** : la bulle d'aide « ? » est un rond de 30 px en contour gris ; les pastilles d'information sont des
+  plaques au liseré gauche de leur couleur ; un podium garde or / argent / bronze en liseré du haut et sur le rang, sur panneau.
+- **Combat de cartes couché** : grille en deux colonnes sous un bandeau (coins rouge et bleu en panneaux au liseré de leur
+  couleur, score en case encre, tour au centre ; jauges d'endurance dessous) ; à gauche les cartes et « Choisis ton action »
+  (liseré orange), à droite les actions en panneau. Les tailles se règlent sur le <main> (container-type : size) car, couché,
+  vw et vh sont inversés. Dans le monde du mode histoire, seule la disposition change (Or & Émail garde ses couleurs).
+- **Famille Compte et aide** : tuiles de chiffres et de badges en panneaux ; un message d'un personnage (Darius) est un panneau
+  au liseré orange, son nom en orange ; les étapes illustrées des Règles sont droites, au liseré de leur couleur.
+- **Une page (règles validées par Corentin, 19/12/2026, https://claude.ai/artifact/Q2zjCWbR7XbPcrYyG4AGz9)** : rien ne
+  défile (seule une liste longue défile dans sa zone) ; trois colonnes : navigation à gauche (onglets, étapes), contenu au
+  centre, actions et infos secondaires à droite ; le bouton orange à droite, sous le pouce ; images à la hauteur de l'écran ;
+  chaque écran testé sur 932×430, 667×375 et téléphone debout. Les tailles se règlent sur le <main> (container-type : size).
+- Ce n'est qu'un premier habillage : chaque famille est ensuite refaite avec sa propre mise en page.
+
+### L'écran Réglages (`#reglages`, 19/12/2026, maquette validée par Corentin)
+Maquette : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5 (section 4). Couché, en-tête « ‹ Retour » et « RÉGLAGES ».
+Le même écran depuis Mon profil (rubrique Réglages : un lien), le lien « Réglages » du menu principal et la Pause hors combat
+(dans le monde, « Tous les réglages » en tête du panneau, puis ceux du monde ; en combat, le panneau du combat ne change pas).
+- **Trois colonnes** (17 % / 30 % / le reste, 8 px d'écart). À gauche, **5 onglets** empilés : Son · Affichage · Jeu ·
+  Compte · Prises (Barlow 17 px ; l'onglet ouvert en blanc, texte encre ; les autres en panneau clair, texte doux).
+- **Son, Affichage, Jeu, Compte** : un panneau sur les deux autres colonnes, les réglages en lignes de 48 px sur deux colonnes
+  (panneau clair, coins 4 px). **Interrupteur** : éteint, piste panneau et rond gris ; allumé, piste blanche et rond encre
+  (pas d'orange : il reste au seul bouton d'action). Une phrase d'aide (11 px, gris) se met à côté de sa ligne.
+- **Prises** (le glossaire du combat de cartes) : au milieu la liste, **seule zone qui défile**, rangée par famille (petite
+  étiquette grise : Attaques, Défenses, Contres, Feintes, Hors famille), chaque prise sur une ligne de 40 px avec son coût
+  (« −4 », gris, chiffres tabulaires) ; la prise choisie porte un trait orange de 3 px à gauche. À droite la **fiche** sur
+  l'illustration de l'entraînement (`ui/fonds/entrainement.webp`) assombrie : nom (Barlow 22-30 px), étiquette orange
+  « Famille · N points », un tableau (coût, elle bat, battue par), son caractère (11-11,5 px, gris doux), puis le bouton
+  orange pleine largeur « ▶ Essayer » et, dessous, ce qu'il ouvre (10,5 px, gris).
+
 ### La gélule « Admin » (18/12/2026, choix de Corentin)
 Pour l'administrateur seul, dans l'en-tête du menu, à gauche de JARVIS : même gélule que JARVIS (panneau, 44 px) avec un
 bord orange de 2 px, « ADMIN » (Barlow) et « Tableau de bord » en petit ; elle devient « N photos à vérifier » avec une
@@ -507,3 +625,8 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
 - 18/12/2026 (menu principal, illustrations, groupe 4) : bannière de la boutique, fonds du premier lancement (§ 10).
 - 18/12/2026 (menu principal) : la gélule « Admin » de l'en-tête (§ 10).
 - 18/12/2026 (Corentin) : répartition des styles, Or & Émail seulement pendant le mode histoire ; marges de l'encoche qui tournent avec l'écran couché (§ 10).
+- 19/12/2026 (Tapis Libre entre amis, § 10) : le salon et l'attente reprennent l'écran Tapis Libre (en-tête, cartes `pt-av-carte`,
+  deux cartes au lieu de quatre, illustration `prime-time/carte-duel-ligne`). Ajouts : le choix à trois boutons d'une carte
+  (`.tll-choix` : contour blanc, orange quand il est choisi), le champ du code (`.tll-code` : Barlow 26 px, lettres espacées,
+  contour orange quand on écrit, rouge si le code est faux) et le code de la salle en très grand (`.tll-grand`), avec l'état en
+  orange dessous. Zones à toucher de 44 px au moins. Styles : fin de `src/page/tapis-libre/tapis-libre.css`.

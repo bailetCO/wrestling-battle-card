@@ -42,6 +42,28 @@
         }
       }
     },
+    "attenteTapis": {
+      ".read": "auth != null",
+      "$joueur": {
+        ".write": "auth != null && auth.uid === $joueur",
+        ".validate": "newData.hasChildren(['t', 'd'])",
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "d": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+        },
+        "avec": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z]{5}$/)"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
     "invitations": {
       ".read": "auth != null",
       "$hote": {
@@ -102,7 +124,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^(combat|echange|message|refus)$/)"
           },
           "code": {
-            ".validate": "newData.isString() && newData.val().matches(/^[a-z]{4}$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z]{4,5}$/)"
           },
           "pseudo": {
             ".validate": "newData.isString() && newData.val().length <= 24"

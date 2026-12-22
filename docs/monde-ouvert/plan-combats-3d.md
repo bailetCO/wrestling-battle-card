@@ -278,6 +278,43 @@ QCM : périodes courtes 1 min 30 / 1 min / 1 min ; sol complet : échappement 1,
 contrôle ; tirage au sort pour le choix de la position ; toute amenée à 3 points, la projection met tout de suite en danger). Dans le
 même moteur (`mode: 'folk'`), chiffres dans `REGLES.combat3d.tapisLibre.folk`. Ensuite : les cartes, le monde, le son, le jeu en ligne.
 
+### Le style Réflexe (18/12/2026) : un nouveau système de combat, base des styles traditionnels
+
+Demande : `docs/monde-ouvert/prompt-tapis-libre-nouveau-combat.md` ; analyse : `docs/studio/ANALYSE-COMBAT-REFERENCE.md` (branche
+`claude/mon-lutteur`). Choix de Corentin (QCM du 18/12) : troisième style à côté des deux autres ; 8 boutons ; on garde l'endurance, la
+Grande Prise, le conseil d'une ligne ; le sol en option ; on commence par le combat debout.
+
+1. **Le combat debout** : fait le 18/12 (maquette 8, https://claude.ai/artifact/BqJsbDmLo5aBAstSDc2cw3), à essayer sur iPhone.
+2. **Les commandes** : fait le 18/12. Le joystick est fixe (choix de Corentin) ; une seule disposition, rangée par classe (maquette 21 ; la disposition « Défense » essayée le 18/12 est retirée).
+3. **Le sol en option, aux boutons** : fait le 18/12 (maquette 20). Dessous : Échapper, Switch, Feinte, Verrou ; dessus : Bascule, Pression, Recul, Retenir ; le tombé à la flèche. La jauge reste le sol de la lutte libre. Les gestes filmés : à faire avec les vidéos.
+4. **L'ordinateur en 13 niveaux**, une phrase par niveau : fait le 18/12 (maquette 13).
+5. **Le bouton Provocation** : fait le 18/12.
+6. **Le glossaire des prises**, avec « Essayer » contre un partenaire : fait le 18/12 (maquette 14).
+7. **La fluidité** (demande de Corentin du 18/12 après essai : « le combat est encore saccadé »). D'où viennent les saccades,
+   relevées dans `src/monde/scene-tapis-libre.ts` :
+   - **l'entrée dans une prise** : la scène filmée part d'un écart fixe entre les deux ; les corps « sautent » de leur vraie place à
+     celle du clip en 0,22 s (très visible pour un Impact lancé de loin) ;
+   - **la caméra** change de place à chaque prise (de trois quarts à de côté, plus près), puis revient ;
+   - **les changements de vitesse** : arrêt sur image, scène 20 % plus vite, ralenti sur la chute ;
+   - **après une prise** : le lutteur passe du sol à une pose debout raide, puis marche bras le long du corps, puis reprend sa garde ;
+   - **les déplacements** : deux clips de garde seulement (sur place, en avançant) ; reculer et tourner jouent l'avancée, les pieds glissent ;
+   - **les gestes sans animation** : Contrôle jambe, Contrôle nuque (une annonce seulement) ; le Matraquage est une scène coupée ;
+   - **l'affichage** : les règles avancent par pas de 1/60 s sans lissage entre deux pas (visible sur un écran à 120 images par seconde).
+   Ce qui se fait sans nouvelle vidéo : a) l'attaquant fonce vraiment vers le défenseur pendant l'élan, et la scène s'ancre sur le
+   défenseur ; b) une caméra large et stable pendant les échanges ; c) le relevé et le retour en garde sans pose raide ; d) la garde
+   qui recule et qui tourne (clip joué à l'envers, cadence réglée sur la vitesse) ; e) le lissage entre deux pas des règles ;
+   f) ralentis et arrêts réservés aux grosses prises, ou déplacés dans un replay. Le reste demande les vidéos ci-dessous.
+   **Fait le 18/12 (maquette 15), sans nouvelle vidéo** : a, b, c, d (la garde recule ; tourner attend sa vidéo), e, f (grosses
+   prises seulement). À juger par Corentin sur iPhone : le mouvement ne se vérifie pas sur des photos.
+8. Ensuite : lutte libre, Folkstyle et les autres styles posés sur ce moteur.
+
+**18/12, après l'essai de Corentin** : boutons en arc, joystick fixe, et les huit boutons renommés et redéfinis par lui : Impact 2
+jambes, Sprawl, Single leg, Contrôle jambe, Matraquage, Feinte, Contrôle nuque (prépare et défend), Hanché. Règle : une attaque passe si
+l'autre ne l'a pas défendue ; la barre d'équilibre raccourcit le signal. Plus tard : des prises débloquées par le niveau du joueur, qui
+choisit l'animation de chaque touche.
+
+À filmer en plus : le contrôle jambe, le contrôle nuque et le matraquage (gestes provisoires ou absents).
+
 ### Fiche de tournage : les gestes au sol du Tapis Libre (17/12/2026, à filmer par Corentin)
 
 Mêmes conditions qu'au lot 1 : deux téléphones en même temps (un de profil, un de face), sur le tapis, **celui qui agit est en blanc**,
@@ -293,6 +330,30 @@ versions à la suite dans la même vidéo, en annonçant la version à voix haut
 | 5 | **Mise en danger tenue** | celui du dessus | tenue 5 secondes dos au tapis ; puis le dessous se dégage (pont, retour à plat ventre) |
 | 6 | **Tombé** | celui du dessus | les deux épaules au tapis, tenues 2 secondes |
 | 7 | **L'arbitre relève les lutteurs** | les deux | du sol, les deux se relèvent et se remettent en garde face à face |
+
+**Vidéos en plus pour le style Réflexe et pour la fluidité (18/12/2026)** : mêmes conditions.
+
+| N° | Geste | Qui est en blanc | Versions à filmer |
+|---|---|---|---|
+| 8 | **Contrôle jambe** | celui qui attrape | il attrape une jambe et la tient 2 s sans faire tomber, puis lâche ; puis la même chose enchaînée avec une double jambe |
+| 9 | **Contrôle nuque** | celui qui contrôle | une main sur la nuque, l'autre sur le poignet, tenu 2 s, puis lâche ; puis enchaîné avec un tour de hanche |
+| 10 | **Matraquage** | celui qui tire | tête et bras tirés fort vers le bas, l'autre se redresse ; puis la même chose avec l'autre qui sprawle pour rien |
+| 11 | **Impact de loin** | l'attaquant | départ à 3 m : deux pas d'élan, puis la double jambe qui renverse sur le dos ; une fois réussie, une fois sprawlée |
+| 12 | **Déplacements en garde** | les deux | seul puis à deux, 5 s chacun : reculer, pas chassés à gauche, pas chassés à droite, tourner autour de l'autre dans les deux sens |
+| 13 | **Se relever** | les deux | du ventre puis du dos : se relever et revenir en garde face à l'autre, sans s'arrêter debout |
+| 14 | **Attaque dans le vide** | l'attaquant | une double jambe qui ne trouve personne (l'autre a reculé), puis retour en garde |
+| 15 | **Feinte** | l'attaquant | une fausse entrée aux jambes, courte, puis retour en garde ; puis avec l'autre qui sprawle pour rien |
+
+**Vidéos en plus pour le sol aux boutons du style Réflexe (18/12/2026)** : au sol, départ en position de l'arbitre (le dessous à
+quatre pattes, le dessus contre lui).
+
+| N° | Geste | Qui est en blanc | Versions à filmer |
+|---|---|---|---|
+| 16 | **Pression** (aplatir) | celui du dessus | il écrase le dessous à plat ventre et le tient 2 s ; puis le dessous se remet à quatre pattes |
+| 17 | **Bascule** (demi-nelson) | celui du dessus | réussie : il retourne le dessous sur le dos ; contrée : le dessous serre le coude et reste à plat ventre |
+| 18 | **Feinte** au sol (feinte de relevé) | celui du dessous | il fait mine de se relever et revient à quatre pattes ; puis la même chose avec le dessus qui se jette pour le ramener |
+| 19 | **Switch arrêté par le Recul** | celui du dessous | il tente de renverser, le dessus recule ses hanches et garde le dessus |
+| 20 | **Pont et sortie** | celui du dessous | sur le dos, il fait le pont, roule sur un côté et revient à plat ventre ; une fois à gauche, une fois à droite |
 
 Ensuite : déposer les vidéos dans le même dossier que celles du lot 1 et dire « vidéos du sol prêtes ». Même méthode qu'au lot 1 pour
 les passer en 3D (`outils/clips/`). En attendant, le jeu garde les gestes provisoires.

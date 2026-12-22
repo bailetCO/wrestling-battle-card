@@ -1,0 +1,227 @@
+{
+ "titre": "Pièces à joindre — Luttes du monde",
+ "soustitre": "Les 10 luttes traditionnelles validées par Corentin (18/12/2026) et la tuile du menu. Une fiche par discussion ChatGPT, une image par fiche.",
+ "cle": "wbc-pieces-luttes-du-monde",
+ "fiches": [
+  {
+   "id": "lutte-laamb",
+   "nom": "Le laamb, la lutte traditionnelle du Sénégal",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de le laamb, la lutte traditionnelle du Sénégal pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs sénégalais torse nu, en pagne de lutte (ngemb) et gris-gris aux bras et à la taille, face à face, accroupis, dans une arène de sable au coucher du soleil ; un public nombreux en tenues colorées, des tambours au bord de l'arène. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/laamb.png"
+   }
+  },
+  {
+   "id": "lutte-sambo",
+   "nom": "Le sambo, la lutte de Russie",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de le sambo, la lutte de Russie pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux combattants en veste de sambo (un en veste rouge, l'autre en bleue) avec ceinture et short assortis et chaussures de lutte, l'un projette l'autre par-dessus la hanche, sur un tapis rond dans une grande salle de sport à l'ancienne, lumière froide d'hiver par de hautes fenêtres. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/sambo.png"
+   }
+  },
+  {
+   "id": "lutte-universitaire",
+   "nom": "La lutte universitaire américaine",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de la lutte universitaire américaine pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs universitaires en singlet (un en bordeaux, l'autre en bleu marine) et casque de lutte, au sol, l'un contrôle l'autre par derrière ; une salle de sport universitaire pleine à craquer, gradins sombres, projecteurs sur le tapis. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/universitaire.png"
+   }
+  },
+  {
+   "id": "lutte-sumo",
+   "nom": "Le sumo, la lutte du Japon",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de le sumo, la lutte du Japon pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs de sumo en mawashi, en pleine poussée au centre du dohyō (cercle de paille surélevé) ; le toit suspendu du dohyō au-dessus, un arbitre en kimono traditionnel au fond, un public assis dans la pénombre. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/sumo.png"
+   }
+  },
+  {
+   "id": "lutte-huile",
+   "nom": "La lutte à l'huile de Turquie",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de la lutte à l'huile de Turquie pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs turcs enduits d'huile d'olive, en pantalon de cuir noir (kispet), qui se saisissent dans une prairie verte lors d'une grande fête en plein air ; des tentes, des drapeaux unis sans motif, un musicien avec un tambour et une zurna au loin. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/huile.png"
+   }
+  },
+  {
+   "id": "lutte-bokh",
+   "nom": "Le bökh, la lutte de Mongolie",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de le bökh, la lutte de Mongolie pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs mongols en tenue traditionnelle (veste courte ouverte zodog, petit slip shuudag, bottes de cuir gutal), l'un fait la danse de l'aigle bras ouverts, l'autre en garde ; une steppe immense sous un grand ciel, des yourtes et des chevaux au loin. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/bokh.png"
+   }
+  },
+  {
+   "id": "lutte-culotte",
+   "nom": "La lutte à la culotte de Suisse (schwingen)",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de la lutte à la culotte de Suisse (schwingen) pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs suisses en chemise claire et culotte de toile par-dessus leur pantalon, chacun tient l'autre par la culotte, dans un rond de sciure ; des montagnes enneigées et des chalets en arrière-plan, un public au bord. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/culotte.png"
+   }
+  },
+  {
+   "id": "lutte-gouren",
+   "nom": "Le gouren, la lutte de Bretagne",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de le gouren, la lutte de Bretagne pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs bretons en chemise de lin blanche et pantalon noir, qui se tiennent par la chemise sur un pré d'herbe ; une fête bretonne en arrière-plan, un clocher de granit, des drapeaux unis sans motif, ciel nuageux et lumineux. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/gouren.png"
+   }
+  },
+  {
+   "id": "lutte-kurash",
+   "nom": "Le kurash, la lutte d'Ouzbékistan",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de le kurash, la lutte d'Ouzbékistan pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs en veste de kurash (une verte, une bleue) et pantalon blanc, debout, au moment d'une projection, sur un tapis dans une salle décorée de motifs géométriques bleus et turquoise de style ouzbek. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/kurash.png"
+   }
+  },
+  {
+   "id": "lutte-chidaoba",
+   "nom": "Le chidaoba, la lutte de Géorgie (Caucase)",
+   "groupe": "Luttes du monde",
+   "quoi": "Illustration verticale 1024 × 1536",
+   "prompt": "Tu vas peindre l'illustration de le chidaoba, la lutte de Géorgie (Caucase) pour l'écran « Luttes du monde » de Wrestling Battle Card, un jeu mobile de lutte. Scène : deux lutteurs en veste courte de lutte (tchokha raccourcie) et ceinture, qui se saisissent debout sur l'herbe ; des musiciens au tambour et à la flûte jouent à côté, des montagnes du Caucase derrière, lumière dorée. Cadrage vertical, les deux lutteurs au centre, en pied ou à mi-corps, avec un peu d'espace en bas (le nom de la lutte sera écrit par-dessus, en bas, par le jeu). Format vertical 1024 × 1536. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ],
+    [
+     "Style du jeu (lutte de plage)",
+     "public/ui/fonds/evenement-beach.webp"
+    ]
+   ],
+   "sorties": {
+    "lutte": "generations/luttes-du-monde/chidaoba.png"
+   }
+  },
+  {
+   "id": "tuile-luttes-du-monde",
+   "nom": "Tuile du menu « Luttes du monde »",
+   "groupe": "Menu",
+   "quoi": "Illustration horizontale 1536 × 1024",
+   "prompt": "Tu vas peindre l'illustration de la tuile « Luttes du monde » du menu de Wrestling Battle Card, un jeu mobile de lutte : un planisphère sombre, bleu nuit (#0A0E17), avec des points lumineux orange (#FF6A1A) reliés par de fines lignes, comme un tour du monde ; devant, en petits médaillons ronds, quatre scènes de luttes traditionnelles (sumo, lutte sénégalaise sur sable, lutte à l'huile turque, lutte mongole). La partie gauche reste sombre et calme (le texte du jeu s'y pose). Format horizontal 1536 × 1024. Style : la même illustration peinte que les images jointes (lumière dramatique, couleurs franches, rendu de jeu mobile premium), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun drapeau dessiné en entier. Personnes inventées, jamais des personnes réelles. Respect de la culture montrée : tenues et lieu fidèles, pas de caricature.",
+   "pieces": [
+    [
+     "Style du menu",
+     "public/ui/prime-time/fond-menu.webp"
+    ],
+    [
+     "Style du jeu (Tapis Libre)",
+     "public/ui/prime-time/carte-tapis-libre.webp"
+    ]
+   ],
+   "sorties": {
+    "tuile": "generations/luttes-du-monde/tuile-luttes-du-monde.png"
+   }
+  }
+ ]
+}

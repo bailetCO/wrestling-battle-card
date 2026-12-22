@@ -67,6 +67,8 @@ export class Partie {
   etat: EtatCombat;
   readonly hasard: HasardRejouable;
   toursJoues = 0;
+  /** L'aide « Conseils du coach » choisie à l'Entraînement (19/12/2026) : l'action conseillée est surlignée. */
+  conseils = false;
   readonly debut = Date.now(); // pour la durée du combat (statistiques)
   // Premier combat de Carrière d'un débutant (0.69.7, choix de Corentin) : l'ordinateur rate tout, la
   // première victoire est garantie (moteur : option `rateTout`).

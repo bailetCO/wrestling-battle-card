@@ -735,6 +735,24 @@ export const REGLES = {
     abandonEnLigne: 7,
     // Recherche d'adversaire sans personne de disponible : combat contre l'ordinateur, compté à moitié.
     ordiSiPersonne: { victoire: 12, defaite: 7, abandon: 10 },
+    // Le classé sur le tapis (Tapis Libre à deux, étape 3b, Corentin, QCM du 19/12/2026) : la lutte olympique avec son lutteur, à côté
+    // du classé aux cartes, même classement. « Plus généreux au début » : victoire +30 (+15 contre l'ordinateur) ; défaites, abandons,
+    // boosters du jour et consolation comme aux cartes. Sa propre file d'attente (attenteTapis, règles de la base). Personne après
+    // la recherche : l'ordinateur, de plus en plus fort selon la division (`niveauOrdi[division]`, niveaux 0 à 2 du Tapis Libre).
+    // src/moteur/classe-tapis.ts.
+    tapis: {
+      victoire: 30, victoireOrdi: 15,
+      niveauOrdi: [0, 0, 1, 1, 2, 2],
+      nomOrdi: 'Ordinateur',
+      bouton: 'Classé sur le tapis',
+      detail: 'La lutte olympique avec ton lutteur · victoire +30',
+      recherche: 'Recherche d’un lutteur sur le tapis…',
+      rechercheTexte: 'Un joueur de ta division, puis de plus en plus large. Personne après {s} secondes ? Tu luttes contre l’ordinateur (points à moitié).',
+      ordiTexte: 'Personne sur le tapis pour l’instant : tu luttes contre l’ordinateur. Victoire +{v}, défaite −{d}.',
+      finVictoire: 'Combat classé : +{n} au classement.',
+      finDefaite: 'Combat classé : −{n} au classement.',
+      finRien: 'Ce combat classé ne compte pas (connexion perdue, ou trop court).',
+    },
     // Tout premier combat classé du joueur (Corentin, 02/12/2026) : recherche d'adversaire raccourcie à
     // 15 secondes (au lieu de 30) pour lancer plus vite son premier combat, puis l'ordinateur si personne.
     premiereRechercheS: 15,
@@ -3663,6 +3681,33 @@ export const REGLES = {
     // lutteur mesure 1,75 m), temps en secondes, équilibre et endurance sur 100. Les points suivent la lutte libre
     // (REGLES.combat3d.styles.libre : 10 points d'écart). Version 2 du 17/12 (retours de Corentin après son essai sur iPhone).
     tapisLibre: {
+      // À deux, en ligne (Corentin, 19/12/2026) : le téléphone qui crée la salle (l'hôte) fait tourner les règles, l'invité envoie
+      // son joystick et ses boutons. Règles : src/moteur/tapis-libre-ligne.ts.
+      ligne: {
+        envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
+        envoiInviteHz: 15, // messages de l'invité par seconde (son joystick, ses boutons)
+        pasS: 1 / 60, // le combat avance par pas de cette durée (comme contre l'ordinateur)
+        retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
+        alerteS: 1.5, // sans nouvelles de l'autre depuis ce temps : l'écran le dit (« ne répond plus »)
+        silenceS: 3, // sans nouvelles de l'invité depuis ce temps : son lutteur ne bouge plus
+        absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
+        departS: 3, // compte à rebours une fois les deux joueurs là
+        actesMax: 8, // boutons en attente dans un message, au plus
+        faitsMax: 24, // derniers événements du combat joints à chaque état (annonces, points, sons)
+        tailleMax: 9000, // caractères : un message plus long est ignoré
+        fenetrePlusMaxS: 0.45, // style Réflexe : le retard du réseau rendu à la fenêtre de défense de l'invité, au plus
+        avanceMaxS: 0.3, // l'invité fait avancer les chronos de l'image reçue de ce temps au plus, en attendant la suivante
+        nomMax: 24, texteMax: 40, // longueur des noms et des autres textes venus de l'autre téléphone
+        // Ce qui compte (étape 3, Corentin, QCM du 19/12/2026 : quêtes + récompenses ; src/moteur/tapis-deux-compte.ts). Une
+        // victoire donne les médailles et les boosters d'une victoire en ligne (plafond du jour par ami), fait avancer les quêtes
+        // « en ligne », la quête du jour, les événements et la quête d'histoire « Entre amis ». Connexion perdue : rien ne compte.
+        compte: {
+          abandonMinS: 60, // une victoire par abandon ne compte qu'après ce temps de combat (sinon : quitter tout de suite = cadeau)
+          texteVictoire: 'Victoire comptée : médailles, quêtes, et tes boosters du jour dans ta boîte.',
+          texteDefaite: 'Défaite comptée pour tes quêtes.',
+          texteRien: 'Ce combat ne compte pas (trop court, ou connexion perdue).',
+        },
+      },
       style: 'libre', periodes: 2, periodeS: 180,
       // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre. Un pied hors du
       // cercle rouge (le bassin à moins de `piedM` du bord) : 1 point pour l'autre.
@@ -3716,7 +3761,13 @@ export const REGLES = {
       post: { portee: 1.4, cout: 4 }, couts: { sprawl: 5, post: 4, sol: 6 },
       recharges: { attaque: 0.6, defense: 0.35, vide: 0.9 },
       // Les scènes : 20 % plus vite que les vidéos (Corentin, 17/12), et un ralenti quand le corps tombe.
-      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35 },
+      // Le ralenti est réservé aux grosses prises (Corentin, 18/12/2026, pour la fluidité) : à partir du niveau d'effet `niveauMin` (2 :
+      // 4 points, un contre, la Grande Prise).
+      vitesse: 1.2, ralenti: { avantS: 0.22, apresS: 0.38, vitesse: 0.35, niveauMin: 2 },
+      // L'entrée dans une prise (fluidité, 18/12/2026) : pendant son élan, l'attaquant fonce vers l'autre pour arriver à la distance où
+      // la scène filmée commence (au plus `vitesseMS`) ; la prise part de là, sans saut. Si l'autre s'est écarté de plus de
+      // `margeM` au-delà de cette distance, l'attaque tombe dans le vide.
+      entree: { vitesseMS: 5, margeM: 0.7 },
       // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
       elan: { part: 0.7, maxS: 0.9 },
       // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
@@ -3737,8 +3788,101 @@ export const REGLES = {
       // l'écran tremble (`secoussePx`, `secousseS`). L'éclaboussure : `gouttes` giclées d'or et de la couleur de celui qui marque.
       // Le coup de projecteur (`projecteur`) : un projecteur sur les lutteurs, des bandes de cinéma, la caméra tourne de `tourDeg`.
       effets: {
-        arretS: [0, 0.09, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
+        arretS: [0, 0, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
+      },
+      // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout ; boutons et rôles revus par Corentin le même jour après
+      // essai sur iPhone). Un troisième style à côté de la lutte libre et du Folkstyle : mêmes points que la lutte libre, d'autres
+      // commandes. Huit boutons toujours là : Impact 2 jambes, Sprawl, Matraquage, Feinte, Single leg, Contrôle jambe, Hanché,
+      // Contrôle nuque (`noms`). La règle : UNE ATTAQUE PASSE SI L'AUTRE NE L'A PAS DÉFENDUE.
+      // - La défense est un réflexe : le signal « Maintenant » s'allume à la fin de l'élan adverse ; le bon bouton à ce moment-là
+      //   arrête l'attaque (Sprawl contre les jambes, Contrôle nuque contre le hanché). La fenêtre dure `fenetreS` à l'équilibre
+      //   plein et rétrécit quand la barre baisse (jusqu'à `fenetreMin` × la fenêtre, barre vide) : on fait baisser sa barre,
+      //   puis on attaque. Dans la dernière part `parfait` de la fenêtre : défense parfaite, l'attaquant est grand ouvert.
+      //   Sprawler sur un hanché (Corentin, 18/12) : le hanché ne part pas, le défenseur est trop bas ; mais une fois sur `sprawlDos`,
+      //   l'attaquant passe dans son dos (ceinture arrière). Le Contrôle nuque, lui, bloque net et punit l'attaquant.
+      // - L'ordinateur (défense automatique) défend avec la chance `auto.base` × sa défense ÷ l'attaque de l'autre, × sa barre (de
+      //   `auto.min` barre vide à 1 barre pleine), × `auto.ouvert` s'il est contrôlé ou ouvert ; figé, il ne défend pas.
+      // - L'Impact 2 jambes part de près comme de loin (`impactM` : sa portée) ; plus loin, le jeu répond « Trop loin ».
+      // - Le Hanché ne part que sur un adversaire contrôlé à la nuque (ou dans son dos, ou avec la Grande Prise) : « Pas de contrôle ».
+      // - Les contrôles (`controles`) ne marquent pas : le Contrôle jambe (on tient sa jambe) prépare les attaques aux jambes, le
+      //   Contrôle nuque (une main sur la nuque, l'autre sur le poignet) prépare le haut du corps. `portee`, `elanS`, `chance`,
+      //   `tenuS` : le temps où l'autre reste contrôlé, `figeS`, `cout`, `equilibre` : ce qu'il perd.
+      // - Le Matraquage (tête et bras tirés fort vers le bas, au contact) et la Feinte allument le signal de sprawl chez
+      //   l'adversaire, comme une vraie attaque : s'il sprawle, il a mordu (on peut passer dans son dos).
+      // - Les élans sont plus longs (`elan`). Une attaque arrêtée se paie (`puni`) : l'attaquant reste ouvert `ouvertS` secondes
+      //   (figé `figeS` ; il ne peut plus attaquer pendant `repliS`, mais il peut défendre), et l'ordinateur en profite plus ou moins
+      //   vite selon son niveau (`niveaux[].punit`). Un contrôle raté se paie aussi, `controleRate` fois moins longtemps. Défense parfaite : `parfaitS`, `parfaitEquilibre`.
+      // - `seuilBas` : sous cet équilibre, le conseil dit d'attaquer. `erreurS` : un message d'échec au plus toutes les `erreurS`.
+      //   `reboursS` : le compte à rebours du départ. `sol` : le sol est en option (éteint : après une amenée, retour au centre).
+      // Plus tard (Corentin, 18/12) : d'autres prises se débloquent avec le niveau du joueur, qui pourra changer ses touches (même
+      // action, autre animation).
+      reflexe: {
+        // Les périodes (Corentin, 18/12/2026) : le premier à `pointsPeriode` points gagne la période ; à la fin du temps, celui qui
+        // mène la gagne ; à égalité, `orS` secondes où le premier point la donne (puis la meilleure endurance). Les scores repartent
+        // de zéro à chaque période. `periodesGagnantes` périodes gagnées : le combat est gagné (2 sur 3).
+        periodesS: [120, 120, 120], pointsPeriode: 10, periodesGagnantes: 2, orS: 30, sol: false, reboursS: 3,
+        elan: 1.5, fenetreS: 0.45, fenetreMin: 0.4, parfait: 0.4, sprawlDos: 0.5, impactM: 2.9, seuilBas: 60, erreurS: 0.8, contactM: 1.25,
+        // Les points propres à ce style : l'Impact 2 jambes renverse l'autre sur le dos, 4 points (Corentin, 18/12/2026).
+        points: { 'double-jambe': 4 } as Record<string, number>,
+        auto: { base: 0.72, min: 0.3, ouvert: 0.45, max: 0.94 },
+        puni: { ouvertS: 1.9, figeS: 0.3, repliS: 1.9, parfaitS: 2.6, parfaitEquilibre: -20, controleRate: 0.7 },
+        // L'ordinateur de ce style : 13 niveaux, de 0 à 12 (Corentin, 18/12/2026), une phrase par niveau. Mêmes réglages que les trois
+        // niveaux de la lutte libre (`attaque`, `defense`, `elan`, `attaqueS`, `prepare`, `sol`, `distanceM`), plus `punit` (son envie
+        // d'attaquer est multipliée quand l'autre est ouvert) et `rythme` (il attaque moins souvent aux petits niveaux : ici, une
+        // attaque non défendue marque toujours). Le niveau 0 attend presque sans attaquer. `niveauDepart` : celui proposé d'abord ;
+        // `niveauxDuJeu` : les niveaux donnés aux adversaires du jeu réglés sur 3 niveaux (coachs du Nexus…).
+        // Le sol aux boutons (Corentin, 18/12/2026 ; noms choisis par lui) : en style Réflexe, quand le sol est activé, il se joue avec
+        // les mêmes boutons que debout, et la même règle : une action passe si l'autre ne l'a pas défendue au signal.
+        // DESSOUS : Échapper (bouton Impact : il se relève, aucun point, on reprend debout), Switch (bouton Matraquage : il passe
+        // dessus, `points.switch`), Feinte (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), Verrou (bouton
+        // Sprawl : au signal, il bloque la Bascule). DESSUS : Bascule (bouton Hanché : elle met l'autre sur le dos, `points.bascule`,
+        // puis le tombé se joue à la flèche), Pression (bouton Matraquage : la barre de l'autre baisse de `pression.equilibre`, chance
+        // `pression.chance`), Recul (bouton Sprawl : au signal, il bloque le Switch), Retenir (bouton Contrôle nuque : au signal, il
+        // bloque l'Échappée). `elanS` : l'élan de chaque action ; `cout` : son endurance ; `videS` : une défense dans le vide dure
+        // `videS` et coûte `videEquilibre`. Sans rien pendant `maxS` secondes, l'arbitre relève les lutteurs.
+        // Sur le dos (après une Bascule) : une flèche pour chacun, qui change toutes les `flecheS` secondes. Celui du dessus pousse son
+        // joystick dans le sens de la sienne (à `viseCos` près) pour tenir : `tombeS` secondes tenues, c'est le tombé, qui gagne le
+        // combat ; sans viser, il tient quand même `tenirSans` fois moins vite. Celui du dessous pousse dans le sens de la sienne
+        // pour faire le pont : `pontS` secondes, il est dégagé. Au bout de `dangerMaxS` secondes, l'arbitre arrête la mise en danger.
+        // Dégagé ou arrêté par l'arbitre : les lutteurs sont relevés et reviennent au centre (une seule mise sur le dos par passage au sol).
+        solBoutons: {
+          maxS: 12, elanS: { 'sol-echapper': 0.8, 'sol-switch': 0.75, 'sol-bascule': 0.85, 'sol-feinte': 0.35, 'sol-pression': 0.4 } as Record<string, number>,
+          cout: { 'sol-echapper': 8, 'sol-switch': 10, 'sol-bascule': 11, 'sol-feinte': 3, 'sol-pression': 5 } as Record<string, number>,
+          points: { switch: 2, bascule: 2 }, pression: { chance: 0.65, equilibre: -30, figeS: 0.5 }, feinte: { ouvertS: 1.8, equilibre: -22 },
+          videS: 0.5, videEquilibre: -8, puniS: 1.6,
+          flecheS: 0.9, viseCos: 0.6, tombeS: 2.6, tenirSans: 0.1, pontS: 0.8, dangerMaxS: 5,
+          noms: { 'sol-echapper': 'Échapper', 'sol-switch': 'Switch', 'sol-feinte': 'Feinte', 'sol-verrou': 'Verrou', 'sol-bascule': 'Bascule', 'sol-pression': 'Pression', 'sol-recul': 'Recul', 'sol-retenir': 'Retenir' } as Record<string, string>,
+        },
+        // La Provocation (Corentin, 18/12/2026) : le lutteur joue sa célébration en plein combat, `dureeS` secondes. Pendant ce temps il
+        // ne bouge pas et ne défend pas ; toucher une autre action (un Sprawl, une attaque) l'interrompt aussitôt et lance cette
+        // action. S'il va au bout sans être pris ni l'interrompre, sa jauge de Grande Prise gagne `grande`.
+        // `rechargeS` : le temps avant de pouvoir recommencer.
+        provocation: { dureeS: 1.8, grande: 15, rechargeS: 6 },
+        // L'essai d'une prise du glossaire, contre un partenaire d'entraînement : il ne défend presque pas (`defense`), ses attaques
+        // sont lentes (`elan`) et reviennent toutes les `attaqueS` secondes dans les fiches de défense. Pas de score ni de chrono.
+        essai: { defense: 0.02, elan: 1.5, attaqueS: 3.4 },
+        niveauDepart: 1, niveauxDuJeu: [2, 6, 10],
+        niveaux: [
+          { nom: 'Niveau 0', phrase: 'Il attend : découvre tes boutons.', attaque: 0.60, defense: 0.50, elan: 1.50, attaqueS: [4.6, 7.0], prepare: 0.08, sol: 0.20, distanceM: 1.90, punit: 1.0, rythme: 0.12 },
+          { nom: 'Niveau 1', phrase: 'Il attaque rarement, et lentement.', attaque: 0.67, defense: 0.71, elan: 1.45, attaqueS: [4.3, 6.7], prepare: 0.14, sol: 0.25, distanceM: 1.88, punit: 5.4, rythme: 0.44 },
+          { nom: 'Niveau 2', phrase: 'Il commence à défendre.', attaque: 0.74, defense: 0.82, elan: 1.41, attaqueS: [4.1, 6.3], prepare: 0.21, sol: 0.31, distanceM: 1.86, punit: 8.1, rythme: 0.50 },
+          { nom: 'Niveau 3', phrase: 'Il attaque un peu plus souvent.', attaque: 0.81, defense: 0.91, elan: 1.36, attaqueS: [3.8, 6.0], prepare: 0.27, sol: 0.36, distanceM: 1.84, punit: 10.5, rythme: 0.56 },
+          { nom: 'Niveau 4', phrase: 'Il prépare parfois ses attaques.', attaque: 0.88, defense: 0.99, elan: 1.32, attaqueS: [3.6, 5.6], prepare: 0.34, sol: 0.42, distanceM: 1.82, punit: 12.6, rythme: 0.62 },
+          { nom: 'Niveau 5', phrase: 'Il punit tes attaques arrêtées.', attaque: 0.95, defense: 1.06, elan: 1.27, attaqueS: [3.3, 5.2], prepare: 0.40, sol: 0.47, distanceM: 1.80, punit: 14.5, rythme: 0.68 },
+          { nom: 'Niveau 6', phrase: 'Un vrai lutteur de club.', attaque: 1.02, defense: 1.13, elan: 1.23, attaqueS: [3.0, 4.9], prepare: 0.47, sol: 0.52, distanceM: 1.77, punit: 16.4, rythme: 0.74 },
+          { nom: 'Niveau 7', phrase: 'Il défend bien : prépare avant d’attaquer.', attaque: 1.10, defense: 1.19, elan: 1.18, attaqueS: [2.8, 4.5], prepare: 0.53, sol: 0.58, distanceM: 1.75, punit: 18.1, rythme: 0.80 },
+          { nom: 'Niveau 8', phrase: 'Ses attaques partent vite.', attaque: 1.17, defense: 1.24, elan: 1.13, attaqueS: [2.5, 4.2], prepare: 0.59, sol: 0.63, distanceM: 1.73, punit: 19.8, rythme: 0.86 },
+          { nom: 'Niveau 9', phrase: 'Il ne te laisse plus souffler.', attaque: 1.24, defense: 1.30, elan: 1.09, attaqueS: [2.3, 3.8], prepare: 0.66, sol: 0.69, distanceM: 1.71, punit: 21.4, rythme: 0.92 },
+          { nom: 'Niveau 10', phrase: 'Niveau national.', attaque: 1.31, defense: 1.35, elan: 1.04, attaqueS: [2.0, 3.5], prepare: 0.72, sol: 0.74, distanceM: 1.69, punit: 23.0, rythme: 0.98 },
+          { nom: 'Niveau 11', phrase: 'Presque sans faute.', attaque: 1.38, defense: 1.40, elan: 1.00, attaqueS: [1.8, 3.1], prepare: 0.79, sol: 0.80, distanceM: 1.67, punit: 24.5, rythme: 1.04 },
+          { nom: 'Niveau 12', phrase: 'Le champion : chaque erreur se paie.', attaque: 1.45, defense: 1.45, elan: 0.95, attaqueS: [1.5, 2.8], prepare: 0.85, sol: 0.85, distanceM: 1.65, punit: 26.0, rythme: 1.10 },
+        ],
+        noms: { 'double-jambe': 'Impact 2 jambes', 'simple-jambe': 'Single leg', 'tour-de-hanche': 'Hanché', snap: 'Matraquage', feinte: 'Feinte', 'controle-jambe': 'Contrôle jambe', 'controle-nuque': 'Contrôle nuque', sprawl: 'Sprawl' } as Record<string, string>,
+        controles: {
+          'controle-jambe': { nom: 'Contrôle jambe', portee: 2.3, elanS: 0.4, chance: 0.55, tenuS: 2.2, figeS: 0.55, cout: 6, equilibre: -16 },
+          'controle-nuque': { nom: 'Contrôle nuque', portee: 1.5, elanS: 0.36, chance: 0.45, tenuS: 1.9, figeS: 0.5, cout: 5, equilibre: -14 },
+        } as Record<string, { nom: string; portee: number; elanS: number; chance: number; tenuS: number; figeS: number; cout: number; equilibre: number }>,
       },
       // Le Folkstyle (lutte universitaire des États-Unis ; Corentin, 17/12/2026) : le même combat, les mêmes boutons, d'autres règles.
       // Trois périodes courtes (`periodesS`) ; 15 points d'écart ; à égalité, une mort subite de `mortSubiteS` secondes.
@@ -4515,10 +4659,12 @@ export const REGLES = {
           // Le Tapis Libre (lot 5, sur main le 17/12/2026) : contre l'ordinateur, en lutte libre ou en Folkstyle. Ouvert à tous
           // (Corentin, 17/12/2026). `reserve: true` sur un mode le réserverait à l'administrateur et à l'aperçu d'essai.
           { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Stand · Lutte en 3D', x: -14, z: -23, image: 'stand-tapis-libre', chemin: 'tapis',
-            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle']] as [string, string][],
+            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Trois styles : la lutte libre, le Folkstyle, et le Réflexe, où tu défends toi-même au signal. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle'], ['10 pts', 'la période en Réflexe']] as [string, string][],
             modes: [
               { id: 'libre', titre: 'Lutte libre', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'libre' },
               { id: 'folk', titre: 'Folkstyle', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'folk' },
+              // Le style Réflexe (Corentin, 18/12/2026) : huit boutons, la défense au signal, 13 niveaux.
+              { id: 'reflexe', titre: 'Réflexe', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'reflexe' },
             ] },
           { id: 'nexus-stand-cine-lutte', nom: 'Ciné-Lutte', sur: 'Bientôt · Lot 6', x: 14, z: -23, chemin: 'futur',
             texte: 'Les combats des maîtres, au rythme du tambour. Bientôt dans le Nexus.', chiffres: [] as [string, string][], modes: [] },
@@ -4554,7 +4700,7 @@ export const REGLES = {
             { x: 0, z: 3.2, texte: 'Ici, c’est la place. Tu apparais sur ce socle à chaque connexion. Les lignes blanches au sol mènent partout : suis-en une, elle s’allume et te guide.' },
             { x: -19.6, z: -10.6, texte: 'Sur la terrasse, les stands : le combat de cartes, le classement des coachs et la D1 par équipe. Touche un stand pour voir sa fiche et choisir ton mode.' },
             { x: 0, z: -35.4, texte: 'Tout en haut, l’arène du Cercle de Poussière : le duel éclair, entre amis en ligne ou sur le sable contre l’ordinateur. Derrière, la route de lumière file vers les piliers.' },
-            { x: -13.2, z: -18.6, texte: 'Le Tapis Libre : tu déplaces ton lutteur sur tout le tapis, téléphone à l’horizontale. Et au sud de la terrasse, le Dojo de Malik t’attend pour un duel en lutte olympique.' },
+            { x: -13.2, z: -18.6, texte: 'Le Tapis Libre : tu déplaces ton lutteur sur tout le tapis, téléphone à l’horizontale. Trois styles t’y attendent : la lutte libre, le Folkstyle et le Réflexe, où tu défends toi-même au signal. Et au sud de la terrasse, le Dojo de Malik t’attend pour un duel en lutte olympique.' },
             { x: 0, z: 35.2, texte: 'En bas, le village : la Boutique, le Vestiaire et les Réglages. Devant chaque bâtiment, « Actions rapides » pour aller vite, ou « Entrer » pour visiter.' },
             { x: 0, z: 3.2, texte: 'Les coachs que tu croises ici te défieront volontiers, chacun dans son mode. Et le Nexus cache quelques secrets… À toi de jouer !' },
           ],
@@ -4718,16 +4864,20 @@ export const REGLES = {
     // dans public/ui/prime-time/. Un nom avec « / » se lit sous public/ui/ ({nom}.webp) ; un nom seul, sous public/ui/fonds/
     // (fonds provisoires des images pas encore livrées : l'entraînement). `noel` : du `du` au `au` (mois-jour), la tuile
     // Événements garde l'illustration du marché de Noël (consigne du lot). `fond` : derrière tout le menu, très sombre.
-    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements', entrainement: 'entrainement' },
+    // `tapis` : la grande tuile Tapis Libre ; `luttes` : la tuile Luttes du monde (lot luttes-du-monde, 18/12/2026).
+    images: { aventure: 'prime-time/aventure', enLigne: 'prime-time/en-ligne', tapis: 'prime-time/carte-tapis-libre', luttes: 'prime-time/luttes-du-monde', collection: 'prime-time/collection', boutique: 'prime-time/boutique', evenements: 'prime-time/evenements' },
     noel: { du: '12-01', au: '12-31', images: { evenements: 'evenement-noel' } as Record<string, string> },
     fond: 'prime-time/fond-menu',
     // Les quatre tuiles numérotées, dans l'ordre (01 à 04) ; `ecran` : l'adresse ouverte, ou `action` : ce que fait le menu.
+    // Menu validé par Corentin le 18/12/2026 (https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc) : le Tapis Libre devient la
+    // grande tuile (mode par défaut), l'Aventure et En ligne s'empilent au milieu, et « Luttes du monde » prend la place 01.
+    // L'Entraînement (les prises avec Cocoach) se lance depuis le Tapis Libre.
     tuiles: [
+      { id: 'luttes', titre: 'Luttes du monde', ecran: '#luttes' },
       { id: 'collection', titre: 'Ma collection', ecran: '#collection' },
       { id: 'boutique', titre: 'Boutique', ecran: '#boutique' },
       { id: 'evenements', titre: 'Événements', ecran: '#tournois' },
-      { id: 'entrainement', titre: 'Entraînement', action: 'tapis' },
-    ] as readonly { id: 'collection' | 'boutique' | 'evenements' | 'entrainement'; titre: string; ecran?: string; action?: 'tapis' }[],
+    ] as readonly { id: 'luttes' | 'collection' | 'boutique' | 'evenements'; titre: string; ecran?: string }[],
     textes: {
       marque: 'Wrestling Battle Card',
       aventure: 'Aventure',
@@ -4745,12 +4895,18 @@ export const REGLES = {
       cartes: 'Modes de cartes',
       retourMenu: '‹ Menu principal',
       entrainement: 'Les prises, en 3D, avec Cocoach',
+      tapisTitre: 'Tapis Libre', tapisEtiquette: 'Lutte olympique', tapisDefaut: 'Mode par défaut',
+      tapisPhrase: 'Un combat tout de suite, contre l’ordinateur, ou pour apprendre les prises avec Cocoach.',
+      lutter: 'Lutter',
+      luttes: '{n} luttes · {j} jouables',
       jarvis: 'Aide · signaler',
       // La gélule « Admin » de l'en-tête (Corentin, 18/12/2026) : le tableau de bord, pour l'administrateur seul.
       admin: 'Admin', adminDetail: 'Tableau de bord', adminPhotos: '{n} photo(s) à vérifier',
       tousModes: 'Tous les modes ▸',
       coach: 'Coach, compte et aide',
       boutique: '{n} pièces',
+      // Mon lutteur, étape 6 (Corentin, 19/12/2026) : la fin du pass du mois sur la tuile Boutique (le pass n'a pas de tuile).
+      boutiquePass: '{n} pièces · Pass : fin dans {reste}',
       collection: '{n} cartes',
       evenementsAucun: 'Tournois et Défi du jour',
       chapitreSbh: 'Chapitre 1 · Saint-Barth',
@@ -4858,6 +5014,345 @@ export const REGLES = {
       gagnerTexte: 'Ces skins ne s’achètent pas : ils se gagnent dans l’aventure.',
       gagnerLutteurs: 'Skins de lutteurs : avoir une carte de la personne, puis la choisir au Vestiaire.',
       gagne: 'Gagné ✓',
+    },
+    // Boosters et récompenses (étape C de docs/studio/PLAN-PRIME-TIME-PARTOUT.md, Corentin, 18/12/2026) : l'ouverture garde
+    // le sachet et son animation, habillée en Prime Time et couchée ; les récompenses s'ouvrent toutes à la suite ; un
+    // résumé final en 3 colonnes. QCM : médailles avec les pièces, tout le reste (styles, cadres, buffs…) dans « objets ».
+    recompenses: {
+      adresse: '#recompenses',
+      titre: 'Récompenses',
+      aOuvrir: 'À ouvrir',
+      toutOuvrir: 'Tout ouvrir',
+      ouvrir: 'Ouvrir',
+      rien: 'Rien à ouvrir',
+      rienTexte: 'Le mode histoire, les quêtes du jour, la saison sportive et Mon Club déposent leurs récompenses ici. Reviens après tes prochains combats !',
+      jouer: 'Jouer',
+      passer: 'Passer',
+      resume: 'Tes gains',
+      colonnes: { cartes: 'Cartes', objets: 'Objets', pieces: 'Pièces et médailles' },
+      vide: { cartes: 'Pas de carte cette fois', objets: 'Pas d’objet cette fois', pieces: 'Pas de pièces cette fois' },
+      continuer: 'Continuer',
+    },
+    // L'écran « Mon lutteur » (#lutteur, étape 1 du chantier « Mon lutteur », maquette validée par Corentin le 18/12/2026) :
+    // couché, 4 onglets. Étape 1 : on y range ce qui existe (personnage, tenues, skins, carte Personnage) ; le teint, les
+    // couleurs (étape 2) et le choix de la célébration (étape 3) arrivent ensuite. Règles : src/moteur/casier.ts.
+    lutteur: {
+      adresse: '#lutteur',
+      titre: 'Mon lutteur',
+      onglets: [
+        { id: 'apparence', nom: 'Apparence' },
+        { id: 'tenues', nom: 'Tenues' },
+        { id: 'celebrations', nom: 'Célébrations' },
+        { id: 'piste', nom: 'Piste' },
+        { id: 'boutique', nom: 'Boutique' },
+        { id: 'profil', nom: 'Profil' },
+      ],
+      personnage: 'Personnage',
+      avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse' },
+      bientotApparence: 'Bientôt : le teint, la coiffure et les couleurs de ton singlet et de tes chaussures.',
+      filtres: { tout: 'Tout', tenues: 'Tenues', personnes: 'Personnes réelles', favoris: 'Favoris' },
+      // Étape 2, le casier (Corentin, 18/12/2026) : « Possédé / Tout », la coche de l'objet porté, l'étoile des favoris
+      // (rangés en premier), un onglet vide qui mène à la Boutique ; le casier du Vestiaire du monde ouvre cet onglet.
+      possede: { possede: 'Possédé', tout: 'Tout' },
+      favori: 'Favori', ajouterFavori: 'Ajouter aux favoris', retirerFavori: 'Retirer des favoris',
+      vide: {
+        favoris: 'Touche l’étoile d’une tenue ou d’un skin gagné pour le ranger ici.',
+        personnes: 'Un skin de personne réelle se gagne avec une de ses cartes : ouvre des boosters à la Boutique.',
+        autre: 'Rien à montrer ici pour l’instant. Gagne de nouvelles cartes et tenues en jouant, ou passe à la Boutique.',
+      },
+      boutique: 'Boutique',
+      retourVestiaire: 'Retour au Vestiaire',
+      // Étape 3, l'aperçu 3D en direct (Corentin, 18/12/2026) : le lutteur en 3D dans la scène de gauche, avec le moteur de
+      // l'hologramme du combat BD (src/monde/apercu-lutteur.ts). Bascules Entier / Zoom (la caméra) et Match / Entraînement
+      // (la pose : en garde, ou détendu bras le long du corps) ; « Aléatoire » met une tenue ou un skin gagné au hasard
+      // (parmi les favoris s'il y en a deux ou plus). `modeleTenue` : tenue du jeu → tenue du modèle 3D (REGLES.monde).
+      apercu: {
+        cadres: { entier: 'Entier', zoom: 'Zoom' },
+        poses: { match: 'Match', entrainement: 'Entraînement' },
+        aleatoire: 'Aléatoire',
+        modeleTenue: { aventure: 'base', sport: 'sport', beach: 'plage' } as Record<string, string>,
+        champ: 28, margeEntier: 1.1, zoomHauteur: 0.46, zoomCentre: 0.78, tourVitesse: 0.35, tourDoigt: 0.012,
+        detente: { ecarteBrasGauche: -0.5, ecarteBrasDroit: -0.5, tete: -0.05 } as Record<string, number>,
+      },
+      conditionSkin: 'Tu as sa carte',
+      porte: 'Porté', gagne: 'Gagné', bloque: 'À gagner', mettre: 'Mettre',
+      aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D dans le monde.',
+      // Les gestes de victoire déjà animés dans le Tapis Libre (src/monde/scene-tapis-libre.ts, VICTOIRES) : les premières célébrations.
+      celebrations: [
+        { id: 'victoire-poings', nom: 'Les poings serrés', texte: 'Les deux poings levés, tu cries ta joie.' },
+        { id: 'victoire-bras', nom: 'Le bras levé', texte: 'Un bras vers le ciel, fier et calme.' },
+        { id: 'victoire-appel', nom: 'L’appel au public', texte: 'Bras ouverts, tu fais lever la salle.' },
+      ],
+      bientotCelebrations: 'Elles jouent à la fin de tes victoires au Tapis Libre. Bientôt, tu choisiras la tienne et tu en gagneras d’autres.',
+      // Étape 5 (Corentin, 19/12/2026) : choisir sa célébration et l'essayer (côté Mon lutteur ; le Tapis Libre la jouera au bouton Provocation).
+      celebrationTour: { nom: 'À tour de rôle', texte: 'Chacune son tour, à chaque provocation.' },
+      essayer: 'Essayer', essaiTitre: 'Ta célébration', fermer: 'Fermer',
+      // Étape 6 (Corentin, 19/12/2026, QCM) : la piste de tout ce qui se gagne (la piste par niveau viendra avec de nouveaux
+      // objets), la boutique de la semaine (les tenues pas encore gagnées, une par semaine, jusqu'au dimanche soir) et la fin du pass.
+      piste: { titre: 'Ta piste', compte: '{g} / {t} gagnés', gagne: 'Gagné', aGagner: 'À gagner', offerte: 'Offerte',
+        types: { tenue: 'Tenue', skin: 'Personne réelle', celebration: 'Célébration' },
+        bientot: 'Bientôt : une piste par niveau de compte, avec de nouveaux objets à chaque palier.' },
+      boutiqueSemaine: { titre: 'La boutique de la semaine', jusqua: 'Jusqu’au {date}', acheter: 'Acheter · {prix} pièces',
+        manque: 'Il te manque {n} pièces.', achetee: 'Tenue achetée : elle est dans ton casier.', aussi: 'Elle se gagne aussi : {condition}',
+        rien: 'Tu as déjà toutes les tenues. De nouveaux objets arriveront ici bientôt.', mettre: 'La mettre' },
+      prixTenues: { sport: 250, beach: 400 } as Partial<Record<'aventure' | 'sport' | 'beach', number>>,
+      finPass: '{nom} · fin dans {reste}', voirPass: 'Voir le pass',
+      // Étape 7 (Corentin, 19/12/2026, QCM) : le tag de Mon Club devant le pseudo (3 à 5 lettres ou chiffres, gratuit, un
+      // changement par semaine, gros mots refusés) et les 2 couleurs du club (badge du tag, licence du Tapis Libre, écran Mon
+      // Club). Règles : src/moteur/identite-club.ts. La carte Personnage devient l'onglet Profil.
+      identite: {
+        tagMin: 3, tagMax: 5, joursEntreChangements: 7,
+        palette: [
+          ['#ff6a1a', 'Orange'], ['#e5394a', 'Rouge'], ['#ffc25a', 'Or'], ['#4bd37b', 'Vert'], ['#3f8ce0', 'Bleu'],
+          ['#8f5be8', 'Violet'], ['#f2f4f8', 'Blanc'], ['#1b2232', 'Nuit'],
+        ] as readonly (readonly [string, string])[],
+        couleursDepart: ['#ff6a1a', '#1b2232'] as readonly [string, string],
+        titre: 'Mon Club', tag: 'Tag du club', placeholder: 'ABC', valider: 'Valider le tag',
+        aide: 'De 3 à 5 lettres ou chiffres, devant ton pseudo. Tu peux le changer une fois par semaine.',
+        couleur1: 'Couleur principale', couleur2: 'Couleur du bord',
+        erreurs: { longueur: 'Le tag fait de 3 à 5 lettres ou chiffres.', caracteres: 'Seulement des lettres (sans accent) et des chiffres.',
+          mot: 'Ce tag n’est pas accepté.', attendre: 'Tu pourras le changer à nouveau dans {n} jour{s}.' },
+        enregistre: 'Tag enregistré : [{tag}].',
+      },
+      choixCelebrations: 'Choisis ta célébration et essaie-la : ton lutteur la jouera au Tapis Libre, au bouton Provocation. D’autres se gagneront bientôt.',
+      niveau: 'Niveau',
+      objets: 'objets',
+      carte: 'Ma carte Personnage',
+      compte: 'Mon compte',
+      pasDeCarte: 'Pas encore de carte Personnage',
+      victoires: 'avec ta carte Personnage',
+      quete: 'Quête',
+      // Lot « Mon lutteur » (generations/mon-lutteur/, 18/12/2026) : le lutteur en pied par tenue (un skin garde son image),
+      // le fond du vestiaire ; les vignettes des célébrations sont ui/prime-time/celebration-<id>.webp.
+      pied: 'ui/prime-time/pied-{avatar}-{tenue}.webp',
+      fond: 'ui/prime-time/fond-mon-lutteur.webp',
+    },
+    // Le mode histoire en chemin (maquette, Corentin, 19/12/2026) : 6 quêtes par page sur deux colonnes, reliées par une
+    // flèche de haut en bas ; à droite, la quête choisie (celle en cours au départ) en détail, avec Darius.
+    histoire: { parPage: 6, page: 'Quêtes {a} à {b}', enCours: 'En cours', faite: 'Réussie', passee: 'Passée', verrou: 'À venir', principale: '★ Quête principale', secondaire: 'Quête secondaire' },
+    // L'écran Réglages (#reglages, Corentin, 19/12/2026 ; maquette : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5, section 4) :
+    // couché, les onglets à gauche ; le même écran depuis Mon profil, la Pause (hors combat) et le menu principal. L'onglet
+    // Prises : le glossaire des actions du combat de cartes (src/moteur/glossaire-cartes.ts). `essaiTutos` : les tutoriels
+    // courts que « Essayer » ouvre, dans l'ordre de préférence (le premier ouvert qui fait jouer l'action) ; sans tutoriel,
+    // un combat d'Entraînement au niveau Facile. `fond` : l'illustration derrière la fiche (public/ui/fonds/).
+    reglagesEcran: {
+      adresse: '#reglages',
+      titre: 'Réglages',
+      onglets: [
+        { id: 'son', nom: 'Son' },
+        { id: 'affichage', nom: 'Affichage' },
+        { id: 'jeu', nom: 'Jeu' },
+        { id: 'compte', nom: 'Compte' },
+        { id: 'prises', nom: 'Prises' },
+      ] as readonly { id: 'son' | 'affichage' | 'jeu' | 'compte' | 'prises'; nom: string }[],
+      son: 'Son', vibrations: 'Vibrations', volume: 'Volume et essai du son',
+      bulles: 'Bulles de dialogue en couleurs vives', styleCarte: 'Style de la carte', avatar: 'Mon personnage',
+      avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse', aucun: 'À choisir' },
+      conseils: 'Conseils de Darius', invitations: 'Invitations au combat classé',
+      invitationsNote: 'Une petite fenêtre « Combattre » s’affiche quand un joueur cherche un adversaire classé (jamais pendant un combat, un dialogue ou une récompense).',
+      notifications: 'Notifications', langue: 'Langue', francais: 'Français', anglais: 'English · bientôt',
+      experience: 'Mon expérience de la lutte',
+      version: 'Version', versionTexte: 'Bêta {v}', support: 'Aide et support (JARVIS)', avis: 'Contact : donner mon avis',
+      profil: 'Mon profil › Compte', profilNote: 'Connexion, sauvegarde en ligne, pseudo, pays et créateur soutenu.',
+      ouvrir: 'Ouvrir les réglages', resumeProfil: 'Son, affichage, jeu, compte, et le glossaire des prises.',
+      groupes: { attaque: 'Attaques', defense: 'Défenses', contre: 'Contres', feinte: 'Feintes', hors: 'Hors famille' } as Record<'attaque' | 'defense' | 'contre' | 'feinte' | 'hors', string>,
+      familles: { attaque: 'Attaque', defense: 'Défense', contre: 'Contre', feinte: 'Feinte' } as Record<'attaque' | 'defense' | 'contre' | 'feinte', string>,
+      hors: 'Hors famille',
+      cout: 'Coût en endurance', bat: 'Elle bat', battuePar: 'Battue par', pourTous: 'Pour tous les lutteurs',
+      rien: 'Rien', aucune: 'Aucune', evite: 'Elle évite tout, sans marquer : elle ne bat rien et rien ne la bat.',
+      memeFamille: 'Contre une action de sa famille : elles s’annulent, sauf si l’un est bien plus frais.',
+      essayer: '▶ Essayer', essaiTuto: 'Ouvre le tutoriel « {t} »', essaiCombat: 'Un combat d’Entraînement, niveau Facile',
+      essaiTutos: ['arene', 'combos', 'infini', 'enchainement'] as readonly string[],
+      fond: 'entrainement',
+      tous: 'Tous les réglages',
+    },
+    // L'écran Tapis Libre (#tapis, étape D, maquette validée par Corentin le 18/12/2026) : quatre cartes comme l'écran Aventure.
+    // « Lutter ▸ » du menu lance le combat tout de suite ; toucher la tuile (ou « Entraînement et défis ▸ ») ouvre cet écran.
+    // `bientot` : la carte est montrée, son bouton éteint (le Tapis Libre à deux n'existe pas encore).
+    // La carte de fin de combat sur une page (Corentin, 19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5) :
+    // le résultat à gauche, les gains au milieu, les progrès (prochaines récompenses) à droite, Menu / Continuer / Rejouer en bas.
+    // Mon compte (19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5) : les connexions liées et la suppression sûre.
+    compte: {
+      liees: 'Connexions liées', google: 'Google', email: 'E-mail et mot de passe', apple: 'Apple', liee: '✓ Liée', ajouter: 'Ajouter', bientot: 'Bientôt',
+      supprimer: 'Supprimer mon compte', titreSuppression: 'Supprimer ton compte ?', perdus: 'Tu perdras pour toujours :',
+      plutot: 'Plutôt me déconnecter', mot: 'SUPPRIMER', taper: 'Tape {mot} pour confirmer', confirmer: 'Supprimer définitivement',
+      enCours: 'Suppression…', fait: 'Ton compte est supprimé. Le jeu repart de zéro.',
+    },
+    fin: { menu: 'Menu', continuer: 'Continuer', rejouer: 'Rejouer', continuerCarriere: 'Continuer la Carrière', journal: 'Le combat tour par tour' },
+    // L'Entraînement (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : les styles de
+    // combat à gauche, les réglages du style choisi sur son illustration (fond : une des illustrations de public/ui/fonds/), le
+    // résumé des règles et « Combattre » à droite. Les réglages sont retenus (src/moteur/entrainement-styles.ts).
+    entrainement: {
+      groupes: { cartes: 'Cartes', tapis: 'Sur le tapis · 3D', plage: 'Sur le sable · 3D' } as Record<'cartes' | 'tapis' | 'plage', string>,
+      styles: [
+        { id: 'cartes', nom: 'Combat de cartes', sous: 'Lutte olympique', groupe: 'cartes', fond: 'entrainement' },
+        { id: 'libre', nom: 'Lutte libre', sous: 'Tapis Libre', groupe: 'tapis', fond: 'tapis' },
+        { id: 'folk', nom: 'Folkstyle', sous: 'Tapis Libre', groupe: 'tapis', fond: 'tapis' },
+        { id: 'reflexe', nom: 'Réflexe', sous: 'Tapis Libre', groupe: 'tapis', fond: 'tapis' },
+        { id: 'plage', nom: 'Lutte de plage', sous: 'Le cercle de sable', groupe: 'plage', fond: 'evenement-beach' },
+      ] as readonly { id: 'cartes' | 'libre' | 'folk' | 'reflexe' | 'plage'; nom: string; sous: string; groupe: 'cartes' | 'tapis' | 'plage'; fond: string }[],
+      // L'essentiel des règles de chaque style 3D (les règles complètes : la fiche du Tapis Libre, src/page/tapis-libre/gabarit.ts).
+      // Celles du combat de cartes sont écrites avec les chiffres du jeu (src/page/ecrans/entrainement.ts).
+      regles: {
+        libre: ['Deux périodes de 3 minutes ; 10 points d’écart ou un tombé : victoire.', 'Jambes : 2 points. Projection : 4 points, presque jamais sans pré-action.', 'Pré-action (feinte, tirade de bras, tête claquée) : il est ouvert, attaque !', 'Un pied hors du cercle rouge : 1 point pour l’autre.'],
+        folk: ['Trois périodes : 1 min 30, 1 min, 1 min ; 15 points d’écart ou un tombé.', 'Amener au sol : toujours 3 points.', 'Dessous : t’échapper, 1 point ; le renverser, 2 points.', 'Le temps passé dessus compte : 30 secondes de plus, 1 point.'],
+        reflexe: ['Le premier à 10 points gagne la période ; 2 périodes sur 3 pour gagner.', 'Une attaque passe si l’autre ne l’a pas défendue.', 'Tu défends toi-même : Sprawl au signal « Maintenant ».', 'Plus le niveau monte, plus son signal de défense est bon.'],
+        plage: ['Un combat court dans un cercle de sable.', 'Attaque quand sa zone devient dorée ; brillante, elle passe à coup sûr.', 'Le sortir du cercle ou le faire tomber : des points.', 'Choisis ton style sur la carte du combat avant de lutter.'],
+      } as Record<'libre' | 'folk' | 'reflexe' | 'plage', readonly string[]>,
+      libelles: {
+        difficulte: 'Difficulté', niveaux: ['Facile', 'Normal', 'Fort'] as readonly string[], niveauReflexe: 'Niveau',
+        format: 'Format', duree: 'Durée', adversaire: 'Adversaire', hasard: 'Au hasard', choisir: 'Choisir…',
+        defense: 'Ta défense', defenses: ['Automatique', 'À la main'] as readonly string[],
+        sol: 'Le sol', sols: ['Sans', 'Avec'] as readonly string[],
+        aide: 'Aide', aides: ['Sans aide', 'Guidé par Cocoach'] as readonly string[],
+        essentiel: '{style} : l’essentiel', completes: 'Règles complètes', combattre: 'Combattre · {style}',
+        choisirTitre: 'Choisis ton adversaire', choisirNote: 'Il joue avec l’ordinateur du niveau choisi.',
+        gainsTroisD: 'Pour le plaisir : ce combat ne rapporte rien.',
+        conseil: 'Conseil du coach', aides3: ['Sans aide', 'Conseils du coach'] as readonly string[],
+        aidesReflexe: ['Normal', 'Signal ralenti'] as readonly string[],
+      },
+      // Étape 2 (19/12/2026) : les durées proposées pour chaque style 3D (null : la durée officielle du style, dans
+      // REGLES.combat3d), l'aide « signal ralenti » du Réflexe (la fenêtre de défense du joueur multipliée) et les adversaires
+      // du tapis (les coachs du Nexus, REGLES.hall.online.nexus.promeneurs ; '' : l'ordinateur, sans visage choisi).
+      durees: {
+        libre: [['2 × 3 min', null], ['1 × 3 min', [180]], ['Sprint · 1 min', [60]]],
+        folk: [['3 périodes', null], ['3 × 1 min', [60, 60, 60]], ['1 × 2 min', [120]]],
+        reflexe: [['2 manches sur 3', null], ['1 manche', [120]]],
+      } as Record<'libre' | 'folk' | 'reflexe', readonly (readonly [string, readonly number[] | null])[]>,
+      dureesPlage: [['45 s', null], ['1 min 30', 90], ['3 min', 180]] as readonly (readonly [string, number | null])[],
+      aideSignal: 1.6,
+      adversairesTapis: [['', 'L’ordinateur'], ['aventurier-sport', 'Kaï_Sprawl'], ['aventuriere-sport', 'Léna.Folk'], ['aventuriere-beach', 'SableNoir'], ['aventurier', 'Mat_Olymp']] as readonly (readonly [string, string])[],
+      // Les adversaires de la plage (des personnages du sable, REGLES.combat3d.duel.plageMonde) et leurs noms.
+      plage: [['sable-christophe', 'Christophe'], ['port-pecheur', 'Le pêcheur'], ['rival-sable', 'Le rival']] as readonly (readonly [string, string])[],
+    },
+    // La fiche de l'adversaire avant le match (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5,
+    // section 2) : juste avant un combat de cartes, les deux portraits face à face, le badge du club et le pseudo de chacun,
+    // le mode sous le « VS », et l'enjeu en une phrase. Le combat part seul au bout de `dureeMs` (ou tout de suite avec
+    // « Lutter »). Pas pendant un tutoriel, une partie d'essai, un combat auto ni un combat du monde ouvert.
+    // Règles : src/moteur/avant-match.ts ; écran : src/page/ecrans/avant-match.ts.
+    avantMatch: {
+      dureeMs: 3000,
+      vs: 'VS', titreEnjeu: 'L’enjeu', lutter: 'Lutter ▸', ordinateur: 'Ordi', ami: 'Ami',
+      // L'ordinateur porte le blason de sa nation : son code à 3 lettres, et son nom pour les phrases (« finir la Turquie »).
+      nations: {
+        usa: ['USA', 'les USA'], russie: ['RUS', 'la Russie'], japon: ['JPN', 'le Japon'], iran: ['IRI', 'l’Iran'],
+        georgie: ['GEO', 'la Géorgie'], azerbaidjan: ['AZE', 'l’Azerbaïdjan'], turquie: ['TUR', 'la Turquie'],
+        ouzbekistan: ['UZB', 'l’Ouzbékistan'], kazakhstan: ['KAZ', 'le Kazakhstan'], kirghizistan: ['KGZ', 'le Kirghizistan'],
+        afrique: ['AFR', 'l’Afrique'], europe: ['EUR', 'l’Europe'],
+      } as Record<string, readonly [string, string]>,
+      // Le mode, sous le « VS ». {nation} : le nom court de la nation (« Turquie »).
+      modes: {
+        carriere: 'Carrière · {nation}', revanche: 'Revanche · {nation}', perso: 'Personnage · {nation}', entrainement: 'Entraînement',
+        classe: 'Classé', amis: 'Entre amis', defiCreateur: 'Défi du créateur', defiJour: 'Défi du jour', interclub: 'Championnat par équipe',
+        combat: 'Combat',
+      },
+      // L'enjeu, en une phrase. {nation} : « la Turquie » ; {reste} : les adversaires encore à battre après lui ;
+      // {chance} : « 1 chance sur 5 » (REGLES.arene.chanceCarteBoss).
+      enjeux: {
+        boss: 'Bats-le pour finir {nation}',
+        carriere: 'Bats-le : encore {reste} après lui pour finir {nation}',
+        revanche: 'Revanche : {chance} de gagner sa carte',
+        perso: 'Ta carte Personnage refait {nation} : bats-le pour avancer',
+        entrainement: 'Entraînement : pour progresser',
+        classe: 'Combat classé : des points de classement en jeu',
+        amis: 'Entre amis : pour l’honneur',
+        defiCreateur: 'Défi du créateur : bats sa carte',
+        defiJour: 'Défi du jour : réussis-le pour sa récompense',
+        interclub: 'Championnat par équipe : chaque victoire compte pour ton club',
+        combat: 'Bats-le !',
+      },
+      // La ligne d'info sous chaque pseudo.
+      infos: { niveau: 'Niv. {n}', style: 'style {style}' },
+    },
+    tapis: {
+      adresse: '#tapis',
+      titre: 'Tapis Libre',
+      // L'écran « Combat entre amis » (étape 3) : le tapis d'abord, les salles de cartes ensuite.
+      entreAmis: {
+        titre: 'Sur le tapis, avec ton lutteur',
+        texte: 'Le combat en 3D à deux : Lutte libre, Folkstyle ou Réflexe. Une victoire rapporte médailles et boosters, et fait avancer tes quêtes.',
+        bouton: 'Créer ou rejoindre une salle ▸',
+        cartes: 'Aux cartes : créer une salle',
+        code: 'Code de la salle (4 lettres pour les cartes, 5 pour le tapis)',
+      },
+      // « Défier » un ami (étape 3 du Tapis Libre à deux, Corentin, 19/12/2026 : tapis et cartes côte à côte).
+      defi: {
+        titre: 'Défier {nom}',
+        tapis: 'Sur le tapis', tapisDetail: 'Avec ton lutteur, en Lutte libre',
+        cartes: 'Aux cartes', cartesDetail: 'Avec vos collections',
+        pasEncore: 'Le défi sur le tapis arrive avec la mise à jour de ce soir. En attendant : crée une salle et donne le code.',
+      },
+      lienMenu: 'Entraînement et défis',
+      cartes: [
+        { id: 'ordi', etiquette: 'Lutte olympique', titre: 'Contre l’ordinateur', ligne: 'Choisis son niveau et tes règles : lutte libre ou Folkstyle', image: 'prime-time/carte-tapis-libre', jouer: 'Lutter' },
+        { id: 'amis', etiquette: 'À deux', titre: 'Entre amis', ligne: 'Le Tapis Libre à deux, chacun sur son téléphone, avec son lutteur', image: 'prime-time/carte-duel-ligne', jouer: 'Inviter' }, // ouvert à tous (Corentin, 19/12/2026)
+        { id: 'entrainement', etiquette: 'Avec Cocoach', titre: 'Entraînement', ligne: 'Les gestes du combat, pas à pas, avec Cocoach', image: 'prime-time/bande-prises', jouer: 'S’entraîner' },
+        { id: 'defi', etiquette: 'Aujourd’hui', titre: 'Défi du jour', ligne: '', image: 'prime-time/carte-defis', jouer: 'Relever' },
+      ] as readonly { id: 'ordi' | 'amis' | 'entrainement' | 'defi'; etiquette: string; titre: string; ligne: string; image: string; jouer: string; bientot?: boolean }[],
+    },
+    // Les Luttes du monde (#luttes, validées par Corentin le 18/12/2026 ; maquette https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc).
+    // La lutte olympique (Tapis Libre) est le mode par défaut ; chaque lutte traditionnelle aura son gameplay sur le même moteur
+    // (discussion du Tapis Libre). `acces` : 'jeu' déjà jouable ; 'depart' jouable dès le début, gratuitement (laamb et sambo,
+    // choix de Corentin) ; 'aventure' débloquée par son premier défi dans l'aventure ; `mode` : ce qui la lance aujourd'hui (rien :
+    // son gameplay n'existe pas encore, « Bientôt jouable »). `episodes` : les liens des vidéos du studio WATW (YouTube long,
+    // format court, carrousel), ajoutés épisode après épisode ; vides tant que l'épisode n'est pas sorti. Règles :
+    // src/moteur/luttes-monde.ts.
+    luttes: {
+      adresse: '#luttes',
+      titre: 'Luttes du monde',
+      intro: 'La lutte olympique, et toutes les luttes traditionnelles rencontrées pendant le tour du monde WATW.',
+      filtres: { tout: 'Toutes', jouables: 'Jouables', decouvrir: 'À découvrir' },
+      etats: { jouable: 'Jouable', bientot: 'Bientôt jouable', aventure: 'Dans l’aventure', plusTard: 'À venir' },
+      compte: '{j} / {n} jouables',
+      gagne: 'Comment on gagne', jeu: 'Dans le jeu', debloquer: 'Pour la débloquer',
+      jouer: 'Jouer', defis: 'Défis dans l’aventure', bloquee: 'Pas encore jouable', classe: 'Classé sur le tapis', histoireLien: 'Mode histoire',
+      debloquerJeu: 'Déjà jouable.', debloquerDepart: 'Jouable dès le début, gratuitement : son combat arrive bientôt.',
+      // Déblocage (Corentin, QCM du 19/12/2026) : le premier des deux chemins atteint ouvre la lutte, pour toujours (redescendre de
+      // division ne la referme pas). Seule une montée de division gagnée au classé sur le tapis compte. src/moteur/luttes-monde.ts.
+      debloquerDeux: 'Atteins la division {division} au classé sur le tapis, ou réussis la quête « {quete} » du mode histoire.',
+      debloquee: 'Débloquée : son combat arrive bientôt.',
+      nouvelle: 'Nouvelle lutte débloquée : {nom} !', nouvelles: '{n} nouvelles luttes débloquées !', nouvelleSous: 'Touche ici pour la découvrir',
+      nouveau: 'Nouveau',
+      debloquerAventure: 'Réussis son premier défi dans l’aventure ({ou}).', debloquerPlusTard: 'Elle arrive dans une prochaine mise à jour.',
+      episodes: 'Épisodes WATW', episodesSous: 'Le tour du monde de la lutte, 2014-2016',
+      episode: { long: 'L’épisode du pays', court: 'Le format court', carrousel: 'Le carrousel' },
+      plateformes: { long: 'YouTube · épisode long', court: 'Reels · TikTok · Shorts', carrousel: 'Instagram' },
+      bientotEpisode: 'Bientôt',
+      // Les épisodes WATW (Corentin, QCM du 19/12/2026) : le documentaire du tour du monde sur toutes les fiches en attendant les
+      // épisodes ; chaque lien publié s'ajoute à sa lutte (`episodes`, avec `watw` : les identifiants des épisodes de l'app Studio
+      // WATW, e01…e12, hs). Un épisode publié qui n'est lié à aucune lutte va dans `watwSansLutte`. Seules les adresses YouTube,
+      // Instagram et TikTok sont acceptées (test). Le soir, une vérification prévient Corentin d'un épisode publié sans lien ici.
+      documentaire: { titre: 'Le documentaire du tour du monde', lien: 'https://youtu.be/Ruu88ldgno4', sous: 'YouTube · le film du voyage' },
+      nouvelEpisode: 'Nouvel épisode',
+      watwSansLutte: [] as readonly string[],
+      liste: [
+        { id: 'olympique', nom: 'Lutte olympique', pays: 'Le monde entier', acces: 'jeu', mode: 'tapis', ou: '', fond: 'prime-time/carte-tapis-libre',
+          gagne: 'Le tombé, ou le plus de points à la fin du combat', jeu: 'Le Tapis Libre : debout, transitions, sol' },
+        { id: 'plage', nom: 'Lutte de plage', pays: 'Brésil', acces: 'jeu', mode: 'plage', ou: '', fond: 'evenement-beach',
+          gagne: 'Sortir l’autre du cercle de sable, ou le faire tomber', jeu: 'Un cercle de sable, un combat court' },
+        { id: 'laamb', fond: 'luttes/laamb', nom: 'Laamb', pays: 'Sénégal', acces: 'depart', ou: 'Afrique',
+          gagne: 'Faire toucher le sol au dos de l’autre, ou à ses quatre appuis', jeu: 'Lutte sur sable, entrée en danse et en musique' },
+        { id: 'sambo', fond: 'luttes/sambo', nom: 'Sambo', pays: 'Russie', acces: 'depart', ou: 'Russie',
+          gagne: 'Une projection parfaite, ou une clé au sol', jeu: 'Veste, projections et clés aux jambes' },
+        { id: 'universitaire', fond: 'luttes/universitaire', classe: 'argent', histoire: 'nations-1', quete: 'Première nation', nom: 'Lutte universitaire', pays: 'USA', acces: 'aventure', ou: 'New York',
+          gagne: '15 points d’écart, ou le tombé', jeu: 'Le sol compte : temps de contrôle, choix de position' },
+        { id: 'sumo', fond: 'luttes/sumo', classe: 'or', histoire: 'podium', quete: 'Premier tournoi', nom: 'Sumo', pays: 'Japon', acces: 'aventure', ou: 'Japon',
+          gagne: 'Sortir l’autre du cercle, ou lui faire toucher le sol', jeu: 'Un cercle, des poussées, une manche très courte' },
+        { id: 'huile', fond: 'luttes/huile', classe: 'platine', histoire: 'nations-3', quete: 'Conquête', nom: 'Lutte à l’huile', pays: 'Turquie', acces: 'aventure', ou: 'Turquie et Mongolie',
+          gagne: 'Mettre l’autre sur le dos, le ventre vers le ciel', jeu: 'Les prises glissent : il faut saisir au bon moment' },
+        { id: 'bokh', fond: 'luttes/bokh', classe: 'platine', histoire: 'tournoi', quete: 'Champion du tournoi', nom: 'Bökh', pays: 'Mongolie', acces: 'aventure', ou: 'Turquie et Mongolie',
+          gagne: 'Faire toucher le sol au dos, au genou ou au coude de l’autre', jeu: 'Ni cercle ni chrono, la danse de l’aigle' },
+        { id: 'culotte', fond: 'luttes/culotte', classe: 'diamant', histoire: 'nations-6', quete: 'Mi-parcours', nom: 'Lutte à la culotte', pays: 'Suisse', acces: 'aventure', ou: 'Suisse et Bretagne',
+          gagne: 'Mettre les deux épaules de l’autre dans la sciure', jeu: 'Chacun tient l’autre par la culotte' },
+        { id: 'gouren', fond: 'luttes/gouren', classe: 'diamant', histoire: 'club-10', quete: 'Un grand club', nom: 'Gouren', pays: 'Bretagne', acces: 'aventure', ou: 'Suisse et Bretagne',
+          gagne: 'Les deux épaules de l’autre au sol en même temps', jeu: 'Prise à la chemise, combat debout seulement' },
+        { id: 'kurash', fond: 'luttes/kurash', classe: 'or', histoire: 'nations-9', quete: 'Presque au bout', nom: 'Kurash', pays: 'Ouzbékistan', acces: 'aventure', ou: 'Asie centrale',
+          gagne: 'Une projection nette sur le dos', jeu: 'Prise à la veste, tout se joue debout' },
+        { id: 'chidaoba', fond: 'luttes/chidaoba', classe: 'maitre', histoire: 'nations-12', quete: 'Tour du monde', nom: 'Chidaoba', pays: 'Caucase', acces: 'aventure', ou: 'Caucase',
+          gagne: 'Une projection, au rythme de la musique', jeu: 'Prise à la veste, des musiciens donnent la cadence' },
+      ] as readonly { id: string; nom: string; pays: string; acces: 'jeu' | 'depart' | 'aventure'; mode?: 'tapis' | 'plage'; ou: string; fond?: string; gagne: string; jeu: string;
+        /** Le déblocage (19/12/2026) : la division atteinte au classé sur le tapis, ou la quête du mode histoire (id et titre). */
+        classe?: string; histoire?: string; quete?: string; episodes?: { long?: string; court?: string; carrousel?: string; watw?: readonly string[] } }[],
     },
     // La Pause, la même dans tous les modes (guide § 10).
     pause: { titre: 'Pause', reprendre: 'Reprendre', reglages: 'Réglages', menu: 'Menu principal', retour: '‹ Retour', son: 'Son', notifications: 'Notifications', compte: 'Mon compte' },

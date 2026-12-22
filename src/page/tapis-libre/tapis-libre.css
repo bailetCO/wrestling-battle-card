@@ -9,7 +9,7 @@
   --relief: inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .28);
   --tranche: 0 4px 0 #7a5416, 0 10px 18px rgba(0, 0, 0, .35);
   --contour: 2px 0 0 #0a2250, -2px 0 0 #0a2250, 0 2px 0 #0a2250, 0 -2px 0 #0a2250, 1.5px 1.5px 0 #0a2250, -1.5px 1.5px 0 #0a2250, 1.5px -1.5px 0 #0a2250, -1.5px -1.5px 0 #0a2250, 0 4px 0 rgba(0, 0, 0, .35);
-  --g: env(safe-area-inset-left); --d: env(safe-area-inset-right); --b: env(safe-area-inset-bottom);
+  --g: env(safe-area-inset-left); --d: env(safe-area-inset-right); --b: env(safe-area-inset-bottom); --t: env(safe-area-inset-top);
 }
 .tl, .tl * { box-sizing: border-box; }
 .tl p, .tl h1, .tl h2 { margin: 0; }
@@ -34,7 +34,7 @@
 
 /* En haut : la licence de chaque lutteur dans son coin (portrait, nom, endurance), son score accroché à côté, ses actions dessous ;
    au centre, le chrono et l'état de la manche. Le milieu de l'écran reste libre pour voir le tapis. */
-.tl-haut { position: absolute; left: calc(10px + var(--g)); right: calc(10px + var(--d)); top: calc(7px + env(safe-area-inset-top)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; pointer-events: none; transition: opacity .3s, translate .3s; }
+.tl-haut { position: absolute; left: calc(10px + var(--g)); right: calc(10px + var(--d)); top: calc(7px + var(--t)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; pointer-events: none; transition: opacity .3s, translate .3s; }
 .tl-licence { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 5px 0; min-width: 0; }
 .tl-lui { justify-content: end; }
 .tl-fiche { display: flex; align-items: center; gap: 7px; height: 54px; padding: 3px 12px 3px 4px; border: 3px solid transparent; border-radius: 15px; background: linear-gradient(#17457f, #0a2250) padding-box, var(--serti) border-box; box-shadow: var(--tranche); }
@@ -204,7 +204,7 @@ html.couche .tl-jauge { width: min(300px, 36vh); }
 .tl-guide { position: absolute; left: 50%; bottom: calc(8px + var(--b)); translate: -50% 0; display: none; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; width: min(390px, 45%); padding: 7px 12px 8px 8px; border: 3px solid transparent; border-radius: 18px; background: linear-gradient(rgba(23, 69, 127, .95), rgba(10, 34, 80, .95)) padding-box, var(--serti) border-box; box-shadow: var(--tranche); }
 .tl.guide[data-etape="combat"] .tl-guide { display: grid; }
 /* Au sol, la jauge prend le bas de l'écran : la bulle monte sous le chrono. */
-.tl.guide[data-mode="sol"] .tl-guide { bottom: auto; top: calc(62px + env(safe-area-inset-top)); }
+.tl.guide[data-mode="sol"] .tl-guide { bottom: auto; top: calc(62px + var(--t)); }
 .tl-guide.montre { animation: monte .3s ease-out; }
 .tl-guide-photo { grid-row: 1 / 3; width: 48px; height: 48px; border: 2px solid #fff3c4; border-radius: 50%; background: url('../../../public/cocoach/expressions/content.webp') center 18% / 150% no-repeat #113772; }
 .tl-guide p { display: grid; gap: 3px; font: 600 14px/1.22 var(--police); text-wrap: pretty; }
@@ -234,7 +234,8 @@ html.couche .tl-jauge { width: min(300px, 36vh); }
 .tl:not([data-etape="charge"]) .tl-charge { opacity: 0; pointer-events: none; }
 /* Téléphone tenu debout (ou application qui ne tourne pas) : tout l'écran est couché d'un quart de tour, on joue quand même à
    l'horizontale. La page pose la taille et la rotation (main.ts, `orienter`) ; les fenêtres, hors de la page, tournent ici. */
-html.couche .tl { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* Téléphone debout : le haut du jeu est le bord droit du téléphone, pas son bord haut (l'encoche et la barre de l'application sont à gauche du jeu). */
+html.couche .tl { position: absolute; left: 0; top: 0; transform-origin: 0 0; --t: env(safe-area-inset-right); }
 html.couche .tl-fenetre { left: 50%; top: 50%; margin: 0; width: min(800px, calc(100vh - 24px)); max-width: none; max-height: calc(100vw - 16px); transform: translate(-50%, -50%) rotate(90deg); }
 html.couche .tl-fenetre:not(.tl-regles) { width: min(520px, calc(100vh - 24px)); }
 html.couche .tl-regles ul { grid-template-columns: 1fr 1fr 1fr; }
@@ -259,3 +260,128 @@ html.tl-ouvert #tourner { display: none !important; }
 /* Premier lancement (17/12/2026) : « Passer l'étape » à gauche de « Passer le tuto », dans la bulle de Cocoach. */
 .tl-guide #guide-etape { right: 118px; }
 .tl-guide #guide-etape[hidden] { display: none; }
+
+/* Le style Réflexe (18/12/2026) : huit boutons toujours là, en arc autour du pouce droit. `--a` : l'angle (0 : à droite, 90 : en haut),
+   `--r` : l'arc (0 : le coin, 1 : l'arc intérieur, 2 : l'arc extérieur). */
+.tl-reflexe { position: absolute; right: calc(56px + var(--d)); bottom: calc(52px + var(--b)); width: 0; height: 0; transition: opacity .18s; }
+.tl-reflexe .tl-geste { --demi: 29px; --rayon: calc(var(--r) * 90px + min(var(--r), 1) * 12px); width: calc(var(--demi) * 2); height: calc(var(--demi) * 2); left: calc(cos(var(--a) * 1deg) * var(--rayon) - var(--demi)); top: calc(sin(var(--a) * -1deg) * var(--rayon) - var(--demi)); }
+.tl-reflexe .tl-gros { --demi: 44px; }
+.tl-reflexe .tl-moyen { --demi: 37px; }
+.tl-reflexe .tl-geste span { font-size: 11.5px; padding: 0 3px; text-wrap: balance; }
+.tl-reflexe :is(.tl-gros, .tl-moyen) span { font-size: 13.5px; }
+.tl-reflexe .tl-def { background: linear-gradient(#2a7a8c, #0c3a4a) padding-box, var(--serti) border-box; }
+.tl-reflexe #projection-r > i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ffd166 var(--grande, 0%), transparent 0); opacity: .45; pointer-events: none; }
+.tl-reflexe #projection-r.prete { box-shadow: var(--relief), var(--tranche), 0 0 0 4px #ffd166, 0 0 18px 6px rgba(255, 209, 102, .85); }
+.tl:not([data-style="reflexe"]) .tl-reflexe, .tl[data-style="reflexe"] .tl-gestes { display: none; }
+.tl[data-mode="sol"] .tl-reflexe { opacity: 0; pointer-events: none; visibility: hidden; }
+.tl[data-mode="scene"] .tl-reflexe, .tl:not([data-etape="combat"]) .tl-reflexe, .tl.cinema .tl-reflexe { opacity: 0; pointer-events: none; }
+/* Le signal de défense : une plaque au-dessus des boutons, le temps de la fenêtre. */
+.tl-maintenant { position: absolute; right: 236px; bottom: 34px; margin: 0; display: grid; justify-items: center; gap: 1px; padding: 6px 18px 7px; border: 3px solid transparent; border-radius: 16px; background: linear-gradient(#0f6a7c, #083845) padding-box, var(--serti) border-box; box-shadow: 0 0 22px 6px rgba(255, 209, 102, .75); white-space: nowrap; pointer-events: none; opacity: 0; scale: .8; transform-origin: 100% 100%; transition: opacity .06s, scale .06s; }
+.tl-maintenant strong { font: 800 22px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; color: #ffd166; text-shadow: var(--contour); }
+.tl-maintenant em { font: 800 13px/1 var(--police); font-style: normal; letter-spacing: .03em; }
+.tl.maintenant .tl-maintenant { opacity: 1; scale: 1; }
+/* Le conseil d'une ligne se range entre le joystick et les boutons. */
+.tl[data-style="reflexe"]:not([data-mode="sol"]) .tl-aide { left: 37%; max-width: 30%; }
+/* Le compte à rebours et les messages d'échec : au centre, comme les annonces. */
+.tl-annonce[data-ton="rebours"] strong { font-size: 76px; color: #ffd166; }
+/* Style Réflexe : les 13 niveaux de l'ordinateur sur une rangée, sur toute la largeur de la carte. */
+.tl-niveaux-r { grid-column: 1 / -1; display: grid; gap: 4px; }
+.tl-choix.tl-treize { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; }
+.tl-choix.tl-treize button { min-height: 40px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tl-niveaux-r .tl-phrase { margin: 0; }
+/* Style Réflexe : la Provocation, un petit bouton sous la licence du joueur. */
+.tl-provoc { grid-column: 1 / -1; justify-self: start; display: none; align-items: center; gap: 5px; margin-top: 4px; padding: 4px 11px 4px 6px; border: 2px solid transparent; border-radius: 18px; background: linear-gradient(#1d4f96, #0a2250) padding-box, var(--serti) border-box; color: inherit; font: 800 12px/1 var(--police); letter-spacing: .04em; text-transform: uppercase; pointer-events: auto; touch-action: none; }
+.tl-provoc svg { width: 20px; height: 20px; }
+.tl-provoc:disabled { filter: saturate(.3) brightness(.62); }
+.tl-provoc:not(:disabled):active { filter: brightness(.88); scale: .96; }
+.tl[data-style="reflexe"][data-etape="combat"]:not(.guide) .tl-provoc { display: flex; }
+/* Style Réflexe : le glossaire des prises. À gauche la liste du thème, à droite la fiche. */
+.tl-prises { width: min(760px, calc(100% - 24px)); }
+.tl-prises .tl-choix { margin-bottom: 8px; }
+.tl-prises-corps { display: grid; grid-template-columns: minmax(150px, 200px) 1fr; gap: 12px; min-height: 0; margin-bottom: 10px; }
+.tl-prises-liste { display: grid; align-content: start; gap: 5px; }
+.tl-prises-liste button { min-height: 40px; padding: 0 10px; border: 2px solid transparent; border-radius: 12px; background: rgba(0, 0, 0, .3); color: #dbe6f7; font: 800 14px/1.1 var(--police); text-align: left; }
+.tl-prises-liste button[aria-pressed="true"] { background: var(--serti); color: #0a2250; }
+.tl-fiche-prise { display: grid; align-content: start; gap: 5px; font: 400 14px/1.3 var(--police); color: #dbe6f7; }
+.tl-fiche-prise h3 { margin: 0; font: 800 19px/1.1 var(--police); letter-spacing: .03em; text-transform: uppercase; color: #ffd166; }
+.tl-fiche-prise p, .tl-fiche-prise ol { margin: 0; }
+.tl-fiche-prise ol, .tl-essai ol { padding-left: 20px; display: grid; gap: 2px; }
+.tl-fiche-prise b { color: #fff; }
+/* Pendant l'essai : la fiche reste affichée, à gauche, sous la licence. */
+.tl-essai { position: absolute; left: calc(10px + var(--g)); top: calc(104px + var(--t)); display: none; gap: 4px; width: min(250px, 31%); padding: 7px 10px 8px; border: 2px solid transparent; border-radius: 14px; background: linear-gradient(rgba(23, 69, 127, .9), rgba(10, 34, 80, .9)) padding-box, var(--serti) border-box; font: 400 12.5px/1.25 var(--police); color: #dbe6f7; }
+.tl.essai[data-etape="combat"] .tl-essai { display: grid; }
+.tl-essai-titre { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
+.tl-essai-titre b { font: 800 14px/1.1 var(--police); text-transform: uppercase; letter-spacing: .03em; color: #ffd166; }
+.tl-essai-titre button { padding: 5px 9px; border: 0; border-radius: 10px; background: var(--serti); color: #0a2250; font: 800 12px/1 var(--police); white-space: nowrap; }
+.tl-essai ol { margin: 0; }
+.tl.essai :is(.tl-chrono, .tl-points, .tl-provoc) { visibility: hidden; }
+.tl[data-choix="reflexe"] #entrainer { display: none; }
+.tl:not([data-choix="reflexe"]) #ouvrir-prises { display: none; }
+.tl[data-choix="reflexe"] #ouvrir-prises { display: block; }
+@media (max-height: 400px) { .tl-fiche-prise { font-size: 13px; } }
+/* Le haut de l'écran passe au-dessus de la zone du joystick (elle monte jusque sous les licences) : le bouton Provocation se touche.
+   Le haut ne prend pas les doigts lui-même, seuls ses boutons les prennent. */
+.tl-haut { z-index: 2; }
+/* Les huit boutons rangés par classe (Corentin, 18/12/2026) : attaquer en émail bleu, défendre ou contrôler en émail turquoise, feinter en
+   émail violet. */
+.tl-reflexe [data-classe="controler"] { background: linear-gradient(#2a7a8c, #0c3a4a) padding-box, var(--serti) border-box; }
+.tl-reflexe [data-classe="feinter"] { background: linear-gradient(#6a4bb0, #2a1763) padding-box, var(--serti) border-box; }
+/* La taille de l'arc suit la hauteur de l'écran (`--echelle`, posée par la page) : le même écran, téléphone debout ou couché, sans
+   que les boutons montent sur les licences. */
+.tl-reflexe { scale: var(--echelle, 1); }
+.tl-disposition { display: grid; grid-template-columns: auto minmax(0, 260px); justify-content: center; align-items: center; gap: 10px; }
+.tl-disposition .tl-etiquette { margin: 0; }
+.tl-disposition .tl-choix button { min-height: 36px; }
+.tl[data-choix="reflexe"] #phrase-defense { display: none; }
+.tl-niveau-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0; }
+.tl-niveau-ligne em { font: 400 13px/1.1 var(--police); font-style: normal; letter-spacing: 0; text-transform: none; color: #dbe6f7; text-align: right; }
+.tl-disposition { grid-template-columns: auto minmax(0, 150px); }
+/* Style Réflexe, le sol aux boutons : les huit boutons restent (la jauge de la lutte libre ne sert pas), ceux qui n'ont pas de rôle s'effacent. */
+.tl[data-style="reflexe"][data-mode="sol"] .tl-reflexe { opacity: 1; pointer-events: auto; visibility: visible; }
+.tl[data-style="reflexe"][data-mode="sol"] .tl-sol { opacity: 0; pointer-events: none; visibility: hidden; }
+.tl[data-style="reflexe"][data-mode="sol"] .tl-aide { left: 37%; right: auto; translate: -50% 0; bottom: calc(10px + var(--b)); max-width: 30%; }
+.tl.dos .tl-aide { opacity: 0; }
+.tl-reflexe .tl-geste.vide { opacity: 0; pointer-events: none; }
+.tl.dos .tl-reflexe .tl-geste:not(.vide) { opacity: .25; }
+/* Sur le dos : le joystick revient, et la flèche à suivre s'affiche au milieu. */
+.tl.dos[data-mode="sol"] .tl-manche { opacity: 1; pointer-events: auto; }
+.tl-fleche { position: absolute; left: 31%; top: 62%; translate: -50% -50%; display: none; justify-items: center; gap: 4px; pointer-events: none; }
+.tl.dos[data-etape="combat"] .tl-fleche { display: grid; }
+.tl-fleche svg { width: 84px; height: 84px; rotate: var(--tour, 0rad); filter: drop-shadow(0 3px 0 rgba(6, 18, 44, .7)); transition: rotate .12s; }
+.tl-fleche b { font: 800 20px/1 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: var(--contour); color: #ffd166; }
+.tl-fleche span { display: block; width: 150px; height: 12px; border: 2px solid #fff3c4; border-radius: 7px; background: rgba(6, 18, 44, .7); overflow: hidden; }
+.tl-fleche i { display: block; height: 100%; transform-origin: left; background: linear-gradient(#ffe9a8, #e8b64c); }
+.tl-fleche[data-role="dessous"] i { background: linear-gradient(#a9cdff, #3f86ea); }
+/* Visibilité (Corentin, 18/12/2026) : un bouton qui ne sert pas maintenant s'estompe et se grise ; il reste touchable (le jeu répond
+   « Trop loin », « Pas de contrôle »). Les boutons utilisables restent pleins. */
+.tl-reflexe .tl-geste { transition: opacity .16s, filter .16s; }
+.tl-reflexe .tl-geste.repos:not(.vide) { opacity: .3; filter: saturate(.25) brightness(.8); }
+.tl-reflexe .tl-geste.repos:not(.vide) > u { opacity: 0; }
+.tl-reflexe .tl-geste:disabled:not(.vide) { filter: saturate(.25) brightness(.8); }
+/* Le glossaire : quatre thèmes ; celui du sol a huit fiches, rangées sur deux colonnes (dessous, dessus). */
+.tl-prises #themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tl-prises-corps[data-theme="sol"] { grid-template-columns: minmax(250px, 310px) 1fr; }
+.tl-prises-corps[data-theme="sol"] .tl-prises-liste { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto); }
+.tl-prises-corps[data-theme="sol"] .tl-prises-liste button { min-height: 36px; padding: 0 7px; font-size: 12.5px; }
+
+/* Le Tapis Libre entre amis (19/12/2026) : le salon et l'attente, en Prime Time (guide § 10). */
+.tll .tll-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tll .pt-av-carte p { -webkit-line-clamp: 3; }
+.tll-choix { display: flex; gap: 4px; margin-top: 4px; }
+.tll-choix button { flex: 1; min-height: 44px; padding: 0 6px; border: 2px solid rgba(255, 255, 255, .35); border-radius: 3px; background: rgba(10, 14, 23, .6); color: var(--pt-doux); font: italic 900 13px/1 var(--pt-titre); text-transform: uppercase; }
+.tll-choix button[aria-pressed="true"] { border-color: var(--pt-orange); color: #fff; background: rgba(10, 14, 23, .9); }
+.tll-sol { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; color: var(--pt-doux); }
+.tll-sol[hidden] { display: none; }
+.tll-sol input { width: 22px; height: 22px; accent-color: var(--pt-orange); }
+.tll-code { min-height: 48px; margin-top: 4px; padding: 0 12px; border: 2px solid rgba(255, 255, 255, .35); border-radius: 3px; background: rgba(10, 14, 23, .75); color: #fff; font: italic 900 26px/1 var(--pt-titre); letter-spacing: .3em; text-align: center; text-transform: uppercase; width: 100%; box-sizing: border-box; }
+.tll-code:focus { outline: none; border-color: var(--pt-orange); }
+.tll-code.faux { border-color: #ff5a4d; }
+.tll-note, .tll-message { margin: 6px 2px 0; font-size: 11px; color: var(--pt-doux); }
+.tll-message { color: #ffd9a0; font-size: 12px; }
+.tll-attente { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.tll-sur { margin: 0; font-size: 13px; color: var(--pt-doux); }
+.tll-grand { margin: 0; font-size: clamp(54px, 26vh, 110px); line-height: 1; letter-spacing: .18em; padding-left: .18em; color: #fff; }
+.tll-etat { margin: 0; min-height: 20px; font-size: 14px; color: var(--pt-orange); }
+/* Sur le tapis, à deux : la carte de fin ne propose ni réglages, ni entraînement, ni glossaire. */
+.tl.tl-ligne :is(#modes, .tl-reglages, #entrainer, #ouvrir-prises) { display: none; }
+.tl.tl-ligne #lancer[hidden] { display: none; }

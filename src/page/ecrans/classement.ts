@@ -1,3 +1,4 @@
+import { badgeTag } from './tag-club';
 import { scoresSemaine } from '../semaine';
 import { icone } from './icones';
 import { blocInvitation, brancherInvitation } from './parrainage';
@@ -8,7 +9,7 @@ import { blocInvitation, brancherInvitation } from './parrainage';
 import { scorePerso, textePerso } from '../personnage-quetes';
 import { REGLES } from '../../moteur';
 import {
-  DIVISIONS, PAYS, badgeDe, barreDe, cloturerMois, dansLeTop, drapeau, joursRestants, lireClassement, maValeur, majPeriode, nomDivision, nomMois, finDeSaison,
+  DIVISIONS, PAYS, divisionDePoints, type Ligne, badgeDe, barreDe, cloturerMois, dansLeTop, drapeau, joursRestants, lireClassement, maValeur, majPeriode, nomDivision, nomMois, finDeSaison,
   moisUTC, nationsCarriere, numeroSaison, programmerPublication, scoreSaison, texteSaison, type Resultat, type TypeClassement, type Vue,
 } from '../classement';
 import { tuileVisible } from '../menu';
@@ -133,7 +134,7 @@ function blocRegles(): string {
       <summary>Comment ça marche ?</summary>
       <p><b>🌐 En ligne</b> : ta division du mois, ${DIVISIONS.map((d) => `${ICONE_DIVISION[d.id]} ${d.nom}`).join(' → ')}.</p>
       <ul>
-        <li>Seuls les combats classés (« Trouver un adversaire ») comptent, pas les salles entre amis : victoire <b>+${R.victoireEnLigne}</b>, défaite <b>−${R.defaiteEnLigne}</b>, abandon <b>−${R.abandonEnLigne}</b> (jamais sous le début de ta division).</li>
+        <li>Seuls les combats classés (« Trouver un adversaire ») comptent, pas les salles entre amis : victoire <b>+${R.victoireEnLigne}</b> aux cartes, <b>+${R.tapis.victoire}</b> sur le tapis ; défaite <b>−${R.defaiteEnLigne}</b>, abandon <b>−${R.abandonEnLigne}</b> (jamais sous le début de ta division).</li>
         <li>Barres de plus en plus longues : ${R.barres.map((b, i) => `${b} pour ${DIVISIONS[i + 1].nom}`).join(', ')}.</li>
         <li>Une saison = un mois. Le 1er du mois, tout le monde repart en Bronze.</li>
       </ul>
@@ -171,15 +172,23 @@ function lignesHTML(r: Resultat): string {
       ? '<p class="note">Aucun ami classé ici. Invite tes amis pour te mesurer à eux : ils apparaissent quand ils ont un compte.</p>'
       : `<p class="note">${type === 'enLigne' ? 'Personne n\'a encore joué en ligne ce mois-ci : sois le premier !' : 'Personne n\'est encore classé : sois le premier !'}</p>`;
   }
+  // Classements enrichis (19/12/2026) : en division en ligne, la division et les victoires – défaites de chacun.
+  const enrichi = type === 'enLigne';
+  const vd = (l: Ligne) => {
+    const v = l.moi ? S.collection.classement.victoires : l.victoires, d = l.moi ? S.collection.classement.defaites : l.defaites;
+    return v === undefined ? '—' : `${v} – ${d ?? 0}`;
+  };
   const lignes = r.lignes.map((l, i) => `
     <li class="${l.moi ? 'moi' : ''} ${i < 3 ? `podium-${i + 1}` : ''}">
       <span class="cl-rang">${i + 1}</span>
-      <span class="cl-nom">${drapeau(l.pays)} ${echap(l.pseudo)} ${pastilleBadge(l.badge)}</span>
+      <span class="cl-nom">${drapeau(l.pays)} ${badgeTag(l.tag, l.tagCouleurs)}${echap(l.pseudo)} ${pastilleBadge(l.badge)}</span>
+      ${enrichi ? `<span class="cl-division">${echap(DIVISIONS[divisionDePoints(l.points)]?.nom ?? '')}</span><span class="cl-vd" title="Victoires – défaites">${vd(l)}</span>` : ''}
       <span class="cl-points">${type === 'saison' ? texteSaison(l.points, l.departage ?? 0) : type === 'perso' ? textePerso(l.points) : l.points}</span>
     </li>`).join('');
   const horsListe = vue === 'monde' && r.maPlace && !r.lignes.some((l) => l.moi)
     ? `<p class="ma-place">Ta place : <b>${r.maPlace}e</b> avec ${type === 'saison' ? texteSaison(maValeur(S.collection, type), nationsCarriere(S.collection)) : type === 'perso' ? textePerso(maValeur(S.collection, type)) : `${maValeur(S.collection, type)} ${type === 'fort' ? 'victoires' : 'points'}`}</p>` : '';
-  return `<ol class="liste-classement">${lignes}</ol>${horsListe}`;
+  const tete = enrichi ? `<div class="cl-entete" aria-hidden="true"><span>#</span><span>Coach</span><span>Division</span><span>V – D</span><span>Points</span></div>` : '';
+  return `${tete}<ol class="liste-classement${enrichi ? ' cl-enrichi' : ''}">${lignes}</ol>${horsListe}`;
 }
 
 async function chargerListe() {
@@ -239,7 +248,7 @@ export function ecranClassement() {
     <main class="sous-menu classement">
       ${enTete('Classement', 'Tes classements du mois et à vie.')}
       ${types}
-      ${blocSemaine()}
+      <div class="cl-centre">
       <div class="zone-moi">${blocMoi()}</div>
       ${compte ? `
         <div class="onglets-classement" role="tablist">${onglet('monde', `${icone('classement-tous')} Tous`)}${onglet('amis', `${icone('classement-amis')} Amis`)}${onglet('pays', `${drapeau(S.collection.pays) || icone('classement-pays')} Pays`)}</div>
@@ -248,7 +257,8 @@ export function ecranClassement() {
           <p>${icone('cadenas')} <b>Crée ton compte pour entrer dans les classements.</b> Ce que tu fais déjà compte : tu apparaîtras dès que ton compte sera créé.</p>
           <button class="principal" data-creer-compte>Créer mon compte</button>
         </section>`}
-      ${blocRegles()}
+      </div>
+      <aside class="cl-cote">${blocSemaine()}${blocRegles()}</aside>
     </main>`;
   app.querySelectorAll<HTMLButtonElement>('[data-vue]').forEach((b) => b.addEventListener('click', () => {
     vue = b.dataset.vue as Vue;

@@ -82,6 +82,7 @@ export interface Plan { cible: Zone | 'pression'; prise: string; grande: boolean
 export interface EtatDuel {
   niveau: number;
   /** Lutte de plage (3 points pour gagner) ou lutte olympique (10 points d'écart). */ reglement: Reglement;
+  /** La durée choisie à l'Entraînement (sinon celle du règlement). */ dureeS?: number;
   /** garde ; signe : l'adversaire se prépare ; defense : on valide ses zones ; scene : la prise se joue ; fini. */
   phase: 'garde' | 'signe' | 'defense' | 'scene' | 'fini';
   temps: number; enOr: boolean; score: Score; lutteurs: [LutteurDuel, LutteurDuel];
@@ -102,12 +103,13 @@ export interface EtatDuel {
 }
 /** Un côté du duel à deux : son niveau (celui de sa division), la zone ouverte sur l'autre, ses délais. */
 export interface CoteDeux { niveau: number; /** Combien de zones se sont ouvertes pour lui (le numéro de la dernière). */ n: number; ouverture: Ouverture | null; repos: number; derniere: { cible: Cible; depuis: number } | null; bougerDans: number; feinterDans: number }
-export interface OptionsDuel { reglement?: Reglement; niveau?: number; style?: StyleDuel; atouts?: Atouts; adversaire?: { atouts: Atouts; style: StyleDuel } }
+export interface OptionsDuel { reglement?: Reglement; /** Durée choisie à l'Entraînement (19/12/2026). */ dureeS?: number; niveau?: number; style?: StyleDuel; atouts?: Atouts; adversaire?: { atouts: Atouts; style: StyleDuel } }
 const lutteur = (atouts: Atouts, style: StyleDuel): LutteurDuel => ({ atouts, style, endurance: atouts.endurance, ascendant: 0, inactif: 0, depuis: 0, subies: 0, zones: [] });
 export function duelNeuf(hasard: Hasard, o: OptionsDuel = {}): EtatDuel {
   const niveau = borner(o.niveau ?? 0, 0, D.niveaux.length - 1);
   return {
-    niveau, reglement: o.reglement ?? 'plage', phase: 'garde', temps: D.reglements[o.reglement ?? 'plage'].dureeS, enOr: false, score: scoreDepart(),
+    niveau, reglement: o.reglement ?? 'plage', ...(o.dureeS ? { dureeS: Math.max(15, o.dureeS) } : {}),
+    phase: 'garde', temps: o.dureeS ? Math.max(15, o.dureeS) : D.reglements[o.reglement ?? 'plage'].dureeS, enOr: false, score: scoreDepart(),
     lutteurs: [lutteur(o.atouts ?? ATOUTS_MOYENS, o.style ?? 'technicien'), lutteur(o.adversaire?.atouts ?? ATOUTS_MOYENS, o.adversaire?.style ?? 'attaquant')],
     ouverture: null, vraie: false, repos: D.premiereS, derniere: null, signe: null, defense: null, echange: null, marque: false, echanges: [], terrain: 0,
     attaqueDans: entre(D.niveaux[niveau].attaqueS, hasard), bougerDans: 0, feinterDans: 0, faits: [], deux: null,
@@ -226,7 +228,7 @@ function auTemps(e: EtatDuel): EtatDuel {
 }
 const finir = (e: EtatDuel, score: Score): EtatDuel => ({ ...e, score, phase: 'fini', ouverture: null, signe: null, defense: null });
 /** La durée du duel (secondes) : celle de son règlement. */
-export const dureeDuel = (e: Pick<EtatDuel, 'reglement'>): number => D.reglements[e.reglement ?? 'plage'].dureeS;
+export const dureeDuel = (e: Pick<EtatDuel, 'reglement'> & { dureeS?: number }): number => e.dureeS ?? D.reglements[e.reglement ?? 'plage'].dureeS;
 /** Un événement de l'arbitre ; au point en or, le premier qui marque a gagné. */
 function compter(e: EtatDuel, v: Evenement): Score {
   const R = D.reglements[e.reglement ?? 'plage'], p = R.points, lui = (c: Cote) => autre(c);

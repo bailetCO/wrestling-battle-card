@@ -206,7 +206,9 @@ let ongletSerie: IdSerie | 'objets' | null = null;
 export function choisirSerie(s: IdSerie) { ongletSerie = s; collectionOuverte = true; }
 surOuvrirObjets(() => { ongletSerie = 'objets'; collectionOuverte = true; });
 // Mon équipe en haut (étape 3, 04/12/2026) : la collection se dévoile avec un bouton sous l'équipe et le coach.
-let collectionOuverte = false;
+// Prime Time (famille Collection, 18/12/2026) : couché, Mon équipe tient sur une ligne ; la collection est ouverte d'emblée.
+// Dans le monde et le Hall (Or & Émail), elle reste repliée sous Mon équipe comme avant.
+let collectionOuverte = typeof document !== 'undefined' && !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
 const ILLUS_BASE = () => cartes().filter((l) => serieDe(l.id) === 'base' && !baseClassique(l.id));
 // Illustrations obtenues d'une liste de cartes : de la rareté de départ à la rareté atteinte.
 function illustrationsObtenues(liste: DefLutteur[]): number {
@@ -525,6 +527,10 @@ window.addEventListener('hashchange', () => { echangeEquipe = null; utilisation 
 // de la collection (hors équipe et coach) ne montre que deux boutons sous elle ; « Utiliser » passe en mode
 // « Sélectionne une carte à remplacer » (l'équipe et le coach bougent, la carte choisie en bas de l'écran).
 let utilisation: string | null = null;
+// Retour de Corentin (18/12/2026) : « Ma collection » n'affiche que la collection ; Mon équipe (coach et 5 places du Tournoi
+// par équipe) passe derrière le lien « Mon équipe ▸ » de l'en-tête. Dans le monde et le Hall, rien ne change.
+let voirEquipe = false;
+const horsMonde = () => typeof document !== 'undefined' && !document.body.classList.contains('dans-monde') && !document.body.classList.contains('dans-hall');
 function fermerChoixCarte() {
   document.querySelectorAll('.choix-carte').forEach((x) => x.remove());
   document.querySelectorAll('.mini-carte.carte-choisie').forEach((x) => x.classList.remove('carte-choisie'));
@@ -577,7 +583,12 @@ function barreUtilisation(): string {
     <div class="bu-texte"><b>${echap(l.nom)}</b><small>Touche une place de ton équipe ou ton coach.</small>
     <button class="secondaire petit-bouton" data-utiliser-annuler>Annuler</button></div></div>`;
 }
-function rafraichirSurPlace() { const y = window.scrollY; ecranCollection(); window.scrollTo(0, y); }
+// La liste des cartes défile dans sa zone (une page, 19/12/2026) : on garde aussi sa position.
+function rafraichirSurPlace() {
+  const y = window.scrollY, z = app.querySelector<HTMLElement>('.col-contenu')?.scrollTop ?? 0;
+  ecranCollection(); window.scrollTo(0, y);
+  const c = app.querySelector<HTMLElement>('.col-contenu'); if (c) c.scrollTop = z;
+}
 function commencerEchange(ancien: string) {
   fermerFenetre();
   echangeEquipe = { ancien, choisi: null, message: '' };
@@ -639,12 +650,16 @@ export function ecranCollection() {
     : ongletSerie === 'personnage' ? `${groupes}${blocCartesAmis()}` : groupes; // code créateur sous les cartes (Corentin, 02/12/2026)
   const tris = TRIS.map((t) => `<button class="puce ${S.collection.tri === t.id ? 'actif' : ''}" data-tri="${t.id}" aria-pressed="${S.collection.tri === t.id}">${t.nom}</button>`).join('');
   app.innerHTML = `
-    <main class="galerie">
+    <main class="galerie${horsMonde() && collectionOuverte && !utilisation ? ' col-une-page' : ''}">
       ${enTete('Collection', compteur())}
-      ${blocMonEquipe(collectionOuverte, utilisation)}
+      <div class="col-nav">
+      ${horsMonde() && !utilisation ? `<button type="button" class="lien-equipe" data-voir-equipe aria-expanded="${voirEquipe}">${voirEquipe ? 'Masquer mon équipe' : 'Mon équipe ▸'}</button>` : ''}
+      ${collectionOuverte && !utilisation ? `${onglets}
+      ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}` : ''}
+      </div>
+      <div class="col-contenu">
+      ${!horsMonde() || utilisation || voirEquipe ? blocMonEquipe(collectionOuverte, utilisation) : ''}
       ${collectionOuverte && !utilisation ? `<p class="note marge">Touche une de tes cartes pour régler ses actions ou la fusionner. Boosters : classique (3 cartes) ou rare (5 cartes, 1 fois sur 4). Les communes sortent plus souvent que les légendaires.</p>
-      ${onglets}
-      ${ongletSerie === 'base' ? `<nav class="puces tri" aria-label="Trier la collection"><span>Trier par</span>${tris}</nav>` : ''}
       ${groupesTexte}` : ''}
       <section class="groupe reglages">
         <h2>Réglages</h2>
@@ -658,6 +673,7 @@ export function ecranCollection() {
         <button class="secondaire" data-doubles-test>Doubles pour tout monter au maximum (test)</button>
         <button class="secondaire" data-test>${S.collection.toutDebloque ? 'Revenir à ma vraie collection' : 'Débloquer toutes les cartes (mode test)'}</button>` : ''}
       </section>
+      </div>
       ${echangeEquipe ? bandeauEchange() : ''}
       ${utilisation ? barreUtilisation() : ''}
     </main>`;
@@ -704,6 +720,7 @@ export function ecranCollection() {
     ongletSerie = 'noel';
     ecranCollection();
   });
+  app.querySelector('[data-voir-equipe]')?.addEventListener('click', () => { voirEquipe = !voirEquipe; ecranCollection(); });
   app.querySelectorAll<HTMLButtonElement>('[data-tri]').forEach((b) =>
     b.addEventListener('click', () => {
       S.collection.tri = b.dataset.tri as TriCollection;
@@ -1071,8 +1088,9 @@ export function ecranFusion(message = '') {
       <p class="note filtres-vide" hidden>Aucune carte avec ces filtres.</p>
     </div>` : '';
   app.innerHTML = `
-    <main class="sous-menu">
+    <main class="sous-menu fusion-ecran">
       ${enTete('Fusion', 'Monte tes cartes d\'une rareté, puis gagne des étoiles.', '#', boutonAide('fusion', 'La fusion', `<p>Chaque fusion fait monter la carte d'une rareté, jusqu'à Champion du Monde. Plus la carte est commune, plus il faut d'exemplaires : ${E.commune} pour passer de Commune à Rare, ${E.rare} de Rare à Épique, ${E.epique} d'Épique à Légendaire, ${E.legendaire} de Légendaire à Champion du Monde. Chaque niveau gagné : +${Math.round(R_.fusion.bonus[2] * 100)} % sur les stats (+${Math.round((R_.fusion.bonus[5] - R_.fusion.bonus[4]) * 100)} % pour le 4e) et une action débloquée ; Champion du Monde, toutes les actions sont ouvertes. Ensuite, ${R_.fusion.doublesParEtoile + 1} exemplaires (${R_.fusion.doublesParEtoile} doubles) pour une étoile (−1 d'endurance sur l'action choisie, 3 par action) ; chaque quart des étoiles débloque un style de carte. Chaque fusion coûte aussi des pièces : ${R_.fusion.prixPieces.rare} vers Rare, ${R_.fusion.prixPieces.epique} vers Épique, ${R_.fusion.prixPieces.legendaire} vers Légendaire, ${R_.fusion.prixPieces.champion} vers Champion du Monde, ${R_.fusion.prixPieces.etoile} pour une étoile.</p><p>Les filtres (nom, rareté, série) gardent seulement certaines cartes ; « Tout fusionner » ne fusionne alors que celles-là.</p>`))}
+      <div class="fu-cote">
       <div class="marge">${pastilles([
         { texte: `Rare · ${E.commune} cartes · ${R_.fusion.prixPieces.rare} pièces` },
         { texte: `Épique · ${E.rare} · ${R_.fusion.prixPieces.epique} pièces`, ton: 'bleu' },
@@ -1080,11 +1098,14 @@ export function ecranFusion(message = '') {
         { texte: `Champion · ${E.legendaire} · ${R_.fusion.prixPieces.champion} pièces`, ton: 'or' },
         { texte: `★ Étoile · ${R_.fusion.doublesParEtoile} doubles · ${R_.fusion.prixPieces.etoile} pièces`, ton: 'vert' },
       ])}</div>
-      ${message}
       ${barre}
+      ${sectionFragments()}
+      </div>
+      <div class="fu-liste">
+      ${message}
       <div data-zone-tout></div>
       ${miens.length ? `<ul class="fusion-liste fusion-grille">${lignes}</ul>` : '<p class="note marge">Tu n\'as encore aucune carte.</p>'}
-      ${sectionFragments()}
+      </div>
     </main>`;
   // Montre les cartes gardées par les filtres et refait le bouton « Tout fusionner » pour elles, sans redessiner l'écran
   // (le clavier du téléphone reste ouvert pendant la recherche).

@@ -36,7 +36,7 @@ import { rivalBattu } from '../rival';
 import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
 import { miniCarteLutteur } from './club';
-import { boutonAuto, htmlTourAncien, lancer, lancerArene, lancerDefi, lancerGardien, lancerMalik, lancerTour, lancerRivalMonde, lancerCoureur, lancerCocoachBunker, relancerDuelTraces, lancerRejeuPerso, texteAuto } from './combat';
+import { boutonAuto, htmlTourAncien, ouvrirFenetre, lancer, lancerArene, lancerDefi, lancerGardien, lancerMalik, lancerTour, lancerRivalMonde, lancerCoureur, lancerCocoachBunker, relancerDuelTraces, lancerRejeuPerso, texteAuto } from './combat';
 import { avisFinCombat, carnetFinCombat } from './collection-monde';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
@@ -61,6 +61,8 @@ import { reperesLutteur, texteGain } from '../mon-lutteur';
 import { finCombatEquipeMonde, type GainEquipeMonde } from '../equipe-monde';
 import { blocGainsMonde } from './equipe-monde';
 import { galonCombat } from './mon-lutteur';
+import { menuCouche } from '../../moteur/menu-principal';
+import { rangRecompense, resumerGains } from '../../moteur/resume-gains';
 
 // ---------- Écran 3 : fin du combat ----------
 
@@ -73,6 +75,8 @@ export interface Paquet {
   ouvert: boolean;
   sansRecap?: boolean; // pas de récapitulatif des cartes à la fin (récompenses des modes histoire)
   note?: string; // ligne sous le paquet (0.69.6 : « Boosters du jour en classé : 2/5 »)
+  rang?: [number, number]; // « Récompense 2/5 » quand plusieurs récompenses s'ouvrent à la suite (étape C Prime Time)
+  resumeSeul?: boolean; // ouvre directement le résumé (la fin d'une file de récompenses déjà révélées)
 }
 
 // Moment à partager à l'ouverture d'un booster : une carte légendaire, ou une carte secrète
@@ -172,6 +176,51 @@ export function recapPaquet(p: Paquet): string {
     <p class="note">${compteur()} · tes doubles servent à la fusion et aux transferts.</p>`;
 }
 
+// Le résumé final en Prime Time (étape C, Corentin, 18/12/2026) : l'écran coupé en 3 colonnes, cartes / objets / pièces
+// et médailles. Les cartes gardent leur ordre de révélation (la plus rare en dernier). Après toute ouverture hors du monde.
+export function resumePrimeTime(p: Paquet): string {
+  const T = REGLES.primeTime.recompenses;
+  const r = resumerGains(p.boosters);
+  const cartes = cartesDuPaquet(p);
+  const vide = (k: keyof typeof T.vide) => `<p class="pt-rs-vide">${echap(T.vide[k])}</p>`;
+  const tete = (k: keyof typeof T.colonnes, n?: number) => `<h3 class="pt-rs-tete"><span>${echap(T.colonnes[k])}</span>${n ? `<b>${n}</b>` : ''}</h3>`;
+  const colCartes = `<section class="pt-rs-col pt-rs-cartes">${tete('cartes', cartes.length)}
+    ${cartes.length ? `<p class="pt-rs-ligne"><b>${r.nouvelles}</b> nouvelle${r.nouvelles > 1 ? 's' : ''} · <b>${r.doubles}</b> double${r.doubles > 1 ? 's' : ''}</p>
+    <div class="pt-rs-grille">${cartes.map((c) => `<div class="pt-rs-carte">${miniCarteLutteur(trouverLutteur(c.id), NOM_RARETE[trouverLutteur(c.id).rarete])}<span class="pt-rs-marque${c.nouvelle ? ' neuve' : ''}">${c.nouvelle ? 'Nouvelle' : 'Double'}</span></div>`).join('')}</div>` : vide('cartes')}
+  </section>`;
+  const colObjets = `<section class="pt-rs-col pt-rs-objets">${tete('objets', r.objets.length)}
+    ${r.objets.length ? `<ul>${r.objets.map((o) => `<li>${icone(o.icone, 'pt-rs-ico')}<span><b>${echap(o.titre)}</b>${o.texte ? `<small>${echap(o.texte)}</small>` : ''}</span></li>`).join('')}</ul>` : vide('objets')}
+  </section>`;
+  const colPieces = `<section class="pt-rs-col pt-rs-pieces">${tete('pieces')}
+    ${r.pieces || r.medailles ? `
+      ${r.pieces ? `<p class="pt-rs-gros">${icone('piece', 'pt-rs-ico')}<b>+${r.pieces}</b><span>pièces</span></p>` : ''}
+      ${r.medailles ? `<p class="pt-rs-gros">${ICONE_MEDAILLE}<b>+${r.medailles}</b><span>médaille${r.medailles > 1 ? 's' : ''}</span></p>` : ''}` : vide('pieces')}
+    <p class="pt-rs-total">Tu as <b>${S.collection.dollars}</b> pièces et <b>${S.collection.medailles}</b> médaille${S.collection.medailles > 1 ? 's' : ''}</p>
+  </section>`;
+  return `<div class="pt-resume">
+    <header class="pt-rs-entete"><span class="pt-rs-etiquette">${echap(T.resume)}</span><h2 class="pt-titre">${echap(p.titre)}</h2>
+      <button type="button" class="pt-vif-bouton pt-titre" data-fin>${echap(T.continuer)} ▸</button></header>
+    <div class="pt-rs-colonnes">${colCartes}${colObjets}${colPieces}</div>
+  </div>`;
+}
+
+// L'ouverture se joue couchée comme le menu (guide § 10) : téléphone debout, le calque tourne d'un quart de tour. La hauteur
+// utile (--rev-h) règle la taille du sachet et des cartes. Renvoie de quoi tout défaire à la fermeture.
+function coucherCalque(el: HTMLElement): () => void {
+  const orienter = () => {
+    const L = document.documentElement.clientWidth, H = window.innerHeight;
+    const couche = menuCouche(L, H);
+    el.classList.toggle('pt-couche', couche);
+    el.style.width = couche ? `${H}px` : '';
+    el.style.height = couche ? `${L}px` : '';
+    el.style.transform = couche ? `translateX(${L}px) rotate(90deg)` : '';
+    el.style.setProperty('--rev-h', `${couche ? L : H}px`);
+  };
+  orienter();
+  window.addEventListener('resize', orienter);
+  return () => window.removeEventListener('resize', orienter);
+}
+
 // Section de l'écran de fin : le booster fermé à ouvrir, ou le récapitulatif une fois ouvert.
 export function sectionPaquet(p: Paquet | null, message = ''): string {
   if (!p) return message ? `<section class="booster">${message.startsWith('<') ? message : `<p>${message}</p>`}</section>` : '';
@@ -209,14 +258,24 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
   let phase = 2; // carte en cours : 0 de dos, 1 lueur de la rareté, 2 de face
   let aideFace = '';
   const el = document.createElement('div');
-  el.className = 'revelation';
+  // Prime Time partout (Corentin, 18/12/2026) : sauf dans le monde du mode histoire, qui garde Or & Émail.
+  const primeTime = !document.body.classList.contains('dans-monde');
+  el.className = primeTime ? 'revelation pt-revelation' : 'revelation';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', 'Ouverture du booster');
   el.tabIndex = -1;
   document.body.appendChild(el);
+  const defaire = primeTime ? coucherCalque(el) : () => {};
+  if (p.resumeSeul) i = etapes.length - 1;
   const plusieurs = p.boosters.length > 1;
+  const rangFile = p.rang ? rangRecompense(p.rang[0], p.rang[1]) : '';
+  // La consigne du dernier geste : la récompense suivante, le résumé de la file, ou la fin.
+  const aideDerniere = p.rang && p.rang[1] > 1
+    ? (p.rang[0] < p.rang[1] ? 'Touche l\'écran pour la récompense suivante' : 'Touche l\'écran pour voir le résumé')
+    : p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif';
   const terminer = () => {
+    defaire();
     el.remove();
     p.ouvert = true;
     fin();
@@ -226,6 +285,13 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     delete el.dataset.lueur; // la lueur de la rareté sur tout l'écran (audit 9B) : seulement carte de dos, avant de la retourner (jamais sur le récapitulatif)
     if (e.type === 'recap') {
       if (p.sansRecap) return terminer();
+      if (primeTime) {
+        el.innerHTML = resumePrimeTime(p);
+        el.querySelector('[data-fin]')!.addEventListener('click', () => { jouer('clic'); terminer(); });
+        activerReflets(el);
+        (el.querySelector('[data-fin]') as HTMLElement).focus();
+        return;
+      }
       el.innerHTML = `
         <div class="rev-recap">
           <h2>${echap(p.titre)} : ${cartes.length ? 'tes cartes' : 'tes gains'}</h2>
@@ -253,11 +319,11 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       const bo = p.boosters[b];
       jouer('gain');
       scene = `<div class="rev-carte rev-gain"><div class="rev-eclat" aria-hidden="true"></div>${jetonGain(e.quoi, (e.quoi === 'medailles' ? bo.medailles : bo.dollars) ?? 0, bo.motifDollars)}</div>`;
-      aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la suite';
+      aide = derniere ? aideDerniere : 'Touche l\'écran pour la suite';
     } else if (e.type === 'objet') {
       jouer('gain');
       scene = `<div class="rev-carte rev-gain"><div class="rev-eclat" aria-hidden="true"></div>${jetonObjet(p.boosters[b].objets![e.o])}</div>`;
-      aide = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la suite';
+      aide = derniere ? aideDerniere : 'Touche l\'écran pour la suite';
     } else {
       const c = cartes[e.k];
       const def = trouverLutteur(c.id);
@@ -279,10 +345,10 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
         </div>
         ${restantes > 0 ? `<div class="rev-pile" aria-label="${restantes} carte${restantes > 1 ? 's' : ''} encore à révéler">${dansBooster.slice(rang, rang + 5).reverse().map((x, k) => `<img src="${IMAGES_UI}${dosDe(x.id)}" alt="" style="--k:${k}">`).join('')}<b>${restantes}</b></div>` : ''}`;
       aide = 'Touche la carte pour découvrir sa rareté';
-      aideFace = derniere ? (p.sansRecap ? 'Touche l\'écran pour terminer' : 'Touche l\'écran pour voir le récapitulatif') : 'Touche l\'écran pour la carte suivante';
+      aideFace = derniere ? aideDerniere : 'Touche l\'écran pour la carte suivante';
     }
     el.innerHTML = `
-      <header class="rev-tete"><span>${info}</span><button class="lien" data-tout aria-label="Passer : voir toutes les cartes d'un coup">Passer</button></header>
+      <header class="rev-tete"><span class="rev-info">${rangFile ? `<b class="rev-rang">${rangFile}</b>` : ''}<span>${info}</span></span><button class="lien rev-passer" data-tout aria-label="Passer : voir toutes les cartes d'un coup">${echap(REGLES.primeTime.recompenses.passer)}</button></header>
       <p class="rev-aide">${aide}</p>
       <div class="rev-scene">${scene}</div>`;
     el.querySelector('[data-tout]')!.addEventListener('click', (ev) => {
@@ -387,10 +453,11 @@ let gainsMonde: GainEquipeMonde | null = null;
 // contre l'ordinateur quand personne n'est trouvé).
 // `moitieVictoire` (01/12/2026) : le jeu a joué à la place du joueur parti pendant le combat ; s'il gagne,
 // il ne reçoit que la moitié des points.
-export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = false, moitieVictoire = false) {
+// `bareme` (classé sur le tapis, 19/12/2026) : son propre barème (src/moteur/classe-tapis.ts) à la place de celui des cartes.
+export function combatEnLigneClassement(gagne: boolean, demi = false, abandon = false, moitieVictoire = false, bareme?: { victoire: number; defaite: number; abandon: number }) {
   const R = REGLES.classement, O = R.ordiSiPersonne;
-  const perte = pertesClassement(demi);
-  const victoire = demi ? O.victoire : R.victoireEnLigne;
+  const perte = bareme ?? pertesClassement(demi);
+  const victoire = bareme ? bareme.victoire : demi ? O.victoire : R.victoireEnLigne;
   divisionFin = combatEnLigne(S.collection, gagne, Date.now(), { victoire: moitieVictoire ? Math.floor(victoire / 2) : victoire, defaite: abandon ? perte.abandon : perte.defaite });
   S.pointsFin = divisionFin.gain;
   // D1 par équipe (04/12/2026) : une victoire contre un joueur compte pour le coach.
@@ -464,6 +531,7 @@ export function ecranFin() {
   // La dernière victoire : un moment fort à partager chez le commentateur du monde ouvert.
   if (gagne) S.collection.derniereVictoire = { lutteur: h.def.id, adversaire: o.def.nom, moi: e.rapide ? h.score : h.periodesGagnees, lui: e.rapide ? o.score : o.periodesGagnees, tombe: e.finPar === 'tombe' };
   sonFin(`solo-${S.partie.debut}`, gagne, e.finPar === 'tombe');
+  const FIN = R_.primeTime.fin;
   const anciens = S.tours.slice().reverse().map((t) => htmlTourAncien(t, e)).join('');
   const { idHumain, idOrdi } = S.partie;
   const enArene = !e.rapide && S.areneCtx !== null;
@@ -718,7 +786,7 @@ export function ecranFin() {
   }
   const booster = sectionPaquet(S.paquetSolo, S.messageSolo);
   app.innerHTML = `
-    <main class="fin">
+    <main class="fin fin-une-page">
       <section class="verdict ${gagne ? 'rouge' : 'bleu'}">
         <div class="rayons" aria-hidden="true"></div>
         <h1 class="ruban fin-ruban ${gagne ? 'or' : ''}">${gagne ? (e.finPar === 'tombe' ? 'VICTOIRE PAR TOMBÉ' : 'VICTOIRE AUX POINTS') : 'DÉFAITE'}</h1>
@@ -738,9 +806,11 @@ export function ecranFin() {
         ${S.ordiEnLigne ? '<div class="fin-relance"><button class="principal" data-rechercher>Relancer ?</button></div>' : ''}
       </section>
       ${S.tuto || S.essaiSolo ? '' : blocProgres()}
+      <div class="fin-gains">
       ${booster}
       ${blocGainsMonde(gainsMonde)}
       ${S.tuto || S.essaiSolo ? '' : blocObjectif()}
+      </div>
       <div class="fin-boutons">
         ${momentFin() ? boutonPartage('Partager ce moment') : ''}
         ${enArene && gagne && S.areneCtx?.type === 'progression'
@@ -757,11 +827,11 @@ export function ecranFin() {
           : S.malik ? (restantsMalik(S.collection.malik, jourDe()) ? '<button class="principal" data-revanche>Affronter Malik à nouveau</button>' : '')
           : S.defiJour ? (S.paquetSolo ? '<a class="principal lien-bouton" href="#combat">Retour au Combat</a>' : '<button class="principal" data-revanche>Retenter le défi</button>')
           : S.defiCreateur ? (prochainDefi(S.collection, S.defiCreateur, moisUTC(Date.now())) === null ? '<a class="principal lien-bouton" href="#challenges">Retour aux challenges</a>' : `<button class="principal" data-revanche>${S.paquetSolo ? 'Défi suivant' : `Retenter avec ${echap(h.def.nom)}`}</button>`)
-          : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : 'Revanche'}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
-        ${enArene ? '<button class="secondaire" data-changer>Retour à la Carrière</button><button class="lien" data-menu>Accueil</button>'
-          : '<button class="secondaire" data-menu>Accueil</button><button class="lien" data-changer>Changer de lutteur</button>'}
+          : `<button class="principal" data-revanche>${S.interclubEnCours ? 'Combat interclub suivant' : enArene && !gagne ? `Retenter avec ${echap(h.def.nom)}` : echap(FIN.rejouer)}</button>${enArene && !S.tuto && !S.essaiSolo ? boutonAuto('data-revanche-auto', '', 'carriere', idHumain, idOrdi) : ''}`}
+        ${enArene ? `<button class="secondaire" data-changer>${echap(FIN.continuerCarriere)}</button><button class="secondaire fin-menu" data-menu>${echap(FIN.menu)}</button>`
+          : `<button class="secondaire fin-menu" data-menu>${echap(FIN.menu)}</button><button class="secondaire" data-changer>${echap(FIN.continuer)}</button>`}
+        ${anciens ? `<button class="lien fin-journal-bouton" data-journal>${echap(FIN.journal)}</button>` : ''}
       </div>
-      <section class="journal"><h2>Le combat tour par tour</h2>${anciens}</section>
     </main>`;
   activerReflets(app);
   brancherPartage(app, momentFin);
@@ -810,5 +880,7 @@ export function ecranFin() {
     else route();
   });
   app.querySelector('[data-ouvrir-paquet]')?.addEventListener('click', () => S.paquetSolo && revelerPaquet(S.paquetSolo, ecranFin));
+  // Une page (19/12/2026) : le combat tour par tour s'ouvre dans une fenêtre qui défile, au lieu d'allonger l'écran.
+  app.querySelector('[data-journal]')?.addEventListener('click', () => ouvrirFenetre(`<h2>${echap(FIN.journal)}</h2><section class="journal fin-journal">${anciens}</section><button class="secondaire" data-fermer>Fermer</button>`, true));
   window.scrollTo(0, 0);
 }

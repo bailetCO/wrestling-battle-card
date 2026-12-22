@@ -63,10 +63,10 @@ test('mes signalements : statut lisible, lecture des champs, règle « chacun li
   assert.doesNotMatch(bloc, /allow (create|write|delete)/);
 });
 
-test('support : page #support sur le fond léger, liens depuis le Profil', () => {
+test('support : page #support sur le fond léger, lien depuis les Réglages (onglet Compte, 19/12/2026)', () => {
   assert.equal(fondDe('#support'), 'leger');
-  const profil = readFileSync(new URL('../src/page/ecrans/profil.ts', import.meta.url), 'utf8');
-  assert.match(profil, /href="#support"/);
+  const reglages = readFileSync(new URL('../src/page/ecrans/reglages.ts', import.meta.url), 'utf8');
+  assert.match(reglages, /href="#support"/);
   const nav = readFileSync(new URL('../src/page/ecrans/navigation.ts', import.meta.url), 'utf8');
   assert.match(nav, /'#support'\) return ecranSupport\(\)/);
 });
