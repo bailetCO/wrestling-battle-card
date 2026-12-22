@@ -20,6 +20,10 @@ qu'il reste à valider la version dans son tableau de bord (version de test).
 « publie et fusionne » du 02/12/2026).** Une fusion et une publication sont deux gestes différents, chacun avec sa carte et
 sa version. Une carte suit le format de `/relais` (pont de l'app JARVIS) ou se pose en question à choix dans la discussion ;
 la réponse « Je lance » de Corentin sur cette carte est l'autorisation, pour ce seul geste.
+Corrigé le 22/12/2026 au soir (Corentin) : « ne me demande plus la validation de fusion, quand tout est au vert tu peux
+fusionner directement ». **Plus de carte de fusion** : quand les tests de la demande sont finis et verts, qu'elle est
+fusionnable sans conflit (`mergeStateStatus` CLEAN) et que son commit de tête est celui qui a été testé, Claude fusionne
+lui-même (commande de l'étape 9b), puis le dit à Corentin en une ligne. La publication reste un geste à part (étape 10b).
 
 - **Carte de fusion** (étape 9b) : commande exacte
   (`gh api -X PUT repos/bailetCO/wrestling-battle-card/pulls/<n>/merge -f merge_method=merge`), **version** (numéro de
@@ -39,6 +43,7 @@ la réponse « Je lance » de Corentin sur cette carte est l'autorisation, pour 
 **On passe toujours par une demande de fusion (pull request).** Claude ne pousse jamais directement sur `main` et ne
 fusionne jamais sans le « Je lance » de Corentin sur la carte de fusion de cette version. Corentin peut aussi cliquer
 lui-même sur « Merge » sur GitHub (étape 9).
+Corrigé le 22/12/2026 au soir : la fusion se fait sans « Je lance » quand tout est au vert (voir plus haut).
 
 ## Étapes
 
@@ -104,6 +109,9 @@ lui-même sur « Merge » sur GitHub (étape 9).
    son activité, pas de boucle d'attente), poser la carte de fusion. Seulement après le « Je lance » de Corentin sur
    **cette** carte : vérifier que le commit de tête est toujours celui de la carte, puis fusionner avec la commande de la
    carte. Test rouge, conflit ou commit changé : ne pas fusionner, corriger ou expliquer à Corentin. Puis l'étape 10.
+   Corrigé le 22/12/2026 au soir (Corentin) : plus de carte ni de « Je lance » pour la fusion. Quand tout est au vert, revérifier
+   juste avant (commit de tête inchangé, `mergeStateStatus` CLEAN, test « verifier » réussi) puis fusionner directement avec
+   `gh api -X PUT repos/bailetCO/wrestling-battle-card/pulls/<n>/merge -f merge_method=merge -f sha=<commit de tête>`.
    Après une fusion par Claude, le programme « Publier le jeu » (version de test ; le serveur ne part qu'avec la
    publication du soir) peut mettre plus de 10 minutes à apparaître (vu le 02/12/2026) : attendre leur passage sur le commit de fusion avant de les
    relancer à la main (`workflow_dispatch`), pour ne pas tout publier deux fois.
