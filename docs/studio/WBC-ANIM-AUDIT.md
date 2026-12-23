@@ -115,6 +115,10 @@ Méthode :
   à 93 % de sa longueur (jamais quand c'est le clip qui la tend).
 - **ChatGPT, réunion n° 2** (1 bis) : **7,7 sur 10**, 23 sur 30 ; aucun défaut bloquant pour la simple jambe à trois finitions ;
   restent le coût sur iPhone et les raccords entre la garde et les prises ; plus aucun réglage cette nuit.
+- **ChatGPT, réunion n° 3** (grille officielle de la réunion 0, partie C ; vidéo de 60 s avec 12 s de ralenti ×0,5) : **17 → 22 sur
+  30**, aucun critère en recul (pieds ancrés 2 → 4, bassin et poids 2 → 4, transitions 3 → 4 ; garde orientée, contacts et réalisme
+  technique inchangés). **Retenu sous condition** : aucune baisse mesurable sur iPhone. Sursaut gardé à −20 %, sous réserve de ce
+  que Corentin comprend quand l'autre feinte (question posée sans l'orienter). Prochaines marges : les contacts et les prises.
 - **Relecture indépendante** (lecture seule) : rien de bloquant (le combat n'est jamais écrit ; sans `?anim=couches`, la scène fait
   exactement comme avant). Corrigé : les pieds qui se soulevaient 0,25 s au début d'un geste (dernière baisse du bassin gardée), la
   remise au repos des tibias et du buste avant la première garde (repos lu dans la pose d'origine du squelette), un NaN possible
