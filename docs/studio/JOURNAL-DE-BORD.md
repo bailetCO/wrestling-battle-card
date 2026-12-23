@@ -616,6 +616,6 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - À vérifier : ces décisions ne se lisent plus ligne à ligne dans le résumé : les chercher dans l'archive (`grep -n`).
 
 ### 23/12/2026 — Nuit, WBC-ANIM étape 1 : prototype d'animation à juger (claude/nuit-anim-9804fc, rien fusionné)
-- Fait : trois couches en garde derrière `?anim=couches` ; audit `docs/studio/WBC-ANIM-AUDIT.md` ; combat identique (2 813 instants), 60 i/s.
+- Fait : trois couches en garde derrière `?anim=couches` ; audit `docs/studio/WBC-ANIM-AUDIT.md` ; combat identique (5 400 pas), 60 i/s ; ChatGPT 5,7 → 7,7 sur 10.
 - Appris : l'horloge de Playwright suit le vrai temps tant qu'on ne l'arrête pas (`pauseAt`) ; les gardes sont sur la pointe des pieds
   (une cinématique inverse garde la hauteur de contact du clip) ; le gabarit est à plat : `retargetClip` y déforme (39°), inutile chez nous.
