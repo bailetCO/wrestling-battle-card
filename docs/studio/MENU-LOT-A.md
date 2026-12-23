@@ -31,7 +31,7 @@ aux **écrans actuels** du jeu, par la même fonction ou la même adresse. Test 
 | Salon du Tapis Libre à deux | Entre amis › « Tapis Libre à deux » ; Entraînement › Partenaire | aucune | retour à la rubrique | R |
 | Aventure, « Reprendre ▸ » (`reprendreAventure`) | Accueil › **Histoire** (un seul bouton : « Ma mission », « Commencer » le premier jour) | la sauvegarde n'est jamais réécrite à l'ouverture | Pause › Menu principal | U, R |
 | Luttes du monde `#luttes` | Accueil › **Luttes du monde** (un seul bouton) | olympique et plage jouables, les autres selon quête ou division (inchangé) | « ‹ Retour » | U, R |
-| Écran Tapis Libre `#tapis` (4 cartes) | Entraînement › Écran Tapis Libre | aucune | « ‹ Retour » → la rubrique | U, R |
+| Écran Tapis Libre `#tapis` (4 cartes) | Entraînement › Tous les modes du Tapis | aucune | « ‹ Retour » → la rubrique | U, R |
 | Entraînement avec Cocoach | Entraînement › **Avec Cocoach** (même appel que l'écran Tapis Libre) | aucune | fin du tuto → la rubrique | R |
 | Contre l'ordinateur | Entraînement › Contre l'ordinateur | aucune | Pause › la rubrique | R |
 | Lutte de plage (écran Aventure) | Entraînement › Lutte de plage | aucune ; adversaire tiré par la fonction de hasard du jeu | fin → la rubrique | R |
@@ -41,7 +41,7 @@ aux **écrans actuels** du jeu, par la même fonction ou la même adresse. Test 
 | Défi du jour | Compétition › Défi du jour | fait ou pas encore ouvert : tuile éteinte avec la raison | fin du défi | U, R |
 | Classements `#classement` | Compétition › Classements | verrou actuel affiché | → rubrique | U, R |
 | Nexus WBC (`arriverAuNexus`) | Compétition › Nexus WBC | point d'apparition du Nexus inchangé | Pause › Menu principal | R |
-| Écran En ligne `#enligne` (Duel éclair, D1, Pôle, Mes amis, Joueurs en ligne, Tournoi de Noël) | Compétition › Tout le jeu en ligne | aucune | « ‹ Menu principal » (l'écran En ligne est lui-même une base) | U, R |
+| Écran En ligne `#enligne` (Duel éclair, D1, Pôle, Mes amis, Joueurs en ligne, Tournoi de Noël) | Compétition › Autres modes en ligne | aucune | « ‹ Menu principal » (l'écran En ligne est lui-même une base) | U, R |
 | À regarder | Compétition › À regarder | **Bientôt** (éteinte) | — | U |
 | Ma collection `#collection` | Cartes › Ma collection (nombre de cartes) | carte Personnage d'abord (inchangé) | → rubrique | U, R |
 | Combat de cartes `#combat` | Cartes › Combat de cartes | idem | → rubrique | U, R |
@@ -62,7 +62,7 @@ aux **écrans actuels** du jeu, par la même fonction ou la même adresse. Test 
 | JARVIS (aide, signalement) | En-tête › gélule JARVIS (la même) | aucune | fenêtre fermée | U |
 | Tableau de bord (admin) | En-tête › gélule Admin (la même) | administrateur reconnu sur ce téléphone | — | U |
 | Combat entre amis à reprendre ; progression pas chargée | En-tête › gélule orange « Reprendre » / « Recharger » | seulement quand ça arrive (priorité) | — | U |
-| **L'ancien accueil** | Profil › **Ancien accueil** (éteint l'option) ; Réglages › Jeu (admin) | — | — | U, R |
+| **L'ancien accueil** | Profil › **Menu classique** (éteint l'option) ; Réglages › Jeu (admin) | — | — | U, R |
 
 ## 3. Cas particuliers vérifiés
 
@@ -88,8 +88,23 @@ aux **écrans actuels** du jeu, par la même fonction ou la même adresse. Test 
   (entraînement seulement, accord distinct). Les deux exercices « Finir une simple jambe » et « En mouvement » de la maquette
   restent au prototype.
 
-## 5. Revenir à l'état d'avant
+## 5. Preuves de la nuit
+
+- **Option éteinte = ancien accueil identique** : la version de main (0.137.13) et celle de la branche, construites et ouvertes
+  hors ligne avec le même joueur, donnent des photos de l'accueil **identiques à 0 pixel près** (844 × 390, 390 × 844,
+  568 × 320) ; même code HTML du menu.
+- **Poids** : la version construite passe de 24 442 783 à 24 466 193 octets (+23 Ko, 0,1 %) ; rien n'est chargé en plus à
+  l'ouverture quand l'option est éteinte (pas d'image nouvelle, pas d'appel au serveur).
+- **Recette** (`outils/menu-lot-a/recette.mjs`, hors ligne) : 14 parcours sur 14, 0 défaut sur 11 tailles d'écran.
+- **Tests** : `tests/accueil-nouveau.test.ts` (12 tests) ; relecture indépendante sans défaut bloquant.
+- **Réunion ChatGPT n° 1** (vers 3 h 15) : fidèle à environ 90 % à la maquette, 8,5/10 (l'ancien : 5,5/10). Appliqué : mission
+  en court (« Mission 1/20 · Le départ »), pièce devant le solde, étiquette « LUTTE OLYMPIQUE » plus lisible, tuiles éteintes
+  plus lisibles et « Bientôt » distinct d'un verrou, « Autres modes en ligne », « Menu classique ». Désaccord noté : ChatGPT
+  proposait « Options du Tapis Libre » ; gardé « Tous les modes du Tapis » (l'écran n'a pas d'options, le plus prudent).
+  Raccourci vers le classé : pas maintenant, à décider après l'essai à l'aveugle (si 2 personnes sur 5 hésitent).
+
+## 6. Revenir à l'état d'avant
 
 L'option est éteinte par défaut : rien ne change pour les joueurs. Sur un appareil où elle est allumée : Profil › Ancien
-accueil, ou `?accueil=ancien`, ou Réglages › Jeu (admin). Pour retirer le code : annuler la fusion de la branche
+classique, ou `?accueil=ancien`, ou Réglages › Jeu (admin). Pour retirer le code : annuler la fusion de la branche
 (`git revert -m 1 <fusion>`), aucune donnée de sauvegarde n'est touchée (le réglage est hors de la sauvegarde).

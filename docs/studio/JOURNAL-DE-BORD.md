@@ -614,3 +614,9 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Fait : `docs/monde-ouvert/decisions-suite.md` 40 415 → 25 301 octets : les décisions du 7 au 10/12 et la liste « En attente » du
   10/12 sont mot pour mot dans `docs/monde-ouvert/archives/decisions-suite-resume-du-2026-12-07-au-2026-12-10.md` (trois preuves, n° 339).
 - À vérifier : ces décisions ne se lisent plus ligne à ligne dans le résumé : les chercher dans l'archive (`grep -n`).
+
+### 23/12/2026 — Nuit, menu lot A : le nouvel accueil derrière une option éteinte (claude/nuit-accueil-46188c, 0.137.14)
+- Fait : trois panneaux, barre du bas, quatre rubriques vers les écrans actuels ; option `?accueil=nouveau` (admin : Réglages › Jeu).
+  Tableau et preuves : `docs/studio/MENU-LOT-A.md` ; recette `outils/menu-lot-a/recette.mjs` (14/14, 11 tailles, hors ligne).
+- Appris : la version construite lancée en local parle au vrai serveur (compteur « 1 joueur en ligne ») ; la recette coupe
+  maintenant tout réseau extérieur (`contexte.route`). Preuve « option éteinte = rien ne change » : photos main et branche à 0 pixel près.

@@ -5033,7 +5033,7 @@ export const REGLES = {
           { id: 'solo', titre: 'Contre l’ordinateur', ligne: 'Un combat tout de suite, au Tapis Libre', ico: 'ordinateur-fort', cible: 'action:solo' },
           { id: 'partenaire', titre: 'Partenaire', ligne: 'Ouvrir une salle du tapis à deux', ico: 'combat-amis', cible: 'action:partenaire' },
           { id: 'plage', titre: 'Lutte de plage', ligne: 'Un duel sur le sable', ico: 'beach', cible: 'action:plage' },
-          { id: 'tapis', titre: 'Écran Tapis Libre', ligne: 'Défi du jour, entraînement et salle', ico: 'combat', cible: '#tapis' },
+          { id: 'tapis', titre: 'Tous les modes du Tapis', ligne: 'Défi du jour, entraînement et salle', ico: 'combat', cible: '#tapis' },
           { id: 'prises', titre: 'Les prises', ligne: 'La bibliothèque en 3D', ico: 'enchainement', cible: 'action:prises', bientot: true },
         ] },
         { id: 'competition', adresse: '#rubrique-competition', titre: 'Compétition', fond: 'tournois', tuiles: [
@@ -5042,7 +5042,7 @@ export const REGLES = {
           { id: 'defi', titre: 'Défi du jour', ligne: 'Un adversaire par jour', ico: 'defi-jour', cible: 'action:defi' },
           { id: 'classements', titre: 'Classements', ligne: 'Divisions, amis et pays', ico: 'classement', cible: '#classement' },
           { id: 'nexus', titre: 'Nexus WBC', ligne: 'La place des joueurs en ligne', ico: 'en-ligne', cible: 'action:nexus' },
-          { id: 'enligne', titre: 'Tout le jeu en ligne', ligne: 'Duel éclair, D1, Pôle, amis', ico: 'equipe', cible: '#enligne' },
+          { id: 'enligne', titre: 'Autres modes en ligne', ligne: 'Duel éclair, D1, Pôle, amis', ico: 'equipe', cible: '#enligne' },
           { id: 'regarder', titre: 'À regarder', ligne: 'Les combats en direct', ico: 'monde-micro', cible: 'action:regarder', bientot: true },
         ] },
         { id: 'cartes', adresse: '#rubrique-cartes', titre: 'Cartes', fond: 'arene', tuiles: [
@@ -5066,7 +5066,7 @@ export const REGLES = {
           { id: 'actualites', titre: 'Actualités', ligne: 'Les nouveautés du jeu', ico: 'notification', cible: 'action:nouveautes' },
           { id: 'compte', titre: 'Mon compte', ligne: 'Sauvegarder ou récupérer ma progression', ico: 'sauvegarde', cible: 'action:compte' },
           { id: 'modes', titre: 'Tous les modes', ligne: 'Retrouver les anciens accès', ico: 'bouton-menus', cible: '#aventure' },
-          { id: 'ancien', titre: 'Ancien accueil', ligne: 'Revenir au menu d’avant (essai)', ico: 'reglages', cible: 'action:ancien' },
+          { id: 'ancien', titre: 'Menu classique', ligne: 'Revenir à l’accueil d’avant (essai)', ico: 'reglages', cible: 'action:ancien' },
         ] },
       ] as readonly { id: 'entrainement' | 'competition' | 'cartes' | 'profil'; adresse: string; titre: string; fond: string; tuiles: readonly { id: string; titre: string; ligne: string; ico: string; cible: string; bientot?: boolean }[] }[],
     },

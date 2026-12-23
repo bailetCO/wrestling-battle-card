@@ -87,7 +87,7 @@ export function ecranAccueilNouveau(lesAlertes: Alerte[]): void {
       <button type="button" class="pt-na-cote pt-na-histoire" data-na="histoire" style="--pt-img:${fond(imageTuile('aventure', jourDe()))}">
         <b class="pt-titre">${echap(T.histoire)}</b>
         <span>${echap(a.chapitre)}</span>
-        <small>${echap(a.neuve ? a.phrase || a.titre : a.titre)}</small>
+        <small>${echap(a.numero && a.total ? `Mission ${a.numero}/${a.total} · ${a.titre}` : a.titre)}</small>
         <em>${echap(a.neuve ? T.commencer : T.maMission)} ${SVG.fleche}</em>
       </button>
       <button type="button" class="pt-na-cote pt-na-luttes" data-na="luttes" style="--pt-img:${fond(imageTuile('luttes', jourDe()))}">
@@ -97,7 +97,7 @@ export function ecranAccueilNouveau(lesAlertes: Alerte[]): void {
       </button>
     </div>
     <nav class="pt-na-barre" aria-label="Rubriques">
-      ${N.barre.map((b) => `<button type="button" data-na-barre="${b.id}">${SVG[b.id]}<span>${echap(b.titre)}</span>${b.id === 'boutique' ? `<small>${c.dollars ?? 0}</small>` : ''}</button>`).join('')}
+      ${N.barre.map((b) => `<button type="button" data-na-barre="${b.id}">${SVG[b.id]}<span>${echap(b.titre)}</span>${b.id === 'boutique' ? `<small aria-label="${c.dollars ?? 0} pièces">${icone('piece', 'pt-na-piece')}${c.dollars ?? 0}</small>` : ''}</button>`).join('')}
     </nav>
   </main>`;
   const page = app.querySelector<HTMLElement>('.pt-na-accueil')!;
@@ -121,12 +121,12 @@ export function ecranAccueilNouveau(lesAlertes: Alerte[]): void {
 
 // ---------- Les rubriques ----------
 
-interface VueTuile { id: string; titre: string; ligne: string; ico: string; ferme: boolean; pastille: number; verrou: boolean }
+interface VueTuile { id: string; titre: string; ligne: string; ico: string; ferme: boolean; pastille: number; verrou: boolean; bientot?: boolean }
 
 /** Une tuile telle qu'elle s'affiche aujourd'hui : verrou, compteur et ligne vivante repris des écrans actuels. */
 function vueTuile(t: TuileRubrique, modes: Map<string, { detail: string; verrou?: string; pastille?: number }>): VueTuile {
   const c = S.collection, base = { id: t.id, titre: t.titre, ligne: echap(t.ligne), ico: t.ico, ferme: !!t.bientot, pastille: 0, verrou: false };
-  if (t.bientot) return { ...base, ligne: `${echap(t.ligne)} · ${echap(T.bientot)}` };
+  if (t.bientot) return { ...base, bientot: true };
   const cible = lireCible(t.cible);
   if (cible.type === 'adresse') {
     if (t.id === 'collection') return { ...base, ligne: echap(t.ligne.replace('{n}', String(Object.values(c.exemplaires).filter((n) => n > 0).length))) };
@@ -174,10 +174,10 @@ export function ecranRubrique(h: string, lesAlertes: Alerte[] = []): void {
     <div class="pt-na-defile" data-na-defile>
       ${aFaire.length ? `<ul class="pt-na-afaire" aria-label="${echap(T.aFaire)}">${aFaire.map((x, i) => `<li><button type="button" data-na-afaire="${i}"><i aria-hidden="true"></i><span>${x.html}</span></button></li>`).join('')}</ul>` : ''}
       <div class="pt-na-grille">
-        ${vues.map((v) => `<button type="button" class="pt-na-tuile${v.verrou ? ' verrou' : ''}" data-tuile="${v.id}"${v.ferme ? ' disabled' : ''}>
+        ${vues.map((v) => `<button type="button" class="pt-na-tuile${v.verrou ? ' verrou' : ''}${v.bientot ? ' bientot' : ''}" data-tuile="${v.id}"${v.ferme ? ' disabled' : ''}>
           ${icone(v.ico, 'pt-na-ico')}
           <span><b class="pt-titre">${echap(v.titre)}</b><small>${v.ligne}</small></span>
-          ${v.pastille ? `<i class="pt-na-pastille">${v.pastille > 9 ? '9+' : v.pastille}</i>` : ''}${SVG.chevron}
+          ${v.pastille ? `<i class="pt-na-pastille">${v.pastille > 9 ? '9+' : v.pastille}</i>` : ''}${v.bientot ? `<em class="pt-na-bientot">${echap(T.bientot)}</em>` : v.ferme ? '' : SVG.chevron}
         </button>`).join('')}
       </div>
     </div>
