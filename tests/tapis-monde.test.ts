@@ -6,9 +6,13 @@ import { ATTAQUES, chanceAttaque, tapisNeuf } from '../src/moteur/tapis-libre';
 
 const W = REGLES.combat3d.tapisLibre.monde;
 
-test('Tapis dans le monde (D1, étapes 1 et 2) : les combats principaux passent sur le tapis, les petits défis restent en combat BD', () => {
-  for (const c of ['cocoach', 'gardien', 'rival', 'toto', 'ile', 'arene', 'duel']) assert.equal(surTapisMonde(c), true, c);
+test('Tapis dans le monde (D1, étapes 1 et 2) : les combats principaux de Saint-Barth passent sur le tapis, les petits défis restent en combat BD', () => {
+  for (const c of ['cocoach', 'gardien', 'rival', 'toto', 'ile']) assert.equal(surTapisMonde(c), true, c);
   for (const c of ['avis', 'coureur', 'tour', 'tourDuel', 'malik']) assert.equal(surTapisMonde(c), false, c);
+});
+
+test('Tapis dans le monde : Saint-Barth d’abord, New York (arènes, duels des USA) reste en combat BD (Corentin, 23/12/2026)', () => {
+  for (const c of ['arene', 'duel']) assert.equal(surTapisMonde(c), false, c);
 });
 
 test('Tapis dans le monde (étape 2) : Folkstyle aux USA, lutte libre à Saint-Barth', () => {
