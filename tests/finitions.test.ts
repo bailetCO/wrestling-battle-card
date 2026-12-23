@@ -7,13 +7,13 @@ import { REGLES } from '../src/moteur/config';
 import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip } from '../src/moteur/clip-a-deux';
 import { instantsForts } from '../src/moteur/impact';
-import { dureeScene, elanClip } from '../src/moteur/tapis-libre';
+import { bassinsCalcules, dureeScene, elanClip } from '../src/moteur/tapis-libre';
 import { clipsDesFinitions, creerFinitions, finitionsDe } from '../src/moteur/finitions';
 
 const F = REGLES.combat3d.tapisLibre.finitions, G = REGLES.combat3d.clips.gabarit, SJ = 'simple-jambe', TROIS = F.clips[SJ];
 const image = (c: string, t: number) => imageClip(c, 'reussie', t, 1.25)!;
-/** Les deux bassins (tailles, repère du clip), là où ils sont montrés. */
-const bassins = (c: string, t: number) => { const p = imageClip(c, 'reussie', t)!; return { a: [p.attaquant.cote ?? 0, 1 + p.recul - p.ecart], d: [-(p.defenseur.cote ?? 0), 1 + p.recul] }; };
+/** Les deux bassins (mètres, repère du clip) par le calcul des règles, corps penché compris : l'attaquant, puis l'autre. */
+const bassins = (c: string, t: number) => bassinsCalcules(c, 'reussie', t);
 
 test('la simple jambe réussie a trois finitions ; les autres versions et les autres prises, une seule', () => {
   assert.deepEqual(TROIS, [SJ, 'simple-jambe-tourner', 'simple-jambe-renverser']);
@@ -49,7 +49,8 @@ test('les règles ne voient aucune différence : même durée, mêmes chocs, mê
     for (let t = 0; t <= Math.max(de, 1.2); t += 0.1) assert.deepEqual(image(c, t).attaquant.pieces.jambeGauche, image(SJ, t).attaquant.pieces.jambeGauche, `${c} à ${t.toFixed(1)} s`);
     const x = bassins(SJ, de), y = bassins(c, de); assert.deepEqual(y, x, `${c} : les bassins au départ de la scène`);
     const p = bassins(SJ, fin), q = bassins(c, fin);
-    for (const k of ['a', 'd'] as const) { const e = Math.hypot(p[k][0] - q[k][0], p[k][1] - q[k][1]); assert.ok(e < 0.25, `${c} : ${k} finit à ${e.toFixed(2)} taille de la place des règles`); }
+    // Plus loin, il glisserait sur le tapis en se relevant (la relecture du 23/12/2026 l'a trouvé à 0,64 m).
+    for (const k of [0, 1] as const) { const e = Math.hypot(p[k].x - q[k].x, p[k].z - q[k].z); assert.ok(e < 0.16, `${c} : ${k ? 'le défenseur' : "l'attaquant"} finit à ${e.toFixed(2)} m de la place des règles`); }
   }
   assert.ok(dureeScene(SJ, 'reussie') > 0);
 });

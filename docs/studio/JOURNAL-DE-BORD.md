@@ -657,5 +657,5 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : composer une finition prend moins de temps quand elle garde le début et la fin de prises déjà relevées (même durée, mêmes
   instants forts) : seul le milieu est à inventer, et les règles n'ont rien à savoir.
 - Ajout (séance iPhone) : Corentin garde les trois ; elles entrent dans la version de test (0.137.18), option éteinte.
-- Appris : un diagnostic qui se tait quand une option est éteinte prête à confusion (sa mesure, collée sous « Animation », semblait un essai
-  de l'option) : il écrit maintenant « allumée » ou « éteinte ».
+- Appris : un diagnostic qui se tait quand une option est éteinte prête à confusion : il écrit maintenant « allumée » ou « éteinte ».
+- Erreur et réparation (relecture) : le test des places de fin oubliait le corps couché (0,64 m d'écart) ; il passe par `bassinsCalcules`.

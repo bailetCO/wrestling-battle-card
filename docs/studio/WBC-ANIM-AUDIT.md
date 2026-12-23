@@ -185,5 +185,8 @@ administrateur seulement) : éteinte, on ne voit que la première, comme aujourd
   `outils/clips/simple-jambe-finitions.ts` (cuites en `public/clips/simple-jambe-tourner.json` et `-renverser.json`, 37 Ko chacune,
   chargées seulement option allumée). Un clip absent : on montre la prise d'aujourd'hui.
 - **La vidéo** : `outils/anim-cote-a-cote/assembler-trois.sh` ; `?mesure&anim=couches&finition=0|1|2` choisit la première montrée.
+- **Un défaut trouvé par la relecture, corrigé avant la fusion** : à la fin, le défenseur était montré à 0,46 m (« Tourner ») et 0,64 m
+  (« Renverser ») de sa place dans les règles, et aurait glissé en se relevant ; le test ne comptait pas l'inclinaison du corps. La place et
+  l'orientation du couple sont recalées pendant la chute (22° de plus, poses inchangées) : 0,14 m au plus, mesuré par le calcul des règles.
 - **Limites** : les deux nouvelles sont composées à la main, pas relevées sur une vidéo de lutte ; elles ne se voient que quand la prise
   réussit ; l'éclair de l'impact cache le moment où le dos touche le tapis (il est le même pour toutes les prises).
