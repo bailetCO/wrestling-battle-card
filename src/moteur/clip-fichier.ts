@@ -73,6 +73,32 @@ export function imageFichier(f: FichierClip, version: Version, t: number): PoseA
   return { ecart: val(f.champs.indexOf('ecart')), recul: val(f.champs.indexOf('recul')), attaquant: corps('a'), defenseur: corps('d') };
 }
 
+/** Où lire un corps dans une ligne du fichier : la colonne de chaque valeur (cherchée une seule fois par fichier). */
+interface Colonnes { haut: number; penche: number; tourne: number; cote: number; roule: number; noms: string[]; cols: number[] }
+const colonnes = new WeakMap<FichierClip, Record<'a' | 'd', Colonnes>>();
+function colonnesDe(f: FichierClip): Record<'a' | 'd', Colonnes> {
+  let c = colonnes.get(f);
+  if (!c) {
+    const de = (w: 'a' | 'd'): Colonnes => {
+      const col = (n: string) => f.champs.indexOf(`${w}.${n}`), pieces = f.champs.map((x, j) => [x, j] as const).filter(([x]) => x.startsWith(`${w}.`) && !CORPS.includes(x.slice(2)));
+      return { haut: col('haut'), penche: col('penche'), tourne: col('tourne'), cote: col('cote'), roule: col('roule'), noms: pieces.map(([x]) => x.slice(2)), cols: pieces.map(([, j]) => j) };
+    };
+    colonnes.set(f, (c = { a: de('a'), d: de('d') }));
+  }
+  return c;
+}
+/** Comme `imageFichier`, pour un seul des deux corps, rangé dans `p` : aucun objet créé (l'animation calculée du Tapis Libre lit deux
+ *  gardes par lutteur à chaque image ; WBC-ANIM, 23/12/2026). Faux si le fichier n'a pas cette version ou ce corps. */
+export function corpsFichier(f: FichierClip, version: Version, t: number, w: 'a' | 'd', p: PosePantin): boolean {
+  const images = f.versions[version], c = colonnesDe(f)[w];
+  if (!images?.length || c.haut < 0) return false;
+  const pos = Math.min(images.length - 1, Math.max(0, t * f.ips)), i = Math.floor(pos), k = pos - i, a = images[i], b = images[Math.min(i + 1, images.length - 1)];
+  p.haut = a[c.haut] + (b[c.haut] - a[c.haut]) * k; p.penche = a[c.penche] + (b[c.penche] - a[c.penche]) * k; p.tourne = a[c.tourne] + (b[c.tourne] - a[c.tourne]) * k;
+  p.cote = a[c.cote] + (b[c.cote] - a[c.cote]) * k; p.roule = a[c.roule] + (b[c.roule] - a[c.roule]) * k;
+  for (let n = 0; n < c.cols.length; n++) { const j = c.cols[n]; p.pieces[c.noms[n]] = a[j] + (b[j] - a[j]) * k; }
+  return true;
+}
+
 /** Une prise qui n'a pas pu être téléchargée : le dernier message d'erreur et le nombre d'essais (lot F2.1b). */
 export interface EchecPrise { action: string; message: string; essais: number }
 /** L'état de la réserve, pour le diagnostic de l'administrateur (lot F2.1b, 22/12/2026). */

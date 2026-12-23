@@ -33,6 +33,7 @@ import { combatEnLigneClassement } from './fin';
 import { histoire, mettreEnBoite, quete } from './progression';
 import { verifierLuttes } from '../luttes-deblocage';
 import { charger, tagLicence } from './tapis-libre';
+import { optionsAnim } from '../anim-option';
 import { garderChargement, type GardeChargement } from '../tapis-libre/garde-chargement';
 import { inviterSalle, texteApresInvitation } from '../lien-salle';
 import { texteRechercheSalle } from './connexion-salle';
@@ -274,7 +275,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
       if (ferme) return;
       try { jeu = demarrerTapisLibre(page, {
         ...tagLicence(), ligne: meneur, mode: style.mode, nom: nomAdverse, quitter: () => quitter(),
-        scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}) }),
+        scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}), ...optionsAnim() }),
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
         // Pas de pause à deux : la fenêtre propose les règles, et de quitter (l'ami gagne).
         pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: classe ? `Abandonner (−${REGLES.classement.abandonEnLigne} au classement)` : 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }], diagnostic: diagnosticPause(p.diagnostic) }),
