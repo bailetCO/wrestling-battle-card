@@ -38,6 +38,11 @@ Outil : `node outils/anim-cote-a-cote/recalage.mjs` (sans navigateur ; résultat
 - Le gabarit est un fichier **à plat** : ses 53 os n'ont pas de parents (chaque os est une racine de la scène). Il ne porte que des
   rotations locales, prévues pour être posées sur l'os du même nom. Comme les poses de repos sont toutes nulles, la méthode actuelle
   (piste → os du même nom) **est déjà un recalage exact**, pour les 31 modèles.
+- Vérifié aussi (remarque de ChatGPT : des noms identiques et des repos nuls ne suffisent pas) : la **hiérarchie** des os du corps
+  est la même dans les 31 modèles (seule la racine de Darius et de JARVIS s'appelle `Armature` au lieu de `SmartRigArmature`) ;
+  **aucune rotation ni échelle** sur les racines, sur `Hips` ni sur aucun os ; les **axes locaux** sont donc tous alignés (repos
+  nuls) ; il ne manque que des doigts sur certains modèles (3 à 11 modèles selon le doigt). Seules les **longueurs** des segments
+  changent (ligne « Proportions » ci-dessus).
 - `retargetClip` copie l'orientation des os **dans le monde**. Sur ce gabarit à plat, il déforme la marche : **38,9°** d'écart au pire
   os, **10 à 12 cm** sur la hauteur des pieds, pour tous les modèles. Il ne faut donc **pas** l'utiliser sur nos fichiers actuels.
 - Son coût : **5 à 162 ms par mouvement et par modèle** sur le Mac (une fois, au chargement). Sur iPhone, compter 3 à 4 fois plus.
@@ -66,18 +71,34 @@ debout, en garde ; les prises, le sol, la fin et le replacement ne changent pas.
 Garanties : la couche ne fait que **lire** l'état du combat (les tests vérifient qu'elle ne touche pas à ce qu'elle lit) ; le combat
 est vérifié identique au bit près dans le navigateur (`outils/anim-cote-a-cote/comparer.mjs`, § 5).
 
-## 5. Mesures
+## 5. Mesures (nuit du 23/12/2026, Mac de Corentin, Chromium sans fenêtre, carte graphique du Mac)
 
-Les chiffres de la nuit (coût par image, images par seconde, identité du combat) sont dans le rapport de la nuit
-(`rapport-nuit-anim.md`, dossier de notes du pilote) et dans la demande de fusion. Méthode :
+Le Mac était très chargé par les autres discussions de nuit (charge de 40 à 196) : les chiffres de fluidité sont prudents.
+
+| Mesure | Avant | Après (`?anim=couches`) |
+|---|---|---|
+| Combat (séquence de 90 s, `comparer.mjs`) | 2 813 instants relevés | les mêmes 2 813 : **0 différence**, même état final, **10-2** |
+| Images par seconde, séquence en temps réel | 59,9 i/s (P95 18,5 ms) | 59,8 i/s (P95 18,5 ms) ; les 4 tranches debout à **60 i/s** |
+| Coût de la couche | — | **0,21 ms** par image pour les deux lutteurs (16,7 ms disponibles) ; rien de plus à dessiner |
+| Glissement du pied d'appui (debout, sans geste, 40 s) | 29,4 cm/s | **6,2 cm/s** (−79 %) |
+| Hauteur des orteils du pied d'appui | 6,1 cm en moyenne (au plus bas 5,2) | 6,4 cm (au plus bas 5,3) : pas plus enfoncés |
+
+Constat en chemin : les gardes des clips sont **sur la pointe des pieds** (orteils 5 à 6 cm plus bas que ne le permet la cheville au
+repos). Une première version remettait la cheville à sa hauteur de repos et enfonçait les orteils de 2 à 5 cm : corrigée (le pied
+posé garde la hauteur de contact du clip, lissée sur 1,2 s ; seul son glissement est retiré). La sonde (`?sondePieds`) le vérifie.
+
+Méthode :
 - **Identité du combat** : `filmer.mjs` relève à chaque image l'instant de la séquence et une empreinte de l'état ; `comparer.mjs`
-  vérifie qu'aux mêmes instants, les deux passages (sans et avec la couche) ont le même état ; puis le score final (10-2).
-- **Coût** : le temps passé dans la couche (`scene.mesures().couches`) pendant la séquence de 90 s jouée en temps réel.
-- **Film** : horloge simulée de Playwright, 32 ms de jeu par image, deux passages synchrones assemblés côte à côte (`assembler.sh`).
+  vérifie qu'aux mêmes instants, les deux passages (sans et avec la couche) ont le même état ; puis le score final.
+- **Coût et fluidité** : `outils/mesure-f2/mesurer.mjs` (séquence de 90 s en temps réel), qui donne aussi le temps de la couche.
+- **Film** : horloge simulée de Playwright arrêtée (`pauseAt`) puis avancée de 32 ms par image (deux images du jeu), deux passages
+  synchrones mis côte à côte par `assembler.sh` (1920×1080, 30 i/s).
 
 ## 6. Risques et suites
 
-- **iPhone** : la couche fait des calculs simples (deux ressorts, deux jambes) ; à vérifier sur un vrai téléphone (séance iPhone).
+- **iPhone** : la couche fait des calculs simples (quelques ressorts, deux jambes par lutteur) : 0,5 à 1 ms estimés (3 à 4 fois le
+  Mac). Elle crée encore quelques petits objets à chaque image : à remplacer par des objets réutilisés si elle est adoptée (moins de
+  ménage de la mémoire, donc moins d'à-coups). À vérifier sur un vrai téléphone (séance iPhone).
 - Les clips de lutte ne bougent ni le dos ni les épaules : la couche y ajoute la respiration ; un vrai dos demanderait de nouveaux
   champs dans les clips (relevé vidéo) ou un buste calculé.
 - Étape suivante prévue (pas cette nuit) : la simple jambe à trois finitions.

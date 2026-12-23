@@ -57,7 +57,7 @@ export interface MesuresScene {
   toile: { largeur: number; hauteur: number };
   dpr: number;
   /** WBC-ANIM (prototype) : le temps passé dans l'animation calculée (ms, cumulé) et ses images ; absent quand elle est éteinte. */
-  couches?: { ms: number; images: number };
+  couches?: { ms: number; images: number; pas: number };
 }
 const VICTOIRES = ['victoire-poings', 'victoire-bras', 'victoire-appel'], DEFAITES = ['defaite-genoux', 'defaite-effondre'];
 const GARDES = ['garde-base', 'garde-avancer'];

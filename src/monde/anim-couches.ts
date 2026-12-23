@@ -24,8 +24,8 @@ export interface Couches {
   /** Après la pose de l'image (les deux lutteurs, toujours) : pieds, bassin, respiration. `actif` : `garde` a posé ce lutteur. */
   apres(j: Qui, e: EtatTapis, dt: number, actif: boolean): void;
   remettre(): void;
-  /** Le temps passé dans la couche (ms) et le nombre d'images (pour la mesure du coût). */
-  mesures(): { ms: number; images: number };
+  /** Le temps passé dans la couche (ms), le nombre d'images et de pas des pieds (pour la mesure du coût et des appuis). */
+  mesures(): { ms: number; images: number; pas: number };
 }
 
 const AXE_X = new THREE.Vector3(1, 0, 0), AXE_Y = new THREE.Vector3(0, 1, 0), AXE_Z = new THREE.Vector3(0, 0, 1);
@@ -88,7 +88,7 @@ const melanger = (a: Posture, b: Posture, k: number): Posture => {
 /** `m` : mètres de la scène par mètre du tapis. */
 export function creerCouches(lutteurs: Lutteur3D[], m: number): Couches {
   const etats: CoucheLutteur[] = [coucheNeuve(0), coucheNeuve(1.3)], sorties: (SortieCouche | null)[] = [null, null];
-  const os: (Os | null | undefined)[] = [undefined, undefined], cout = { ms: 0, images: 0 };
+  const os: (Os | null | undefined)[] = [undefined, undefined], cout = { ms: 0, images: 0, pas: 0 };
   const lire = (j: Qui) => (os[j] === undefined ? (os[j] = osDe(lutteurs[j])) : os[j]);
   const dejaPasse = [-1, -1], chute = [0, 0];
   // Le pas d'un pied : de `de` à `vers`, levé au milieu.
@@ -154,7 +154,14 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number): Couches {
         if (jb.pas) {
           jb.pas.vers.lerp(but, Math.min(1, dt * 12)); jb.pas.t = Math.min(1, jb.pas.t + dt / P.dureeS);
           if (jb.pas.t >= 1) { jb.ancre!.copy(jb.pas.vers); jb.pas = null; }
-        } else if (!autreJ.pas && Math.hypot(F.x - jb.ancre.x, F.z - jb.ancre.z) > P.seuilM * m) jb.pas = { de: jb.ancre.clone(), vers: but, t: 0 };
+        } else if (!autreJ.pas) {
+          // Un pas quand le corps s'est éloigné du pied posé, ou quand la jambe d'appui arrive presque tendue.
+          const hanche = jb.cuisse.getWorldPosition(w1), longueur = hanche.distanceTo(jb.genou.getWorldPosition(w2)) + w2.distanceTo(F);
+          // (seulement si c'est l'ancrage qui tend la jambe, pas le clip lui-même : sinon le pied piétinerait sur place)
+          const dAncre = hanche.distanceTo(w3.copy(jb.ancre).setY(h)), dClip = hanche.distanceTo(w3.copy(F).setY(h));
+          const tendue = dAncre > P.tenduMax * longueur && dAncre > dClip + 0.01 * m;
+          if (tendue || Math.hypot(F.x - jb.ancre.x, F.z - jb.ancre.z) > P.seuilM * m) { jb.pas = { de: jb.ancre.clone(), vers: but, t: 0 }; cout.pas++; }
+        }
       });
       o.jambes.forEach((jb, n) => {
         const cible = jb.pas ? surPas(jb.pas, sol[n], new THREE.Vector3()) : jb.ancre!.clone().setY(sol[n]);

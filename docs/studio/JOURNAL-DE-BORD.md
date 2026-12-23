@@ -603,3 +603,8 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - À vérifier : le journal dépasse 60 000 octets ; le rangement du jeudi 24/12 s'en charge.
 - Ajout : STUDIO-07, les textes périmés des méthodes corrigés (T4 à T10 : /fin-etape, /publier, /captures, /promptcheck,
   /nouveau-lutteur, /verifier-cahier, /avant-lancement ; T21 : CLAUDE.md) ; état dans `competences/textes-perimes.md` (studio-commun).
+
+### 23/12/2026 — Nuit, WBC-ANIM étape 1 : prototype d'animation à juger (claude/nuit-anim-9804fc, rien fusionné)
+- Fait : trois couches en garde derrière `?anim=couches` ; audit `docs/studio/WBC-ANIM-AUDIT.md` ; combat identique (2 813 instants), 60 i/s.
+- Appris : l'horloge de Playwright suit le vrai temps tant qu'on ne l'arrête pas (`pauseAt`) ; les gardes sont sur la pointe des pieds
+  (une cinématique inverse garde la hauteur de contact du clip) ; le gabarit est à plat : `retargetClip` y déforme (39°), inutile chez nous.

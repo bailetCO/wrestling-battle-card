@@ -54,7 +54,7 @@ const fin = JSON.parse(await etat()), couches = await p.evaluate(() => window.__
 writeFileSync(`${SORTIE}/etats.json`, JSON.stringify(etats));
 const bilan = [`Adresse : ${ADRESSE}`, `Images : ${N}, une toutes les ${PAS_MS} ms de jeu (${L}×${H})`, `Score final : ${JSON.stringify(fin.score)} · gagnant ${fin.gagnant} · fin ${fin.fin} · phase ${fin.phase}`,
   `Instants relevés : ${Object.keys(etats).length}`, `Empreinte de l'état final : ${empreinte(JSON.stringify(fin))}`,
-  `Couche d'animation : ${couches ? `${couches.images} images` : 'éteinte'}`,
+  `Couche d'animation : ${couches ? `${couches.images} images, ${couches.pas} pas des pieds${sonde ? ` (${(couches.pas / Math.max(1e-9, 2 * sonde.secondes)).toFixed(2)} par lutteur et par seconde debout)` : ''}` : 'éteinte'}`,
   `Sonde des pieds (debout, sans geste) : ${sonde ? `${sonde.secondes.toFixed(1)} s ; le pied d'appui glisse de ${(sonde.glisseCm / Math.max(1e-9, sonde.appuiS)).toFixed(1)} cm/s ; ses orteils à ${(sonde.orteilsCm / Math.max(1e-9, sonde.secondes * 2)).toFixed(1)} cm du sol en moyenne (au plus bas ${sonde.orteilsMinCm.toFixed(1)} cm)` : 'absente (?sondePieds)'}`,
   `Erreurs de page : ${erreurs.join(' | ') || 'aucune'}`, '', ...lignes].join('\n');
 writeFileSync(`${SORTIE}/bilan.txt`, bilan); console.log(bilan.split('\n').slice(0, 8).join('\n'));
