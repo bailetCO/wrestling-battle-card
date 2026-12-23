@@ -14,7 +14,7 @@ import { ecranMonde, majAffichageMonde } from './monde';
 import { ouvrirPause } from '../pause';
 import { diagnosticPause } from '../diagnostic-pause';
 
-export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { joueur?: string; adversaire?: string }) => TapisLance }
+export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: { joueur?: string; adversaire?: string; coach?: string }) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
 export function charger(): Promise<Module3D> {
   if (import.meta.env.DEV || (typeof __CANAL__ !== 'undefined' && __CANAL__ === 'apercu')) return import('../../monde/scene') as Promise<Module3D>;
@@ -37,9 +37,11 @@ export interface AdversaireTapis { modele: string; nom: string; niveau: number; 
   atouts?: Atouts;
   /** Un combat imposé par une mission (Cocoach au bunker) : ni règles ni niveau à choisir, pas de revanche après une victoire ;
    *  `phrase` : une ligne de plus sur la carte d'accueil. */
-  impose?: { phrase?: string };
+  impose?: { phrase?: string; revanche?: 'defaite' | 'jamais' };
   /** Le nom de la sortie dans la Pause (« Retour au bunker ») ; absent : « Quitter le tapis » ou « Retour au stand ». */
-  sortie?: string }
+  sortie?: string;
+  /** L'entraîneur du bord du tapis (absent : Cocoach). */
+  coach?: string }
 
 /**
  * Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi ;
@@ -69,7 +71,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   const garde = garderChargement(page, { retour: rentrer, reessayer: () => ouvrirTapisLibre(mode, contre, retour, guideDirect, reglages) });
   void charger().then((m) => {
     if (ferme) return;
-    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}) } : {}), mode, quitter: rentrer,
+    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}), ...(contre.coach ? { coach: contre.coach } : {}) } : {}), mode, quitter: rentrer,
       // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.

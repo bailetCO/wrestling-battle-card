@@ -24,6 +24,7 @@
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   AVIS=1 node outils/apercu-jeu/essai.mjs            l'avis de recherche (un combat joué : niveaux du monde, expérience de l'équipe) et le tapis « Mon équipe » qui ouvre l'équipe du monde : 1 à 3 min
 //   GUIDAGE=1 node outils/apercu-jeu/essai.mjs         le guidage « comme Pokémon » (mission principale, secondaires suivies et repliables, pastilles, signes, montre, Tableau des quêtes, appel de Darius) : 1 à 2 min
+//   MONDE_TAPIS=1 node outils/apercu-jeu/essai.mjs     D1 étape 2 : Cocoach au bunker, le Rival, Enzo (Folkstyle) et Tengiz sur le Tapis Libre (victoire forcée, gains) ; VIDEO=1 : 1920×1080 : 3 à 5 min
 //   BUNKER=1 node outils/apercu-jeu/essai.mjs          Cocoach au bunker (mission 19) sur le Tapis Libre : carte d'accueil imposée, une victoire, sans revanche, la mission avance : 1 à 2 min
 //   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée, joueur déjà avancé) : 1 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
@@ -63,13 +64,13 @@ const { chromium } = require('playwright');
 const ADRESSE = process.env.APERCU ?? 'http://localhost:5288/';
 const PHOTOS = process.env.PHOTOS ?? '/tmp/essais-monde';
 mkdirSync(PHOTOS, { recursive: true });
-const L = 390, H = Number(process.env.HAUT || 844); // HAUT=700 : un écran court (la page vue dans l'appli Claude sur iPhone)
+const L = process.env.VIDEO ? 1920 : 390, H = process.env.VIDEO ? 1080 : Number(process.env.HAUT || 844); // HAUT=700 : un écran court (la page vue dans l'appli Claude sur iPhone) ; VIDEO=1 : 1920×1080 pour les vidéos
 
 const navigateur = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
-const ctx = await navigateur.newContext({ viewport: { width: L, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const ctx = await navigateur.newContext({ viewport: { width: L, height: H }, deviceScaleFactor: process.env.VIDEO ? 1 : 2, isMobile: !process.env.VIDEO, hasTouch: true });
 const sorties = [];
 const erreurs = [];
 const defauts = []; // ce que l'essai trouve d'anormal (à lire avec les photos)
@@ -1219,7 +1220,8 @@ if (process.env.BD_PONT) {
   const defi = await p.$('.monde-carte .mc-choix button[data-action="gardien"]');
   verifier(defi, 'BD pont : Tengiz ne lance pas son défi');
   if (defi) await defi.tap();
-  await p.waitForSelector('main.combat-bd', { timeout: 60000 }).catch(() => note('BD pont : le combat contre Tengiz ne s\'ouvre pas en BD'));
+  // D1, étape 2 (23/12/2026) : le combat des gardiens se joue sur le Tapis Libre ; ce mode garde son nom (MONDE_TAPIS=1 le joue).
+  await p.waitForSelector('main.tl, main.combat-bd', { timeout: 60000 }).catch(() => note('BD pont : le combat contre Tengiz ne s\'ouvre pas'));
   await p.waitForFunction(() => !document.querySelector('#chargement'), null, { timeout: 20000 }).catch(() => {});
   const holo = await p.waitForFunction(() => { const h = window.__bd?.()?.holo(); return h && h[0] && h[1]; }, null, { timeout: 3000 }).then(() => true, () => false);
   verifier(holo, 'BD pont : Tengiz ou le joueur n\'a pas son personnage 3D au début');
@@ -2745,6 +2747,30 @@ const traces = () => p.evaluate(() => { const c = JSON.parse(localStorage.getIte
 const dialogue = () => p.evaluate(() => { const s = document.querySelector('body > .scene-traces'); return s ? { qui: [...s.querySelectorAll('.replique-bulle b')].map((b) => b.textContent), image: !!s.querySelector('.tr-image'), portraits: s.querySelectorAll('.replique-portrait img').length } : null; });
 const parlerA = async (id) => { if (await dialogue()) return; const pt = await p.evaluate((x) => window.__porte?.(x) ?? null, id); if (pt) { await va(pt); await pause(1200); } };
 const finirDialogue = async () => { for (let i = 0; i < 10 && (await p.$('.scene-traces [data-suite]')); i++) { await p.tap('.scene-traces [data-suite]'); await pause(250); } };
+// Le Tapis Libre d'un combat du monde (D1, 22-23/12/2026) : la carte d'accueil (règles et niveau imposés), une victoire forcée
+// (3 à 0 et le chrono à zéro, période après période : la fin « aux points » du vrai combat), puis ✕ pour rentrer dans le monde.
+const tapisAccueil = async () => {
+  await p.waitForSelector('main.tl[data-etape="accueil"]', { timeout: 90000 }).catch(() => {});
+  return p.evaluate(() => { const m = document.querySelector('main.tl'), q = (s) => m?.querySelector(s); return m ? { etape: m.dataset.etape, titre: q('#titre')?.textContent, sur: q('#sur')?.textContent, modes: getComputedStyle(q('#modes')).display, niveaux: getComputedStyle(q('#niveaux').parentElement).display, texte: q('#texte')?.textContent, lutter: !q('#lancer').hidden } : null; });
+};
+const gagnerTapis = async () => {
+  // Un clic direct : sous forte charge, l'appui tactile de Playwright attend la page plus de 30 s (23/12/2026).
+  await p.evaluate(() => document.querySelector('main.tl #lancer')?.click());
+  const fin = await p.waitForFunction(() => {
+    const m = document.querySelector('main.tl'), e = window.__tapis?.etat();
+    if (m?.dataset.etape === 'fin') return true;
+    if (m?.dataset.etape === 'combat' && e && e.phase !== 'fin') { e.score[0] = 3; e.score[1] = 0; e.temps = Math.min(e.temps, 0.05); }
+    return false;
+  }, null, { timeout: Number(process.env.TAPIS_MS || 240000), polling: 300 }).then(() => true, () => false); // sous forte charge, le combat avance au ralenti
+  await pause(800);
+  const apres = await p.evaluate(() => { const m = document.querySelector('main.tl'), c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { titre: m?.querySelector('#titre')?.textContent, texte: m?.querySelector('#texte')?.textContent, revanche: !m?.querySelector('#lancer')?.hidden, faits: c.traces?.faits ?? [], pieces: c.dollars, ponts: c.ponts ?? {} }; });
+  return { fin, ...apres };
+};
+const quitterTapis = async () => {
+  await p.evaluate(() => document.querySelector('main.tl')?.classList.remove('spectacle'));
+  await p.evaluate(() => document.querySelector('main.tl #quitter')?.click()); await pause(1500);
+  await attendreMonde(60000).catch(() => {}); await pause(1500);
+};
 // 13. L'épreuve de Cocoach au bunker (mission 19) : Cocoach se présente, puis propose le combat, sur le Tapis Libre (D1, étape 1,
 // 22/12/2026). Seule avec BUNKER=1 (1 à 2 min), ou dans GUIDAGE=1.
 async function essaiBunker() {
@@ -2767,29 +2793,17 @@ async function essaiBunker() {
     // D1, étape 1 (Corentin, QCM du 22/12/2026) : le combat se joue sur le Tapis Libre, en lutte libre, Cocoach à la force imposée
     // par la mission (ni règles ni niveau à choisir), l'avantage du niveau de Mon lutteur annoncé sur la carte d'accueil.
     await bouton.tap();
-    await p.waitForSelector('main.tl[data-etape="accueil"]', { timeout: 90000 }).catch(() => {});
-    const tl = await p.evaluate(() => { const m = document.querySelector('main.tl'), q = (s) => m?.querySelector(s); return m ? { etape: m.dataset.etape, titre: q('#titre')?.textContent, sur: q('#sur')?.textContent, modes: getComputedStyle(q('#modes')).display, niveaux: getComputedStyle(q('#niveaux').parentElement).display, texte: q('#texte')?.textContent, lutter: !q('#lancer').hidden } : null; });
+    const tl = await tapisAccueil();
     verifier(tl?.etape === 'accueil' && tl.titre === 'Contre Cocoach' && tl.sur === 'Lutte libre' && tl.modes === 'none' && tl.niveaux === 'none' && /Ton lutteur, niveau \d+/.test(tl.texte ?? '') && tl.lutter,
       `Bunker : « Combattre Cocoach » n'ouvre pas le Tapis Libre imposé (${JSON.stringify(tl)})`);
     await pause(2500); await cliche('traces-bunker-tapis'); // le voile « Le tapis se déroule… » s'efface en fondu
     if (tl?.etape === 'accueil') {
-      // Une victoire, sans jouer : 3 à 0 et le chrono à zéro, période après période (la fin « aux points » du vrai combat).
-      await p.tap('main.tl #lancer');
-      const fin = await p.waitForFunction(() => {
-        const m = document.querySelector('main.tl'), e = window.__tapis?.etat();
-        if (m?.dataset.etape === 'fin') return true;
-        if (m?.dataset.etape === 'combat' && e && e.phase !== 'fin') { e.score[0] = 3; e.score[1] = 0; e.temps = Math.min(e.temps, 0.05); }
-        return false;
-      }, null, { timeout: 60000, polling: 300 }).then(() => true, () => false);
-      await pause(800);
-      const apres = await p.evaluate(() => { const m = document.querySelector('main.tl'), c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { titre: m?.querySelector('#titre')?.textContent, texte: m?.querySelector('#texte')?.textContent, revanche: !m?.querySelector('#lancer')?.hidden, faits: c.traces?.faits ?? [] }; });
-      verifier(fin && apres.titre === 'Victoire !' && /Cocoach : « /.test(apres.texte ?? '') && !apres.revanche && apres.faits.includes('cocoach:3'),
+      const apres = await gagnerTapis();
+      verifier(apres.fin && apres.titre === 'Victoire !' && /Cocoach : « /.test(apres.texte ?? '') && !apres.revanche && apres.faits.includes('cocoach:3'),
         `Bunker : la victoire sur le tapis ne compte pas comme son combat BD (${JSON.stringify(apres)})`);
       await cliche('traces-bunker-victoire');
       // ✕ : retour devant Cocoach, et la mission avance (l'épreuve est réussie).
-      await p.evaluate(() => document.querySelector('main.tl')?.classList.remove('spectacle'));
-      await p.tap('main.tl #quitter').catch(() => {}); await pause(1500);
-      await attendreMonde(60000).catch(() => {}); await pause(1500);
+      await quitterTapis();
       const suite = await traces();
       verifier(!(await p.$('main.tl')) && (suite.mission > 19 || suite.pas > 1), `Bunker : après la victoire sur le tapis, la mission n'avance pas (${JSON.stringify(suite)})`);
       await cliche('traces-bunker-retour');
@@ -2800,6 +2814,49 @@ async function essaiBunker() {
 }
 if (process.env.BUNKER) {
   await essaiBunker();
+  await bilan();
+}
+// D1, étape 2 (nuit du 23/12/2026) : un grand adversaire du monde, sur le Tapis Libre. `scene`, `perso` : où il attend ;
+// `action` : son bouton ; `sur` : les règles attendues (lutte libre à Saint-Barth, Folkstyle aux USA). Rend la victoire forcée.
+async function essaiTapisMonde(nom, scene, perso, action, sur, avantDefi) {
+  await allerScene(scene); await pause(2500);
+  if (avantDefi) await avantDefi();
+  else { await parlerA(perso); await pause(600); await finirDialogue(); await pause(600); if (!(await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`))) { await parlerA(perso); await pause(600); } }
+  const bouton = await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`);
+  verifier(!!bouton, `${nom} : pas de bouton pour le combat (${action})`);
+  if (!bouton) return null;
+  const avant = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { pieces: c.dollars, faits: (c.traces?.faits ?? []).length, mission: c.traces?.mission, pas: c.traces?.pas }; });
+  await bouton.tap();
+  const tl = await tapisAccueil();
+  verifier(tl?.etape === 'accueil' && /^Contre /.test(tl.titre ?? '') && tl.sur === sur && tl.modes === 'none' && tl.niveaux === 'none' && /Ton lutteur, niveau \d+/.test(tl.texte ?? ''),
+    `${nom} : le combat n'ouvre pas le Tapis Libre imposé en ${sur} (${JSON.stringify(tl)})`);
+  await pause(2500); await cliche(`tapis-${scene}-accueil`);
+  if (tl?.etape !== 'accueil') return null;
+  const apres = await gagnerTapis();
+  verifier(apres.fin && apres.titre === 'Victoire !' && !apres.revanche, `${nom} : pas de victoire sans revanche sur le tapis (${JSON.stringify(apres)})`);
+  await cliche(`tapis-${scene}-victoire`);
+  await quitterTapis();
+  const fin = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { pieces: c.dollars, faits: (c.traces?.faits ?? []).length, mission: c.traces?.mission, pas: c.traces?.pas }; });
+  verifier(!(await p.$('main.tl')), `${nom} : ✕ ne ramène pas au monde`);
+  return { avant, fin, texte: apres.texte };
+}
+if (process.env.MONDE_TAPIS) {
+  await essaiBunker();
+  // Le Rival, sur l'Île Montagne : vaincu, il donne ses pièces.
+  const rv = await essaiTapisMonde('Rival', 'rival', 'rival-montagne', 'rivalMonde', 'Lutte libre');
+  if (rv) verifier(rv.fin.pieces > rv.avant.pieces, `Rival : pas de pièces après la victoire (${JSON.stringify(rv)})`);
+  // Enzo, à New York (mission 28) : en Folkstyle ; vaincu, la mission avance.
+  const ez = await essaiTapisMonde('Enzo', 'usa-rival', 'ny-rival', 'duelTraces', 'Folkstyle');
+  if (ez) verifier(ez.fin.faits > ez.avant.faits || ez.fin.mission > ez.avant.mission || ez.fin.pas > ez.avant.pas, `Enzo : la mission n'avance pas après la victoire (${JSON.stringify(ez)})`);
+  // Tengiz, gardien du pont de l'Île Montagne (tous les ponts fermés) : vaincu, ses pièces.
+  const tg = await essaiTapisMonde('Tengiz', 'aucun-pont', 'fantome-tengiz', 'gardien', 'Lutte libre', async () => {
+    const pont = lieux.find((l) => l.id === 'pont-montagne'), entree = ile.objets.find((x) => x.id === 'pont-montagne');
+    await va(entree.porte); await pause(300);
+    await p.tap('.monde-bulle').catch(() => {}); await pause(1200);
+    const tengiz = pont.objets.find((x) => x.id === 'fantome-tengiz');
+    await va(tengiz.porte); await pause(600);
+  });
+  if (tg) verifier(tg.fin.pieces > tg.avant.pieces, `Tengiz : pas de pièces après la victoire (${JSON.stringify(tg)})`);
   await bilan();
 }
 if (process.env.GUIDAGE) {
@@ -2960,7 +3017,7 @@ if (process.env.GUIDAGE) {
   await cliche('usa-rival');
   if (bd) {
     await bd.tap(); await pause(2500);
-    verifier(!!(await p.$('.combat-bd, .combat, .tapis-3d')) || await p.evaluate(() => /commencer/i.test(document.body.textContent)), 'USA : « Combattre » ne lance pas le duel');
+    verifier(!!(await p.$('main.tl, .combat-bd, .combat, .tapis-3d')) || await p.evaluate(() => /commencer/i.test(document.body.textContent)), 'USA : « Combattre » ne lance pas le duel');
     await p.goto('about:blank'); await p.goto(ADRESSE); await attendreMonde(60000);
   }
   // 19. Le champion des USA : la page du carnet, la fin des USA, les boosters.

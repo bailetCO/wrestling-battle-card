@@ -120,6 +120,7 @@ import { duelMalikDuJour, ouvrirDuelMalik } from './malik-duel';
 import { ouvrirTapisLibre } from './tapis-libre';
 import { choisirParmi, creerHasard } from '../../moteur/hasard';
 import { ouvrirDuelPlage, proposePlage } from './duel-plage';
+import { surTapisMonde } from '../../moteur/tapis-monde';
 import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, relancerDuelTraces, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
@@ -2386,7 +2387,9 @@ function fenetreFantomeIle(i: number) {
     : estWeekend(jour) ? `Rattrapage du week-end, Coach ! Il te reste ${reste} combat${reste > 1 ? 's' : ''}. Me battre : ${I.pieces} pièces.`
     : `Bien vu, Coach : aujourd’hui, c’est moi qui combats ! Un seul combat par jour. Me battre : ${I.pieces} pièces.`;
   defiIle = i;
-  const choix: Choix[] = refus ? [] : [{ nom: aLEquipe() ? 'Commencer avec mon lutteur' : 'Combattre', action: 'ileLutteurs' }, ...(aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'ileLutteursEquipe' as const }] : [])];
+  // D1, étape 2 : sur le Tapis Libre, on lutte toujours avec son lutteur (pas de carte de l'équipe à choisir).
+  const equipeIle = aLEquipe() && !surTapisMonde('ile');
+  const choix: Choix[] = refus ? [] : [{ nom: equipeIle ? 'Commencer avec mon lutteur' : 'Combattre', action: 'ileLutteurs' }, ...(equipeIle ? [{ nom: 'Faire intervenir mon équipe', action: 'ileLutteursEquipe' as const }] : [])];
   return ouvrirPetite({ nom: f.pseudo, texte, choix, enjeu: refus ? undefined : { carte: f.carte, source: 'ileLutteurs' } });
 }
 function textePanneauIle(): string {
@@ -2523,7 +2526,7 @@ function fenetreDe(b: Batiment) {
   if (estRival(b.id)) {
     if (rivalPresent(S.collection.rivalMonde) !== b.id) return oterPetite();
     const d = defiRival(S.collection.rivalMonde);
-    const equipe: Choix[] = aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
+    const equipe: Choix[] = aLEquipe() && !surTapisMonde('rival') ? [{ nom: 'Faire intervenir mon équipe', action: 'rivalMondeEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${texteRival(S.collection.rivalMonde)} (À gagner : ${d.pieces} pièces et un objet.)`,
       choix: [{ nom: equipe.length ? 'Commencer avec mon lutteur' : 'Combattre', action: 'rivalMonde' }, ...equipe, ...(proposePlage(b.id) ? [{ nom: 'Lutte de plage', action: 'duelPlage' as const, arg: b.id }] : [])] });
   }
@@ -2534,7 +2537,7 @@ function fenetreDe(b: Batiment) {
     defiGardien = b.id; // la fenêtre fige le joueur : la scène ne dit plus devant qui il est
     const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}${g.gardien.laissePasser ? ' si tu gagnes' : ''}`;
     // Par défaut : commencer avec son coach, ou faire intervenir un membre de l'équipe (Cocoach garde son choix d'équipe).
-    const equipe: Choix[] = !g.gardien.equipe && aLEquipe() ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
+    const equipe: Choix[] = !g.gardien.equipe && aLEquipe() && !surTapisMonde('gardien') ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon lutteur' } : x)), ...equipe], modale: true, forcee: true, enjeu: { carte: g.gardien.carte, source: 'gardien' } });
   }
   // Cocoach, près de l'entrée de la Route des Nations : il félicite à chaque nouvelle nation battue.
@@ -2592,7 +2595,7 @@ function fenetreDe(b: Batiment) {
     const X = REGLES.tour.arenes.textes, d = defiArene(S.collection.tour, b.id);
     const force = d ? ` Force : ${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}.` : '';
     return ouvrirPetite({ nom: b.nom, texte: texteArene(S.collection.tour, b.id) + force,
-      choix: d ? [{ nom: X.defier, action: 'areneDefi' as const, arg: b.id }, { nom: X.equipe, action: 'areneEquipe' as const, arg: b.id }] : [] });
+      choix: d ? [{ nom: X.defier, action: 'areneDefi' as const, arg: b.id }, ...(surTapisMonde('arene') ? [] : [{ nom: X.equipe, action: 'areneEquipe' as const, arg: b.id }])] : [] });
   }
   if (habitantTour(b.id)) { // un lutteur de la tour dans une maison : son étage, son anecdote, et un combat par semaine
     const X = REGLES.tour.habitants.textes, dispo = duelTourDisponible(S.collection.tour, b.id, jourDe());

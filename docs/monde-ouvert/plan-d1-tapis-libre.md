@@ -11,6 +11,11 @@ dans les combats du monde sur le tapis seulement ; +0,5 % en attaque et en défe
 Cocoach imposé par la mission (lutte libre, niveau 2 du tapis pour l'épreuve, niveau 3 pour le champion). Les étapes 2 et 3
 attendent son jugement sur iPhone.
 
+**État au 23/12/2026 (nuit)** : séance iPhone de l'étape 1 faite (« test tout marche » ; le sol corrigé, #337). **Étape 2 faite sur la
+branche `claude/d1-etape2`**, à juger, non fusionnée (accords de nuit de Corentin : « D1 étape 2 », « Vert et invisible » ne
+s'applique pas, c'est visible) : gardiens, Rival, Toto, Île des Lutteurs, arènes de New York et duels des USA (Folkstyle) sur le
+Tapis Libre. L'étape 3 (petits défis, Darius, quêtes, Kit communication) attend son jugement.
+
 **Réponses de Corentin (22/12/2026, dans la discussion qui a écrit ce plan)** : « 1. A / 2. A / 3. A et B quand le jeu sera à
 jour, en ajout additionnel de petits défis et quêtes hebdomadaire ou quaotidienne / 4. a ». Donc :
 - 1 (a) : les combats de l'histoire et les grands adversaires passent au Tapis Libre ; le reste devient petits défis (tableau ci-dessous).

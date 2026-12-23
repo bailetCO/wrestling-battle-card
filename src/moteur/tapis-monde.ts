@@ -10,6 +10,11 @@ import type { Atouts, Mode } from './tapis-libre';
 /** Les réglages (REGLES.combat3d.tapisLibre.monde), avec des chiffres ouverts pour les essais. */
 export interface ReglesTapisMonde {
   combats: readonly string[];
+  folk: readonly string[];
+  niveauParBD: Record<string, number>;
+  revancheJamais: readonly string[];
+  secours: string;
+  coachSecours: string;
   monLutteur: { parNiveau: number; plafond: number };
   cocoach: { mode: Mode; epreuve: number; champion: number; gradeChampion: number };
   textes: { avantage: string; sansAvantage: string };
@@ -47,3 +52,26 @@ export function phraseAvantage(niveau: number, R: ReglesTapisMonde = W): string 
 export function reglageCocoachTapis(grade: number, R: ReglesTapisMonde = W): { mode: Mode; niveau: number } {
   return { mode: R.cocoach.mode, niveau: grade >= R.cocoach.gradeChampion ? R.cocoach.champion : R.cocoach.epreuve };
 }
+
+// ---------- Étape 2 : les grands adversaires du monde ----------
+/** Les règles d'un combat du monde sur le tapis : Folkstyle aux USA (arènes de New York, duels des missions), lutte libre ailleurs. */
+export const modeTapisMonde = (combat: string, R: ReglesTapisMonde = W): Mode => (R.folk.includes(combat) ? 'folk' : 'libre');
+
+/** Le niveau du tapis (0 à 2) d'un adversaire du monde, d'après le niveau de l'ordinateur de son combat BD (inconnu : le milieu). */
+export function niveauTapisDeBD(niveau: string | null | undefined, R: ReglesTapisMonde = W): number {
+  const n = niveau != null ? R.niveauParBD[niveau] : undefined;
+  return n === undefined ? 1 : Math.max(0, Math.min(2, n));
+}
+
+/** Pas de revanche du tout (même perdu) : un combat par jour ou par semaine (Toto, Île des Lutteurs), comme le combat BD. */
+export const revancheTapisMonde = (combat: string, R: ReglesTapisMonde = W): 'defaite' | 'jamais' => (R.revancheJamais.includes(combat) ? 'jamais' : 'defaite');
+
+/**
+ * Le modèle 3D de l'adversaire sur le tapis : celui de son personnage du monde (`prevu`, voir modelePrevu), s'il est rangé dans
+ * le jeu et articulé (`detailles` : les clips des prises en ont besoin) ; sinon le lutteur générique.
+ */
+export function modeleAdversaireTapis(prevu: string | null, ranges: readonly string[], detailles: readonly string[], R: ReglesTapisMonde = W): string {
+  return prevu && ranges.includes(prevu) && detailles.includes(prevu) ? prevu : R.secours;
+}
+/** Le coach du bord du tapis : Cocoach, sauf quand c'est lui l'adversaire (alors un autre coach). */
+export const coachTapisMonde = (adversaire: string, R: ReglesTapisMonde = W): string => (adversaire === 'cocoach' ? R.coachSecours : 'cocoach');

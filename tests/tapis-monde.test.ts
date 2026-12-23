@@ -1,14 +1,43 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { atoutsMonLutteur, avantageMonLutteur, phraseAvantage, reglageCocoachTapis, surTapisMonde } from '../src/moteur/tapis-monde';
+import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, modeTapisMonde, modeleAdversaireTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
 import { ATTAQUES, chanceAttaque, tapisNeuf } from '../src/moteur/tapis-libre';
 
 const W = REGLES.combat3d.tapisLibre.monde;
 
-test('Tapis dans le monde (D1, étape 1) : seul le combat de Cocoach au bunker passe sur le tapis', () => {
-  assert.equal(surTapisMonde('cocoach'), true);
-  for (const autre of ['gardien', 'rival', 'toto', 'avis', 'coureur', 'tour', 'duel', 'ile', 'malik']) assert.equal(surTapisMonde(autre), false, autre);
+test('Tapis dans le monde (D1, étapes 1 et 2) : les combats principaux passent sur le tapis, les petits défis restent en combat BD', () => {
+  for (const c of ['cocoach', 'gardien', 'rival', 'toto', 'ile', 'arene', 'duel']) assert.equal(surTapisMonde(c), true, c);
+  for (const c of ['avis', 'coureur', 'tour', 'tourDuel', 'malik']) assert.equal(surTapisMonde(c), false, c);
+});
+
+test('Tapis dans le monde (étape 2) : Folkstyle aux USA, lutte libre à Saint-Barth', () => {
+  for (const c of ['arene', 'duel']) assert.equal(modeTapisMonde(c), 'folk', c);
+  for (const c of ['cocoach', 'gardien', 'rival', 'toto', 'ile']) assert.equal(modeTapisMonde(c), 'libre', c);
+});
+
+test('Tapis dans le monde (étape 2) : le niveau du tapis vient de celui de l’ordinateur du combat BD', () => {
+  assert.equal(niveauTapisDeBD('facile'), 0);
+  assert.equal(niveauTapisDeBD('normal'), 1);
+  assert.equal(niveauTapisDeBD('fort'), 2);
+  assert.equal(niveauTapisDeBD(undefined), 1);
+  assert.equal(niveauTapisDeBD('inconnu'), 1);
+});
+
+test('Tapis dans le monde (étape 2) : pas de revanche pour un combat par jour ou par semaine', () => {
+  for (const c of ['toto', 'ile']) assert.equal(revancheTapisMonde(c), 'jamais', c);
+  for (const c of ['cocoach', 'gardien', 'rival', 'arene', 'duel']) assert.equal(revancheTapisMonde(c), 'defaite', c);
+});
+
+test('Tapis dans le monde (étape 2) : le modèle de l’adversaire, sinon le lutteur générique ; un autre coach quand c’est Cocoach', () => {
+  const ranges = ['cocoach', 'rival', 'tengiz', 'mannequin-bleu'], detailles = ['cocoach', 'rival'];
+  assert.equal(modeleAdversaireTapis('cocoach', ranges, detailles), 'cocoach');
+  assert.equal(modeleAdversaireTapis('tengiz', ranges, detailles), W.secours, 'pas articulé : les prises en ont besoin');
+  assert.equal(modeleAdversaireTapis('pedro', ranges, detailles), W.secours, 'pas rangé dans le jeu');
+  assert.equal(modeleAdversaireTapis(null, ranges, detailles), W.secours);
+  assert.equal(coachTapisMonde('cocoach'), W.coachSecours);
+  assert.equal(coachTapisMonde('rival'), 'cocoach');
+  assert.ok(REGLES.monde.modeles.detailles.includes(W.coachSecours), 'le coach de secours est articulé');
 });
 
 test('Avantage de Mon lutteur : rien au niveau 1, +0,5 % par niveau, plafonné à +10 % (atteint au niveau 21)', () => {

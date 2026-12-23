@@ -585,3 +585,12 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Règle de Corentin : « test tout marche » ; QCM « Temps humain, partout », « Au bord, libre + Folkstyle », « Accepter plus facile ».
 - Appris : un QCM de réglage montre les chiffres de chaque niveau touché, pas seulement du niveau en cause (le niveau 2 a bougé le plus).
 - À vérifier : Cocoach champion sur iPhone après ce réglage ; le Folkstyle (niveaux 2 et 3 plus faciles) à juger à l'étape 2 (USA).
+
+### 23/12/2026 (nuit) — D1, étape 2 : les grands adversaires sur le Tapis Libre (claude/d1-etape2)
+- Fait : gardiens, Rival, Toto, Île des Lutteurs, arènes de New York et duels des USA (Folkstyle) sur le tapis, socle commun
+  `src/page/ecrans/monde-tapis.ts`, gains copiés branche par branche de fin.ts ; robot `MONDE_TAPIS=1` ; demande de fusion ouverte.
+- Règle de Corentin : accords de nuit « D1 étape 2 » (à juger, rien fusionné), « Vert et invisible ».
+- Erreur et réparation : à l'étape 1, Cocoach avait sur le tapis le modèle 3D du Rival (« rival » n'est pas Cocoach) ; corrigé, et
+  un autre coach au bord du tapis quand l'adversaire est Cocoach.
+- Appris : sous très forte charge du Mac (127), l'appui tactile de Playwright attend la page plus de 30 s : clic direct dans le robot.
+- À vérifier : la séance iPhone de Corentin sur les six combats (niveaux, modèles génériques, Folkstyle à New York).

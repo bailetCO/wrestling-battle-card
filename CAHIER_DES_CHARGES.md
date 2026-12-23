@@ -2144,6 +2144,18 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   « Revanche » ou ✕ ; gagné : pas de revanche, ✕ ramène devant Cocoach. Quitter en plein combat ne compte pas. Les autres
   combats du monde restent en combat BD. Réglages : `REGLES.combat3d.tapisLibre.monde` ; règles : `src/moteur/tapis-monde.ts` ;
   écran : `src/page/ecrans/cocoach-tapis.ts` ; tests : `tests/tapis-monde.test.ts` ; robot : `BUNKER=1`.
+  **D1, étape 2 : les grands adversaires sur le Tapis Libre** (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 », à juger
+  sur une branche, non fusionnée) : les gardiens des ponts, le Rival, Toto, les lutteurs de l'Île des Lutteurs, les champions des
+  arènes de New York et les duels des missions des USA se jouent sur le Tapis Libre, comme Cocoach au bunker : règles et niveau
+  imposés (le niveau du tapis vient de celui de l'ordinateur du combat BD : facile → 1, normal → 2, fort → 3), lutte libre à
+  Saint-Barth, **Folkstyle aux USA** (arènes de New York, duels des missions), l'avantage plafonné de Mon lutteur, pas de revanche
+  après une victoire, ni du tout pour Toto et l'Île des Lutteurs (un combat par semaine, un par jour), ni pour un gardien qui laisse
+  passer. L'adversaire a le modèle 3D de son personnage du monde s'il est articulé, sinon le lutteur générique ; quand c'est Cocoach,
+  un autre coach se tient au bord du tapis (correction de l'étape 1 : Cocoach avait le modèle du Rival). Gains inchangés : ceux de
+  chaque combat BD (pièces, objets, ponts libérés, carte mystère, cartes d'arène, missions, carnet des lutteurs, expérience de Mon
+  lutteur et de l'équipe, quêtes, mode histoire). Restent en combat BD (petits défis) : l'avis de recherche, le Coureur, la Tour et
+  ses duels de maison ; Malik et la plage en duel éclair. Réglages : `REGLES.combat3d.tapisLibre.monde` ; règles :
+  `src/moteur/tapis-monde.ts` ; écran : `src/page/ecrans/monde-tapis.ts` ; robot : `MONDE_TAPIS=1`.
   **Textes pour le tapis** (Corentin, QCM du 23/12/2026 ; corrige « au niveau Légendaire » et « Champion du Monde » plus haut,
   gardés) : objectif de la mission 19 « Bats Cocoach sur le tapis du bunker, en lutte libre. » ; Cocoach, à la mission 20, « Le
   vrai combat : cette fois, je ne retiens rien. Celui qui gagne est le champion de Saint-Barth. » ; objectif du combat de
