@@ -6,8 +6,9 @@ description: Le rituel de fin d'étape du projet Wrestling Battle Card - vérifi
 # /fin-etape : terminer proprement une étape
 
 L'utilisateur n'est pas développeur : tout ce qui lui est dit est en **français simple**,
-sans jargon (ou avec le jargon expliqué). On ne publie **jamais** sur `main` ici :
-c'est le rôle de `/publier`, et seulement avec son accord.
+sans jargon (ou avec le jargon expliqué). On n'envoie **jamais** rien sur `main` ici : c'est le rôle de `/publier`,
+par une demande de fusion que Claude fusionne lui-même quand tout est au vert (Corentin, 22/12/2026, décision n° 51).
+La publication chez les joueurs est un geste à part, seulement après la validation de Corentin.
 
 ## Étapes, dans l'ordre
 
@@ -45,8 +46,10 @@ Court, en français simple, avec ces quatre parties :
 - **Ce qui a changé** dans le jeu, en 2 à 4 points.
 - **Les vérifications** : « X tests, tous réussis », taille du jeu, équilibrage si lancé.
 - **Comment le tester toi-même** : quoi ouvrir, où cliquer, ce qu'on doit voir.
-  Rappeler que le lien public du jeu ne change qu'après `/publier`.
-- **La suite** : proposer la prochaine étape ou demander s'il veut publier.
+  Rappeler que le lien public du jeu ne change qu'après `/publier`, la fusion, puis la publication du soir (20 h Paris)
+  validée par Corentin ; la version de test (…/wrestling-battle-card/test/, compte administrateur) change, elle, quelques
+  minutes après la fusion (corrigé le 23/12/2026, STUDIO-07, T4).
+- **La suite** : proposer la prochaine étape, ou la fusion par `/publier` ; une question à Corentin se pose en QCM.
 
 ## Version du jeu (27/11/2026)
 
