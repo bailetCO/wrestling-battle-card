@@ -2,7 +2,7 @@
 // contre l'ordinateur, ouvert à tous (Corentin, 17/12/2026). L'écran et sa logique sont ceux de la maquette (src/page/tapis-libre/) ; le monde s'efface derrière, comme pour un duel,
 // et « Retour » ramène devant le stand. Sans gain pour l'instant.
 import { monBadge } from './tag-club';
-import type { Mode } from '../../moteur/tapis-libre';
+import type { Atouts, Mode } from '../../moteur/tapis-libre';
 import type { TapisLance } from '../../monde/scene-tapis-libre';
 import { GABARIT_TAPIS } from '../tapis-libre/gabarit';
 import { demarrerTapisLibre, type OptionsTapis } from '../tapis-libre/jeu';
@@ -30,9 +30,16 @@ export function tagLicence(): { tag?: { badge: string; couleur: string } } {
 }
 
 /** Un adversaire choisi (un coach du Nexus) : son modèle 3D, son nom, son niveau, et ce que la fin du combat lui fait dire. */
-export interface AdversaireTapis { modele: string; nom: string; niveau: number; fin: (gagne: boolean, raison?: string) => string;
+export interface AdversaireTapis { modele: string; nom: string; niveau: number; fin: (gagne: boolean, raison?: string, score?: [number, number]) => string;
   /** Le modèle 3D de mon lutteur (classé sur le tapis, 19/12/2026) ; absent : le lutteur par défaut du Tapis Libre. */
-  joueur?: string }
+  joueur?: string;
+  /** Un combat du monde (D1, 22/12/2026) : les atouts de mon lutteur (le petit avantage de son niveau) ; absents : neutres. */
+  atouts?: Atouts;
+  /** Un combat imposé par une mission (Cocoach au bunker) : ni règles ni niveau à choisir, pas de revanche après une victoire ;
+   *  `phrase` : une ligne de plus sur la carte d'accueil. */
+  impose?: { phrase?: string };
+  /** Le nom de la sortie dans la Pause (« Retour au bunker ») ; absent : « Quitter le tapis » ou « Retour au stand ». */
+  sortie?: string }
 
 /**
  * Ouvre le Tapis Libre par-dessus le monde (`mode` : les règles proposées d'abord ; `contre` : un adversaire choisi ;
@@ -66,10 +73,11 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
       // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
-      pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: retour ? 'Quitter le tapis' : 'Retour au stand', faire: rentrer },
+      pause: (p) => ouvrirPause({ mode: 'Tapis Libre', reprendre: p.reprendre, sortie: { nom: contre?.sortie ?? (retour ? 'Quitter le tapis' : 'Retour au stand'), faire: rentrer },
         reglages: [{ nom: 'Règles du combat', faire: p.regles }, { nom: 'Recommencer', faire: p.recommencer }], diagnostic: diagnosticPause(p.diagnostic), ...(p.surDiagnostic ? { surDiagnostic: true } : {}) }),
       // Le niveau proposé d'abord : celui de l'adversaire choisi, sinon celui de la réponse du premier lancement.
-      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: (g: boolean, info?: { raison: string }) => contre.fin(g, info?.raison) } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
+      ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: (g: boolean, info?: { score: [number, number]; raison: string }) => contre.fin(g, info?.raison, info?.score) } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
+      ...(contre?.atouts ? { atoutsJoueur: contre.atouts } : {}), ...(contre?.impose ? { impose: contre.impose } : {}), // un combat du monde (D1)
       ...(reglages ?? {}), // l'Entraînement (19/12/2026) : ses réglages passent avant le niveau proposé
       ...(guideDirect ? { guideDirect: { court: guideDirect.court, fini: () => { sortir(); guideDirect.fini(); } } } : {}) }); // le tapis s'arrête, la page prend la suite
     } catch (erreur) { garde.echec(erreur); } // la 3D refusée (WebGL) : le message au lieu d'un écran bloqué

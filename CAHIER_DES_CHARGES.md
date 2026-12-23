@@ -2131,6 +2131,19 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   pas encore battu (l'île se rejoint par la navette), sans signe au-dessus des têtes. La semaine complète est retenue
   pour toujours (fait `ile-lutteurs` des missions). Un joueur qui avait déjà fini la mission 20 garde Saint-Barth fini.
   Règles : `src/moteur/traces.ts` (tâche `ile`), `traces-textes.ts` ; tests : `tests/traces.test.ts`.
+  **Le combat de Cocoach au bunker sur le Tapis Libre** (Corentin, 22/12/2026, D1 étape 1 ; QCM du soir : avantage « combats
+  du monde », « +0,5 % par niveau », Cocoach « imposé par la mission ») : l'épreuve (mission 19) et le combat de champion
+  (mission 20) se jouent sur le Tapis Libre, en lutte libre, au lieu du combat BD : le lutteur du joueur (sa tenue du casier)
+  contre Cocoach. Sa force est imposée par la mission : niveau 2 du tapis pour l'épreuve, niveau 3 pour le champion ; la carte
+  d'accueil « Contre Cocoach » garde Règles, Entraînement, Lutter et le choix de la défense, sans choix des règles ni du niveau.
+  Le niveau de Mon lutteur donne un petit avantage plafonné, dans les combats du monde sur le tapis seulement (le Tapis Libre du
+  menu, l'Entraînement, le Tapis à deux et le classé restent « adresse seule ») : +0,5 % en attaque et en défense par niveau
+  au-dessus du 1, au plus +10 % (niveau 21), annoncé sur la carte d'accueil. Les gains ne changent pas : gagné, la mission
+  avance au retour dans le monde, et la victoire compte pour le mode histoire et les anciennes quêtes de Cocoach ; gagné ou
+  perdu, les quêtes du jour, le profil et les tenues ; ni pièces ni expérience de Mon lutteur, comme avant. Perdu :
+  « Revanche » ou ✕ ; gagné : pas de revanche, ✕ ramène devant Cocoach. Quitter en plein combat ne compte pas. Les autres
+  combats du monde restent en combat BD. Réglages : `REGLES.combat3d.tapisLibre.monde` ; règles : `src/moteur/tapis-monde.ts` ;
+  écran : `src/page/ecrans/cocoach-tapis.ts` ; tests : `tests/tapis-monde.test.ts` ; robot : `BUNKER=1`.
 - **L'histoire des USA** (13/12/2026 ; `REGLES.traces` : `finSbh`, `finUsa`, `persosUsa`, `championUsa`,
   `appelFinUsa`) : les missions 21 à 31 suivent celles de Saint-Barth, dans la même chaîne. Acte 6 « New York » : le vol
   (arriver à New York), la lettre de Resul (Resul puis JARVIS), Manhattan (l'étudiante, puis le métro de Midtown).

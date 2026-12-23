@@ -9,7 +9,7 @@ import { REGLES } from '../../moteur/config';
 import { creerHasard } from '../../moteur/hasard';
 import {
   avancer, attaqueDe, chanceAttaque, chancePreparer, conseil, conseilReflexe, coupDEnvoi, gesteReflexe, signalDefense, type BoutonReflexe, curseurSol, dansLaZone, dansLeCoeur, gesteDuBouton, grandePrete, viseSol, niveauEffet, peutLancer, pointsDanger, tapisNeuf, zoneEndurance, zoneSol,
-  type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
+  type Atouts, type Bouton, type Commande, type EtatTapis, type Evenement, type Mode, type Qui,
 } from '../../moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
@@ -92,6 +92,15 @@ export interface OptionsTapis {
   tag?: { badge: string; couleur: string };
   /** La célébration du joueur, jouée à sa victoire et par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
   celebration?: string;
+  /** Un combat du monde (D1, 22/12/2026) : les atouts de mon lutteur en combat (le petit avantage de son niveau,
+   *  src/moteur/tapis-monde.ts) ; absents : neutres (1), comme partout ailleurs. L'entraînement reste neutre. */
+  atoutsJoueur?: Atouts;
+  /**
+   * Un combat du monde imposé par une mission (Cocoach au bunker) : ni le choix des règles ni celui du niveau sur la carte
+   * d'accueil, et pas de revanche après une victoire (comme le combat BD : la mission est réussie). `phrase` : une ligne de plus
+   * sous le texte d'accueil (l'avantage de mon lutteur).
+   */
+  impose?: { phrase?: string };
 }
 
 /** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
@@ -116,7 +125,9 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   if (o.sol !== undefined) solR = o.sol;
   let niveau = Math.min(Math.max(o.niveau ?? 0, 0), NIVEAUX_TAPIS.length - 1), expert = !!o.expert, mode: Mode = o.mode ?? 'libre', graine = Date.now() % 2 ** 31, hasard = creerHasard(graine);
   // Style Réflexe : la défense est toujours à la main (au signal).
-  const neuf = (m: Mode = mode) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [{ attaque: 1, defense: 1 }, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m, ...(m === 'reflexe' ? { sol: solR } : {}),
+  // Un combat du monde (D1) : les atouts de mon lutteur (le petit avantage de son niveau) ; l'entraînement reste neutre.
+  const neutres: Atouts = { attaque: 1, defense: 1 };
+  const neuf = (m: Mode = mode, combat = true) => tapisNeuf({ elan: [1, elanIA(niv(m), m)], atouts: [combat ? o.atoutsJoueur ?? neutres : neutres, atoutsIA(niv(m), m)], manuel: [expert || m === 'reflexe', false], mode: m, ...(m === 'reflexe' ? { sol: solR } : {}),
     ...(o.periodesS && m === o.mode ? { periodesS: o.periodesS } : {}), ...(o.aideSignal && m === 'reflexe' ? { aideSignal: o.aideSignal } : {}) }); // la durée choisie à l'Entraînement, pour son style seulement
   /** Le premier combat guidé (l'entraînement), quand il est en cours. */
   let guide: Guide | null = null;
@@ -590,6 +601,9 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Le décompte (classement, quêtes) ; un combat interrompu le dit déjà (« il ne compte pas ») : rien à ajouter.
     const plus = o.fin?.(gagnant === 0, { score: [e.score[0], e.score[1]], raison }); if (plus && !(parti && !abandonParti)) id('texte').textContent += ` ${plus}`;
     id('lancer').textContent = 'Revanche';
+    // Un combat imposé par une mission (Cocoach au bunker) : gagné, pas de revanche (comme le combat BD ; la mission est réussie).
+    if (o.impose && gagnant === 0) gagneImpose = true;
+    bLancer.hidden = gagneImpose;
     page.classList.add('spectacle');
     // La carte de fin arrive après la scène (bras levé, puis les deux danses) ; un toucher l'appelle plus tôt.
     const montrer = () => { if (n !== partie || !page.classList.contains('spectacle')) return; page.classList.remove('spectacle'); dire(''); window.removeEventListener('pointerdown', tot); };
@@ -605,12 +619,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
     reflexe: 'Fais baisser sa barre, puis attaque. Défends au signal « Maintenant ». 10 points pour gagner une période, 2 périodes sur 3 pour gagner.',
   };
-  let texteFixe = false;
+  let texteFixe = false, gagneImpose = false;
   // Style Réflexe : pas d'entraînement guidé (le bouton « Prises » le remplace), « Lutter » est le bouton orange.
   function boutonsAccueil() { const premier = !dejaEntraine() && mode !== 'reflexe'; bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier); }
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
-    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || TEXTES[mode];
-    bLancer.textContent = 'Lutter';
+    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || (o.impose?.phrase ? `${TEXTES[mode]} ${o.impose.phrase}` : TEXTES[mode]);
+    bLancer.textContent = 'Lutter'; bLancer.hidden = gagneImpose;
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     boutonsAccueil();
     guide = null; ficheEssai = null; seqMesure = null; suivi = null; veiller(false); page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
@@ -619,7 +633,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     ficheEssai = null; seqMesure = null; suivi = null; suiviFini = null; page.classList.remove('essai');
     partie++; page.classList.remove('spectacle'); page.classList.add('tl-combat'); graine = (graine * 16807 + 1) % 2147483647; hasard = creerHasard(graine);
     perfRepartir();
-    e = neuf(entrainement ? 'libre' : mode); memoire = memoireIA(hasard, niv(e.mode), e.mode); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
+    e = neuf(entrainement ? 'libre' : mode, !entrainement); memoire = memoireIA(hasard, niv(e.mode), e.mode); demande = null; reste = 0; enPause = false; gel = 0; cinema = 0; compte.replaceChildren(); page.classList.remove('cinema'); agir(0, ''); agir(1, ''); dire('');
     if (entrainement) e.manuel = [false, false];
     guide = entrainement ? guideNeuf(e) : null; page.classList.toggle('guide', entrainement); if (entrainement) bulle();
     page.dataset.style = e.mode; dernierRebours = '';
@@ -682,7 +696,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const reglesDe = (m: Mode) => { for (const x of MODES) id(`regles-${x}`).hidden = x !== m; };
   const montrerRegles = () => reglesDe(mode);
   // Style Réflexe : la défense est toujours à la main, le choix « Ta défense » ne sert pas.
-  const reglerDefense = () => { id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('niveaux').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('boite-niveaux-r').style.display = mode === 'reflexe' ? '' : 'none'; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
+  // Un combat imposé par une mission : ni le choix des règles ni celui du niveau (la mission les donne) ; le choix de la défense reste.
+  const reglerDefense = () => { id('modes').style.display = o.impose ? 'none' : ''; id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('niveaux').parentElement!.style.display = mode === 'reflexe' || o.impose ? 'none' : ''; id('boite-niveaux-r').style.display = mode === 'reflexe' ? '' : 'none'; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
   choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; page.dataset.choix = mode; boutonsAccueil(); montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
   choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
   const direNiveauR = () => { id('niveau-r').textContent = String(niveauR); id('phrase-niveau').textContent = NIVEAUX_REFLEXE[niveauR].phrase; };

@@ -3,6 +3,14 @@
 **État : proposition, en attente des réponses de Corentin.** Rien n'est codé. Ce plan s'écrit une étape à la fois, avec
 son accord à chaque étape (CLAUDE.md).
 
+**État au 22/12/2026 au soir** (corrige la ligne ci-dessus et « le travail commence après le lot A », gardées) : plan validé.
+Corentin a avancé D1 avant le lot A (nouvel accueil, pas encore commencé) et l'a lancé par la discussion Studio · Organisation.
+**Étape 1 faite** dans la version de test (0.137.8, branche `claude/d1-tapis-libre-609e09`) : Cocoach au bunker se joue sur le
+Tapis Libre. Choix de Corentin pour cette étape (QCM du soir, réponses recommandées) : l'avantage du niveau de Mon lutteur vaut
+dans les combats du monde sur le tapis seulement ; +0,5 % en attaque et en défense par niveau au-dessus du 1, au plus +10 % ;
+Cocoach imposé par la mission (lutte libre, niveau 2 du tapis pour l'épreuve, niveau 3 pour le champion). Les étapes 2 et 3
+attendent son jugement sur iPhone.
+
 **Réponses de Corentin (22/12/2026, dans la discussion qui a écrit ce plan)** : « 1. A / 2. A / 3. A et B quand le jeu sera à
 jour, en ajout additionnel de petits défis et quêtes hebdomadaire ou quaotidienne / 4. a ». Donc :
 - 1 (a) : les combats de l'histoire et les grands adversaires passent au Tapis Libre ; le reste devient petits défis (tableau ci-dessous).

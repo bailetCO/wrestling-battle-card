@@ -26,6 +26,7 @@ Jeu de cartes de lutte olympique jouable dans le navigateur. Les règles sont da
 - `src/moteur/ia.ts` : l'ordinateur, niveau normal (au hasard) et niveau fort.
 - `src/moteur/missions.ts` : le guidage « comme Pokémon » du monde ouvert (mission principale, 3 quêtes secondaires suivies, signes « ! » et « ? »), affiché par `src/page/ecrans/missions-monde.ts`.
 - `src/moteur/traces.ts` et `traces-textes.ts` : les missions de l'histoire (Saint-Barth 0 à 20, « Sur les traces de Cocoach », puis les USA 21 à 31), branchées dans le monde par `src/page/traces.ts` et `src/page/ecrans/traces-monde.ts`.
+- `src/moteur/tapis-monde.ts` et `src/page/ecrans/cocoach-tapis.ts` : le Tapis Libre dans le monde (D1, 22/12/2026) : quels combats du monde s'y jouent (étape 1 : Cocoach au bunker), le petit avantage plafonné du niveau de Mon lutteur, la force imposée de Cocoach, et ses gains (ceux de son combat BD).
 - `src/page/` : la page du jeu (écran de choix, combat, fin). Elle n'applique aucune règle elle-même, elle appelle le moteur.
 - `src/page/partie.ts` : le déroulé d'une partie contre l'ordinateur (initiative, pile ou face).
 - `src/page/carte.ts` : la carte d'un lutteur et ses cadres de rareté.
