@@ -615,6 +615,12 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   10/12 sont mot pour mot dans `docs/monde-ouvert/archives/decisions-suite-resume-du-2026-12-07-au-2026-12-10.md` (trois preuves, n° 339).
 - À vérifier : ces décisions ne se lisent plus ligne à ligne dans le résumé : les chercher dans l'archive (`grep -n`).
 
+### 23/12/2026 — Nuit, menu lot A : le nouvel accueil derrière une option éteinte (claude/nuit-accueil-46188c, 0.137.14)
+- Fait : trois panneaux, barre du bas, quatre rubriques vers les écrans actuels ; option `?accueil=nouveau` (admin : Réglages › Jeu).
+  Tableau et preuves : `docs/studio/MENU-LOT-A.md` ; recette `outils/menu-lot-a/recette.mjs` (14/14, 11 tailles, hors ligne).
+- Appris : la version construite lancée en local parle au vrai serveur (compteur « 1 joueur en ligne ») ; la recette coupe
+  maintenant tout réseau extérieur (`contexte.route`). Preuve « option éteinte = rien ne change » : photos main et branche à 0 pixel près.
+
 ### 23/12/2026 (nuit) — D1, étape 2 : les grands adversaires sur le Tapis Libre (claude/d1-etape2)
 - Fait : gardiens, Rival, Toto, Île des Lutteurs, arènes de New York et duels des USA (Folkstyle) sur le tapis, socle commun
   `src/page/ecrans/monde-tapis.ts`, gains copiés branche par branche de fin.ts ; robot `MONDE_TAPIS=1` ; demande de fusion ouverte.
@@ -623,3 +629,4 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   un autre coach au bord du tapis quand l'adversaire est Cocoach.
 - Appris : sous très forte charge du Mac (127), l'appui tactile de Playwright attend la page plus de 30 s : attente de 3 min dans le robot.
 - À vérifier : la séance iPhone de Corentin sur les six combats (niveaux, modèles génériques, Folkstyle à New York).
+- Ajout : contrôles de ChatGPT (réunion 6) dans le robot, tout vert : défaite puis revanche, pas de gain en double, Île sans revanche.

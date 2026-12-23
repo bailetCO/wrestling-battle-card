@@ -48,6 +48,10 @@ import { adresseSansMesure, mesureDemandee } from '../perf-admin';
 import { ouvrirTapisLibre } from './tapis-libre';
 import { lienSalleEnAttente } from '../lien-salle';
 import { finirOuverture } from '../accueil-unique';
+import { accueilNouveauActif, lireOptionAccueil } from '../accueil-option';
+import { estRubrique } from '../../moteur/accueil-nouveau';
+import { ecranRubrique } from './accueil-nouveau';
+import { toutesLesAlertes } from './menu-principal';
 
 // ---------- Navigation ----------
 
@@ -58,6 +62,7 @@ let base: Base = REGLES.primeTime.adresse;
 let ouverture = true;
 
 export function route() {
+  lireOptionAccueil(); // ?accueil=nouveau ou ?accueil=ancien (lot A, 23/12/2026) : retenu sur l'appareil, retiré de l'adresse
   setTimeout(majAffichageMonde, 0); // monde ouvert : fenêtre par-dessus le monde ou plein écran, une fois l'écran dessiné
   setTimeout(annoncerBeta2, 1200); // bêta 2.0 (13/12/2026) : le message du lancement, une fois, à un joueur existant
   if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)
@@ -100,6 +105,11 @@ export function route() {
   if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
   if (h === REGLES.primeTime.aventure.adresse) { sortirDuMonde(); return ecranAventure(); } // l'écran Aventure (étape 2)
   if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)
+  // Les rubriques du nouvel accueil (lot A, 23/12/2026) : seulement s'il est allumé sur cet appareil ; sinon, le menu principal.
+  if (estRubrique(h)) {
+    if (!accueilNouveauActif()) { location.replace(REGLES.primeTime.adresse); return; }
+    sortirDuMonde(); return ecranRubrique(h, toutesLesAlertes());
+  }
   if (h === REGLES.primeTime.premier.adresse) { sortirDuMonde(); return ecranPremierLancement(); } // premier lancement (étape 4)
   if (h === REGLES.primeTime.premier.modifier) { sortirDuMonde(); return ecranPremierLancement(true); } // la réponse, changée dans Réglages
   // L'écran Réglages en onglets (19/12/2026) : ouvert à tout moment, même avant la création de la carte Personnage.
