@@ -13,9 +13,15 @@ améliorations à faire (CLAUDE.md : une étape à la fois, plan d'abord).
 
 ## 0. Les références de la DA (à relire à chaque passage)
 
-- `direction-artistique/refonte-v1/fiche-de-style-et-prompts.md` : la DA « Finale olympique en prime time ».
-  **C'est la référence.**
-- `direction-artistique/refonte-v1/LISEZ-MOI.md` : les règles d'or, à respecter dans chaque proposition :
+- **`docs/studio/GUIDE-DE-STYLE.md` : c'est la référence** (CLAUDE.md, « Rendu visuel », 13/12 et 18/12/2026). Deux styles :
+  **« Or & Émail »** seulement pendant qu'on joue au mode histoire (le monde, ses dialogues, ses scènes) ; **« Prime Time »**
+  (§ 10, couleurs `--pt-…` de `src/page/prime-time.css`) pour tout le reste : menus, onglets, fenêtres, boosters, récompenses,
+  JARVIS ; le Nexus garde son style « Minuit Doré » (§ 9) dans son monde. Plan de passage : `docs/studio/PLAN-PRIME-TIME-PARTOUT.md`.
+  Une proposition qui sort du guide se présente comme un ajout au guide, à faire valider d'abord.
+- Les documents de la refonte du 28/11 (`direction-artistique/refonte-v1/`) sont plus anciens : utiles pour l'historique et les
+  idées ; **en cas de désaccord, le guide de style fait foi** (corrigé le 23/12/2026, STUDIO-07, T7).
+  - `fiche-de-style-et-prompts.md` : la DA « Finale olympique en prime time » d'origine.
+- `direction-artistique/refonte-v1/LISEZ-MOI.md` : les règles d'or d'origine (à comparer au guide avant de les citer) :
   - code couleur : rouge = toi (coin rouge), bleu = adversaire, orange = spécial, or = légendaire et victoire ;
   - familles d'action : attaque #ff8a5c, défense #7fd18b, contre #c79bff, feinte #ffd166 ;
   - boutons en volume : jaune = action principale, bleu = secondaire, vert = achat, gris = indisponible ;

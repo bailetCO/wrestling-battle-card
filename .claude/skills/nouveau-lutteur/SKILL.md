@@ -14,6 +14,8 @@ pas de code. Le cahier des charges (`CAHIER_DES_CHARGES.md`) est la référence.
 - **3 styles de jeu par nation**, répartis à chaque rareté.
 - **5 cartes de départ** par nation : les 4 communes et la rare la moins forte.
 - Chaque lutteur a 4 actions de base (son deck) et 4 déblocages (un par niveau de rareté).
+  Les 4 actions de base sont de **4 familles différentes** : une attaque, une défense, un contre, une feinte (Corentin,
+  10/12/2026 ; Tricotage et Fuite stratégique ne comptent pas ; vérifié par `tests/quatre-familles.test.ts`, à chaque niveau).
 - Noms et identifiants **tous différents**. Les noms sont **inventés** : jamais celui d'un vrai lutteur
   (vérifier les championnats récents en cas de doute).
 - Chaque nation peut avoir **1 carte Champion du Monde** (`LIGNES_CHAMPIONS`).
@@ -48,6 +50,9 @@ Si la demande de l'utilisateur ne rentre pas dans ces règles, **lui poser la qu
 4. **Portrait** (`src/page/portrait.ts`) : sans rien faire, le portrait est tiré automatiquement
    de l'identifiant. Pour une nouvelle nation, ajouter ses teintes (`TEINTES`), ses couleurs
    (`COULEURS_NATION`) et son drapeau. Une vraie illustration se met avec `image` dans `APPARENCE`.
+   Elle suit le **patron des cartes de la collection Noël** (CLAUDE.md, Corentin, 02/12/2026) : illustration sur toute la
+   carte, mise en page des séries (`src/page/carte-serie.ts`), thème propre à chaque nouvelle collection ; image demandée
+   à Corentin par une page « Pièces à joindre » (CLAUDE.md, « Prompts d'images à générer »).
 5. **Noms locaux des actions** (section « Noms locaux des actions » du cahier) : les demander à
    l'utilisateur pour une nouvelle nation. Sinon, le nom français s'affiche.
 6. **Tests** : adapter `tests/cartes120.test.ts` si le nombre de nations change (seulement
