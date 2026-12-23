@@ -121,7 +121,11 @@ function creerSalle(scene: THREE.Scene, R: number, m: number) {
 
 /** `couches` : l'animation calculée en garde (WBC-ANIM, en essai) ; `sondePieds` : la mesure des appuis. Absents : éteints, la scène est
  *  exactement celle d'avant (c'est la page qui les allume, src/page/anim-option.ts : administrateur seulement). */
-export interface OptionsScene { joueur?: string; adversaire?: string; calme?: boolean; couches?: boolean; sondePieds?: boolean }
+export interface OptionsScene {
+  joueur?: string; adversaire?: string; calme?: boolean; couches?: boolean; sondePieds?: boolean;
+  /** L'entraîneur du bord (D1 : un autre que Cocoach quand c'est lui l'adversaire). */
+  coach?: string;
+}
 export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): TapisLance {
   const r = rendeur(), T = HAUTEUR_PERSONNAGE, m = T / TAILLE_M, scene = new THREE.Scene(), R = C.tapis.rayonM * m;
   conteneur.append(r.domElement);
@@ -129,7 +133,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   const estFini = () => fini, salle = creerSalle(scene, R, m);
   const lutteurs = [creerLutteur(scene, o.joueur ?? 'aventurier-sport', 0xc8402f, estFini), creerLutteur(scene, o.adversaire ?? 'rival', 0x2f62c8, estFini)];
   // Autour : l'arbitre au bord du tapis, l'entraîneur, et deux lutteurs qui s'entraînent au fond.
-  const arbitre = creerLutteur(scene, 'arbitre-club', 0x222222, estFini), coach = creerLutteur(scene, 'cocoach', 0x555555, estFini);
+  const arbitre = creerLutteur(scene, 'arbitre-club', 0x222222, estFini), coach = creerLutteur(scene, o.coach ?? 'cocoach', 0x555555, estFini);
   const fond = [creerLutteur(scene, 'mannequin-bleu', 0x2f62c8, estFini), creerLutteur(scene, 'mannequin-rouge', 0xc8402f, estFini)];
   const poussiere = creerPoussiere(scene, 'tapis', 0.07);
   const calme = o.calme ?? !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

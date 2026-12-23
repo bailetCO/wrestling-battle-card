@@ -100,7 +100,7 @@ export interface OptionsTapis {
    * d'accueil, et pas de revanche après une victoire (comme le combat BD : la mission est réussie). `phrase` : une ligne de plus
    * sous le texte d'accueil (l'avantage de mon lutteur).
    */
-  impose?: { phrase?: string };
+  impose?: { phrase?: string; /** Quand la revanche est proposée : après une défaite (absent), ou jamais (un combat par jour). */ revanche?: 'defaite' | 'jamais' };
 }
 
 /** Lance le Tapis Libre dans `page` (l'élément `main.tl` de ./gabarit.ts). Rend de quoi l'arrêter (la scène, les écoutes, la boucle). */
@@ -608,7 +608,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const plus = o.fin?.(gagnant === 0, { score: [e.score[0], e.score[1]], raison }); if (plus && !(parti && !abandonParti)) id('texte').textContent += ` ${plus}`;
     id('lancer').textContent = 'Revanche';
     // Un combat imposé par une mission (Cocoach au bunker) : gagné, pas de revanche (comme le combat BD ; la mission est réussie).
-    if (o.impose && gagnant === 0) gagneImpose = true;
+    if (o.impose && (gagnant === 0 || o.impose.revanche === 'jamais')) gagneImpose = true;
     bLancer.hidden = gagneImpose;
     page.classList.add('spectacle');
     // La carte de fin arrive après la scène (bras levé, puis les deux danses) ; un toucher l'appelle plus tôt.
