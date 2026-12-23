@@ -1595,3 +1595,93 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
    le texte à copier en petit, chiffres tabulaires, dans une zone qui défile ; rien d'orange sauf le bouton d'action. */
 .pt-pause .pt-diag-texte { width: 100%; min-height: 120px; padding: 8px; border: 1px solid var(--pt-panneau-2); border-radius: 3px; background: var(--pt-encre); color: var(--pt-doux); font: 600 11px/1.35 var(--pt-texte); font-variant-numeric: tabular-nums; resize: none; white-space: pre-wrap; }
 .pt-pause .pt-diag-etat:empty { display: none; }
+
+/* ---------- Le nouvel accueil (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; derrière une option, éteinte par défaut) ----------
+   Trois panneaux (Tapis Libre, Histoire, Luttes du monde), la barre du bas et quatre rubriques de tuiles. Plan pour 844 × 390 :
+   marges 19 px, en-tête 52 px, barre du bas 55 px, gouttières 12 et 10 px ; le Tapis Libre prend environ 52 % de la largeur.
+   Les tailles « petit écran » suivent la taille réelle du menu (requêtes de conteneur), qu'il soit couché ou non. */
+.pt-na { container-type: size; gap: 0; padding: var(--pt-sa-haut) calc(19px + var(--pt-sa-droite)) 0 calc(19px + var(--pt-sa-gauche)); }
+.pt-na-accueil { background: linear-gradient(180deg, rgba(5, 9, 18, .74), rgba(8, 19, 38, .62) 30%, rgba(7, 13, 26, .98)), var(--pt-fond) center 46% / cover no-repeat, var(--pt-encre); }
+.pt-na-rubrique { background: linear-gradient(rgba(10, 14, 23, .8), rgba(10, 14, 23, .92)), var(--pt-fond) center / cover no-repeat, var(--pt-encre); }
+.pt-na svg { width: 20px; height: 20px; flex: none; }
+.pt-na-entete { min-height: 52px; gap: 10px; }
+.pt-na-entete .pt-logo { font-size: 28px; }
+.pt-na-trait { width: 1px; height: 13px; background: rgba(255, 255, 255, .3); transform: skewX(-11deg); }
+.pt-na-profil { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.pt-na-profil svg { width: 14px; height: 14px; color: var(--pt-gris); }
+.pt-na-rond { position: relative; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--pt-orange); font: italic 900 16px/1 var(--pt-titre); }
+.pt-na-point::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--pt-orange); border: 2px solid var(--pt-encre); }
+.pt-na-icone { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.pt-na-icone svg { width: 24px; height: 24px; }
+.pt-na-urgent { display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: 34%; padding: 0 12px; border-radius: 3px; border: 1px solid var(--pt-orange); background: rgba(255, 106, 26, .14); font-size: 12px; line-height: 1.2; }
+.pt-na-urgent span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-na-urgent i, .pt-na-afaire i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--pt-orange); }
+.pt-na-urgent b, .pt-na-afaire b { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Les trois panneaux */
+.pt-na-plateau { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.12fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px 12px; }
+.pt-na-tapis, .pt-na-cote { position: relative; overflow: hidden; min-height: 0; border-radius: 6px; border: 1px solid rgba(174, 203, 246, .26); background-color: var(--pt-panneau); background-repeat: no-repeat; }
+.pt-na-tapis { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 19px; border-color: rgba(255, 139, 70, .4);
+  background-image: linear-gradient(0deg, #060d1b 0%, rgba(7, 16, 33, .93) 14%, rgba(6, 17, 37, .67) 27%, rgba(6, 17, 37, .15) 48%, transparent 66%), var(--pt-img); background-size: cover; background-position: 50% 17%; }
+.pt-na-sur { display: flex; align-items: center; gap: 8px; margin: 0; font: 700 11px/1.2 var(--pt-texte); letter-spacing: .16em; text-transform: uppercase; color: var(--pt-orange); }
+.pt-na-rayures { width: 13px; height: 11px; transform: skewX(-19deg); background: linear-gradient(90deg, var(--pt-orange) 25%, transparent 25% 38%, var(--pt-orange) 38% 63%, transparent 63% 75%, var(--pt-orange) 75%); }
+.pt-na-tapis h1 { margin: 2px 0 12px; font-size: clamp(34px, 12.5cqh, 54px); line-height: .92; }
+.pt-na-actions { display: flex; gap: 9px; }
+.pt-na-actions button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 12px; border-radius: 3px; font-size: 19px; line-height: 1; white-space: nowrap; }
+.pt-na-actions svg { width: 17px; height: 17px; }
+.pt-na-solo { flex: 1.13 !important; background: var(--pt-orange) !important; color: var(--pt-encre) !important; }
+.pt-na-amis { background: rgba(17, 30, 51, .92) !important; border: 1px solid rgba(213, 230, 255, .45) !important; color: #fff; }
+.pt-na-solo:active, .pt-na-amis:active, .pt-na-cote:active, .pt-na-tuile:active, .pt-na-barre button:active { filter: brightness(.8); }
+.pt-na-cote { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 12px 20px; text-align: left; background-size: cover; }
+.pt-na-cote b { font-size: clamp(24px, 8cqh, 32px); line-height: 1.05; margin-bottom: 4px; }
+.pt-na-cote span { font-size: 12.5px; color: #e3eaf7; }
+.pt-na-cote small { max-width: 58%; margin-top: 2px; font-size: 11px; color: var(--pt-doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-na-cote em { display: flex; align-items: center; gap: 6px; margin-top: 10px; font: 700 13px/1 var(--pt-texte); font-style: normal; color: var(--pt-orange); }
+.pt-na-cote em svg { width: 15px; height: 15px; }
+/* L'illustration de l'Histoire n'est jamais recadrée sur le visage : on la cale par le haut. */
+.pt-na-histoire { background-image: linear-gradient(90deg, rgba(9, 15, 29, .99), rgba(16, 20, 35, .9) 25%, rgba(16, 20, 35, .3) 57%, transparent 75%), var(--pt-img); background-position: center 8%; }
+.pt-na-luttes { background-image: linear-gradient(90deg, rgba(8, 16, 31, .97), rgba(8, 16, 32, .86) 33%, rgba(8, 16, 32, .05) 75%), var(--pt-img); background-position: center 47%; }
+
+/* La barre du bas */
+.pt-na-barre { flex: none; display: flex; align-items: center; height: calc(55px + var(--pt-sa-bas)); padding-bottom: var(--pt-sa-bas); }
+.pt-na-barre button { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; font: 700 14px/1 var(--pt-texte); }
+.pt-na-barre button + button::before { content: ''; position: absolute; left: 0; top: 50%; width: 1px; height: 17px; transform: translateY(-50%); background: rgba(197, 216, 255, .23); }
+.pt-na-barre svg { width: 21px; height: 21px; color: #b6c8e0; }
+.pt-na-barre small { padding: 2px 6px; border-radius: 3px; background: var(--pt-panneau); color: var(--pt-doux); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* Les rubriques */
+.pt-na-retour { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-right: 8px; }
+.pt-na-retour svg { width: 24px; height: 24px; color: var(--pt-orange); }
+.pt-na-retour .pt-titre { font-size: 26px; }
+.pt-na-defile { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 calc(14px + var(--pt-sa-bas)); scrollbar-width: thin; }
+.pt-na-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pt-na-tuile { position: relative; display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 8px 16px 8px 18px; border-radius: 6px; border: 1px solid rgba(174, 203, 246, .26) !important; background: rgba(21, 27, 40, .94) !important; text-align: left; }
+.pt-na-tuile > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pt-na-tuile b { font-size: 22px; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-na-tuile small { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--pt-gris); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-na-tuile > svg { color: var(--pt-gris); }
+.pt-na-tuile:disabled { opacity: .5; cursor: default; }
+.pt-na-ico { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.pt-na-cadenas { width: 13px; height: 13px; }
+.pt-na-pastille { position: absolute; top: 10px; left: 40px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--pt-direct); color: #fff; font: 700 10px/16px var(--pt-texte); font-style: normal; text-align: center; }
+.pt-na-afaire { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pt-na-afaire button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 3px; background: var(--pt-panneau) !important; border-left: 3px solid var(--pt-orange) !important; font-size: 12.5px; }
+
+/* Petits écrans : d'abord les détails décoratifs, puis les sous-titres facultatifs (01-Navigation.md, règles d'écran). */
+@container (max-width: 760px) { .pt-na .pt-marque, .pt-na-trait { display: none; } .pt-na .pt-jarvis small { display: none; } }
+@container (max-width: 640px) {
+  .pt-na-profil > span { display: none; }
+  .pt-na-actions button { font-size: 16px; gap: 6px; padding: 0 8px; }
+  .pt-na-barre button { gap: 6px; font-size: 12.5px; }
+  .pt-na-barre small { display: none; }
+  .pt-na-tuile { gap: 10px; padding: 8px 10px 8px 12px; }
+  .pt-na-tuile b { font-size: 18px; }
+}
+@container (max-height: 350px) {
+  .pt-na-entete { min-height: 46px; }
+  .pt-na-cote small { display: none; }
+  .pt-na-cote em { margin-top: 6px; }
+  .pt-na-barre { height: calc(50px + var(--pt-sa-bas)); }
+  .pt-na-tuile { min-height: 64px; }
+  .pt-na-tuile small { font-size: 11px; }
+}
