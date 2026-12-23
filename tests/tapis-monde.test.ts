@@ -39,7 +39,7 @@ test('Tapis dans le monde (étape 2) : pas de revanche pour un combat par jour o
 test('Tapis dans le monde (étape 2) : le modèle de l’adversaire, sinon le lutteur générique ; un autre coach quand c’est Cocoach', () => {
   const ranges = ['cocoach', 'rival', 'tengiz', 'mannequin-bleu'], detailles = ['cocoach', 'rival'];
   assert.equal(modeleAdversaireTapis('cocoach', ranges, detailles), 'cocoach');
-  assert.equal(modeleAdversaireTapis('tengiz', ranges, detailles), W.secours, 'pas articulé : les prises en ont besoin');
+  assert.equal(modeleAdversaireTapis('tengiz', ranges, detailles), W.secours, 'modèle allégé : pas allumé sur le tapis pour l’instant');
   assert.equal(modeleAdversaireTapis('pedro', ranges, detailles), W.secours, 'pas rangé dans le jeu');
   assert.equal(modeleAdversaireTapis(null, ranges, detailles), W.secours);
   assert.equal(coachTapisMonde('cocoach'), W.coachSecours);
