@@ -2760,6 +2760,8 @@ const gagnerTapis = async () => {
   const fin = await p.waitForFunction(() => {
     const m = document.querySelector('main.tl'), e = window.__tapis?.etat();
     if (m?.dataset.etape === 'fin') return true;
+    // Folkstyle : au début des périodes 2 et 3, le choix de la position (Debout pour le robot).
+    if (e?.phase === 'choix') { const b = m?.querySelector('[data-position="debout"]'); if (b && b.offsetParent) b.click(); }
     if (m?.dataset.etape === 'combat' && e && e.phase !== 'fin') { e.score[0] = 3; e.score[1] = 0; e.temps = Math.min(e.temps, 0.05); }
     return false;
   }, null, { timeout: Number(process.env.TAPIS_MS || 240000), polling: 300 }).then(() => true, () => false); // sous forte charge, le combat avance au ralenti
