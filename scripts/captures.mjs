@@ -13,7 +13,9 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
-const require = createRequire(import.meta.url);
+// Playwright n'est pas dans les dépendances du dépôt : PLAYWRIGHT=<chemin d'un package.json qui l'a> pour le prendre ailleurs
+// (sur le Mac : /Users/coco/Projects/wbc-lot1/package.json, comme outils/mesure-f2/mesurer.mjs).
+const require = createRequire(process.env.PLAYWRIGHT ?? import.meta.url);
 const { chromium, devices } = require('playwright');
 
 const DOSSIER = resolve(process.argv[2] ?? '.captures');
