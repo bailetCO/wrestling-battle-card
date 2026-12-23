@@ -15,12 +15,23 @@
 // - Le navigateur intégré de l'app Claude tourne à ~1 image/s quand la discussion n'est pas à l'écran : ne pas mesurer avec lui.
 // - Chaque passage ouvre le jeu comme un nouveau visiteur : la connexion anonyme part dans les relevés ; son jeton est masqué.
 // - Playwright n'est pas dans les dépendances du dépôt : PLAYWRIGHT=<chemin d'un package.json qui l'a> pour le prendre ailleurs.
+//
+// WBC-11 (gel de départ, 22/12/2026) : TRACE=1 enregistre en plus, pour chaque passage, de l'ouverture de l'adresse jusqu'à
+// 5 s après le départ de la séquence :
+// - une trace Chrome `passage-N-trace.json` (onglet Performance de Chrome, ou `node outils/mesure-f2/lire-trace.mjs <trace>`) ;
+// - le bilan de la sonde du dessin `passage-N-sonde.txt` (./sonde-gl.mjs) : les images lentes, ce qu'elles font en WebGL, et
+//   les repères `wbc:` du jeu (fin du chargement, première image de la garde, premier pas des règles).
+// La sonde ajoute un peu de travail à chaque appel WebGL : comparer les passages sans TRACE pour les chiffres de fluidité.
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { sondeGL, texteSonde } from './sonde-gl.mjs';
 
 const require = createRequire(process.env.PLAYWRIGHT ?? fileURLToPath(new URL('../../package.json', import.meta.url)));
 const { chromium } = require('playwright');
+const TRACE = process.env.TRACE === '1';
+const CATEGORIES = ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame',
+  'blink.user_timing', 'gpu', 'v8.execute', 'toplevel', 'disabled-by-default-devtools.timeline.stack'];
 const [ADRESSE, ETIQUETTE = 'essai', N = '2', SORTIE = `/tmp/mesure-f2-${ETIQUETTE}`] = process.argv.slice(2);
 if (!ADRESSE) { console.error('Usage : node outils/mesure-f2/mesurer.mjs <adresse ?mesure> <étiquette> [passages] [dossier]'); process.exit(1); }
 mkdirSync(SORTIE, { recursive: true });
@@ -32,10 +43,21 @@ for (let k = 1; k <= Number(N); k++) {
   p.on('pageerror', (e) => erreurs.push(String(e).slice(0, 200)));
   p.on('response', (r) => { if (r.status() >= 400) echecs.push(`${r.status()} ${r.url().replace(/^https?:\/\/[^/]+/, '').replace(/auth=[^&]+/, 'auth=…')}`); });
   const t0 = Date.now(), s = () => ((Date.now() - t0) / 1000).toFixed(1);
+  if (TRACE) {
+    await p.addInitScript(sondeGL);
+    await nav.startTracing(p, { path: `${SORTIE}/passage-${k}-trace.json`, screenshots: true, categories: CATEGORIES });
+  }
   await p.goto(ADRESSE);
   await p.waitForFunction(() => window.__tapis?.mesure?.().enCours === true, null, { timeout: 90000 });
   const depart = s();
-  await p.waitForTimeout(45000);
+  if (TRACE) {
+    await p.waitForTimeout(5000);
+    await nav.stopTracing();
+    const sonde = texteSonde(await p.evaluate(() => window.__sondeGL.bilan()));
+    writeFileSync(`${SORTIE}/passage-${k}-sonde.txt`, sonde);
+    console.log(sonde.split('\n').slice(0, 30).join('\n'), '\n');
+  }
+  await p.waitForTimeout(TRACE ? 40000 : 45000);
   await p.screenshot({ path: `${SORTIE}/passage-${k}-milieu.png` });
   // À la fin, la Pause s'ouvre seule sur le Diagnostic : on y lit le bilan (au plus 5 minutes : un jeu très lent).
   await p.waitForSelector('.pt-pause .pt-diag-texte', { timeout: 300000 });

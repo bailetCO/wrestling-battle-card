@@ -402,6 +402,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     poussiere(calme ? 0 : force, tChoc, milieu.x, milieu.z);
     const t0 = performance.now();
     r.render(scene, camera);
+    if (dessin.n === 0) performance.mark('wbc:tapis-premier-rendu'); // WBC-11 : repère sans affichage
     dessin.ms += performance.now() - t0; dessin.n++;
   };
   /** Le temps passé à envoyer le dessin (lot F2.1b) : deux lectures d'horloge par image (environ une microseconde, pour
