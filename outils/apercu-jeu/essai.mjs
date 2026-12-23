@@ -2840,7 +2840,10 @@ async function essaiTapisMonde(nom, scene, perso, action, sur, avantDefi, opts =
   if (opts.perdre) {
     const p1 = await gagnerTapis(false);
     verifier(p1.fin && p1.titre === 'Défaite' && p1.revanche === !opts.sansRevanche, `${nom} : après une défaite, revanche ${opts.sansRevanche ? 'proposée à tort' : 'absente'} (${JSON.stringify(p1)})`);
-    verifier(p1.faits.length === avant.faits && p1.pieces === avant.pieces, `${nom} : une défaite a donné un gain (${JSON.stringify({ avant, p1 })})`);
+    // Les faits du combat lui-même (pas les anciennes quêtes déjà faites que le mode histoire recopie à chaque événement, 23/12).
+    const etat1 = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, pas: c.traces?.pas }; });
+    verifier(p1.pieces === avant.pieces && etat1.mission === avant.mission && etat1.pas === avant.pas && !p1.faits.slice(avant.faits).some((f) => /^(cocoach:|duel:|ile-lutteurs$)/.test(f)), // seulement les faits ajoutés par ce combat
+      `${nom} : une défaite a donné un gain (${JSON.stringify({ avant, etat1, pieces: p1.pieces, faits: p1.faits })})`);
     await cliche(`tapis-${scene}-defaite`);
     if (opts.sansRevanche) { await quitterTapis(); return { avant, fin: await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { pieces: c.dollars, faits: (c.traces?.faits ?? []).length, mission: c.traces?.mission, pas: c.traces?.pas, ile: c.ileLutteurs ?? null }; }), defaite: p1 }; }
   }
