@@ -88,7 +88,7 @@ export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number, s: 
   // Le poids de la couche : elle entre et sort en fondu.
   c.poids = borne(c.poids + (x.actif ? 1 : -1) * dt / K.poidsS, 0, 1);
   // 2. Le pivot : le bassin suit le cap avec un léger retard ; en pas chassé, il tourne vers où il va ; le buste rattrape vers l'autre.
-  if (!c.cap || !x.actif && c.poids === 0) c.cap = { x: x.cap, v: 0 };
+  if (!c.cap) c.cap = { x: x.cap, v: 0 }; else if (!x.actif && c.poids === 0) { c.cap.x = x.cap; c.cap.v = 0; }
   c.cap.x = x.cap + ecartAngle(x.cap, c.cap.x); // toujours à moins d'un demi-tour du cap voulu
   ressort(c.cap, x.cap, K.cap.omega, K.cap.zeta, dt);
   ressort(c.hanches, borne(vCote * K.hanches.parMS, -K.hanches.max, K.hanches.max), K.hanches.omega, K.hanches.zeta, dt);

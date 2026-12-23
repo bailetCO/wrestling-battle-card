@@ -122,7 +122,7 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number, lireGarde: LireGa
   const etats: CoucheLutteur[] = [coucheNeuve(0), coucheNeuve(1.3)], sorties: SortieCouche[] = [sortieNeuve(), sortieNeuve()], sortie = [false, false];
   const os: (Os | null | undefined)[] = [undefined, undefined], cout = { ms: 0, images: 0, pas: 0 };
   const lire = (j: Qui) => (os[j] === undefined ? (os[j] = osDe(lutteurs[j])) : os[j]);
-  const dejaPasse = [-1, -1], chute = [0, 0];
+  const dejaPasse = [-1, -1], chute = [0, 0], posee = [0, 0]; // `posee` : depuis combien de secondes la couche pose ce lutteur, sans interruption
   // Remplis de nouveau à chaque image : ce que la couche lit du combat, les deux gardes lues, la pose rendue.
   const entrees = [entreeNeuve(), entreeNeuve()], lueA = postureNeuve(), lueB = postureNeuve(), poses: (Posture | null)[] = [null, null];
   const entrer = (j: Qui, e: EtatTapis, actif: boolean, geste: number | null, base: number, avance: number): EntreeCouche => {
@@ -165,25 +165,27 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number, lireGarde: LireGa
         // Pas posé par la couche à cette image : elle s'efface (et ses nombres continuent de suivre le combat). Le bassin n'est plus
         // baissé par elle : les pieds ne doivent pas en tenir compte (relecture de la nuit). Sa prochaine pose sera neuve : la scène
         // garde peut-être celle-ci pour un fondu.
-        chute[j] = 0; poses[j] = null;
+        chute[j] = 0; poses[j] = null; posee[j] = 0;
         if (dejaPasse[j] !== c.heure) avancerCouche(c, entrer(j, e, false, null, 1, 1), dt, muette);
       }
-      dejaPasse[j] = -1;
+      dejaPasse[j] = -1; if (actif) posee[j] += dt;
       const o = lire(j), s = sorties[j], L = lutteurs[j];
       // Le tibia : le pantin ne remet que son pli (x) ; le buste : jamais. On les remet au repos avant de corriger (sinon ça s'additionne),
       // à chaque image, même quand la couche n'a encore rien posé (relecture de la nuit).
       if (o) for (let n = 0; n < o.repos.length; n++) { const b = o.repos[n][0], q = o.repos[n][1]; if (b === o.jambes[0].genou || b === o.jambes[1].genou) { const x = b.rotation.x; b.quaternion.copy(q); b.rotation.x = x; } else b.quaternion.copy(q); }
       if (!o || !sortie[j] || !L.pantin) { cout.ms += performance.now() - t0; return; }
       const w = c.poids;
-      if (w <= 0) { lacher(o); cout.ms += performance.now() - t0; cout.images++; return; }
+      if (w <= 0) { lacher(o); return; } // effacée : cette image ne compte pas dans le temps par image
       L.g.updateMatrixWorld(true);
       const devant = devantLui.set(Math.sin(s.cap), 0, Math.cos(s.cap));
       for (let n = 0; n < 2; n++) {
         const jb = o.jambes[n]; jb.pied.getWorldPosition(jb.anime);
         // La hauteur de la cheville pied posé : celle où les orteils touchent le tapis comme le voulait le clip (les gardes sont sur la
         // pointe des pieds), le corps baissé par la couche compris : la semelle ne s'enfonce pas plus qu'avant.
+        // De retour d'une prise ou du sol, le corps se relève encore (le fondu de la scène) : elle suit le clip tel quel. Ensuite elle
+        // descend vite et remonte lentement (un pied que le clip lève pour avancer ne la relève pas) : jamais un pied qui reste en l'air.
         const orteil = jb.orteil ? jb.orteil.getWorldPosition(w1).y : jb.anime.y, voulu = orteil + chute[j];
-        jb.bas = jb.bas === null || !actif ? voulu : jb.bas + (voulu - jb.bas) * (1 - Math.exp(-dt / P.solS));
+        jb.bas = jb.bas === null || !actif || posee[j] < P.solEntreeS ? voulu : jb.bas + (voulu - jb.bas) * (1 - Math.exp(-dt / (voulu < jb.bas ? P.solBasS : P.solS)));
         jb.sol = jb.bas + (jb.anime.y - orteil);
       }
       // Les pieds : posés, ils accrochent le tapis ; quand le corps s'éloigne trop d'un pied, il fait un pas (un pied à la fois).
@@ -215,7 +217,7 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number, lireGarde: LireGa
       if (o.tete) o.tete.quaternion.multiply(q1.setFromAxisAngle(AXE_X, r * 0.8));
       cout.ms += performance.now() - t0; cout.images++;
     },
-    remettre() { etats[0] = coucheNeuve(0); etats[1] = coucheNeuve(1.3); sortie[0] = sortie[1] = false; poses[0] = poses[1] = null; for (const o of os) if (o) { lacher(o); o.jambes[0].bas = o.jambes[1].bas = null; } },
+    remettre() { etats[0] = coucheNeuve(0); etats[1] = coucheNeuve(1.3); sortie[0] = sortie[1] = false; posee[0] = posee[1] = 0; poses[0] = poses[1] = null; for (const o of os) if (o) { lacher(o); o.jambes[0].bas = o.jambes[1].bas = null; } },
     mesures: () => ({ ...cout }),
   };
 }

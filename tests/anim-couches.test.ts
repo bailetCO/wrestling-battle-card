@@ -161,3 +161,45 @@ test('WBC-ANIM : les corrections ne s’additionnent pas d’une image à l’au
   for (const [n, x] of Object.entries(p!.pieces)) assert.ok(Math.abs(x) < 6 && Number.isFinite(x), `${n} : ${x}`);
   assert.ok(Math.abs(p!.pieces.tourneBuste) <= K.torsionMax);
 });
+
+// Relecture du 23/12/2026 (matin) : au retour d'une prise, les pieds restaient en l'air 3 s (la hauteur du tapis était lissée depuis
+// un corps encore couché). La couche est jouée ici sur un vrai squelette de jambes, comme dans la scène.
+/** Un lutteur avec ses deux jambes, son buste et sa tête (les os que la couche corrige). */
+function squelette() {
+  const g = new THREE.Group(), os = (nom: string, parent: THREE.Object3D, x: number, y: number, z: number) => { const b = new THREE.Bone(); b.name = nom; b.position.set(x, y, z); parent.add(b); return b; };
+  const hanches = os('Hips', g, 0, 0.93, 0), buste = os('Spine01', os('Spine', hanches, 0, 0.1, 0), 0, 0.2, 0); os('Head', buste, 0, 0.3, 0);
+  const jambes = (['Left', 'Right'] as const).map((c, i) => { const cuisse = os(`${c}Leg`, hanches, i ? -0.12 : 0.12, 0, 0), genou = os(`${c}Shin`, cuisse, 0, -0.45, 0), pied = os(`${c}Foot`, genou, 0, -0.43, 0), orteil = os(`${c}Toe`, pied, 0, -0.05, 0.12); return { cuisse, genou, pied, orteil }; });
+  /** La pose du clip, que le pantin réécrit à chaque image (jambes fléchies, orteils au ras du tapis). */
+  const clip = () => { for (const j of jambes) { j.cuisse.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.4); j.genou.rotation.set(0.8, j.genou.rotation.y, j.genou.rotation.z); j.pied.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.4); } };
+  clip(); g.updateMatrixWorld(true);
+  const L = { g, pantin: {}, doigts: { Gauche: [], Droit: [] }, charge: Promise.resolve() } as unknown as Lutteur3D;
+  return { L, g, jambes, clip, orteils: () => { g.updateMatrixWorld(true); return jambes.map((j) => monde(j.orteil).y); }, tetes: () => g.getObjectByName('Head')!.quaternion.toArray() };
+}
+
+for (const [cas, haut] of [['couché plus haut que le tapis', 0.35], ['encore sous sa hauteur de garde', -0.2]] as const) test(`WBC-ANIM : de retour en garde (${cas}), les orteils retrouvent la hauteur du clip en moins d’une seconde`, () => {
+  const e = etatMesure(), a = squelette(), b = squelette(), c = creerCouches([a.L, b.L], 1, lecture), sol = a.orteils()[0];
+  for (let i = 0; i < 60; i++) { a.clip(); a.g.position.y = haut; c.apres(0, e, DT, false); }
+  let pire = 0, dernier = 0;
+  for (let i = 0; i < 180; i++) {
+    const t = i * DT, p = c.garde(0, e, DT, [5, 5])!;
+    a.clip(); a.g.position.set(p.pos.x, p.pos.y + haut * Math.max(0, 1 - t / 0.35), p.pos.z); // le fondu de la scène : le corps se relève
+    const avant = a.orteils(); c.apres(0, e, DT, true);
+    const apres = a.orteils(), ecart = Math.max(...apres.map((y, n) => Math.abs(y - avant[n])));
+    if (t > 0.35) { pire = Math.max(pire, ...apres.map((y) => Math.abs(y - sol))); if (pire > 0.05 && Math.max(...apres.map((y) => Math.abs(y - sol))) > 0.05) dernier = t; }
+    assert.ok(Number.isFinite(ecart));
+  }
+  assert.ok(dernier < 1, `un pied reste à plus de 5 cm de sa hauteur jusqu'à ${dernier.toFixed(2)} s (pire : ${(pire * 100).toFixed(1)} cm)`);
+});
+
+test('WBC-ANIM : sur un squelette, rien ne s’additionne d’une image à l’autre et l’état du combat n’est jamais écrit', () => {
+  const e = etatMesure(), a = squelette(), b = squelette(), c = creerCouches([a.L, b.L], 1, lecture), avant = JSON.stringify(e);
+  const image = () => { const p = c.garde(0, e, DT, [5, 5])!; a.clip(); a.g.getObjectByName('Head')!.quaternion.identity(); a.g.position.copy(p.pos); c.apres(0, e, DT, true); };
+  for (let i = 0; i < 1200; i++) image();
+  assert.equal(JSON.stringify(e), avant, 'la couche lit le combat, elle ne l’écrit jamais');
+  for (const n of ['Spine', 'Spine01', 'Head']) assert.ok(a.g.getObjectByName(n)!.quaternion.angleTo(new THREE.Quaternion()) < 0.2, `${n} : la respiration ne s'accumule pas`);
+  for (const j of a.jambes) assert.ok(j.genou.rotation.x > 0.2 && j.genou.rotation.x < 1.6, `genou plié de ${j.genou.rotation.x}`);
+  // Effacée (une prise) : les os qu'elle corrige reviennent au repos.
+  for (let i = 0; i < 60; i++) { a.clip(); c.apres(0, e, DT, false); }
+  for (const j of a.jambes) assert.ok(Math.abs(j.genou.rotation.y) < 1e-6 && Math.abs(j.genou.rotation.z) < 1e-6);
+  assert.ok(a.g.getObjectByName('Spine')!.quaternion.angleTo(new THREE.Quaternion()) < 1e-6);
+});

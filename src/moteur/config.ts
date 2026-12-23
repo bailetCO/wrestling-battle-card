@@ -4033,8 +4033,9 @@ export const REGLES = {
         // en `dureeS`, levés de `hautM`, posés là où le corps sera `avanceS` plus tard. Pendant le pas, le bassin glisse de
         // `bassinM` vers le pied posé et creuse de `creuxM`. 1 bis (ChatGPT) : le pas part 10 % plus tôt (`seuilM` 0,17 → 0,153), et dès
         // que la jambe d'appui est tendue à `tenduMax` de sa longueur (défaut relevé : « la jambe arrive presque tendue avant que le pied se replace »).
-        // `solS` : la hauteur où les orteils touchent le tapis (celle des clips, sur la pointe des pieds) est lissée sur `solS` secondes.
-        pieds: { seuilM: 0.153, tenduMax: 0.93, dureeS: 0.2, hautM: 0.07, avanceS: 0.12, bassinM: 0.025, creuxM: 0.018, solS: 1.2 },
+        // La hauteur où les orteils touchent le tapis (celle des clips, sur la pointe des pieds) : suivie telle quelle pendant les
+        // `solEntreeS` premières secondes (le corps se relève), puis elle descend en `solBasS` et remonte en `solS` secondes.
+        pieds: { seuilM: 0.153, tenduMax: 0.93, dureeS: 0.2, hautM: 0.07, avanceS: 0.12, bassinM: 0.025, creuxM: 0.018, solS: 1.2, solBasS: 0.1, solEntreeS: 0.6 },
       },
       mesure: {
         dureeS: 90, pasS: 1 / 60, hasard: 0, gain: 3,

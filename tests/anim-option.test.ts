@@ -27,6 +27,23 @@ test('un joueur ordinaire n’a jamais l’animation calculée, même avec le r�
   assert.equal(m.animCouchesChoisie(), false); assert.deepEqual(m.optionsAnim(), {});
 }));
 
+test('l’administrateur reconnu, en ligne : l’option s’allume ; après un changement de compte, elle ne marche plus', async () => {
+  const { changerSession } = await import('../src/page/firebase'), regles = await import('../functions/src/regles');
+  const compte = (uid: string, email: string) => ({ uid, jeton: `x.${btoa(JSON.stringify({ email, email_verified: true }))}.x`, renouvellement: 'r', expire: Date.now() + 3.6e6, compte: { email } }) as unknown as Parameters<typeof changerSession>[0];
+  // L'adresse de l'administrateur n'est pas écrite ici : le test ajoute la sienne, le temps du test.
+  const liste = regles.ADMINS as unknown as string[], essai = 'admin-essai@exemple.fr'; liste.push(regles.empreinte(essai));
+  try {
+    await avecPage('bailetco.github.io', (m, stock) => {
+      stock.set(O.cle, '1');
+      changerSession(compte('u1', essai)); assert.deepEqual(m.optionsAnim(), {}, 'fiche pas encore vérifiée sur ce téléphone');
+      stock.set('wbc-admin', 'u1'); assert.equal(m.animCouchesChoisie(), true); assert.deepEqual(m.optionsAnim(), { couches: true });
+      assert.equal(m.choisirAnimCouches(false), false); assert.deepEqual(m.optionsAnim(), {}); m.choisirAnimCouches(true);
+      changerSession(compte('u2', 'joueur@exemple.fr')); assert.deepEqual(m.optionsAnim(), {}, 'un autre compte sur le même téléphone');
+      changerSession(null); assert.deepEqual(m.optionsAnim(), {});
+    });
+  } finally { liste.pop(); }
+});
+
 test('l’adresse des mesures : ?anim=couches et ?sondePieds, rien d’autre', async () => {
   const { demandeAnim } = await import('../src/page/anim-option');
   assert.deepEqual(demandeAnim('?mesure&anim=couches'), { couches: true, sondePieds: false });
