@@ -3964,8 +3964,10 @@ export const REGLES = {
       // des USA. `folk` : ceux qui se jouent en Folkstyle (les USA) ; les autres en lutte libre. `niveauParBD` : le niveau du
       // tapis (0 à 2) qui remplace celui de l'ordinateur du combat BD, imposé (ni règles ni niveau à choisir). `revancheJamais` :
       // un seul combat par jour ou par semaine (pas de revanche, même perdu, comme le combat BD). `secours` : le modèle 3D d'un
-      // adversaire sans modèle articulé à lui (REGLES.combatBD.persoSecours) ; `coachSecours` : le coach du bord du tapis quand
-      // l'adversaire est Cocoach lui-même (sinon deux Cocoach).
+      // adversaire sans modèle à lui sur le tapis (REGLES.combatBD.persoSecours) ; `coachSecours` : le coach du bord du tapis quand
+      // l'adversaire est Cocoach lui-même (sinon deux Cocoach). `modelesLegers` : les modèles allégés (hors de
+      // REGLES.monde.modeles.detailles) allumés quand même sur le tapis, un par un, après les avoir vus dans les prises et au sol :
+      // Tengiz et Pedro, les gardiens des deux premiers ponts (Corentin, 23/12/2026).
       // Saint-Barth d'abord (Corentin, 23/12/2026 : « fusionne Saint-Barth d'abord, garde New York sur la branche ») : les arènes de
       // New York et les duels des USA restent en combat BD ; leur passage au tapis (Folkstyle, `folk`) attend sur la branche
       // claude/d1-etape2 : ajouter 'arene' et 'duel' à `combats` l'allume.
@@ -3974,7 +3976,7 @@ export const REGLES = {
         folk: ['arene', 'duel'] as readonly string[],
         niveauParBD: { facile: 0, normal: 1, fort: 2 } as Record<string, number>,
         revancheJamais: ['toto', 'ile'] as readonly string[],
-        secours: 'mannequin-bleu', coachSecours: 'coachdavilutte',
+        secours: 'mannequin-bleu', coachSecours: 'coachdavilutte', modelesLegers: ['tengiz', 'pedro'] as readonly string[],
         // Sur le tapis seulement : les mêmes personnes sous un autre nom aux USA (silhouettes dans le monde de New York).
         modeleParPerso: { 'ny-rival': 'rival', 'ny-cocoach': 'cocoach' } as Record<string, string>,
         monLutteur: { parNiveau: 0.005, plafond: 0.1 },
