@@ -14,6 +14,8 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Saint-Barth : l\'épreuve de Cocoach et le combat de champion, au bunker, se jouent maintenant sur le Tapis Libre, en lutte libre.',
       'Ton lutteur y compte un peu : chaque niveau de Mon lutteur lui donne +0,5 % en attaque et en défense (jusqu\'à +10 %). C\'est surtout ton adresse qui gagne.',
       'Perdu ? Demande ta revanche tout de suite. Gagné ? La mission avance, comme avant.',
+      'Tapis Libre : au sol, l\'ordinateur réagit comme un humain ; il ne touche plus à l\'instant où le curseur entre dans sa zone.',
+      'Les Règles du tapis expliquent le tombé : dessus, retourne un adversaire épuisé. Garde ton souffle !',
     ],
   },
   {

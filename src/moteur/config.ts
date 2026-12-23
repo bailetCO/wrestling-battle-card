@@ -1220,6 +1220,8 @@ export const REGLES = {
     // Ce que dit Cocoach à la fin d'un combat au bunker.
     combat: { gagne: 'Pas mal du tout ! Viens me voir : on n’a pas fini, tous les deux.', gagneChampion: 'Tu m’as battu, champion. Viens me voir, j’ai quelque chose pour toi.',
       perdu: 'Pas encore, Coach. Reprends ton souffle et reviens quand tu veux.',
+      // Sur le Tapis Libre, perdu par tombé (Corentin, QCM du 23/12/2026) : le conseil qui explique le tombé.
+      perduTombe: 'Tu étais à bout de souffle : garde-en pour le sol.',
       duelGagne: 'Bien joué, Coach. Tu as gagné ce combat.', duelPerdu: 'Pas cette fois, Coach. Reviens me voir quand tu veux.' },
     // Après la dernière mission : l'appel de Darius (le ticket pour les USA, le Mondial) et ce que dit Cocoach ensuite.
     fin: { titre: 'Le ticket pour les USA', objectif: 'Darius t’attend au Hall : ton ticket pour New York est prêt. Au bout du voyage : le Mondial, à Rio !', cible: 'piste-hall',
@@ -3809,7 +3811,9 @@ export const REGLES = {
       // curseur est dans sa zone : celui du dessus retourne l'autre (2 points), celui du dessous se relève. La zone s'élargit quand
       // l'autre est déséquilibré, rétrécit avec la fatigue ; celle du dessous grandit avec le temps. Raté : `rateS` d'attente.
       // Sans rien, l'arbitre relève les lutteurs après `maxS`. Tombé : un retournement sur un lutteur dans le rouge d'endurance.
-      sol: { maxS: 9, vitesse: 0.95, largeur: { dessus: 0.16, dessous: 0.22 }, releverParS: 0.015, parEquilibre: 0.5, apresRetournement: 0.7, min: 0.07, max: 0.5, rateS: 0.9, tombe: 0.3, rouleS: 1.1, retournementsMax: 1 },
+      // `reactionIAS` (Corentin, QCM du 23/12/2026, « temps humain, partout ») : au sol, l'ordinateur voit le curseur entrer dans sa
+      // zone, puis appuie ce temps-là plus tard, comme un joueur ; trop tard, c'est raté. Avant : il appuyait à l'instant même.
+      sol: { maxS: 9, vitesse: 0.95, largeur: { dessus: 0.16, dessous: 0.22 }, releverParS: 0.015, parEquilibre: 0.5, apresRetournement: 0.7, min: 0.07, max: 0.5, rateS: 0.9, tombe: 0.3, rouleS: 1.1, retournementsMax: 1, reactionIAS: 0.2, auBordIA: true },
       // La Grande Prise : la jauge monte avec les réussites ; pleine, la prochaine projection passe à coup sûr (5 points).
       grande: { max: 100, amenee: 30, projection: 35, contre: 40, ecrasee: 25, retournement: 20, preparer: 12 },
       // La passivité : sans attaquer pendant `avertiS` secondes debout, un avertissement ; `pointS` de plus, 1 point pour l'autre ;

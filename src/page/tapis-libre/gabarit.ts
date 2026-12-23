@@ -119,6 +119,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Projection.</b> De près : 4 points. Elle ne passe presque jamais sans pré-action.</li>
       <li><b>La défense.</b> Elle est automatique : garde ton équilibre et ton endurance. Tu peux aussi t’écarter : il attaque dans le vide.</li>
       <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : tu le retournes (2 points). Dessous : tu te relèves.</li>
+      <li><b>Le tombé.</b> Dessus, retourne un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c’est le tombé. Garde ton souffle pour ne pas te faire plaquer.</li>
       <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
     </ul>

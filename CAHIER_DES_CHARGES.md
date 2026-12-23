@@ -3330,6 +3330,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     dessous **se relève** (pas de point, on reprend debout sur place). La zone s'élargit quand l'autre est déséquilibré, rétrécit avec la
     fatigue ; celle du dessous grandit avec le temps. Raté : un temps d'attente, et la zone change de place. Sans action, l'arbitre les
     relève après 9 secondes. **Tombé** : un retournement sur un lutteur dans le rouge d'endurance peut finir le combat.
+    **Ajout du 23/12/2026 (Corentin, QCM après sa séance iPhone)** : le tombé est expliqué dans les Règles de la lutte libre (« Le
+    tombé. Dessus, retourne un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c'est le tombé. Garde ton souffle pour
+    ne pas te faire plaquer. ») ; au bunker, Cocoach le redit après une défaite par tombé (« Tu étais à bout de souffle : garde-en pour
+    le sol. », `REGLES.traces.combat.perduTombe`).
   - **Endurance** : trois zones de couleur ; chaque geste coûte, bouger aussi ; elle revient en garde. Fatigué, on va moins vite et on
     rate plus.
   - **Grande Prise** : la jauge monte avec les réussites (autour du bouton Projection) ; pleine, la projection (l'arraché) passe à coup
@@ -3341,6 +3345,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   - **L'ordinateur** : trois niveaux. Il joue avec les mêmes trois boutons et la même défense automatique ; ses **atouts** (attaque,
     défense) montent avec le niveau, il prépare plus souvent ses attaques et vise mieux la jauge. Le niveau 1 est fait pour apprendre.
     Les atouts seront plus tard ceux de la carte du lutteur (son type ouvrira des gestes, son niveau augmentera ses chances).
+    **Temps humain au sol** (Corentin, QCM du 23/12/2026 : « Temps humain, partout », « Au bord, libre + Folkstyle », « Accepter plus
+    facile ») : en lutte libre et en Folkstyle, partout (menu, Entraînement, classé, monde), l'ordinateur voit le curseur entrer dans sa
+    zone et appuie 0,2 s plus tard, comme un joueur ; si le curseur va sortir de sa zone avant, il appuie juste avant (il ne rate pas à
+    cause du délai). Avant, il appuyait à l'instant même. Mesuré (un débutant simulé contre les niveaux 1, 2, 3) : lutte libre 95, 77,5
+    et 37,5 % de victoires (avant 88, 58 et 25 %), Folkstyle 100, 80 et 57 % (avant 98, 57 et 23 %) : les niveaux 2 et 3 sont plus
+    faciles, accepté par Corentin. Réglages : `REGLES.combat3d.tapisLibre.sol.reactionIAS`, `auBordIA` ; tests : `tests/tapis-sol-ia.test.ts`.
   - **L'entraînement (premier combat guidé)**, proposé d'abord tant qu'il n'a pas été fait : l'entraîneur Cocoach explique dans une
     bulle, en dix étapes, et le bouton à toucher s'entoure d'or : se déplacer ; la feinte ; l'attaque aux jambes sur un adversaire
     ouvert ; la jauge du sol ; le retour au centre ; la pré-action de près ; la projection dans le dos ; encore le sol ; la défense
