@@ -37,6 +37,8 @@ import { texteReprise } from '../engagement';
 import { bandeauCompte, etatSynchro, fenetreCompte, rechargerProgression } from './compte';
 import { reclamerQuotidien } from './quotidien';
 import { fenetreInstaller, jeuInstalle } from './beta';
+import { accueilNouveauActif } from '../accueil-option';
+import { ecranAccueilNouveau } from './accueil-nouveau';
 
 const P = REGLES.primeTime, T = P.textes;
 const IMG = import.meta.env?.BASE_URL ?? './';
@@ -84,21 +86,24 @@ function ligneTuile(id: string): string {
 // Ce que l'ancien accueil du jeu de cartes disait dans son bandeau (17/12/2026, étape 2 : il n'existe plus), par ordre
 // d'importance : le combat entre amis à reprendre, la progression pas chargée, le cadeau du jour, les récompenses à ouvrir,
 // installer le jeu, créer un compte, retrouver un compte. Les deux premiers passent en tête du bandeau « En direct ».
-interface Alerte { html: string; faire: () => void }
-function alertes(): Alerte[] {
+// `cle` (lot A, 23/12/2026) : le nouvel accueil met la reprise et le rechargement en tête, les autres dans le Profil.
+export interface Alerte { cle: 'reprise' | 'recharger' | 'cadeau' | 'recompenses' | 'installer' | 'creer' | 'retrouver'; html: string; faire: () => void }
+/** Tous les messages qui attendent un geste, par ordre d'importance (l'ancien accueil en montre deux). */
+export function toutesLesAlertes(): Alerte[] {
   const c = S.collection, session = sessionLigne(), n = c.aOuvrir.length;
   const liste: (Alerte | null)[] = [
     // F4 bis (J3) : un combat classé se reprend pendant REGLES.classement.repriseClasseMin minutes (le temps qui reste est affiché).
-    session ? { html: `${echap(texteReprise(session, Date.now()))} : <b>Reprendre</b>`, faire: () => reprendreSession() } : null,
-    compteActuel() && etatSynchro === 'echec' ? { html: 'Ta progression n’a pas pu être chargée : <b>Recharger</b>', faire: () => void rechargerProgression() } : null,
-    recompenseDisponible(c, jourDe()) ? { html: 'Cadeau du jour : <b>à prendre</b>', faire: () => reclamerQuotidien() } : null,
-    n ? { html: `<b>${n} récompense${n > 1 ? 's' : ''}</b> à ouvrir`, faire: () => { location.hash = '#recompenses'; } } : null,
-    c.priseEnMain === 0 && !jeuInstalle() ? { html: '<b>Installer le jeu</b> sur ton téléphone', faire: () => fenetreInstaller() } : null,
-    bandeauCompte() ? { html: 'Ne perds jamais ta collection : <b>crée ton compte</b>', faire: () => fenetreCompte() } : null,
-    compteActuel() ? null : { html: 'Déjà un compte ? <b>Récupérer ma progression</b>', faire: () => fenetreCompte('', true) },
+    session ? { cle: 'reprise', html: `${echap(texteReprise(session, Date.now()))} : <b>Reprendre</b>`, faire: () => reprendreSession() } : null,
+    compteActuel() && etatSynchro === 'echec' ? { cle: 'recharger', html: 'Ta progression n’a pas pu être chargée : <b>Recharger</b>', faire: () => void rechargerProgression() } : null,
+    recompenseDisponible(c, jourDe()) ? { cle: 'cadeau', html: 'Cadeau du jour : <b>à prendre</b>', faire: () => reclamerQuotidien() } : null,
+    n ? { cle: 'recompenses', html: `<b>${n} récompense${n > 1 ? 's' : ''}</b> à ouvrir`, faire: () => { location.hash = '#recompenses'; } } : null,
+    c.priseEnMain === 0 && !jeuInstalle() ? { cle: 'installer', html: '<b>Installer le jeu</b> sur ton téléphone', faire: () => fenetreInstaller() } : null,
+    bandeauCompte() ? { cle: 'creer', html: 'Ne perds jamais ta collection : <b>crée ton compte</b>', faire: () => fenetreCompte() } : null,
+    compteActuel() ? null : { cle: 'retrouver', html: 'Déjà un compte ? <b>Récupérer ma progression</b>', faire: () => fenetreCompte('', true) },
   ];
-  return liste.filter((x): x is Alerte => !!x).slice(0, 2);
+  return liste.filter((x): x is Alerte => !!x);
 }
+const alertes = (): Alerte[] => toutesLesAlertes().slice(0, 2);
 
 /** Les petites tâches que l'ancien accueil lançait à chaque passage (mise à jour, saison, club, histoire, quêtes). */
 function entretien(): void {
@@ -114,6 +119,8 @@ function entretien(): void {
 
 export function ecranMenuPrincipal(): void {
   entretien();
+  // Le nouvel accueil (lot A, 23/12/2026), seulement s'il est allumé sur cet appareil : éteint par défaut, ce menu-ci reste.
+  if (accueilNouveauActif()) return ecranAccueilNouveau(toutesLesAlertes());
   const c = S.collection, a = aventure();
   const lesAlertes = alertes();
   const div = DIVISIONS[c.classement.division];
@@ -188,13 +195,13 @@ export function ecranMenuPrincipal(): void {
 // l'en-tête, comme un invité du plateau : son visage, son nom, « Aide · signaler », et le point rouge des messages du chat.
 // La gélule « Admin » (Corentin, 18/12/2026 : le tableau de bord avait perdu sa place visible avec l'ancien accueil) :
 // seulement pour l'administrateur reconnu sur ce téléphone ; le nombre de photos à vérifier arrive après coup.
-function htmlAdmin(): string {
+export function htmlAdmin(): string {
   if (!adminConnu()) return '';
   return `<a class="pt-jarvis pt-admin" href="#tableau" aria-label="${echap(T.adminDetail)}">
     <span><b class="pt-titre">${echap(T.admin)}</b><small data-pt-admin>${echap(T.adminDetail)}</small></span>
   </a>`;
 }
-function photosAdmin(page: HTMLElement): void {
+export function photosAdmin(page: HTMLElement): void {
   if (!adminConnu()) return;
   void lirePhotosEnAttente().then((l) => {
     const el = page.querySelector<HTMLElement>('[data-pt-admin]');
@@ -204,7 +211,7 @@ function photosAdmin(page: HTMLElement): void {
   }).catch(() => {});
 }
 
-function htmlJarvis(): string {
+export function htmlJarvis(): string {
   const n = pastilleChat();
   return `<button type="button" class="pt-jarvis" data-pt="jarvis" aria-label="JARVIS : aide, questions et signaler un problème${n ? ` (${n} nouveaux messages)` : ''}">
     <img src="${IMG}${visageJarvis('sourire')}" alt="" draggable="false">
