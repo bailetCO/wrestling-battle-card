@@ -32,14 +32,17 @@ function lanterne(L: Lot, x: number, y: number, z: number, r: number, h: number,
 function fenetres(L: Lot, l: number, p: number, y1: number, y2: number, graine: number, cote: 'z' | 'x' = 'z', face: 1 | -1 = 1) {
   const nb = Math.max(1, Math.floor((cote === 'z' ? l : p) / 1.7)), rangs = Math.max(1, Math.floor((y2 - y1) / 2.7));
   for (let r = 0; r < rangs; r++) for (let i = 0; i < nb; i++) {
-    const u = ((i + 0.5) / nb - 0.5) * ((cote === 'z' ? l : p) - 0.8), y = y1 + (r + 0.5) * (y2 - y1) / rangs, allume = hasard(graine + r * 13 + i * 7) > 0.35;
+    const u = ((i + 0.5) / nb - 0.5) * ((cote === 'z' ? l : p) - 0.8), y = y1 + (r + 0.5) * (y2 - y1) / rangs, allume = hasard(graine + r * 13 + i * 7) > 0.455;
     const g = dur(cote === 'z' ? 0.95 : 0.06, 1.25, cote === 'z' ? 0.06 : 0.95);
-    L.mettre(g, cote === 'z' ? u : face * (l / 2 + 0.01), y, cote === 'z' ? face * (p / 2 + 0.01) : u, allume ? [0xffc46b, 0xffe9b0] : [0x2b3a55, 0x46597c], { lueur: allume });
+    L.mettre(g, cote === 'z' ? u : face * (l / 2 + 0.01), y, cote === 'z' ? face * (p / 2 + 0.01) : u, allume ? jaune(graine + r * 3 + i) : [0x2b3a55, 0x46597c], { lueur: allume });
     L.mettre(dur(cote === 'z' ? 1.15 : 0.1, 0.1, cote === 'z' ? 0.1 : 1.15), cote === 'z' ? u : face * (l / 2 + 0.03), y - 0.7, cote === 'z' ? face * (p / 2 + 0.03) : u, 0xe9e2d2);
   }
 }
 
 // ---------- Les décors, un par genre (devant : +z, puis tourné par sa pose) ----------
+// Les fenêtres allumées : trois jaunes un peu différents (avis de ChatGPT du 23/12/2026 : trop uniformes).
+const JAUNES: Teinte[] = [[0xffc46b, 0xffe9b0], [0xffb45c, 0xffdc9c], [0xffd486, 0xfff2cc]];
+const jaune = (g: number): Teinte => JAUNES[Math.floor(hasard(g + 0.5) * JAUNES.length) % JAUNES.length];
 const ROUGE: Teinte = [0x9c2a22, 0xd9463a], BOIS: Teinte = [0x4b3020, 0x7a5236], PIERRE: Teinte = [0x7f7c74, 0xb4b0a4], PLATRE: Teinte = [0xd9cdb6, 0xf6eeda];
 const FACADES: Teinte[] = [[0xcbbfa6, 0xf0e6cf], [0x8e9aa6, 0xbac6cf], [0xc48f78, 0xe9b89d], [0x9aa893, 0xc5d2bb], [0x8a6a55, 0xb4917a]];
 
@@ -151,7 +154,10 @@ const DESSINS: Record<Genre, (L: Lot, q: Pose) => void> = {
     L.mettre(cyl(0.03, 0.03, 3, 5), 2.6, 16, -2.4, 0x55595f);
   },
   maison(L, q) {
-    const l = q.l ?? 6, p = q.p ?? 6, h = q.h ?? 6, f = FACADES[(q.teinte ?? 0) % FACADES.length], g = q.x * 7 + q.z * 13;
+    const l = q.l ?? 6, p = q.p ?? 6, h = q.h ?? 6, g = q.x * 7 + q.z * 13;
+    // Avis de ChatGPT (23/12/2026) : des maisons trop pareilles ; chaque façade et chaque toit nuancés de ±5 %.
+    const nuance = (t: Teinte, k: number): Teinte => (Array.isArray(t) ? t : [t, t]).map((c) => new THREE.Color(c).multiplyScalar(0.95 + hasard(g + k) * 0.1).getHex()) as [number, number];
+    const f = nuance(FACADES[(q.teinte ?? 0) % FACADES.length], 29);
     L.mettre(boite(l, h, p, 0.14), 0, h / 2, 0, f, { ombre: 2.4 });
     fenetres(L, l, p, 0.6, h - 0.3, g);
     // Retouches du 23/12/2026 (D5) : plus de grand mur aveugle. Fenêtres derrière, une colonne sur un côté, gouttière,
@@ -163,8 +169,8 @@ const DESSINS: Record<Genre, (L: Lot, q: Pose) => void> = {
     L.mettre(boite(0.8, 0.55, 0.3, 0.05), -l * 0.22, Math.min(2.4, h - 1), -(p / 2 + 0.17), [0xc9ccd0, 0xeef0f2]);
     L.mettre(cyl(0.2, 0.2, 0.04, 14), -l * 0.22 + 0.12, Math.min(2.4, h - 1), -(p / 2 + 0.33), 0x5c6168, { rx: Math.PI / 2 });
     if (h >= 7.5 && hasard(g + 17) > 0.5) { L.mettre(cyl(0.6, 0.6, 1.1, 12), -l * 0.25, h + 0.85, -p * 0.15, [0x8b8f95, 0xc2c7cc]); for (const k of [-1, 1]) L.mettre(dur(0.08, 0.5, 0.08), -l * 0.25 + k * 0.4, h + 0.3, -p * 0.15, 0x55595f); }
-    if (h <= 5.5) poserToit(L, l - 0.2, p - 0.2, 1.3, 0.5, 0.25, h, hasard(g) > 0.5 ? TUILE : [0x4a3a35, 0x7d6258], false);
-    else { L.mettre(boite(l + 0.2, 0.4, p + 0.2, 0.05), 0, h + 0.1, 0, [0x7d7568, 0xa9a08f]); L.mettre(boite(0.9, 0.7, 0.6, 0.08), l * 0.2, h + 0.6, 0, 0xd7dbe0); }
+    if (h <= 5.5) poserToit(L, l - 0.2, p - 0.2, 1.3, 0.5, 0.25, h, nuance(hasard(g) > 0.5 ? TUILE : [0x4a3a35, 0x7d6258], 31), false);
+    else { L.mettre(boite(l + 0.2, 0.4, p + 0.2, 0.05), 0, h + 0.1, 0, nuance([0x7d7568, 0xa9a08f], 37)); L.mettre(boite(0.9, 0.7, 0.6, 0.08), l * 0.2, h + 0.6, 0, 0xd7dbe0); }
     if (hasard(g + 3) > 0.5) L.mettre(dur(l * 0.6, 0.5, 0.9), 0, 2.9, p / 2 + 0.4, [[0xc9302a, 0xf0594a], [0x1f3766, 0x3b5fa5], [0xd98a2b, 0xf5c05a]][Math.floor(hasard(g + 9) * 3)] as Teinte, { rx: 0.35 }); // un auvent
   },
   koban(L) {
@@ -323,10 +329,13 @@ function boutique(L: Lot, cadre: Teinte, auvent: Teinte, bord: number, sorte: nu
 export function vitresImmeuble(L: Lot, q: Pose) {
   L.placer(q.x, q.z, q.tour ?? 0, 0);
   const COLONNES = [-2.55, -0.95, 0.65], REBORDS = [4.6, 7.6, 10.5], d = 3.55;
+  // La porte du rez-de-chaussée (relevée dans le modèle : x de -1,55 à 0,25, jusqu'à 2,4 m) : 10 % plus sombre que le plâtre
+  // repeint, sinon elle disparaît dans le mur (avis de ChatGPT du 23/12/2026).
+  L.mettre(dur(1.8, 2.4, 0.02), -0.65, 1.2, 3.545, [0xc4b298, 0xd0bc99]);
   for (const face of ['sud', 'est'] as const) COLONNES.forEach((u, i) => REBORDS.forEach((y0, r) => {
-    const allume = hasard(i * 7 + r * 13 + (face === 'est' ? 41 : 0)) > 0.22, y = y0 + 0.82, enZ = face === 'sud';
+    const allume = hasard(i * 7 + r * 13 + (face === 'est' ? 41 : 0)) > 0.38, y = y0 + 0.82, enZ = face === 'sud';
     const [x, z] = enZ ? [u, d] : [d, u];
-    L.mettre(dur(enZ ? 0.82 : 0.04, 1.3, enZ ? 0.04 : 0.82), x, y, z, allume ? [0xffc46b, 0xffe9b0] : [0x2b3a55, 0x46597c], { lueur: allume });
+    L.mettre(dur(enZ ? 0.82 : 0.04, 1.3, enZ ? 0.04 : 0.82), x, y, z, allume ? jaune(i + r * 3 + (face === 'est' ? 9 : 0)) : [0x2b3a55, 0x46597c], { lueur: allume });
     L.mettre(dur(enZ ? 0.04 : 0.05, 1.3, enZ ? 0.05 : 0.04), x + (enZ ? 0 : 0.01), y, z + (enZ ? 0.01 : 0), 0xf3ecdc); // les croisillons
     L.mettre(dur(enZ ? 0.82 : 0.05, 0.04, enZ ? 0.05 : 0.82), x + (enZ ? 0 : 0.01), y + 0.1, z + (enZ ? 0.01 : 0), 0xf3ecdc);
   }));
@@ -349,8 +358,8 @@ export function habillageBoutiques(L: Lot) {
     L.mettre(dur(0.08, 0.35, long), xDos + s * 0.07, 0.17, milieu, PIERRE);
     for (let i = 0; i <= n; i++) L.mettre(dur(0.08, 3.4, 0.16), xDos + s * 0.07, 1.7, zSud - i * B.pas, [0x4b3020, 0x7a5236]);
     for (let i = 0; i < n; i++) {
-      const z = B.z0 - i * B.pas, allume = hasard(i * 5 + s * 3) > 0.45;
-      L.mettre(dur(0.05, 0.45, 0.8), xDos + s * 0.09, 2.6, z - 0.6, allume ? [0xffc46b, 0xffe9b0] : [0x2b3a55, 0x46597c], { lueur: allume });
+      const z = B.z0 - i * B.pas, allume = hasard(i * 5 + s * 3) > 0.55;
+      L.mettre(dur(0.05, 0.45, 0.8), xDos + s * 0.09, 2.6, z - 0.6, allume ? jaune(i * 5 + s) : [0x2b3a55, 0x46597c], { lueur: allume });
       if (i % 3 === 1) L.mettre(cyl(0.05, 0.05, 3.3, 6), xDos + s * 0.13, 1.65, z + 1.4, 0x6f7378);
     }
     // Les deux bouts : un pignon de plâtre encadré de bois, au sud une lanterne et une enseigne, au nord une gouttière.
