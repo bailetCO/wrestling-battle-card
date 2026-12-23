@@ -35,6 +35,8 @@ Studio WBC, lire aussi `A-LIRE-EN-ARRIVANT.md` du dépôt privé studio-commun. 
 
 **Séance iPhone** (Corentin, 10/12/2026) : à la fin de chaque gros lot, Claude prépare une liste courte de points à
 toucher du doigt sur un vrai iPhone (10 minutes) ; ce qui est vérifié sort de la partie 7.
+Précisé le 22/12/2026 (séance du lot F) : la liste s'écrit donc aussi dans la partie 7 (« Séance iPhone en attente »), pas
+seulement dans la demande de fusion, sinon aucune discussion ne la retrouve.
 
 **Les règles d'écriture** :
 - Une entrée **datée** par ajout (JJ/MM/AAAA), avec sa **source** (fichier, commit, ou « dit par Corentin »).
@@ -354,6 +356,18 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
 - **Mac sans sauvegarde Time Machine** (prévue début janvier) (l. 136-137).
 - **Robot `GUIDAGE=1`** (22/12, D1 étape 1) : défauts déjà là, non corrigés : bouton « Quad » (il voit « Trottinette ») et message « Bêta 2.0 ». L'objectif de la mission 19 parle encore du « niveau Légendaire » (combat BD) alors que le combat se joue sur le tapis : texte à revoir avec Corentin.
 
+**Séance iPhone en attente** (ajout du 22/12/2026, lot F ; source : description de la demande de fusion #329). Sur la version de
+test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste (règle de la partie 1), avec une ligne dans la partie 10.
+1. **J11** : ouvrir Tapis Libre en 4G, chronométrer « Le tapis se déroule… » (jamais plus de 4 s de plus).
+2. **WBC-05** : mode avion, ouvrir le tapis : « Le tapis n'a pas pu se charger » ; remettre le réseau, « Réessayer ».
+3. **WBC-07** : « Combat entre amis » : le tapis d'abord, « Rejoindre », les cartes, le classé en bas.
+4. **WBC-08** : créer une salle du tapis, « Inviter » : le menu de partage ; s'envoyer le lien et le toucher : Safari s'ouvre dans
+   la salle (sur iPhone, un lien s'ouvre dans Safari, pas dans le jeu posé sur l'écran d'accueil).
+5. **WBC-09** : Mon lutteur → Profil s'ouvre sans forcer la création de la carte Personnage.
+6. **WBC-10** : fermer l'appli et la rouvrir : une fenêtre au plus, puis les bulles une par une.
+7. **F1** (jamais vérifié sur téléphone) : bouger le joystick et toucher Pause avec un autre doigt.
+8. **D1, étape 1** (entrée du 22/12 de la partie 10) : gel au départ du tapis (WBC-11) et sensation de l'avantage, avant les étapes 2 et 3.
+
 ---
 
 ## 8. Voies d'amélioration du studio
@@ -539,3 +553,9 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : le Tapis Libre se règle déjà par `AdversaireTapis` (coachs du Nexus) ; deux options suffisent (atouts, imposé).
 - Erreur et réparation : scènes du robot non appliquées (partie 6, n° 29) ; nouveau mode `BUNKER=1` (victoire forcée).
 - À vérifier : la séance iPhone de Corentin (gel de départ WBC-11, sensation de l'avantage), avant les étapes 2 et 3.
+
+### 22/12/2026 — Séance iPhone du lot F rangée dans la partie 7 (claude/seance-iphone-journal)
+- Fait : les 7 points de la séance iPhone du lot F (description de #329) et celui de D1 recopiés dans la partie 7,
+  liste « Séance iPhone en attente » ; précision ajoutée à la règle de la séance iPhone (partie 1).
+- Appris : une séance iPhone écrite seulement dans une demande de fusion n'est relue par aucune discussion.
+- Règle de Corentin : « la séance iphone sera récupérer par les autres discussion ? (existante et future) », puis « Oui, ajoute-les ».
