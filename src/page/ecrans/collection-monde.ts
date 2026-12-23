@@ -165,7 +165,7 @@ export const tropheeEnAttente = (): boolean => trophees.length > 0;
  * propose ensuite la carte à l'équipe ou au Club (fenêtre « Nouvelle carte »). */
 export function montrerCarteGagnee(): boolean {
   const t = trophees[0];
-  if (!t || !hote) return false;
+  if (!t || !hote || document.querySelector('.oe-fete')) return false; // la fête d'une mission est transparente : elle passe d'abord, seule
   const l = trouverLutteur(t.carte), g = t.gain;
   // Un champion de New York : sa carte n'a pas de fiche dans le Carnet ; un double se dit (« +1 »), il ne passe pas pour une nouvelle carte.
   const horsCarnet = g.exemplaires !== undefined, double = (g.exemplaires ?? 1) > 1;

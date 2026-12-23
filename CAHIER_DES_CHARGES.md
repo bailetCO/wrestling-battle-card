@@ -3060,6 +3060,7 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
   « fort, niveau 2 », et le 5e « fort, niveau 3 », quel que soit le quartier. Le champion lutte avec sa carte Épique.
 - **Première victoire** : 100 pièces et **sa carte Épique** (une seule fois). **Les cinq arènes** : 500 pièces de plus.
   Sa carte se montre au retour dans la ville, dans la fenêtre « Carte gagnée » des gardiens de pont (23/12/2026) ; sa Légendaire aussi.
+  Au retour, une fenêtre à la fois : la fête de la mission, la carte, l'expérience, puis l'appel de Darius.
   Une défaite ne coûte rien : on retente.
 - **Une seule revanche** dans l'arène (80 pièces, **à confirmer**), à la force du moment. Ensuite le champion donne
   rendez-vous **à son étage de la grande montée** : 245 (Harlem), 246, 247, 248, 249 (Wall Street). Il y est maître

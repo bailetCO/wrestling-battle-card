@@ -93,6 +93,7 @@
 .cn-score { margin: 6px 0 0; font: 800 17px var(--police); color: #fff; }
 .cn-ruban { margin-top: 10px; padding: 4px 22px; background: #d2283a; color: #fff; font: 900 19px var(--police); letter-spacing: 1px; clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%); }
 .cn-porte { position: relative; width: min(54%, 30dvh); margin-top: 16px; }
+.cn-porte .cn-carte { isolation: isolate; } /* la pastille « Nouvelle ! » / « +1 » reste devant la carte, quels que soient les calques de son patron */
 .cn-nouv { position: absolute; top: -10px; left: -14px; z-index: 2; padding: 2px 12px; border-radius: 999px; background: #e5394a; color: #fff; font: 900 15px var(--police); transform: rotate(-8deg); box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
 .cn-texte { margin: 14px 6px 0; font-size: 16px; line-height: 1.4; color: #eef2f8; }
 .cn-texte b { color: #f6b52c; }

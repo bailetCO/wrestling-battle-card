@@ -122,7 +122,7 @@ export const SCENES: Scene[] = [
   { id: 'usa-rival', nom: 'USA · Enzo à New York (mission 28)', detail: 'Times Square : Enzo Varga barre la route de la Tour (« Combattre »).', lieu: 'newyork', objet: 'ny-rival',
     regler: (c) => { traces(28, 1)(c); saintBarthFini(c); } },
   { id: 'usa-arene', nom: 'USA · Tyrell Banks à Harlem (mission 25)', detail: 'Devant l’arène de Harlem : le champion propose le combat sur le Tapis Libre, en Folkstyle (« Le défier »).', lieu: 'newyork', objet: 'tyrell-banks',
-    regler: (c) => { traces(25)(c); saintBarthFini(c); } },
+    regler: (c) => { monLutteur(c, 12, 140, [8, 6, 6], 16, false); traces(25)(c); saintBarthFini(c); } }, // avec « Mon lutteur » (niveau 16, déjà annoncé) : l'expérience se montre au retour
   { id: 'usa-cocoach', nom: 'USA · Cocoach dans Central Park (mission 29)', detail: 'Cocoach teste le joueur sur le Tapis Libre, en Folkstyle (« Combattre ») ; un autre coach se tient au bord.', lieu: 'newyork', objet: 'ny-cocoach',
     regler: (c) => { traces(29, 1)(c); saintBarthFini(c); } },
   { id: 'usa-brody', nom: 'USA · Brody Callahan (mission 30)', detail: 'Dans le hall de la Tour : le combat de champion sur le Tapis Libre, en Folkstyle (« Combattre »).', lieu: 'tour', objet: 'tour-champion',

@@ -28,6 +28,8 @@ export interface HoteMontre {
   fermer: () => void;
   /** Le monde est à l'écran et rien ne le couvre (ni fenêtre, ni récompense, ni combat) : un message peut arriver. */
   libre: () => boolean;
+  /** Le retour d'un combat se montre encore (carte gagnée, expérience) : l'appel de Darius passe après. */
+  retour: () => boolean;
   /** La photo du jeu que la montre regarde. */
   faits: () => FaitsMontre;
   /** Le but du moment. */
@@ -206,8 +208,8 @@ export function annoncerMission(fini: string, pieces: number, n: number, suite: 
  * Darius » joue toute la scène ; « Plus tard » la laisse non lue dans la montre. Rien si le monde n'est plus libre.
  */
 export function appelDarius(m: MessageMontre): void {
-  // La fête d'une mission accomplie passe d'abord (audit 9A) : l'appel attend qu'elle s'efface.
-  if (document.querySelector('.oe-fete')) { window.setTimeout(() => appelDarius(m), 400); return; }
+  // La fête d'une mission accomplie passe d'abord (audit 9A), puis la carte gagnée et l'expérience : l'appel attend leur fin.
+  if (document.querySelector('.oe-fete') || hote?.retour()) { window.setTimeout(() => appelDarius(m), 400); return; }
   if (!hote || !hote.libre() || S.collection.montre?.messages.find((x) => x.cle === m.cle)?.lu) return;
   const boite = hote.poser(`appel-${m.cle}`, 'mt-montre mt-appel', MOTS_MISSIONS.appel);
   if (!boite) return;
