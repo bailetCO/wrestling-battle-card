@@ -134,7 +134,8 @@ Ses choix : le prototype est gardé (question 7a), il va dans la version de test
   prend effet au prochain combat ouvert, dans tous les Tapis Libres (contre l'ordinateur, le monde, entre amis, classé). Un joueur
   ordinaire ne l'a jamais, même avec l'adresse ou le réglage (`src/page/anim-option.ts`, `tests/anim-option.test.ts`).
 - **La scène** ne lit plus l'adresse : la page lui donne l'option. Éteinte, la couche n'est pas créée.
-- **Le Diagnostic de la Pause** ajoute une ligne quand elle est allumée : « Animation calculée (essai) : allumée · … ms par image ».
+- **Le Diagnostic de la Pause** dit toujours son état (depuis la 0.137.18) : « Animation des lutteurs (essai) : allumée · … ms par image »
+  ou « éteinte dans ce combat », et `anim=1` ou `anim=0` dans la dernière ligne : deux mesures ne se confondent plus.
 - **Plus d'objets créés à chaque image** : postures, vecteurs, ressorts et réponses sont remplis de nouveau ; les deux gardes sont
   relues sans passer par des objets intermédiaires (`corpsFichier`, `gardeDans`). Seule l'entrée en garde crée une pose neuve (la scène
   garde l'ancienne pendant son fondu).
@@ -162,3 +163,30 @@ précision de la mesure) ; option allumée avant ce travail 97,4 Ko, **maintenan
 
 **Pas vérifié** : la fluidité sur un vrai iPhone (Corentin : l'interrupteur, puis Pause › Diagnostic, une fois sans, une fois avec).
 
+## 9. Étape 2 : la simple jambe à trois finitions (23/12/2026)
+
+**Jugée par Corentin le 23/12/2026 (séance iPhone, sur la vidéo) : « Garder les trois ».** Dans la version de test depuis la 0.137.18,
+option toujours éteinte. Il n'a pas encore essayé l'option sur son iPhone : la fluidité et le sursaut des feintes (−20 %) restent à juger.
+
+La simple jambe réussie se montre de trois façons, chacune à son tour dans un combat. Même option que l'étape 1 (éteinte par défaut,
+administrateur seulement) : éteinte, on ne voit que la première, comme aujourd'hui.
+
+| Finition | Ce qu'on voit | D'où elle vient |
+|---|---|---|
+| **Faucher** | il lève la jambe, se colle à l'autre et balaie la jambe d'appui | la prise d'aujourd'hui, relevée sur les vidéos de Corentin |
+| **Tourner** | la cuisse serrée, il pèse de l'épaule et recule en tournant ; l'autre s'assoit puis bascule sur le dos | composée ici |
+| **Renverser** | il repasse dessous, prend la deuxième jambe, le soulève et tombe avec lui | composée ici ; la fin reprend celle de la double jambe relevée |
+
+- **Règles inchangées** : elles ne connaissent que « simple-jambe » (mêmes chances, points, durée de 6,1 s, instants forts à 1,3 et
+  5,2 s). Vérifié sur 60 s de combat, pas à pas : 3 600 relevés, 0 différent entre les trois finitions.
+- **Option éteinte = jeu identique** (étape 1 contre étape 2, 90 s, tous les 16 ms) : 5 400 états du combat et 5 400 envois à la carte
+  graphique, 0 différent.
+- **Où** : la liste est dans `REGLES.combat3d.tapisLibre.finitions` ; le choix, dans `src/moteur/finitions.ts` ; les poses, dans
+  `outils/clips/simple-jambe-finitions.ts` (cuites en `public/clips/simple-jambe-tourner.json` et `-renverser.json`, 37 Ko chacune,
+  chargées seulement option allumée). Un clip absent : on montre la prise d'aujourd'hui.
+- **La vidéo** : `outils/anim-cote-a-cote/assembler-trois.sh` ; `?mesure&anim=couches&finition=0|1|2` choisit la première montrée.
+- **Un défaut trouvé par la relecture, corrigé avant la fusion** : à la fin, le défenseur était montré à 0,46 m (« Tourner ») et 0,64 m
+  (« Renverser ») de sa place dans les règles, et aurait glissé en se relevant ; le test ne comptait pas l'inclinaison du corps. La place et
+  l'orientation du couple sont recalées pendant la chute (22° de plus, poses inchangées) : 0,14 m au plus, mesuré par le calcul des règles.
+- **Limites** : les deux nouvelles sont composées à la main, pas relevées sur une vidéo de lutte ; elles ne se voient que quand la prise
+  réussit ; l'éclair de l'impact cache le moment où le dos touche le tapis (il est le même pour toutes les prises).

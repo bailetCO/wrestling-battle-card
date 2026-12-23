@@ -135,8 +135,9 @@ export interface InfosDiagnostic {
   secours?: { attente: number; apresEchec: number; ms: number };
   /** L'animation (la prise) en cours, si on la connaît. */
   animation?: string;
-  /** L'animation calculée du Tapis Libre (WBC-ANIM), quand l'option est allumée : son temps (ms) et ses images, un compte par lutteur. */
-  animCalculee?: { ms: number; images: number };
+  /** L'animation calculée du Tapis Libre (WBC-ANIM) dans CE combat : allumée, son temps (ms) et ses images, un compte par lutteur ;
+   *  éteinte : null, dit en toutes lettres pour ne pas confondre deux mesures (séance iPhone du 23/12/2026) ; inconnue : absente. */
+  animCalculee?: { ms: number; images: number } | null;
 }
 
 /** Le texte copié par « Copier le diagnostic » : lisible par Corentin, et une dernière ligne clé=valeur facile à relire. */
@@ -155,14 +156,14 @@ export function texteDiagnostic(b: BilanImages, i: InfosDiagnostic, quand = new 
     i.prises ? `Prises : ${i.prises.pretes} prêtes · ${i.prises.enCours} en cours · ${echecs.length} en échec${echecs.length ? ` (${echecs.map((e) => `${e.action} : ${e.message}`).join(' ; ')})` : ''}` : 'Prises : non mesuré',
     i.secours ? `Calculs de secours pendant la mesure : ${i.secours.attente} en attente · ${i.secours.apresEchec} après échec · ${Math.round(i.secours.ms)} ms en tout` : 'Calculs de secours : non mesuré',
     ...(i.animation ? [`Animation en cours : ${i.animation}`] : []),
-    ...(i.animCalculee ? [`Animation calculée (essai) : allumée · ${animMs} ms par image pour les deux lutteurs`] : []),
+    ...(i.animCalculee === undefined ? [] : [`${REGLES.combat3d.tapisLibre.animCouches.option.interrupteur} : ${i.animCalculee ? `allumée · ${animMs} ms par image pour les deux lutteurs` : 'éteinte dans ce combat'}`]),
   ];
   const cle: [string, string | number | null | undefined][] = [
     ['version', i.version], ['build', i.build], ['canal', i.canal], ['dpr', i.dpr], ['images', b.images], ['ips', b.ipsMoyen],
     ['moy_ms', b.moyenneMs], ['med_ms', `${b.medianePlafond ? '>=' : ''}${b.medianeMs}`], ['p95_ms', `${b.p95Plafond ? '>=' : ''}${b.p95Ms}`], ['pire_ms', b.pireMs], ['retard1_pct', r1], ['retard2_pct', r2],
     ['ralenti_ms', b.perduMs], ['hz', b.frequenceHz ?? '?'], ['regles_ms', b.calcul?.regles], ['scene_ms', b.calcul?.scene], ['ecran_ms', b.calcul?.ecran],
     ['prises_ok', i.prises?.pretes], ['prises_ko', i.prises ? echecs.length : undefined], ['secours', i.secours ? i.secours.attente + i.secours.apresEchec : undefined],
-    ['anim_ms', animMs],
+    ['anim', i.animCalculee === undefined ? undefined : i.animCalculee ? 1 : 0], ['anim_ms', animMs],
   ];
   lignes.push(cle.filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => `${k}=${v}`).join(' '));
   return lignes.join('\n');
