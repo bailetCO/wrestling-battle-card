@@ -3972,6 +3972,8 @@ export const REGLES = {
         niveauParBD: { facile: 0, normal: 1, fort: 2 } as Record<string, number>,
         revancheJamais: ['toto', 'ile'] as readonly string[],
         secours: 'mannequin-bleu', coachSecours: 'coachdavilutte',
+        // Sur le tapis seulement : les mêmes personnes sous un autre nom aux USA (silhouettes dans le monde de New York).
+        modeleParPerso: { 'ny-rival': 'rival', 'ny-cocoach': 'cocoach' } as Record<string, string>,
         monLutteur: { parNiveau: 0.005, plafond: 0.1 },
         cocoach: { mode: 'libre' as const, epreuve: 1, champion: 2, gradeChampion: 4, sortie: 'Retour au bunker' },
         textes: {

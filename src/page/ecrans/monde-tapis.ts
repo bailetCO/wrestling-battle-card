@@ -16,7 +16,7 @@ import {
 } from '../../moteur';
 import { modelePrevu } from '../../moteur/modeles-monde';
 import { finRival } from '../../moteur/rival';
-import { atoutsMonLutteur, coachTapisMonde, modeTapisMonde, modeleAdversaireTapis, niveauTapisDeBD, phraseAvantage, revancheTapisMonde } from '../../moteur/tapis-monde';
+import { atoutsMonLutteur, coachTapisMonde, modeTapisMonde, modeleAdversaireTapis, modelePrevuTapis, niveauTapisDeBD, phraseAvantage, revancheTapisMonde } from '../../moteur/tapis-monde';
 import { debloquerTenues } from '../../moteur/tenues';
 import { defiToto, finToto, totoDefie } from '../../moteur/toto';
 import { jourDe } from '../club';
@@ -61,7 +61,7 @@ export interface CombatMondeTapis {
 /** Ouvre un combat du monde sur le tapis, par-dessus le monde (le monde reste derrière ; ✕ y ramène). */
 export function ouvrirCombatMondeTapis(c: CombatMondeTapis): void {
   const niveauLutteur = ficheMonLutteur(S.collection).niveau, revanche = c.revanche ?? revancheTapisMonde(c.combat);
-  const modele = modeleAdversaireTapis(modelePrevu(c.perso ?? ''), NOMS_MODELES_JEU, REGLES.monde.modeles.detailles);
+  const modele = modeleAdversaireTapis(modelePrevuTapis(c.perso, modelePrevu), NOMS_MODELES_JEU, REGLES.monde.modeles.detailles);
   let fini = false; // plus rien ne compte après une victoire, ni après le combat unique du jour (revanche « jamais »)
   ouvrirTapisLibre(modeTapisMonde(c.combat), {
     modele, joueur: monModele(), nom: c.nom, niveau: c.niveau, coach: coachTapisMonde(modele),

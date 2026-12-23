@@ -15,6 +15,7 @@ export interface ReglesTapisMonde {
   revancheJamais: readonly string[];
   secours: string;
   coachSecours: string;
+  modeleParPerso: Record<string, string>;
   monLutteur: { parNiveau: number; plafond: number };
   cocoach: { mode: Mode; epreuve: number; champion: number; gradeChampion: number };
   textes: { avantage: string; sansAvantage: string };
@@ -73,5 +74,9 @@ export const revancheTapisMonde = (combat: string, R: ReglesTapisMonde = W): 'de
 export function modeleAdversaireTapis(prevu: string | null, ranges: readonly string[], detailles: readonly string[], R: ReglesTapisMonde = W): string {
   return prevu && ranges.includes(prevu) && detailles.includes(prevu) ? prevu : R.secours;
 }
+/** Le modèle prévu sur le tapis pour un personnage : celui des mêmes personnes sous un autre nom (Enzo, Cocoach à New York), sinon
+ *  celui du monde (`duMonde`, voir modelePrevu). */
+export const modelePrevuTapis = (perso: string | null, duMonde: (id: string) => string | null, R: ReglesTapisMonde = W): string | null =>
+  perso ? R.modeleParPerso[perso] ?? duMonde(perso) : null;
 /** Le coach du bord du tapis : Cocoach, sauf quand c'est lui l'adversaire (alors un autre coach). */
 export const coachTapisMonde = (adversaire: string, R: ReglesTapisMonde = W): string => (adversaire === 'cocoach' ? R.coachSecours : 'cocoach');

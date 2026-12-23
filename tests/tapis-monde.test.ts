@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, modeTapisMonde, modeleAdversaireTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
+import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, modeTapisMonde, modeleAdversaireTapis, modelePrevuTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
 import { ATTAQUES, chanceAttaque, tapisNeuf } from '../src/moteur/tapis-libre';
 
 const W = REGLES.combat3d.tapisLibre.monde;
@@ -38,6 +38,15 @@ test('Tapis dans le monde (étape 2) : le modèle de l’adversaire, sinon le lu
   assert.equal(coachTapisMonde('cocoach'), W.coachSecours);
   assert.equal(coachTapisMonde('rival'), 'cocoach');
   assert.ok(REGLES.monde.modeles.detailles.includes(W.coachSecours), 'le coach de secours est articulé');
+});
+
+test('Tapis dans le monde (étape 2) : Enzo et Cocoach gardent leur visage à New York', () => {
+  const monde = (id: string) => (id === 'rival-montagne' ? 'rival' : null);
+  assert.equal(modelePrevuTapis('ny-rival', monde), 'rival');
+  assert.equal(modelePrevuTapis('ny-cocoach', monde), 'cocoach');
+  assert.equal(modelePrevuTapis('rival-montagne', monde), 'rival');
+  assert.equal(modelePrevuTapis('toto', monde), null);
+  assert.equal(modelePrevuTapis(null, monde), null);
 });
 
 test('Avantage de Mon lutteur : rien au niveau 1, +0,5 % par niveau, plafonné à +10 % (atteint au niveau 21)', () => {
