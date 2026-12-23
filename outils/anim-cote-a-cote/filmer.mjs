@@ -1,0 +1,60 @@
+// WBC-ANIM, étape 1 (23/12/2026) : filme la séquence de mesure du Tapis Libre (?mesure) image par image, avec une horloge simulée
+// (page.clock de Playwright, arrêtée puis avancée de 32 ms par image : deux images du jeu, sur la grille de 16 ms de son horloge) :
+// chaque image montre exactement 32 ms de jeu (31,25 images par seconde de film), quelle que soit la charge du Mac. Deux passages
+// (sans et avec ?anim=couches) donnent deux films parfaitement synchrones, que assembler.sh met côte à côte.
+// Il relève aussi, à chaque image, l'instant de la séquence et une empreinte de l'état du combat (règles), puis joue la séquence
+// jusqu'au bout : à chaque instant relevé dans les deux passages, l'état doit être le même, et le score aussi (au bit près).
+//
+// Mode d'emploi : npm run build ; servir dist/ sous /wrestling-battle-card/ (voir outils/mesure-f2/mesurer.mjs), puis
+//   PLAYWRIGHT=<package.json qui a playwright> node outils/anim-cote-a-cote/filmer.mjs "<adresse ?mesure[&anim=couches]>" <dossier> [secondes] [largeur] [hauteur]
+// puis node outils/anim-cote-a-cote/comparer.mjs <dossier 1> <dossier 2> (les états), et assembler.sh (le film côte à côte).
+import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(process.env.PLAYWRIGHT ?? fileURLToPath(new URL('../../package.json', import.meta.url)));
+const { chromium } = require('playwright');
+const [ADRESSE, SORTIE, SECONDES = '48', L = '1080', H = '1080'] = process.argv.slice(2), PAS_MS = 32;
+if (!ADRESSE || !SORTIE) { console.error('Usage : node filmer.mjs <adresse> <dossier> [secondes] [largeur] [hauteur]'); process.exit(1); }
+mkdirSync(`${SORTIE}/images`, { recursive: true });
+const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const empreinte = (x) => createHash('sha256').update(x).digest('hex').slice(0, 16);
+
+const nav = await chromium.launch({ channel: 'chromium' });
+const p = await nav.newPage({ viewport: { width: Number(L), height: Number(H) }, deviceScaleFactor: 1 });
+const erreurs = []; p.on('pageerror', (e) => erreurs.push(String(e).slice(0, 200)));
+const T0 = Date.parse('2026-12-23T06:00:00Z');
+await p.clock.install({ time: T0 });
+await p.clock.pauseAt(T0 + 1024); // arrêtée : elle n'avance plus que de PAS_MS à la fois (sinon elle suit le vrai temps)
+await p.goto(ADRESSE);
+// L'ouverture : l'horloge simulée avance à peu près au rythme du vrai temps, le temps que tout se charge.
+const t0 = Date.now();
+for (;;) {
+  await p.clock.runFor(PAS_MS); await attendre(30);
+  if (await p.evaluate(() => window.__tapis?.mesure?.().enCours === true).catch(() => false)) break;
+  if (Date.now() - t0 > 180000) throw new Error('la séquence ne part pas');
+}
+console.log(`séquence partie après ${((Date.now() - t0) / 1000).toFixed(1)} s réelles`);
+const etat = () => p.evaluate(() => JSON.stringify(window.__tapis.etat()));
+const N = Math.round((Number(SECONDES) * 1000) / PAS_MS), lignes = [], etats = {};
+/** L'instant de la séquence (secondes, au pas des règles) et l'empreinte de l'état du combat. */
+const relever = async () => { const [t, tr, e] = await p.evaluate(() => { const m = window.__tapis.mesure(); return [m.t, m.tranche, JSON.stringify(window.__tapis.etat())]; }); if (t !== null) etats[t.toFixed(5)] = empreinte(e); return [t, tr, e]; };
+for (let i = 0; i < N; i++) {
+  await p.clock.runFor(PAS_MS);
+  if (process.env.SANS_IMAGES !== '1') await p.screenshot({ path: `${SORTIE}/images/${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92 });
+  const [t, tr, e] = await relever();
+  if (i % 31 === 0) lignes.push(`image ${i} · séquence ${t?.toFixed(2)} s · tranche ${tr} · état ${empreinte(e)}`);
+  if (i % 150 === 0) console.log(`image ${i}/${N} (${((Date.now() - t0) / 1000).toFixed(0)} s réelles)`);
+}
+// La suite de la séquence, sans filmer, jusqu'à la fin (le score final).
+let k = 0;
+while (process.env.SANS_FIN !== '1' && await p.evaluate(() => window.__tapis.mesure().enCours)) { await p.clock.runFor(PAS_MS); await relever(); if (++k > 6000) break; }
+const fin = JSON.parse(await etat()), couches = await p.evaluate(() => window.__tapis.scene?.mesures?.().couches ?? null), sonde = await p.evaluate(() => window.__sondePieds ?? null);
+writeFileSync(`${SORTIE}/etats.json`, JSON.stringify(etats));
+const bilan = [`Adresse : ${ADRESSE}`, `Images : ${N}, une toutes les ${PAS_MS} ms de jeu (${L}×${H})`, `Score final : ${JSON.stringify(fin.score)} · gagnant ${fin.gagnant} · fin ${fin.fin} · phase ${fin.phase}`,
+  `Instants relevés : ${Object.keys(etats).length}`, `Empreinte de l'état final : ${empreinte(JSON.stringify(fin))}`,
+  `Couche d'animation : ${couches ? `${couches.images} images` : 'éteinte'}`,
+  `Sonde des pieds (debout, sans geste) : ${sonde ? `${sonde.secondes.toFixed(1)} s ; glissement d'un pied posé ${(sonde.glisseCm / Math.max(1e-9, sonde.piedsPosesS)).toFixed(1)} cm/s ; enfoncé ${sonde.enfonceS.toFixed(1)} s (au plus ${sonde.enfonceMaxCm.toFixed(1)} cm) ; corps en l'air ${sonde.flotteS.toFixed(1)} s` : 'absente (?sondePieds)'}`, `Erreurs de page : ${erreurs.join(' | ') || 'aucune'}`, '', ...lignes].join('\n');
+writeFileSync(`${SORTIE}/bilan.txt`, bilan); console.log(bilan.split('\n').slice(0, 7).join('\n'));
+await nav.close();

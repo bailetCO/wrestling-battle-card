@@ -8,6 +8,7 @@ import { REGLES } from '../moteur/config';
 import { TAILLE_M, attaqueDe, autre, capVers, clipPour, elanClip, horlogeScene, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
 import { instantsForts } from '../moteur/impact';
 import { animateurDe, type Animateur } from './animations';
+import { couchesDemandees, creerCouches, creerSondePieds, sondeDemandee } from './anim-couches';
 import { HAUTEUR_PERSONNAGE } from './modeles';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 import type { BilanPrises } from '../moteur/clip-fichier';
@@ -55,6 +56,8 @@ export interface MesuresScene {
   rendu: { ms: number; images: number; appels: number; triangles: number };
   toile: { largeur: number; hauteur: number };
   dpr: number;
+  /** WBC-ANIM (prototype) : le temps passé dans l'animation calculée (ms, cumulé) et ses images ; absent quand elle est éteinte. */
+  couches?: { ms: number; images: number };
 }
 const VICTOIRES = ['victoire-poings', 'victoire-bras', 'victoire-appel'], DEFAITES = ['defaite-genoux', 'defaite-effondre'];
 const GARDES = ['garde-base', 'garde-avancer'];
@@ -116,7 +119,7 @@ function creerSalle(scene: THREE.Scene, R: number, m: number) {
   };
 }
 
-export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; adversaire?: string; calme?: boolean } = {}): TapisLance {
+export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; adversaire?: string; calme?: boolean; couches?: boolean } = {}): TapisLance {
   const r = rendeur(), T = HAUTEUR_PERSONNAGE, m = T / TAILLE_M, scene = new THREE.Scene(), R = C.tapis.rayonM * m;
   conteneur.append(r.domElement);
   let fini = false;
@@ -126,6 +129,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
   const arbitre = creerLutteur(scene, 'arbitre-club', 0x222222, estFini), coach = creerLutteur(scene, 'cocoach', 0x555555, estFini);
   const fond = [creerLutteur(scene, 'mannequin-bleu', 0x2f62c8, estFini), creerLutteur(scene, 'mannequin-rouge', 0xc8402f, estFini)];
   const poussiere = creerPoussiere(scene, 'tapis', 0.07);
+  // WBC-ANIM (prototype à juger, 23/12/2026) : l'animation calculée en garde, seulement avec ?anim=couches (src/monde/anim-couches.ts).
+  const couches = (o.couches ?? couchesDemandees()) ? creerCouches(lutteurs, T / TAILLE_M) : null, actifs = [false, false];
+  const sonde = sondeDemandee() ? creerSondePieds(lutteurs, T / TAILLE_M) : null;
   const calme = o.calme ?? !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
   const cadrer = () => { const l = Math.max(1, conteneur.clientWidth), h = Math.max(1, conteneur.clientHeight); r.setSize(l, h, false); camera.aspect = l / h; camera.updateProjectionMatrix(); };
@@ -323,7 +329,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     // Fluidité (18/12/2026) : la caméra ne tourne que si les deux sortent d'une zone de `ZONE_MORTE` radians ; elle ne se balance plus à chaque pas.
     const voulu = deCote(cap0) + TROIS_QUARTS, dAz = THREE.MathUtils.euclideanModulo(voulu - vue.azimut + Math.PI, 2 * Math.PI) - Math.PI;
     let but = { azimut: ecart > 0.3 * m && Math.abs(dAz) > ZONE_MORTE ? voulu - Math.sign(dAz) * ZONE_MORTE : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
-    const marche = [false, false];
+    const marche = [false, false]; actifs[0] = actifs[1] = false;
     if (finDepuis >= 0) {
       // La fin : au centre, face à la caméra ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.
       const t = heure - finDepuis, face = finAzimut, cote = (j: Qui) => ({ x: (j === 0 ? -1 : 1) * 0.95 * Math.cos(face), z: (j === 0 ? 1 : -1) * 0.95 * Math.sin(face) });
@@ -381,6 +387,8 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       for (const j of [0, 1] as Qui[]) {
         const l = e.l[j], g = poseGeste(e, j);
         if (g) { poser(j, g.p, g.cle, g.fondu); continue; }
+        const p = couches?.garde(j, e, dt, (c, t, cap) => corps(c, 'reussie', t, j, l.pos, cap), [dureeDe(GARDES[0], 'reussie'), dureeDe(GARDES[1], 'reussie')]);
+        if (p) { poser(j, p, 'garde-couches', cle[j].startsWith('garde') ? 0.3 : 0.5); actifs[j] = true; continue; }
         // Il se déplace : la garde qui avance ; en reculant, elle est jouée à l'envers (les pieds reculent) ; sa cadence suit sa vitesse.
         // Un petit seuil d'arrêt différent du seuil de départ : la garde ne clignote pas entre deux clips.
         bougeait[j] = l.allure > (bougeait[j] ? 0.08 : 0.18);
@@ -389,6 +397,8 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
         poser(j, corps(clip, 'reussie', gardeT[j], j, l.pos, capVers(e, j)), clip, cle[j].startsWith('garde') ? 0.3 : 0.5);
       }
     }
+    if (couches) for (const j of [0, 1] as Qui[]) couches.apres(j, e, dt, actifs[j]);
+    sonde?.(e, dt);
     for (const j of [0, 1]) { placeAvant[j] = { ...e.l[j].pos }; if (marche[j]) marcher(j, C.replacement.vitesseMS, dt); else marcheurs[j]?.arreter(); }
     lutteurs.forEach((l) => { l.g.visible = true; });
     decor(dt, milieu);
@@ -423,7 +433,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
     signal: () => { signalDepuis = heure; },
     celebrer: (qui, clip) => { if (VICTOIRES.includes(clip)) provocs[qui] = clip; },
     finir: (g, choisie) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
-    recommencer: () => { solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
+    recommencer: () => { couches?.remettre(); solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },
@@ -432,6 +442,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: { joueur?: string; a
       rendu: { ms: dessin.ms, images: dessin.n, appels: r.info.render.calls, triangles: r.info.render.triangles },
       toile: { largeur: r.domElement.width, hauteur: r.domElement.height },
       dpr: r.getPixelRatio(),
+      ...(couches ? { couches: couches.mesures() } : {}),
     }),
   };
 }
