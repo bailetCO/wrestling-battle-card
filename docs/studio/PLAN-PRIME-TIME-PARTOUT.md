@@ -54,6 +54,10 @@ sous-fenêtres, Nouveautés, cadeau du jour, compte, installer le jeu et toutes 
 ont le cadre Prime Time. **Pas fait, à décider par Corentin** : la suppression du compte (le jeu n'en a pas aujourd'hui ; il
 faut une fonction serveur, qui ne marchera qu'après la publication du soir) et les connexions liées (le jeu n'a que Google et
 e-mail).
+**Corrigé le 23/12/2026** : les deux sont **faits** depuis la 0.135.20 (19/12/2026, commit `b5b99275`, « Ajouts Prime Time,
+paire 3 »), sans fonction serveur : la fenêtre Compte montre les « Connexions liées » (Google ou e-mail) et « Supprimer mon
+compte » (ce qui sera perdu, « Plutôt me déconnecter », puis le mot SUPPRIMER ; la sauvegarde en ligne part d'abord, sinon rien
+n'est supprimé ; `src/page/compte.ts`, `src/page/ecrans/compte.ts`). Essai sur iPhone : partie 7 du journal de bord.
 
 ### Étape D : tous les écrans
 

@@ -356,6 +356,7 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   Retour ; trouvé par le robot, pas corrigé au 22/12 (l. 108-110).
 - **Tenue choisie au casier** qui s'impose au personnage 3D : seulement sur `monde-ouvert` (commit `46fcc457`), pas dans main ;
   tenue « générale » encore à dessiner (l. 111-116).
+  Corrigé le 23/12/2026 : dans main depuis la 0.137.7 (D4, commit `1c61d281`, `tenueDuCasier`), chez les joueurs depuis le 23/12.
 - **Monde sur iPhone** : chargement jamais mesuré, pieds qui glissent (l. 115-116).
 - **Tapis à deux, vrais iPhone** : classé sur le tapis (file `attenteTapis`) et défi par code de 5 lettres jamais essayés entre
   vrais joueurs (l. 16-20) ; commande de l'invité valable 0,3 s, à mesurer sur un vrai relais (l. 193-194).
@@ -376,6 +377,14 @@ test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste 
 8. **D1, étape 1** (entrée du 22/12 de la partie 10) : gel au départ du tapis (WBC-11) et sensation de l'avantage, avant les étapes 2 et 3.
 9. **WBC-11** (0.137.9, gel de départ corrigé) : sur la version de test, ouvrir l'adresse `?mesure` sans rien toucher, laisser
    finir les 90 s, puis lire « Garde » dans le diagnostic (Pause › Réglages › Diagnostic) : « pire » sous 100 ms (avant : 0,6 s sur le Mac).
+Corrigé le 23/12/2026 : le point 8 est fait (séance iPhone de D1, 23/12, « test tout marche », `decisions-suite.md`) ; reste
+Cocoach champion sur iPhone après le réglage du sol (entrée D1 du 23/12).
+Ajout du 23/12/2026 : la séance des ajouts Prime Time du 19/12, jamais faite (branche `claude/seance-iphone-ajouts`), couché :
+10. **Avant-match** (Carrière) : « VS », départ seul en 3 s, « Lutter ▸ ». 11. **Fin de combat** sur un écran, « Rejouer », « Le combat
+tour par tour ». 12. **Réglages** : 5 onglets, son coupé puis rallumé. 13. **Prises** : « German suplex », « ▶ Essayer ». 14. **Pause du
+monde** : « Tous les réglages », Caméra, « Forme et style du monde ». 15. **Classement** en ligne : Division et V–D de chacun.
+16. **Compte** : « Connexions liées ». 17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis
+SUPPRIMER). 18. **À valider** : le fond Entraînement derrière la fiche d'une prise.
 
 ---
 
@@ -552,6 +561,7 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   (« Run workflow », publier = oui), soit lancer `gh workflow run pages.yml --repo bailetCO/wrestling-battle-card --ref main
   -f publier=oui` ; puis contrôler le `version.json` des joueurs et lui en rendre compte, en français.
 - Première application : la 0.137.6, le 22/12 à 22 h 24 (heure de Paris).
+- Ajout du 23/12 : 0.137.7 chez les joueurs le 23/12 à 0 h 24 UTC, « Publier le jeu » lancé à la main (exécution 51207680683).
 - À reporter dans la skill /publier (étape 10b) et sa copie de studio-commun (`competences/publier`) : les deux ensemble.
 - Reporté le 22/12/2026 au soir par Studio · Organisation (#332) : /publier étape 10b et sa copie de studio-commun, identiques.
 
@@ -585,3 +595,8 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Règle de Corentin : « test tout marche » ; QCM « Temps humain, partout », « Au bord, libre + Folkstyle », « Accepter plus facile ».
 - Appris : un QCM de réglage montre les chiffres de chaque niveau touché, pas seulement du niveau en cause (le niveau 2 a bougé le plus).
 - À vérifier : Cocoach champion sur iPhone après ce réglage ; le Folkstyle (niveaux 2 et 3 plus faciles) à juger à l'étape 2 (USA).
+
+### 23/12/2026 — Nuit, documents périmés et méthodes (claude/nuit-docs-ba5fd4)
+- Fait : corrections datées : plan Prime Time (compte fait en 0.135.20), partie 7 (tenue du casier dans main, point 8 fait,
+  séance du 19/12 en points 10 à 18), publication de la 0.137.7 ; registre de studio-commun à jour (commit `1503c59`).
+- À vérifier : le journal dépasse 60 000 octets ; le rangement du jeudi 24/12 s'en charge.
