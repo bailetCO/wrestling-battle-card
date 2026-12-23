@@ -53,6 +53,17 @@ function contexte(): AudioContext | null {
   return ctx;
 }
 const enFond = () => typeof document !== 'undefined' && document.hidden;
+/**
+ * WBC-11 (gel de départ du Tapis Libre, 22/12/2026) : ouvre le haut-parleur à l'avance, pendant un écran de chargement.
+ * Le créer bloque la page d'un coup (0,6 s mesurées sur le Mac) ; d'habitude, c'est au premier toucher du joueur dans les menus
+ * (brancherDeblocage). Si personne n'a encore touché l'écran (adresse ?mesure, lien direct vers un combat), il se créait au
+ * premier son, le coup d'envoi : le combat gelait au départ. Rien si le son est coupé, ni s'il est déjà ouvert. Le navigateur
+ * peut le garder en attente jusqu'au premier toucher : brancherDeblocage le relance alors.
+ */
+export function preparerSon() {
+  const r = reglages();
+  if (r.son && r.volume > 0) contexte();
+}
 
 // ---------- Fichiers son (12C) ----------
 

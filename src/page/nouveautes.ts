@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.8';
+export const VERSION = '0.137.9';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.9',
+    date: '2026-12-22',
+    lignes: [
+      'Tapis Libre : le combat ne se fige plus au coup d\'envoi quand c\'est le tout premier son de ta partie.',
+      'Le son se prépare maintenant pendant « Le tapis se déroule… », sans rallonger le chargement.',
+    ],
+  },
   {
     version: '0.137.8',
     date: '2026-12-22',
