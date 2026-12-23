@@ -267,6 +267,8 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
 - Trouver la cause d'un gel : `TRACE=1` de `outils/mesure-f2/mesurer.mjs` (trace Chrome + sonde WebGL image par image),
   `lire-trace.mjs`, repères `wbc:` du jeu, puis un profil du processeur ; le gel de départ venait du son, pas de la 3D
   (WBC-11, 22/12 ; `docs/studio/mesures/wbc11-2026-12-22/`).
+- **Placer un gel inévitable** (23/12/2026) : pendant une barre réglée sur l'horloge, jamais pendant un écran qui attend un minuteur
+  (le logo) : sinon tout ce qui suit est retardé (son au premier toucher, `docs/studio/mesures/son-premier-toucher-2026-12-23/`).
 
 ---
 
@@ -386,6 +388,8 @@ tour par tour ». 12. **Réglages** : 5 onglets, son coupé puis rallumé. 13. *
 monde** : « Tous les réglages », Caméra, « Forme et style du monde ». 15. **Classement** en ligne : Division et V–D de chacun.
 16. **Compte** : « Connexions liées ». 17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis
 SUPPRIMER). 18. **À valider** : le fond Entraînement derrière la fiche d'une prise.
+19. **Son au premier toucher** (0.137.12) : ouvrir le jeu, attendre le menu, toucher l'écran : pas de gel, puis le son marche ; la
+musique d'une autre appli n'est pas coupée tant qu'on n'a pas touché le jeu (`docs/studio/mesures/son-premier-toucher-2026-12-23/`).
 
 ---
 
@@ -603,3 +607,10 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - À vérifier : le journal dépasse 60 000 octets ; le rangement du jeudi 24/12 s'en charge.
 - Ajout : STUDIO-07, les textes périmés des méthodes corrigés (T4 à T10 : /fin-etape, /publier, /captures, /promptcheck,
   /nouveau-lutteur, /verifier-cahier, /avant-lancement ; T21 : CLAUDE.md) ; état dans `competences/textes-perimes.md` (studio-commun).
+- Ajout : le son se prépare pendant la barre de chargement (0.137.12) : premier toucher 17 à 67 ms au lieu de 0,9 à 1,5 s (Mac chargé) ;
+  appris : préparé pendant le logo, il retardait tout le chargement. Étude WBC-RELAIS : `missions/WBC-RELAIS.md` (studio-commun).
+
+### 23/12/2026 — Rangement de decisions-suite.md (claude/rangement-decisions-suite-23-12)
+- Fait : `docs/monde-ouvert/decisions-suite.md` 40 415 → 25 301 octets : les décisions du 7 au 10/12 et la liste « En attente » du
+  10/12 sont mot pour mot dans `docs/monde-ouvert/archives/decisions-suite-resume-du-2026-12-07-au-2026-12-10.md` (trois preuves, n° 339).
+- À vérifier : ces décisions ne se lisent plus ligne à ligne dans le résumé : les chercher dans l'archive (`grep -n`).
