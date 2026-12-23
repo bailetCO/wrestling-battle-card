@@ -9,6 +9,8 @@ import { enPriseEnMain } from '../prise-en-main';
 import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
+import { ouvrirCocoachTapis } from './cocoach-tapis';
+import { surTapisMonde } from '../../moteur/tapis-monde';
 import { ecranBD } from './combat-bd';
 import { ecranTapis } from './combat-tapis';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
@@ -1692,6 +1694,9 @@ export function lancerToto() {
 // son équipe) contre Cocoach au niveau `grade` (3 : Légendaire, 4 : Champion du Monde), avec le deck et l'ordinateur
 // de ce niveau (REGLES.rival). Le joueur joue lui-même (combat BD).
 export function lancerCocoachBunker(grade: number, lutteur?: string) {
+  // D1, étape 1 (Corentin, QCM du 22/12/2026) : ce combat se joue sur le Tapis Libre (src/page/ecrans/cocoach-tapis.ts) ;
+  // le combat BD ci-dessous reste prêt (retirer 'cocoach' de REGLES.combat3d.tapisLibre.monde.combats le remet).
+  if (surTapisMonde('cocoach')) return ouvrirCocoachTapis(grade);
   const moi = moiMonde(lutteur);
   if (!moi) return;
   const g = Math.max(1, Math.min(grade, R_.rival.decks.length));

@@ -309,6 +309,7 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   studio-commun), plugin claude.ai désactivé par Corentin (décision n° 48 de studio-commun). Règle proposée : une méthode = un
   seul texte, ses copies se comparent par empreinte (l. 138-140).
 - Même leçon que le n° 11 (22-23/12) : les à-coups au premier usage d'une prise venaient des règles, pas de la 3D (l. 171-175).
+- **29** (22/12, D1 étape 1) Les scènes du robot (`allerScene`) ne s'appliquaient plus (le jeu remplace l'adresse avant le rechargement) : les missions de `GUIDAGE=1` n'étaient plus essayées. Réparé (page neuve avec la scène dans l'adresse), et la scène du champion suit D2.
 ---
 
 ## 7. Points fragiles connus / non vérifié
@@ -351,6 +352,7 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
 - **Tapis à deux, vrais iPhone** : classé sur le tapis (file `attenteTapis`) et défi par code de 5 lettres jamais essayés entre
   vrais joueurs (l. 16-20) ; commande de l'invité valable 0,3 s, à mesurer sur un vrai relais (l. 193-194).
 - **Mac sans sauvegarde Time Machine** (prévue début janvier) (l. 136-137).
+- **Robot `GUIDAGE=1`** (22/12, D1 étape 1) : défauts déjà là, non corrigés : bouton « Quad » (il voit « Trottinette ») et message « Bêta 2.0 ». L'objectif de la mission 19 parle encore du « niveau Légendaire » (combat BD) alors que le combat se joue sur le tapis : texte à revoir avec Corentin.
 
 ---
 
@@ -529,3 +531,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Première application : la 0.137.6, le 22/12 à 22 h 24 (heure de Paris).
 - À reporter dans la skill /publier (étape 10b) et sa copie de studio-commun (`competences/publier`) : les deux ensemble.
 - Reporté le 22/12/2026 au soir par Studio · Organisation (#332) : /publier étape 10b et sa copie de studio-commun, identiques.
+
+### 22/12/2026 — D1, étape 1 : Cocoach au bunker sur le Tapis Libre (claude/d1-tapis-libre-609e09)
+- Fait : missions 19 et 20, le combat de Cocoach se joue sur le Tapis Libre (lutte libre, force imposée, gains inchangés),
+  l'avantage plafonné du niveau de Mon lutteur (config.ts, `tests/tapis-monde.test.ts`) ; version de test 0.137.8.
+- Règle de Corentin : QCM du soir, « Combats du monde », « +0,5 % par niveau », Cocoach « Imposée par la mission ».
+- Appris : le Tapis Libre se règle déjà par `AdversaireTapis` (coachs du Nexus) ; deux options suffisent (atouts, imposé).
+- Erreur et réparation : scènes du robot non appliquées (partie 6, n° 29) ; nouveau mode `BUNKER=1` (victoire forcée).
+- À vérifier : la séance iPhone de Corentin (gel de départ WBC-11, sensation de l'avantage), avant les étapes 2 et 3.

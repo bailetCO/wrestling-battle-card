@@ -3947,6 +3947,23 @@ export const REGLES = {
         { nom: 'Niveau 2', attaque: 1.1, defense: 1.08, elan: 1.2, attaqueS: [2.8, 4.8], prepare: 0.5, sol: 0.55, distanceM: 1.8 },
         { nom: 'Niveau 3', attaque: 1.35, defense: 1.3, elan: 1.05, attaqueS: [2.2, 4], prepare: 0.7, sol: 0.75, distanceM: 1.7 },
       ],
+      // Le Tapis Libre dans le monde (D1, Corentin, 22/12/2026 : les combats principaux du monde passent au tapis ; règles :
+      // src/moteur/tapis-monde.ts). Étape 1 (QCM du 22/12/2026) : le seul combat de Cocoach au bunker (missions 19 et 20).
+      // `combats` : les combats du monde joués sur le tapis (les autres restent en combat BD, REGLES.combatBD).
+      // `monLutteur` (réponse 2 a) : le niveau de Mon lutteur donne un petit avantage plafonné, dans ces combats seulement (le Tapis
+      // Libre du menu, l'Entraînement, le Tapis à deux et le classé restent « adresse seule ») : +`parNiveau` d'attaque et de défense
+      // par niveau au-dessus du 1, au plus +`plafond` (atteint au niveau 21). Pour comparer : l'ordinateur au niveau 3 a +35 % et +30 %.
+      // `cocoach` : sa force est imposée par la mission, en lutte libre (ni le choix des règles ni celui du niveau) : l'épreuve
+      // (mission 19, grade 3) au niveau 2 du tapis (indice 1), le combat de champion (grade `gradeChampion` et plus) au niveau 3.
+      monde: {
+        combats: ['cocoach'] as readonly string[],
+        monLutteur: { parNiveau: 0.005, plafond: 0.1 },
+        cocoach: { mode: 'libre' as const, epreuve: 1, champion: 2, gradeChampion: 4, sortie: 'Retour au bunker' },
+        textes: {
+          avantage: 'Ton lutteur, niveau {n} : +{p} % en attaque et en défense.',
+          sansAvantage: 'Ton lutteur, niveau {n} : chaque niveau lui donnera +{pas} % en attaque et en défense (jusqu’à +{max} %).',
+        },
+      },
       // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 19 prises (≈ 300 Ko), pour
       // qu'aucune n'arrive en plein combat ; au plus `prisesMaxS` secondes de plus (un réseau lent n'empêche jamais de jouer : les
       // prises manquantes continuent d'arriver en fond, comme avant).

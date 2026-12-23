@@ -24,6 +24,7 @@
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   AVIS=1 node outils/apercu-jeu/essai.mjs            l'avis de recherche (un combat joué : niveaux du monde, expérience de l'équipe) et le tapis « Mon équipe » qui ouvre l'équipe du monde : 1 à 3 min
 //   GUIDAGE=1 node outils/apercu-jeu/essai.mjs         le guidage « comme Pokémon » (mission principale, secondaires suivies et repliables, pastilles, signes, montre, Tableau des quêtes, appel de Darius) : 1 à 2 min
+//   BUNKER=1 node outils/apercu-jeu/essai.mjs          Cocoach au bunker (mission 19) sur le Tapis Libre : carte d'accueil imposée, une victoire, sans revanche, la mission avance : 1 à 2 min
 //   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée, joueur déjà avancé) : 1 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
 //   MERCATO=1 node outils/apercu-jeu/essai.mjs         le Mercato saisonnier de la Boutique (un échange) : 1 min
@@ -84,6 +85,7 @@ await ctx.addInitScript(() => { window.__robot = true; });
 // Régler la sauvegarde fictive au début de la page suivante, avant que le jeu ne la lise (`reglerAuChargement`) : la
 // page qu'on quitte peut encore sauvegarder entre une écriture du robot et son rechargement (vu sur la montre, 14/12/2026).
 await ctx.addInitScript(() => {
+  if (location.protocol === 'about:') return; // la page vide entre deux scènes n'a pas de stockage (SecurityError, 22/12/2026)
   const r = sessionStorage.getItem('__reglerAuChargement');
   if (!r) return;
   sessionStorage.removeItem('__reglerAuChargement');
@@ -163,7 +165,9 @@ const bulle = () => p.evaluate(() => { const e = document.querySelector('.monde-
 // général et les essais des ponts gardent la marche : c'est le trajet lui-même qu'ils vérifient.
 // Recharge la page en effaçant (`effacer` : des noms) et en posant (`poser`) des champs de la sauvegarde fictive.
 const reglerAuChargement = async (effacer, poser = {}) => { await p.evaluate((r) => sessionStorage.setItem('__reglerAuChargement', r), JSON.stringify({ effacer, poser })); await p.reload(); };
-const allerScene = async (id) => { await p.evaluate((h) => { location.hash = h; }, `#scene=${id}`); await p.reload(); await attendreMonde(60000); await pause(1500); };
+// Une page neuve avec la scène dans l'adresse (22/12/2026) : changer l'adresse puis recharger ne suffit plus, le jeu la remplace
+// (« #monde ») avant le rechargement, et la scène n'était plus appliquée.
+const allerScene = async (id) => { await p.goto('about:blank'); await p.goto(`${ADRESSE}#scene=${id}`); await attendreMonde(60000); await pause(1500); };
 // Depuis l'écran du monde au plan complet (14/12/2026), une fenêtre ne s'ouvre plus toute seule : devant un personnage
 // ou un objet, le joueur appuie sur le gros bouton orange (Parler, Ouvrir, Voir…). Le robot fait pareil en arrivant.
 // La mission accomplie, Darius appelle (« Prochaine mission ») : « Plus tard », et l'on continue la visite.
@@ -2736,6 +2740,68 @@ if (process.env.LUTTEURS) {
 // quêtes secondaires suivies sont dans la Montre, comptées par « +N »), les raccourcis sous la Montre, les signes
 // au-dessus des têtes, la montre (onglet Missions : suivre, ne plus suivre), le Tableau des quêtes (les deux onglets),
 // puis l'appel de Darius (scène « guidage-appel »).
+// Les missions de Saint-Barth : lire l'avancée, le dialogue en cours, aller parler à quelqu'un, finir un dialogue.
+const traces = () => p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, pas: c.traces?.pas, pieces: c.dollars }; });
+const dialogue = () => p.evaluate(() => { const s = document.querySelector('body > .scene-traces'); return s ? { qui: [...s.querySelectorAll('.replique-bulle b')].map((b) => b.textContent), image: !!s.querySelector('.tr-image'), portraits: s.querySelectorAll('.replique-portrait img').length } : null; });
+const parlerA = async (id) => { if (await dialogue()) return; const pt = await p.evaluate((x) => window.__porte?.(x) ?? null, id); if (pt) { await va(pt); await pause(1200); } };
+const finirDialogue = async () => { for (let i = 0; i < 10 && (await p.$('.scene-traces [data-suite]')); i++) { await p.tap('.scene-traces [data-suite]'); await pause(250); } };
+// 13. L'épreuve de Cocoach au bunker (mission 19) : Cocoach se présente, puis propose le combat, sur le Tapis Libre (D1, étape 1,
+// 22/12/2026). Seule avec BUNKER=1 (1 à 2 min), ou dans GUIDAGE=1.
+async function essaiBunker() {
+  await allerScene('traces-bunker'); await pause(2500);
+  // Le dialogue de Cocoach est noté dès qu'il s'ouvre (22/12/2026 : il peut être refermé avant d'être lu ici).
+  await p.evaluate(() => { window.__vuTraces = []; new MutationObserver(() => { const b = document.querySelector('body > .scene-traces .replique-bulle b'); if (b) window.__vuTraces.push(b.textContent); }).observe(document.body, { childList: true, subtree: true }); });
+  await parlerA('bunker-coco');
+  const vu = await p.evaluate(() => window.__vuTraces ?? []), dc = await dialogue();
+  verifier(vu[0] === 'Cocoach' || dc?.qui[0] === 'Cocoach', `Bunker : Cocoach ne se présente pas (${JSON.stringify({ vu, dc })})`);
+  await cliche('traces-bunker');
+  await finirDialogue(); await pause(800);
+  const epreuve = await traces();
+  verifier(epreuve.mission === 19 && epreuve.pas === 1, `Bunker : l'épreuve ne commence pas (${JSON.stringify(epreuve)})`);
+  await p.evaluate(() => window.__monde?.placer?.(0, 0)); await pause(600);
+  await parlerA('bunker-coco'); await pause(600);
+  const bouton = await p.$('.monde-carte .mc-choix button[data-action="cocoachBunker"]');
+  verifier(!!bouton, 'Bunker : pas de bouton « Combattre Cocoach »');
+  await cliche('traces-bunker-combat');
+  if (bouton) {
+    // D1, étape 1 (Corentin, QCM du 22/12/2026) : le combat se joue sur le Tapis Libre, en lutte libre, Cocoach à la force imposée
+    // par la mission (ni règles ni niveau à choisir), l'avantage du niveau de Mon lutteur annoncé sur la carte d'accueil.
+    await bouton.tap();
+    await p.waitForSelector('main.tl[data-etape="accueil"]', { timeout: 90000 }).catch(() => {});
+    const tl = await p.evaluate(() => { const m = document.querySelector('main.tl'), q = (s) => m?.querySelector(s); return m ? { etape: m.dataset.etape, titre: q('#titre')?.textContent, sur: q('#sur')?.textContent, modes: getComputedStyle(q('#modes')).display, niveaux: getComputedStyle(q('#niveaux').parentElement).display, texte: q('#texte')?.textContent, lutter: !q('#lancer').hidden } : null; });
+    verifier(tl?.etape === 'accueil' && tl.titre === 'Contre Cocoach' && tl.sur === 'Lutte libre' && tl.modes === 'none' && tl.niveaux === 'none' && /Ton lutteur, niveau \d+/.test(tl.texte ?? '') && tl.lutter,
+      `Bunker : « Combattre Cocoach » n'ouvre pas le Tapis Libre imposé (${JSON.stringify(tl)})`);
+    await pause(2500); await cliche('traces-bunker-tapis'); // le voile « Le tapis se déroule… » s'efface en fondu
+    if (tl?.etape === 'accueil') {
+      // Une victoire, sans jouer : 3 à 0 et le chrono à zéro, période après période (la fin « aux points » du vrai combat).
+      await p.tap('main.tl #lancer');
+      const fin = await p.waitForFunction(() => {
+        const m = document.querySelector('main.tl'), e = window.__tapis?.etat();
+        if (m?.dataset.etape === 'fin') return true;
+        if (m?.dataset.etape === 'combat' && e && e.phase !== 'fin') { e.score[0] = 3; e.score[1] = 0; e.temps = Math.min(e.temps, 0.05); }
+        return false;
+      }, null, { timeout: 60000, polling: 300 }).then(() => true, () => false);
+      await pause(800);
+      const apres = await p.evaluate(() => { const m = document.querySelector('main.tl'), c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { titre: m?.querySelector('#titre')?.textContent, texte: m?.querySelector('#texte')?.textContent, revanche: !m?.querySelector('#lancer')?.hidden, faits: c.traces?.faits ?? [] }; });
+      verifier(fin && apres.titre === 'Victoire !' && /Cocoach : « /.test(apres.texte ?? '') && !apres.revanche && apres.faits.includes('cocoach:3'),
+        `Bunker : la victoire sur le tapis ne compte pas comme son combat BD (${JSON.stringify(apres)})`);
+      await cliche('traces-bunker-victoire');
+      // ✕ : retour devant Cocoach, et la mission avance (l'épreuve est réussie).
+      await p.evaluate(() => document.querySelector('main.tl')?.classList.remove('spectacle'));
+      await p.tap('main.tl #quitter').catch(() => {}); await pause(1500);
+      await attendreMonde(60000).catch(() => {}); await pause(1500);
+      const suite = await traces();
+      verifier(!(await p.$('main.tl')) && (suite.mission > 19 || suite.pas > 1), `Bunker : après la victoire sur le tapis, la mission n'avance pas (${JSON.stringify(suite)})`);
+      await cliche('traces-bunker-retour');
+    }
+    // Repartir d'une page propre pour la suite.
+    await p.goto('about:blank'); await p.goto(ADRESSE); await attendreMonde(60000);
+  }
+}
+if (process.env.BUNKER) {
+  await essaiBunker();
+  await bilan();
+}
 if (process.env.GUIDAGE) {
   const sauve = () => p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')));
   const bande = () => p.evaluate(() => {
@@ -2815,11 +2881,7 @@ if (process.env.GUIDAGE) {
   await cliche('guidage-apres-appel');
   // 9. Les missions de Saint-Barth (« Sur les traces de Cocoach ») : parler à Quentin lance son dialogue, puis la mission 2.
   await allerScene('guidage'); await pause(2000);
-  const traces = () => p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { mission: c.traces?.mission, pas: c.traces?.pas, pieces: c.dollars }; });
-  const dialogue = () => p.evaluate(() => { const s = document.querySelector('body > .scene-traces'); return s ? { qui: [...s.querySelectorAll('.replique-bulle b')].map((b) => b.textContent), image: !!s.querySelector('.tr-image'), portraits: s.querySelectorAll('.replique-portrait img').length } : null; });
   // Aller voir quelqu'un : en arrivant devant lui, sa fenêtre (ici, le dialogue de mission) s'ouvre toute seule.
-  const parlerA = async (id) => { if (await dialogue()) return; const pt = await p.evaluate((x) => window.__porte?.(x) ?? null, id); if (pt) { await va(pt); await pause(1200); } };
-  const finirDialogue = async () => { for (let i = 0; i < 10 && (await p.$('.scene-traces [data-suite]')); i++) { await p.tap('.scene-traces [data-suite]'); await pause(250); } };
   const avant = await traces();
   await parlerA('quentin');
   const dq = await dialogue();
@@ -2852,27 +2914,8 @@ if (process.env.GUIDAGE) {
   const quad = await p.evaluate(() => { const b = document.querySelector('.monde-trottinette'); return b ? { visible: !b.hidden, nom: b.dataset.nom, label: b.getAttribute('aria-label') } : null; });
   verifier(quad?.visible && quad.nom === 'Quad', `Quad : le bouton « Quad » n'apparaît pas sur l'île (${JSON.stringify(quad)})`);
   await cliche('traces-quad');
-  // 13. L'épreuve de Cocoach (mission 19) : au bunker, Cocoach se présente, puis propose le combat (niveau Légendaire).
-  await allerScene('traces-bunker'); await pause(2500);
-  await parlerA('bunker-coco');
-  const dc = await dialogue();
-  verifier(dc?.qui[0] === 'Cocoach', `Bunker : Cocoach ne se présente pas (${JSON.stringify(dc)})`);
-  await cliche('traces-bunker');
-  await finirDialogue(); await pause(800);
-  const epreuve = await traces();
-  verifier(epreuve.mission === 19 && epreuve.pas === 1, `Bunker : l'épreuve ne commence pas (${JSON.stringify(epreuve)})`);
-  await p.evaluate(() => window.__monde?.placer?.(0, 0)); await pause(600);
-  await parlerA('bunker-coco'); await pause(600);
-  const bouton = await p.$('.monde-carte .mc-choix button[data-action="cocoachBunker"]');
-  verifier(!!bouton, 'Bunker : pas de bouton « Combattre Cocoach »');
-  await cliche('traces-bunker-combat');
-  if (bouton) {
-    await bouton.tap(); await pause(2500);
-    verifier(!!(await p.$('.combat-bd, .combat, .tapis-3d')), 'Bunker : « Combattre Cocoach » ne lance pas le combat');
-    await cliche('traces-bunker-bd');
-    // Quitter le combat qui se charge : une page vide, puis le jeu (sinon le combat en cours reprend au rechargement).
-    await p.goto('about:blank'); await p.goto(ADRESSE); await attendreMonde(60000);
-  }
+  // 13. L'épreuve de Cocoach (mission 19), sur le Tapis Libre.
+  await essaiBunker();
   // 14. Le champion de Saint-Barth (mission 20) : le carnet confié (dialogue avec image), Saint-Barth fini, la récompense.
   await allerScene('traces-champion'); await pause(2500);
   await parlerA('bunker-coco');

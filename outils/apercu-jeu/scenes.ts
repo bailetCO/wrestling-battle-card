@@ -110,7 +110,8 @@ export const SCENES: Scene[] = [
   { id: 'traces-bunker', nom: 'Missions · l’épreuve de Cocoach (mission 19)', detail: 'Le bunker ouvert : Cocoach se présente (dialogue), puis propose le combat au niveau Légendaire (« Combattre Cocoach »).', lieu: 'bunker', objet: 'bunker-coco',
     regler: traces(19) },
   { id: 'traces-champion', nom: 'Missions · le champion de Saint-Barth (mission 20)', detail: 'Le combat de champion gagné : Cocoach confie son carnet WATW (image provisoire), Darius appelle pour le ticket des USA.', lieu: 'bunker', objet: 'bunker-coco',
-    regler: (c) => { traces(20, 2)(c); c.traces = { ...c.traces!, faits: ['cocoach:3', 'cocoach:4'] }; } },
+    // D2 (22/12/2026) : l'Île des Lutteurs déjà faite (une semaine complète), la « Dernière épreuve » passe toute seule.
+    regler: (c) => { traces(20, 2)(c); c.traces = { ...c.traces!, faits: ['cocoach:3', 'cocoach:4', 'ile-lutteurs'] }; } },
   { id: 'traces-fin', nom: 'Missions · Saint-Barth fini (le carnet et le tampon)', detail: 'Saint-Barth gagné : dans le Sac, le tampon SBH porte l’étoile « Champion » et le Carnet de voyage WATW a sa page Saint-Barth.', lieu: 'ile',
     regler: (c) => { traces(20)(c); c.traces = { ...c.traces!, mission: 21, faits: ['cocoach:3', 'cocoach:4', 'sommet-recu'] }; saintBarthFini(c); c.hall = { vu: true, annoncesLues: [], ...c.hall, tampons: { ...c.hall?.tampons, sbh: jourDe() } }; } },
   // Les USA (missions 21 à 31) : l'arrivée, la tour, un duel, le champion universitaire, la fin.

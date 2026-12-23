@@ -1,0 +1,49 @@
+// Le Tapis Libre dans le monde (D1, Corentin, 22/12/2026 : les combats principaux du monde passent au tapis). Règles seulement,
+// sans affichage ; tous les chiffres : REGLES.combat3d.tapisLibre.monde.
+// - Quels combats du monde se jouent sur le tapis (étape 1 : le seul combat de Cocoach au bunker ; les autres restent en combat BD).
+// - Le petit avantage plafonné du niveau de Mon lutteur (réponse 2 a), dans ces combats seulement : ses atouts sur le tapis
+//   (src/moteur/tapis-libre.ts : une attaque réussit selon l'attaque de l'un divisée par la défense de l'autre ; 1 : neutre).
+// - La force de Cocoach au bunker, imposée par la mission : ses règles et son niveau du tapis.
+import { REGLES } from './config';
+import type { Atouts, Mode } from './tapis-libre';
+
+/** Les réglages (REGLES.combat3d.tapisLibre.monde), avec des chiffres ouverts pour les essais. */
+export interface ReglesTapisMonde {
+  combats: readonly string[];
+  monLutteur: { parNiveau: number; plafond: number };
+  cocoach: { mode: Mode; epreuve: number; champion: number; gradeChampion: number };
+  textes: { avantage: string; sansAvantage: string };
+}
+const W: ReglesTapisMonde = REGLES.combat3d.tapisLibre.monde;
+
+/** Ce combat du monde (le nom de REGLES.combatBD.adversaires : 'cocoach'…) se joue-t-il sur le Tapis Libre ? */
+export const surTapisMonde = (combat: string, R: ReglesTapisMonde = W): boolean => R.combats.includes(combat);
+
+/** L'avantage du niveau de Mon lutteur, en part (0,05 = +5 %) : +`parNiveau` par niveau au-dessus du 1, au plus `plafond`. */
+export function avantageMonLutteur(niveau: number, R: ReglesTapisMonde = W): number {
+  if (!Number.isFinite(niveau)) return 0;
+  const brut = (Math.floor(niveau) - 1) * R.monLutteur.parNiveau;
+  // Arrondi au millième : 20 × 0,005 donne exactement 0,1 (pas 0,10000000000000002).
+  return Math.round(Math.min(R.monLutteur.plafond, Math.max(0, brut)) * 1000) / 1000;
+}
+
+/** Les atouts de Mon lutteur sur le tapis, dans un combat du monde : l'attaque et la défense montent ensemble. */
+export function atoutsMonLutteur(niveau: number, R: ReglesTapisMonde = W): Atouts {
+  const a = 1 + avantageMonLutteur(niveau, R);
+  return { attaque: a, defense: a };
+}
+
+/** Un pourcentage à la française : 0,055 → « 5,5 ». */
+const pourcent = (x: number): string => String(Math.round(x * 1000) / 10).replace('.', ',');
+
+/** La phrase de la carte d'accueil du tapis : le niveau de Mon lutteur et ce qu'il lui donne. */
+export function phraseAvantage(niveau: number, R: ReglesTapisMonde = W): string {
+  const n = Number.isFinite(niveau) ? Math.max(1, Math.floor(niveau)) : 1, a = avantageMonLutteur(n, R);
+  return (a > 0 ? R.textes.avantage.replace('{p}', pourcent(a)) : R.textes.sansAvantage.replace('{pas}', pourcent(R.monLutteur.parNiveau)).replace('{max}', pourcent(R.monLutteur.plafond)))
+    .replace('{n}', String(n));
+}
+
+/** Cocoach au bunker : ses règles et son niveau du tapis (0 à 2), imposés par la mission (son grade : 3 = l'épreuve, 4 = le champion). */
+export function reglageCocoachTapis(grade: number, R: ReglesTapisMonde = W): { mode: Mode; niveau: number } {
+  return { mode: R.cocoach.mode, niveau: grade >= R.cocoach.gradeChampion ? R.cocoach.champion : R.cocoach.epreuve };
+}

@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.7';
+export const VERSION = '0.137.8';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.8',
+    date: '2026-12-22',
+    lignes: [
+      'Saint-Barth : l\'épreuve de Cocoach et le combat de champion, au bunker, se jouent maintenant sur le Tapis Libre, en lutte libre.',
+      'Ton lutteur y compte un peu : chaque niveau de Mon lutteur lui donne +0,5 % en attaque et en défense (jusqu\'à +10 %). C\'est surtout ton adresse qui gagne.',
+      'Perdu ? Demande ta revanche tout de suite. Gagné ? La mission avance, comme avant.',
+    ],
+  },
   {
     version: '0.137.7',
     date: '2026-12-22',
