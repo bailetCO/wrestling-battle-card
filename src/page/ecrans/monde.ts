@@ -2593,7 +2593,7 @@ function fenetreDe(b: Batiment) {
   if (b.id === REGLES.monde.newYork.metro.controleuse.id) return guichetDuMetro(b.nom); // la contrôleuse du métro : sa roulette de stations
   if (championArene(b.id)) { // un champion de quartier devant son arène : le défi, sa seule revanche, puis rendez-vous dans la tour
     const X = REGLES.tour.arenes.textes, d = defiArene(S.collection.tour, b.id);
-    const force = d ? ` Force : ${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 ? `, carte de niveau ${d.grade}` : ''}.` : '';
+    const force = d ? ` Force : ${d.niveau === 'facile' ? 'tranquille' : d.niveau === 'normal' ? 'sérieux' : 'à fond'}${d.grade > 1 && !surTapisMonde('arene') ? `, carte de niveau ${d.grade}` : ''}.` : ''; // sur le Tapis Libre, le niveau de sa carte ne compte pas
     return ouvrirPetite({ nom: b.nom, texte: texteArene(S.collection.tour, b.id) + force,
       choix: d ? [{ nom: X.defier, action: 'areneDefi' as const, arg: b.id }, ...(surTapisMonde('arene') ? [] : [{ nom: X.equipe, action: 'areneEquipe' as const, arg: b.id }])] : [] });
   }

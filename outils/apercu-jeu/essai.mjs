@@ -24,7 +24,7 @@
 //   MALIK=1 node outils/apercu-jeu/essai.mjs           Malik, l'adversaire d'entraînement (un combat joué) : 2 à 4 min
 //   AVIS=1 node outils/apercu-jeu/essai.mjs            l'avis de recherche (un combat joué : niveaux du monde, expérience de l'équipe) et le tapis « Mon équipe » qui ouvre l'équipe du monde : 1 à 3 min
 //   GUIDAGE=1 node outils/apercu-jeu/essai.mjs         le guidage « comme Pokémon » (mission principale, secondaires suivies et repliables, pastilles, signes, montre, Tableau des quêtes, appel de Darius) : 1 à 2 min
-//   MONDE_TAPIS=1 node outils/apercu-jeu/essai.mjs     D1 étape 2 : Cocoach au bunker, le Rival, l'Île, Tengiz (et Enzo en Folkstyle si New York est allumé) sur le Tapis Libre (victoire forcée, gains) ; VIDEO=1 : 1920×1080 : 3 à 5 min
+//   MONDE_TAPIS=1 node outils/apercu-jeu/essai.mjs     D1 étape 2 : Cocoach au bunker, le Rival, l'Île, Tengiz et New York en Folkstyle (Tyrell, Enzo, Cocoach, Brody) sur le Tapis Libre (victoire forcée, gains) ; VIDEO=1 : 1920×1080 : 3 à 5 min
 //   BUNKER=1 node outils/apercu-jeu/essai.mjs          Cocoach au bunker (mission 19) sur le Tapis Libre : carte d'accueil imposée, une victoire, sans revanche, la mission avance : 1 à 2 min
 //   MONTRE=1 node outils/apercu-jeu/essai.mjs          la montre connectée (scène d'arrivée, remise, message reçu, écran de la montre, « Y aller », scène passée, joueur déjà avancé) : 1 min
 //   YALOUZ=1 node outils/apercu-jeu/essai.mjs          le stand Yalouz chez le forain de la Boutique (un achat) : 1 min
@@ -2885,13 +2885,20 @@ if (process.env.MONDE_TAPIS) {
     for (let k = 0; k < 3; k++) { await va((await p.evaluate((id) => window.__porte?.(id) ?? null, duJour.id)) ?? duJour.porte); if (await p.waitForSelector('.monde-carte', { timeout: 1500 }).then(() => true, () => false)) break; }
     verifier(!(await p.$('.monde-carte .mc-choix button[data-action="ileLutteurs"]')), 'Île des Lutteurs : après la défaite du jour, le lutteur propose encore le combat');
   }
-  // Enzo, à New York (mission 28) : en Folkstyle ; vaincu, la mission avance. Seulement si les duels des USA sont allumés dans
-  // REGLES.combat3d.tapisLibre.monde.combats (Saint-Barth d'abord, Corentin, 23/12/2026 : New York reste en combat BD sur main).
-  const configTapis = readFileSync(fileURLToPath(new URL('../../src/moteur/config.ts', import.meta.url)), 'utf8');
-  const duelSurTapis = /combats: \['cocoach'[^\]]*'duel'/.test(configTapis);
-  if (!duelSurTapis) console.log('Enzo : les duels des USA restent en combat BD (Saint-Barth d\'abord) : pas essayé sur le tapis.');
-  const ez = duelSurTapis ? await essaiTapisMonde('Enzo', 'usa-rival', 'ny-rival', 'duelTraces', 'Folkstyle') : null;
-  if (ez) verifier(ez.fin.faits > ez.avant.faits || ez.fin.mission > ez.avant.mission || ez.fin.pas > ez.avant.pas, `Enzo : la mission n'avance pas après la victoire (${JSON.stringify(ez)})`);
+  // New York, en Folkstyle (Corentin, 23/12/2026). Tyrell Banks, champion de l'arène de Harlem (mission 25) : une défaite (rien de
+  // gagné, la revanche proposée), puis la victoire : ses pièces, sa carte Épique, et la mission avance.
+  const gainArene = () => p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { carte: c.exemplaires?.['ny-tyrell-banks-epique'] ?? 0, battus: c.tour?.arenes?.battus ?? [] }; });
+  const ty = await essaiTapisMonde('Arène de Harlem', 'usa-arene', 'tyrell-banks', 'areneDefi', 'Folkstyle', null, { perdre: true });
+  if (ty) {
+    const g = await gainArene();
+    verifier(ty.fin.pieces >= ty.avant.pieces + 100 && g.carte === 1 && g.battus.includes('tyrell-banks'), `Arène de Harlem : les pièces, la carte Épique ou la victoire manquent (${JSON.stringify({ ...ty, ...g })})`);
+    verifier(ty.fin.mission > ty.avant.mission, `Arène de Harlem : la mission n'avance pas après la victoire (${JSON.stringify(ty)})`);
+  }
+  // Les duels des missions 28 à 30 : Enzo, Cocoach dans Central Park, Brody Callahan dans la Tour ; vaincus, la mission avance.
+  for (const [nom, scene, perso] of [['Enzo', 'usa-rival', 'ny-rival'], ['Cocoach à New York', 'usa-cocoach', 'ny-cocoach'], ['Brody Callahan', 'usa-brody', 'tour-champion']]) {
+    const d = await essaiTapisMonde(nom, scene, perso, 'duelTraces', 'Folkstyle');
+    if (d) verifier(d.fin.mission > d.avant.mission || d.fin.pas > d.avant.pas, `${nom} : la mission n'avance pas après la victoire (${JSON.stringify(d)})`);
+  }
   // Tengiz, gardien du pont de l'Île Montagne (tous les ponts fermés) : vaincu, ses pièces.
   const tg = await essaiTapisMonde('Tengiz', 'aucun-pont', 'fantome-tengiz', 'gardien', 'Lutte libre', async () => {
     const pont = lieux.find((l) => l.id === 'pont-montagne'), entree = ile.objets.find((x) => x.id === 'pont-montagne');

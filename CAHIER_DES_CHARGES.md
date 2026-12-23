@@ -2146,7 +2146,8 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   écran : `src/page/ecrans/cocoach-tapis.ts` ; tests : `tests/tapis-monde.test.ts` ; robot : `BUNKER=1`.
   **D1, étape 2 : les grands adversaires sur le Tapis Libre** (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 » ; puis
   « fusionne Saint-Barth d'abord, garde New York sur la branche ») : les gardiens des ponts, le Rival, Toto et les lutteurs de
-  l'Île des Lutteurs (0.137.15), puis les champions des arènes de New York et les duels des missions des USA (#349, en Folkstyle)
+  l'Île des Lutteurs (0.137.15), puis les champions des arènes de New York et les duels des missions des USA (0.137.19, en Folkstyle ;
+  Corentin, 23/12/2026 : « Oui » à « New York passe aussi sur le Tapis Libre, dans la version de test ? »)
   se jouent sur le Tapis Libre, comme Cocoach au bunker. **Cocoach devant la Route des Nations reste en combat BD** : il fait
   choisir une carte de l'équipe, un choix sans effet sur le tapis (règle « Le plus prudent »). Règles et niveau
   imposés (le niveau du tapis vient de celui de l'ordinateur du combat BD : facile → 1, normal → 2, fort → 3), lutte libre à
@@ -2170,9 +2171,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   puis les trois arènes (Tyrell Banks, Jake Morrow, Victor Stern). Acte 8 « Le champion » : le duel contre le Rival
   Enzo Varga à Times Square, le test de Cocoach dans Manhattan, puis Brody Callahan, le champion universitaire (combat
   de champion). Mission 31 : il donne la page USA du carnet WATW, le tampon USA « Champion » et 2 boosters épiques ;
-  les USA sont finis et Darius annonce la France (page suivante, pas encore construite). Les duels se jouent en BD,
-  en jouant soi-même (`duelTraces`), et se retentent à volonté. Les missions des USA n'apparaissent que si l'aventure
-  des USA est sortie ; sinon la mission principale reste la Route des Nations.
+  les USA sont finis et Darius annonce la France (page suivante, pas encore construite). Les duels se jouent
+  en jouant soi-même (`duelTraces`), et se retentent à volonté (en combat BD ; sur le Tapis Libre, en Folkstyle, depuis
+  la 0.137.19). Les missions des USA n'apparaissent que si l'aventure des USA est sortie ; sinon la mission principale
+  reste la Route des Nations.
 - **Félicitations de Darius et quête mystère** (Corentin, 08/12/2026 ; `REGLES.mystere`, règles dans
   `src/moteur/quete-mystere.ts`) : toutes les `felicitationToutesLes` (5) quêtes d'histoire réussies, Darius de la
   Maison du club est en alerte et donne un booster rare (un seul, même si plusieurs paliers ont été franchis).
@@ -3366,6 +3368,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     cause du délai). Avant, il appuyait à l'instant même. Mesuré (un débutant simulé contre les niveaux 1, 2, 3) : lutte libre 95, 77,5
     et 37,5 % de victoires (avant 88, 58 et 25 %), Folkstyle 100, 80 et 57 % (avant 98, 57 et 23 %) : les niveaux 2 et 3 sont plus
     faciles, accepté par Corentin. Réglages : `REGLES.combat3d.tapisLibre.sol.reactionIAS`, `auBordIA` ; tests : `tests/tapis-sol-ia.test.ts`.
+    Mesure refaite avant New York (23/12/2026, 1 000 à 2 000 combats par case au lieu de 40, même débutant simulé) : lutte libre 93, 67 et 36 %,
+    Folkstyle 98, 75 et 40 % ; le « 57 % » au niveau 3 venait d'un échantillon trop petit. En Folkstyle, le niveau 3 est un peu plus
+    facile qu'en lutte libre pour un débutant (40 contre 36 %), plus nettement pour un joueur qui suit les conseils de l'écran (39 contre
+    25 %) ou un bon joueur (63 contre 53 %). Aucun chiffre du jeu changé.
   - **L'entraînement (premier combat guidé)**, proposé d'abord tant qu'il n'a pas été fait : l'entraîneur Cocoach explique dans une
     bulle, en dix étapes, et le bouton à toucher s'entoure d'or : se déplacer ; la feinte ; l'attaque aux jambes sur un adversaire
     ouvert ; la jauge du sol ; le retour au centre ; la pré-action de près ; la projection dans le dos ; encore le sol ; la défense
