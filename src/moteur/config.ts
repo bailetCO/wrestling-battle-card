@@ -4013,7 +4013,8 @@ export const REGLES = {
         // Les pieds : posés, ils accrochent le tapis ; ils font un pas quand le corps s'en éloigne de `seuilM` (un pied à la fois),
         // en `dureeS`, levés de `hautM`, posés là où le corps sera `avanceS` plus tard. Pendant le pas, le bassin glisse de
         // `bassinM` vers le pied posé et creuse de `creuxM`.
-        pieds: { seuilM: 0.17, dureeS: 0.2, hautM: 0.07, avanceS: 0.12, bassinM: 0.025, creuxM: 0.018 },
+        // `solS` : la hauteur où les orteils touchent le tapis (celle des clips, sur la pointe des pieds) est lissée sur `solS` secondes.
+        pieds: { seuilM: 0.17, dureeS: 0.2, hautM: 0.07, avanceS: 0.12, bassinM: 0.025, creuxM: 0.018, solS: 1.2 },
       },
       mesure: {
         dureeS: 90, pasS: 1 / 60, hasard: 0, gain: 3,

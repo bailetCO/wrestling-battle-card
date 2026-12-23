@@ -55,6 +55,7 @@ writeFileSync(`${SORTIE}/etats.json`, JSON.stringify(etats));
 const bilan = [`Adresse : ${ADRESSE}`, `Images : ${N}, une toutes les ${PAS_MS} ms de jeu (${L}×${H})`, `Score final : ${JSON.stringify(fin.score)} · gagnant ${fin.gagnant} · fin ${fin.fin} · phase ${fin.phase}`,
   `Instants relevés : ${Object.keys(etats).length}`, `Empreinte de l'état final : ${empreinte(JSON.stringify(fin))}`,
   `Couche d'animation : ${couches ? `${couches.images} images` : 'éteinte'}`,
-  `Sonde des pieds (debout, sans geste) : ${sonde ? `${sonde.secondes.toFixed(1)} s ; glissement d'un pied posé ${(sonde.glisseCm / Math.max(1e-9, sonde.piedsPosesS)).toFixed(1)} cm/s ; enfoncé ${sonde.enfonceS.toFixed(1)} s (au plus ${sonde.enfonceMaxCm.toFixed(1)} cm) ; corps en l'air ${sonde.flotteS.toFixed(1)} s` : 'absente (?sondePieds)'}`, `Erreurs de page : ${erreurs.join(' | ') || 'aucune'}`, '', ...lignes].join('\n');
-writeFileSync(`${SORTIE}/bilan.txt`, bilan); console.log(bilan.split('\n').slice(0, 7).join('\n'));
+  `Sonde des pieds (debout, sans geste) : ${sonde ? `${sonde.secondes.toFixed(1)} s ; le pied d'appui glisse de ${(sonde.glisseCm / Math.max(1e-9, sonde.appuiS)).toFixed(1)} cm/s ; ses orteils à ${(sonde.orteilsCm / Math.max(1e-9, sonde.secondes * 2)).toFixed(1)} cm du sol en moyenne (au plus bas ${sonde.orteilsMinCm.toFixed(1)} cm)` : 'absente (?sondePieds)'}`,
+  `Erreurs de page : ${erreurs.join(' | ') || 'aucune'}`, '', ...lignes].join('\n');
+writeFileSync(`${SORTIE}/bilan.txt`, bilan); console.log(bilan.split('\n').slice(0, 8).join('\n'));
 await nav.close();
