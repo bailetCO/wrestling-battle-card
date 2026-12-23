@@ -38,8 +38,13 @@ Le haut-parleur s'ouvre pendant « Le tapis se déroule… », une fois l'écran
 | Score | 10-2 (×3) | 10-2 (×3) |
 | Prises | 19/19 | 19/19 |
 
-- Les critères de la fiche sont tenus : aucun gel de plus de 100 ms après l'apparition des lutteurs (au plus 44 ms, sous la
+- Les critères de la fiche sont tenus : aucun gel de plus de 100 ms après l'apparition des lutteurs (au plus 44 ms pendant la
+  garde ; sur tout le combat, une image de 49,6 ms vers 70-80 s dans 1 passage sur 3, sans lien avec le son, toujours sous la
   cible de 50 ms du Mac) ; le chargement n'est pas plus long ; même score, et les règles n'ont pas changé.
+- Les passages « après » portent sur la construction du 22/12 à 23 h 50, correction comprise, faite avant le passage du numéro à
+  0.137.9 : leurs diagnostics affichent encore 0.137.8.
+- La contre-épreuve du « premier toucher » est un essai ponctuel (un script à part, non gardé) : un `pointerdown` envoyé à la
+  page dès qu'elle est chargée, puis la sonde du dessin.
 - Passage enregistré après la correction (`apres-sonde.txt`) : la longue tâche (645 ms) tombe 1,1 s **avant** la fin du
   chargement, derrière « Le tapis se déroule… ».
 - À mesurer sur iPhone (séance de Corentin) : ouvrir l'adresse `?mesure` de la version de test et lire la tranche « Garde ».

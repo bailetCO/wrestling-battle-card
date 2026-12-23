@@ -46,7 +46,9 @@ for (const [fil, liste] of parFil) {
       }
     }
     while (pile.length) fermer(pile.pop());
-    const sous = dedans.filter((e) => !dedans.some((p) => p !== e && p.ts <= e.ts && p.ts + p.dur >= e.ts + e.dur)).reduce((s, e) => s + e.dur, 0);
+    // Les étapes de premier niveau ; deux étapes de mêmes bornes : la première compte, la seconde est dedans (relecture du 23/12).
+    const sous = dedans.filter((e, i) => !dedans.some((p, j) => j !== i && p.ts <= e.ts && p.ts + p.dur >= e.ts + e.dur
+      && (p.dur > e.dur || p.ts < e.ts || j < i))).reduce((s, e) => s + e.dur, 0);
     propre.set('(dans la tâche, hors étapes notées)', t.dur - sous);
     const top = [...propre].filter(([, us]) => us > 1000).sort((a, b) => b[1] - a[1]).slice(0, 12);
     console.log(`  ${r(t.ts)} · ${(t.dur / 1000).toFixed(1)} ms`);
