@@ -10,6 +10,7 @@
 import { COCOACH_RIVAL, ID_RIVAL, REGLES, faitCocoach, noterFaitTraces } from '../../moteur';
 import { atoutsMonLutteur, phraseAvantage, reglageCocoachTapis } from '../../moteur/tapis-monde';
 import { debloquerTenues } from '../../moteur/tenues';
+import { victoireFort } from '../classement';
 import { noterBattuMain, sauver } from '../collection';
 import { jourDe } from '../club';
 import { defCombattantMonde } from '../equipe-monde';
@@ -43,6 +44,8 @@ export function finTapisCocoach(grade: number, gagne: boolean, score: [number, n
     if (c.traces) c.traces = noterFaitTraces(c.traces, faitCocoach(grade));
     histoire({ type: 'rival', grade, auto: false }); // la victoire compte aussi pour les anciennes quêtes de Cocoach
     noterBattuMain(c, ID_RIVAL);
+    // Classement « Ordinateur fort » (à vie) : le combat de champion (ordinateur fort), gagné à la main, comme le combat BD.
+    if (niveau === 'fort') victoireFort(c);
   }
   // Les quêtes et le mode histoire : un combat rapide gagné ou perdu contre Cocoach, comme son combat BD.
   if (moiDef) quete({ type: 'combat', mode: 'rapide', gagne, niveau, auto: false, tombe, ecart: score[0] - score[1], points: score[0], nation: moiDef.nation, niveauCarte: moiDef.niveau ?? moiDef.rarete, feintes: 0, contres: 0, champion: false, combos: 0, ruptures: 0, souffle: false, enchainement: false, infini: false, rival: true, tours: 0, epuisement: 0, lutteur: moiId!, periodesPerdues: 0 });
