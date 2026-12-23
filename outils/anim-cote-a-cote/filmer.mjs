@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(process.env.PLAYWRIGHT ?? fileURLToPath(new URL('../../package.json', import.meta.url)));
 const { chromium } = require('playwright');
 // PAS_MS=16 (avec SANS_IMAGES=1) : une seule image du jeu par relevé, donc chaque pas des règles relevé dans les deux passages.
+// DEBUT_S : on ne filme qu'à partir de cette seconde de la séquence (avec PAS_MS=16 : 62,5 images par seconde de jeu, pour un ralenti ×0,5).
 const [ADRESSE, SORTIE, SECONDES = '48', L = '1080', H = '1080'] = process.argv.slice(2), PAS_MS = Number(process.env.PAS_MS ?? 32);
 if (!ADRESSE || !SORTIE) { console.error('Usage : node filmer.mjs <adresse> <dossier> [secondes] [largeur] [hauteur]'); process.exit(1); }
 mkdirSync(`${SORTIE}/images`, { recursive: true });
@@ -38,12 +39,12 @@ for (;;) {
 }
 console.log(`séquence partie après ${((Date.now() - t0) / 1000).toFixed(1)} s réelles`);
 const etat = () => p.evaluate(() => JSON.stringify(window.__tapis.etat()));
-const N = Math.round((Number(SECONDES) * 1000) / PAS_MS), lignes = [], etats = {};
+const SAUT = Math.round((Number(process.env.DEBUT_S ?? 0) * 1000) / PAS_MS), N = SAUT + Math.round((Number(SECONDES) * 1000) / PAS_MS), lignes = [], etats = {};
 /** L'instant de la séquence (secondes, au pas des règles) et l'empreinte de l'état du combat. */
 const relever = async () => { const [t, tr, e] = await p.evaluate(() => { const m = window.__tapis.mesure(); return [m.t, m.tranche, JSON.stringify(window.__tapis.etat())]; }); if (t !== null) etats[t.toFixed(5)] = empreinte(e); return [t, tr, e]; };
 for (let i = 0; i < N; i++) {
   await p.clock.runFor(PAS_MS);
-  if (process.env.SANS_IMAGES !== '1') await p.screenshot({ path: `${SORTIE}/images/${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92 });
+  if (process.env.SANS_IMAGES !== '1' && i >= SAUT) await p.screenshot({ path: `${SORTIE}/images/${String(i - SAUT).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92 });
   const [t, tr, e] = await relever();
   if (i % 31 === 0) lignes.push(`image ${i} · séquence ${t?.toFixed(2)} s · tranche ${tr} · état ${empreinte(e)}`);
   if (i % 150 === 0) console.log(`image ${i}/${N} (${((Date.now() - t0) / 1000).toFixed(0)} s réelles)`);
