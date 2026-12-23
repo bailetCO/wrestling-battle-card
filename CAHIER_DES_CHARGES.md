@@ -2144,6 +2144,10 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   « Revanche » ou ✕ ; gagné : pas de revanche, ✕ ramène devant Cocoach. Quitter en plein combat ne compte pas. Les autres
   combats du monde restent en combat BD. Réglages : `REGLES.combat3d.tapisLibre.monde` ; règles : `src/moteur/tapis-monde.ts` ;
   écran : `src/page/ecrans/cocoach-tapis.ts` ; tests : `tests/tapis-monde.test.ts` ; robot : `BUNKER=1`.
+  **Textes pour le tapis** (Corentin, QCM du 23/12/2026 ; corrige « au niveau Légendaire » et « Champion du Monde » plus haut,
+  gardés) : objectif de la mission 19 « Bats Cocoach sur le tapis du bunker, en lutte libre. » ; Cocoach, à la mission 20, « Le
+  vrai combat : cette fois, je ne retiens rien. Celui qui gagne est le champion de Saint-Barth. » ; objectif du combat de
+  champion « Le combat de champion : bats Cocoach à pleine puissance, sur le tapis du bunker. » (`traces-textes.ts`).
 - **L'histoire des USA** (13/12/2026 ; `REGLES.traces` : `finSbh`, `finUsa`, `persosUsa`, `championUsa`,
   `appelFinUsa`) : les missions 21 à 31 suivent celles de Saint-Barth, dans la même chaîne. Acte 6 « New York » : le vol
   (arriver à New York), la lettre de Resul (Resul puis JARVIS), Manhattan (l'étudiante, puis le métro de Midtown).

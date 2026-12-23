@@ -355,6 +355,7 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   vrais joueurs (l. 16-20) ; commande de l'invité valable 0,3 s, à mesurer sur un vrai relais (l. 193-194).
 - **Mac sans sauvegarde Time Machine** (prévue début janvier) (l. 136-137).
 - **Robot `GUIDAGE=1`** (22/12, D1 étape 1) : défauts déjà là, non corrigés : bouton « Quad » (il voit « Trottinette ») et message « Bêta 2.0 ». L'objectif de la mission 19 parle encore du « niveau Légendaire » (combat BD) alors que le combat se joue sur le tapis : texte à revoir avec Corentin.
+  Corrigé le 23/12/2026 : les textes des missions 19 et 20 parlent maintenant du tapis (choix de Corentin, QCM).
 
 **Séance iPhone en attente** (ajout du 22/12/2026, lot F ; source : description de la demande de fusion #329). Sur la version de
 test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste (règle de la partie 1), avec une ligne dans la partie 10.
@@ -553,6 +554,7 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : le Tapis Libre se règle déjà par `AdversaireTapis` (coachs du Nexus) ; deux options suffisent (atouts, imposé).
 - Erreur et réparation : scènes du robot non appliquées (partie 6, n° 29) ; nouveau mode `BUNKER=1` (victoire forcée).
 - À vérifier : la séance iPhone de Corentin (gel de départ WBC-11, sensation de l'avantage), avant les étapes 2 et 3.
+- Ajout du 23/12 : les textes du bunker parlent du tapis (QCM, choix recommandés) ; corrige le point « niveau Légendaire » de la partie 7.
 
 ### 22/12/2026 — Séance iPhone du lot F rangée dans la partie 7 (claude/seance-iphone-journal)
 - Fait : les 7 points de la séance iPhone du lot F (description de #329) et celui de D1 recopiés dans la partie 7,
