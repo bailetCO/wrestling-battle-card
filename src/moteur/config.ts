@@ -3977,8 +3977,24 @@ export const REGLES = {
       // par niveau au-dessus du 1, au plus +`plafond` (atteint au niveau 21). Pour comparer : l'ordinateur au niveau 3 a +35 % et +30 %.
       // `cocoach` : sa force est imposée par la mission, en lutte libre (ni le choix des règles ni celui du niveau) : l'épreuve
       // (mission 19, grade 3) au niveau 2 du tapis (indice 1), le combat de champion (grade `gradeChampion` et plus) au niveau 3.
+      // Étape 2 (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 », à juger sur une branche) : les grands adversaires
+      // passent au tapis : gardiens des ponts, Rival, Toto, Île des Lutteurs, champions des arènes de New York, duels des missions
+      // des USA. `folk` : ceux qui se jouent en Folkstyle (les USA) ; les autres en lutte libre. `niveauParBD` : le niveau du
+      // tapis (0 à 2) qui remplace celui de l'ordinateur du combat BD, imposé (ni règles ni niveau à choisir). `revancheJamais` :
+      // un seul combat par jour ou par semaine (pas de revanche, même perdu, comme le combat BD). `secours` : le modèle 3D d'un
+      // adversaire sans modèle articulé à lui (REGLES.combatBD.persoSecours) ; `coachSecours` : le coach du bord du tapis quand
+      // l'adversaire est Cocoach lui-même (sinon deux Cocoach).
+      // Saint-Barth d'abord (Corentin, 23/12/2026 : « fusionne Saint-Barth d'abord, garde New York sur la branche ») : les arènes de
+      // New York et les duels des USA restent en combat BD ; leur passage au tapis (Folkstyle, `folk`) attend sur la branche
+      // claude/d1-etape2 : ajouter 'arene' et 'duel' à `combats` l'allume.
       monde: {
-        combats: ['cocoach'] as readonly string[],
+        combats: ['cocoach', 'gardien', 'rival', 'toto', 'ile'] as readonly string[],
+        folk: ['arene', 'duel'] as readonly string[],
+        niveauParBD: { facile: 0, normal: 1, fort: 2 } as Record<string, number>,
+        revancheJamais: ['toto', 'ile'] as readonly string[],
+        secours: 'mannequin-bleu', coachSecours: 'coachdavilutte',
+        // Sur le tapis seulement : les mêmes personnes sous un autre nom aux USA (silhouettes dans le monde de New York).
+        modeleParPerso: { 'ny-rival': 'rival', 'ny-cocoach': 'cocoach' } as Record<string, string>,
         monLutteur: { parNiveau: 0.005, plafond: 0.1 },
         cocoach: { mode: 'libre' as const, epreuve: 1, champion: 2, gradeChampion: 4, sortie: 'Retour au bunker' },
         textes: {
