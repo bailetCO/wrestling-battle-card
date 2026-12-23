@@ -267,6 +267,8 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
 - Trouver la cause d'un gel : `TRACE=1` de `outils/mesure-f2/mesurer.mjs` (trace Chrome + sonde WebGL image par image),
   `lire-trace.mjs`, repères `wbc:` du jeu, puis un profil du processeur ; le gel de départ venait du son, pas de la 3D
   (WBC-11, 22/12 ; `docs/studio/mesures/wbc11-2026-12-22/`).
+- **Placer un gel inévitable** (23/12/2026) : pendant une barre réglée sur l'horloge, jamais pendant un écran qui attend un minuteur
+  (le logo) : sinon tout ce qui suit est retardé (son au premier toucher, `docs/studio/mesures/son-premier-toucher-2026-12-23/`).
 
 ---
 
@@ -356,6 +358,7 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   Retour ; trouvé par le robot, pas corrigé au 22/12 (l. 108-110).
 - **Tenue choisie au casier** qui s'impose au personnage 3D : seulement sur `monde-ouvert` (commit `46fcc457`), pas dans main ;
   tenue « générale » encore à dessiner (l. 111-116).
+  Corrigé le 23/12/2026 : dans main depuis la 0.137.7 (D4, commit `1c61d281`, `tenueDuCasier`), chez les joueurs depuis le 23/12.
 - **Monde sur iPhone** : chargement jamais mesuré, pieds qui glissent (l. 115-116).
 - **Tapis à deux, vrais iPhone** : classé sur le tapis (file `attenteTapis`) et défi par code de 5 lettres jamais essayés entre
   vrais joueurs (l. 16-20) ; commande de l'invité valable 0,3 s, à mesurer sur un vrai relais (l. 193-194).
@@ -376,6 +379,17 @@ test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste 
 8. **D1, étape 1** (entrée du 22/12 de la partie 10) : gel au départ du tapis (WBC-11) et sensation de l'avantage, avant les étapes 2 et 3.
 9. **WBC-11** (0.137.9, gel de départ corrigé) : sur la version de test, ouvrir l'adresse `?mesure` sans rien toucher, laisser
    finir les 90 s, puis lire « Garde » dans le diagnostic (Pause › Réglages › Diagnostic) : « pire » sous 100 ms (avant : 0,6 s sur le Mac).
+
+Corrigé le 23/12/2026 : le point 8 est fait (séance iPhone de D1, 23/12, « test tout marche », `decisions-suite.md`) ; reste
+Cocoach champion sur iPhone après le réglage du sol (entrée D1 du 23/12).
+Ajout du 23/12/2026 : la séance des ajouts Prime Time du 19/12, jamais faite (branche `claude/seance-iphone-ajouts`), couché :
+10. **Avant-match** (Carrière) : « VS », départ seul en 3 s, « Lutter ▸ ». 11. **Fin de combat** sur un écran, « Rejouer », « Le combat
+tour par tour ». 12. **Réglages** : 5 onglets, son coupé puis rallumé. 13. **Prises** : « German suplex », « ▶ Essayer ». 14. **Pause du
+monde** : « Tous les réglages », Caméra, « Forme et style du monde ». 15. **Classement** en ligne : Division et V–D de chacun.
+16. **Compte** : « Connexions liées ». 17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis
+SUPPRIMER). 18. **À valider** : le fond Entraînement derrière la fiche d'une prise.
+19. **Son au premier toucher** (0.137.12) : ouvrir le jeu, attendre le menu, toucher l'écran : pas de gel, puis le son marche ; la
+musique d'une autre appli n'est pas coupée tant qu'on n'a pas touché le jeu (`docs/studio/mesures/son-premier-toucher-2026-12-23/`).
 
 ---
 
@@ -552,6 +566,7 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   (« Run workflow », publier = oui), soit lancer `gh workflow run pages.yml --repo bailetCO/wrestling-battle-card --ref main
   -f publier=oui` ; puis contrôler le `version.json` des joueurs et lui en rendre compte, en français.
 - Première application : la 0.137.6, le 22/12 à 22 h 24 (heure de Paris).
+- Ajout du 23/12 : 0.137.7 chez les joueurs le 23/12 à 0 h 24 UTC, « Publier le jeu » lancé à la main (exécution 51207680683).
 - À reporter dans la skill /publier (étape 10b) et sa copie de studio-commun (`competences/publier`) : les deux ensemble.
 - Reporté le 22/12/2026 au soir par Studio · Organisation (#332) : /publier étape 10b et sa copie de studio-commun, identiques.
 
@@ -586,11 +601,20 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : un QCM de réglage montre les chiffres de chaque niveau touché, pas seulement du niveau en cause (le niveau 2 a bougé le plus).
 - À vérifier : Cocoach champion sur iPhone après ce réglage ; le Folkstyle (niveaux 2 et 3 plus faciles) à juger à l'étape 2 (USA).
 
+### 23/12/2026 — Nuit, documents périmés et méthodes (claude/nuit-docs-ba5fd4)
+- Fait : corrections datées : plan Prime Time (compte fait en 0.135.20), partie 7 (tenue du casier dans main, point 8 fait,
+  séance du 19/12 en points 10 à 18), publication de la 0.137.7 ; registre de studio-commun à jour (commit `1503c59`).
+- À vérifier : le journal dépasse 60 000 octets ; le rangement du jeudi 24/12 s'en charge.
+- Ajout : STUDIO-07, les textes périmés des méthodes corrigés (T4 à T10 : /fin-etape, /publier, /captures, /promptcheck,
+  /nouveau-lutteur, /verifier-cahier, /avant-lancement ; T21 : CLAUDE.md) ; état dans `competences/textes-perimes.md` (studio-commun).
+- Ajout : le son se prépare pendant la barre de chargement (0.137.12) : premier toucher 17 à 67 ms au lieu de 0,9 à 1,5 s (Mac chargé) ;
+  appris : préparé pendant le logo, il retardait tout le chargement. Étude WBC-RELAIS : `missions/WBC-RELAIS.md` (studio-commun).
+
 ### 23/12/2026 (nuit) — D1, étape 2 : les grands adversaires sur le Tapis Libre (claude/d1-etape2)
 - Fait : gardiens, Rival, Toto, Île des Lutteurs, arènes de New York et duels des USA (Folkstyle) sur le tapis, socle commun
   `src/page/ecrans/monde-tapis.ts`, gains copiés branche par branche de fin.ts ; robot `MONDE_TAPIS=1` ; demande de fusion ouverte.
 - Règle de Corentin : accords de nuit « D1 étape 2 » (à juger, rien fusionné), « Vert et invisible ».
 - Erreur et réparation : à l'étape 1, Cocoach avait sur le tapis le modèle 3D du Rival (« rival » n'est pas Cocoach) ; corrigé, et
   un autre coach au bord du tapis quand l'adversaire est Cocoach.
-- Appris : sous très forte charge du Mac (127), l'appui tactile de Playwright attend la page plus de 30 s : clic direct dans le robot.
+- Appris : sous très forte charge du Mac (127), l'appui tactile de Playwright attend la page plus de 30 s : attente de 3 min dans le robot.
 - À vérifier : la séance iPhone de Corentin sur les six combats (niveaux, modèles génériques, Folkstyle à New York).

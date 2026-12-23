@@ -64,6 +64,27 @@ export function preparerSon() {
   const r = reglages();
   if (r.son && r.volume > 0) contexte();
 }
+/**
+ * Son au premier toucher (23/12/2026, suite de WBC-11) : le haut-parleur s'ouvre pendant l'écran de chargement du jeu, et plus
+ * au premier toucher dans les menus, qui gelait (0,8 s mesurées sur le Mac, `outils/mesure-son/premier-toucher.mjs`).
+ * Pas pendant le logo STUDIO COCOACH : le gel retarderait la fin du logo, donc tout le chargement. On attend que le logo soit
+ * parti et que la barre soit dessinée : la barre avance selon l'horloge, un gel la fait sauter sans rallonger le chargement.
+ * Rien si l'écran de chargement est déjà parti (le premier toucher l'ouvrira, comme avant) ni si le son est coupé. Le
+ * navigateur le garde en attente jusqu'au premier toucher : sur iPhone, ce toucher le relance et joue un son vide
+ * (brancherDeblocage), comme avant.
+ */
+export function preparerSonAuChargement(
+  ecranPresent = () => !!document.getElementById('chargement'),
+  logoPresent = () => !!document.getElementById('studio'),
+  apresDessin: (f: () => void) => void = (f) => requestAnimationFrame(() => setTimeout(f, 0)),
+) {
+  const essayer = () => {
+    if (!ecranPresent()) return;
+    if (logoPresent()) { apresDessin(essayer); return; } // une image plus tard (environ 2 s de logo en tout)
+    preparerSon();
+  };
+  apresDessin(essayer);
+}
 
 // ---------- Fichiers son (12C) ----------
 

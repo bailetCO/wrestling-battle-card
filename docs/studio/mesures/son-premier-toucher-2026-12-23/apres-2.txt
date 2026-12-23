@@ -1,0 +1,4 @@
+{"passage":1,"cible":"div.rayons","etatAvant":"running","pireImage":33,"longues":[],"toucher":[],"audio":["création à 2.55 s de l'ouverture : 922 ms (running)"],"pireImageOuverture":900,"longuesOuverture":["0.72 s (846 ms)","2.55 s (922 ms)"],"studioFini":2538,"toucherA":7297,"etatApres":"running","chargementFini":5771,"erreurs":0}
+{"passage":2,"cible":"div.rayons","etatAvant":"running","pireImage":17,"longues":[],"toucher":[],"audio":["création à 2.51 s de l'ouverture : 910 ms (running)"],"pireImageOuverture":883,"longuesOuverture":["0.45 s (560 ms)","2.51 s (910 ms)"],"studioFini":2502,"toucherA":7235,"etatApres":"running","chargementFini":5712,"erreurs":0}
+
+apres · 2 passages · pire image après le toucher : 33 · 17 ms (médiane 33) · fin du chargement : 5.8 · 5.7 s · pire image de l'ouverture : 900 · 883 ms
