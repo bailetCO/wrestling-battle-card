@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(process.env.PLAYWRIGHT ?? fileURLToPath(new URL('../../package.json', import.meta.url)));
 const { chromium } = require('playwright');
-const [ADRESSE, SORTIE, SECONDES = '48', L = '1080', H = '1080'] = process.argv.slice(2), PAS_MS = 32;
+// PAS_MS=16 (avec SANS_IMAGES=1) : une seule image du jeu par relevé, donc chaque pas des règles relevé dans les deux passages.
+const [ADRESSE, SORTIE, SECONDES = '48', L = '1080', H = '1080'] = process.argv.slice(2), PAS_MS = Number(process.env.PAS_MS ?? 32);
 if (!ADRESSE || !SORTIE) { console.error('Usage : node filmer.mjs <adresse> <dossier> [secondes] [largeur] [hauteur]'); process.exit(1); }
 mkdirSync(`${SORTIE}/images`, { recursive: true });
 const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));

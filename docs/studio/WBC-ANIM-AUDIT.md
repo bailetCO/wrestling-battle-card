@@ -102,3 +102,17 @@ Méthode :
 - Les clips de lutte ne bougent ni le dos ni les épaules : la couche y ajoute la respiration ; un vrai dos demanderait de nouveaux
   champs dans les clips (relevé vidéo) ou un buste calculé.
 - Étape suivante prévue (pas cette nuit) : la simple jambe à trois finitions.
+
+## 7. Avis de la nuit (ils ne valent pas décision : Corentin juge)
+
+- **ChatGPT, réunion n° 1** (version 1) : 5,7 → 7,3 sur 10 ; grille 17 → 22 sur 30 ; les trois couches gardées ; trois réglages
+  prudents conseillés (pas 10 % plus tôt, rebond au freinage −20 %, sursaut −20 %) ; défaut principal : « la jambe arrive presque
+  tendue avant que le pied se replace ». Appliqués en **1 bis**, avec un garde-fou : un pas dès que l'ancrage tend la jambe d'appui
+  à 93 % de sa longueur (jamais quand c'est le clip qui la tend).
+- **ChatGPT, réunion n° 2** (1 bis) : **7,7 sur 10**, 23 sur 30 ; aucun défaut bloquant pour la simple jambe à trois finitions ;
+  restent le coût sur iPhone et les raccords entre la garde et les prises ; plus aucun réglage cette nuit.
+- **Relecture indépendante** (lecture seule) : rien de bloquant (le combat n'est jamais écrit ; sans `?anim=couches`, la scène fait
+  exactement comme avant). Corrigé : les pieds qui se soulevaient 0,25 s au début d'un geste (dernière baisse du bassin gardée), la
+  remise au repos des tibias et du buste avant la première garde (repos lu dans la pose d'origine du squelette), un NaN possible
+  avec un clip pas encore chargé ; deux tests de la cinématique inverse ajoutés. Restent (mineurs, si le prototype est adopté) :
+  les petits objets créés à chaque image, et un pas de clip qui saute si la couche rend la main faute de clip chargé.
