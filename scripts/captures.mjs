@@ -6,11 +6,15 @@
 //
 // En plus des photos, il signale les problèmes d'affichage visibles par la machine :
 // page plus large que l'écran (défilement de côté), éléments qui dépassent du bord,
-// erreurs dans la console du navigateur.
+// erreurs dans la console du navigateur, et deux écrans qui donnent la même photo (l'un des deux ne s'est pas ouvert).
+//
+// Téléphone couché (844 × 390) : le jeu se joue ainsi ; debout, il se tourne d'un quart de tour et les photos sont de côté.
+// Rien ne sort du Mac : les adresses extérieures (Firebase : comptes, réglages) sont coupées, le jeu se croit hors ligne.
 
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile, mkdir, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 
 // Playwright n'est pas dans les dépendances du dépôt : PLAYWRIGHT=<chemin d'un package.json qui l'a> pour le prendre ailleurs
@@ -23,11 +27,18 @@ const DIST = resolve('dist');
 
 // Les écrans photographiés, dans l'ordre (adresse après le #).
 const ECRANS = [
-  ['menu', ''], ['combat-menu', '#combat'], ['carriere', '#arene'], ['entrainement', '#rapide'],
+  ['menu', '#accueil'], ['aventure', '#aventure'], ['combat-menu', '#combat'], ['carriere', '#arene'], ['entrainement', '#rapide'],
   ['collection', '#collection'], ['fusion', '#fusion'], ['tournois', '#tournois'], ['club', '#club'],
   ['social', '#social'], ['histoire', '#histoire'], ['saison', '#saison'], ['quetes', '#quetes'],
   ['recompenses', '#recompenses'], ['regles', '#regles'], ['tutoriel', '#tutoriel'], ['amis', '#amis'],
   ['boutique', '#boutique'], ['personnage', '#personnage'], ['clan', '#clan'], ['pass', '#pass'], ['classement', '#classement'], ['createurs', '#challenges'],
+  ['en-ligne', '#enligne'], ['tapis-libre', '#tapis'], ['luttes-du-monde', '#luttes'], ['reglages', '#reglages'],
+  ['profil', '#profil'], ['support', '#support'], ['championnat', '#championnat'], ['tournoi-noel', '#tournoi-noel'], ['legal', '#legal'],
+];
+// Le nouvel accueil en essai (lot A) : photographié à part, son option allumée sur l'appareil du photographe seulement.
+const NOUVEL_ACCUEIL = [
+  ['nouvel-accueil', '#accueil'], ['nouvel-accueil-entrainement', '#rubrique-entrainement'], ['nouvel-accueil-competition', '#rubrique-competition'],
+  ['nouvel-accueil-cartes', '#rubrique-cartes'], ['nouvel-accueil-profil', '#rubrique-profil'],
 ];
 
 // Petit serveur pour le jeu construit : la page et ses images (public/ copié dans dist/).
@@ -54,12 +65,22 @@ async function defauts(page) {
     const l = document.documentElement.clientWidth;
     const res = [];
     if (document.documentElement.scrollWidth > l + 1) res.push(`la page est plus large que l'écran (${document.documentElement.scrollWidth} px pour ${l} px)`);
-    const dansDefile = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return true; } return false; };
+    // Pas un défaut : ce qui est dans une bande qu'on fait glisser du doigt, ou rogné par un cadre lui-même entier à l'écran
+    // (une illustration dans sa carte), ou un décor. Le cadre de l'écran entier (main) ne compte pas : ce qu'il rogne est perdu.
+    const permis = (e) => {
+      if (e.closest('[aria-hidden=true]')) return true;
+      for (let p = e.parentElement; p && !p.matches('main, #app, body'); p = p.parentElement) {
+        const o = getComputedStyle(p).overflowX, b = p.getBoundingClientRect();
+        if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth + 1) return true;
+        if (o !== 'visible' && b.left >= -1 && b.right <= l + 1) return true;
+      }
+      return false;
+    };
     let n = 0;
     for (const e of document.querySelectorAll('body *')) {
       const r = e.getBoundingClientRect();
       if (!r.width || getComputedStyle(e).position === 'fixed') continue;
-      if ((r.right > l + 1 || r.left < -1) && !dansDefile(e)) {
+      if ((r.right > l + 1 || r.left < -1) && !permis(e)) {
         if (n++ < 5) res.push(`dépasse du bord : <${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? ` class="${e.className}"` : ''}> « ${(e.textContent ?? '').trim().slice(0, 40)} »`);
       }
     }
@@ -80,38 +101,75 @@ const { serveur, adresse } = await servir();
 await rm(DOSSIER, { recursive: true, force: true });
 await mkdir(DOSSIER, { recursive: true });
 const navigateur = await chromium.launch();
-const contexte = await navigateur.newContext({ ...devices['iPhone 13'] });
+const contexte = await navigateur.newContext({ ...devices['iPhone 13'], viewport: { width: 844, height: 390 } });
+// Sans cette coupure, chaque passage demandait un compte anonyme au vrai serveur (vu le 23/12/2026).
+await contexte.route((u) => /^https?:$/.test(u.protocol) && !u.href.startsWith(adresse), (route) => route.abort());
 const page = await contexte.newPage();
 // Bêta fermée : le photographe a déjà son invitation (le code n'est pas écrit dans le dépôt public).
 await page.addInitScript(() => { localStorage.setItem('wbc-invitation', '1'); localStorage.setItem('wbc-stats', JSON.stringify({ choix: 'non', age15: false })); });
 const erreurs = [];
 page.on('pageerror', (e) => erreurs.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
+// Les adresses extérieures coupées exprès (ERR_FAILED) ne sont pas des défauts du jeu.
+page.on('console', (m) => { if (m.type() === 'error' && !(m.text().includes('net::ERR_FAILED') && !m.location().url.startsWith(adresse))) erreurs.push(m.text()); });
 
 const rapport = [];
 let num = 0;
+const dejaVues = new Map(); // empreinte de la photo → son nom
 async function photo(nom) {
   // Écran de chargement (ouverture du jeu, avant un combat) : attendre qu'il s'efface, sauf pour la
   // toute première photo (l'accueil, où on veut justement le voir).
   if (num > 0) await page.waitForSelector('#chargement', { state: 'detached', timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(400); // laisser finir les animations
   const fichier = `${String(++num).padStart(2, '0')}-${nom}.png`;
-  await page.screenshot({ path: join(DOSSIER, fichier), fullPage: true });
+  const image = await page.screenshot({ path: join(DOSSIER, fichier) });
   const d = [...await defauts(page), ...erreurs.splice(0).map((e) => `erreur : ${e}`)];
+  const empreinte = createHash('md5').update(image).digest('hex');
+  if (dejaVues.has(empreinte)) d.push(`même photo que ${dejaVues.get(empreinte)} : cet écran ne s'est pas ouvert ?`);
+  else dejaVues.set(empreinte, fichier);
   rapport.push({ fichier, d });
 }
-// Ferme une scène de dialogue ou une fenêtre qui s'ouvrirait toute seule.
+// Les écrans défilent à l'intérieur de leur cadre : une seconde photo montre le bas du plus grand cadre qui défile.
+async function photoDuBas(nom) {
+  const reste = await page.evaluate(() => {
+    const cadres = [document.scrollingElement, ...document.querySelectorAll('#app *')]
+      .filter((e) => e.scrollHeight > e.clientHeight + 80 && e.clientHeight > 150 && (e === document.scrollingElement || /auto|scroll/.test(getComputedStyle(e).overflowY)))
+      .sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight);
+    const c = cadres[0];
+    if (!c) return null; // rien ne défile
+    c.scrollTop = c.scrollHeight;
+    return c.scrollHeight - 2 * c.clientHeight; // ce qui reste caché entre les deux photos
+  });
+  if (reste === null) return;
+  await photo(`${nom}-bas`);
+  if (reste > 20) rapport.at(-1).note = `${Math.round(reste)} px entre le haut et le bas, non photographiés`;
+}
+// Ferme une scène de dialogue ou une fenêtre qui s'ouvrirait toute seule ; vrai s'il y en avait une.
+const FENETRES = '[role=dialog], .fenetre, dialog[open], .scene-dialogue';
 async function fermerFenetres() {
   // Avant de fermer : un bouton de fenêtre ou de scène recouvert est un défaut (le joueur serait bloqué).
   for (const d of await defauts(page)) if (d.startsWith('bouton caché')) erreurs.push(d);
   for (let i = 0; i < 30; i++) {
-    const b = page.locator('[role=dialog] button[data-suite], [role=dialog] button, .fenetre button, dialog[open] button').first();
-    if (!(await b.isVisible().catch(() => false))) return;
+    // « Fermer » ou « Passer » d'abord : le premier bouton d'un tutoriel mène à « Lancer la partie d'essai » (un vrai combat).
+    let b = page.locator(`:is(${FENETRES}) :is([data-fermer], [data-passer])`).first();
+    if (!(await b.isVisible().catch(() => false))) b = page.locator(`:is(${FENETRES}) button`).first();
+    if (!(await b.isVisible().catch(() => false))) return i > 0;
     await b.click({ timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(150);
   }
+  erreurs.push('une fenêtre reste ouverte : impossible de la fermer');
+  return true;
+}
+// Un écran : sa photo ; si une fenêtre le cachait, une seconde sans elle ; puis le bas de la page.
+async function photographier(nom, adresseEcran) {
+  await page.evaluate((x) => { location.hash = x; }, adresseEcran);
+  await page.waitForTimeout(200);
+  await photo(nom);
+  if (await fermerFenetres()) await photo(`${nom}-sans-fenetre`);
+  await photoDuBas(nom);
 }
 
+let arret = null;
+try {
 // 1. Accueil, puis entrée dans le jeu avec un pseudo de test.
 await page.goto(adresse);
 await photo('accueil');
@@ -120,34 +178,30 @@ if (await page.$('[data-nouveau]')) { await page.click('[data-nouveau]'); await 
 await page.fill('#pseudo', 'Photographe');
 await page.click('form.form-pseudo button[type=submit]');
 await page.waitForTimeout(600);
-// Nouveau joueur (06/12/2026) : Darius demande du renfort (scène), période guidée, puis création du lutteur.
-if (await page.$('.scene-dialogue')) {
-  await photo('premier-renfort');
-  await page.click('.scene-dialogue [data-passer]');
-  await page.waitForTimeout(500);
-  await photo('premier-combat');
-  await page.click('[data-quitter]'); // quitter le combat guidé : création du lutteur
-  await page.waitForTimeout(400);
-}
-// Carte Personnage (29/11/2026) : création avec Darius (illustration, nation ; actions données d'office
-// depuis le 06/12/2026), photo de chaque étape.
-if (await page.$('[data-etape=illustration]')) {
-  await photo('perso-darius');
-  await page.click('[data-etape=illustration]'); await page.click('[data-source]'); await photo('perso-illustration');
-  await page.click('[data-etape=nation]'); await page.click('[data-nation]'); await photo('perso-nation');
-  await page.click('[data-etape=fin]'); await photo('perso-apercu');
-  await page.click('[data-creer]'); await photo('perso-cree');
-  await page.evaluate(() => { location.hash = '#menu'; });
-}
+await photo('premier-lancement'); // « Tu connais la lutte ? » (17/12/2026) ; on passe sans répondre
+// Carte Personnage : créée avec Darius à la première ouverture d'un écran de cartes (17/12/2026). Sans elle, tous ces
+// écrans montrent « Créer mon lutteur » : si la création échoue, on s'arrête là au lieu de photographier 20 fois la même page.
+await page.evaluate(() => { location.hash = '#rapide'; });
+await page.waitForSelector('[data-etape=illustration]', { timeout: 10000 });
+await photo('perso-darius');
+await page.click('[data-etape=illustration]'); await page.click('[data-source]'); await photo('perso-illustration');
+await page.click('[data-etape=nation]'); await page.click('[data-nation]'); await photo('perso-nation');
+await page.click('[data-etape=fin]'); await photo('perso-apercu');
+await page.click('[data-creer]');
+await page.waitForSelector('[data-creer]', { state: 'detached', timeout: 5000 }).catch(async () => {
+  const message = await page.locator('.erreur').first().textContent({ timeout: 500 }).catch(() => '');
+  throw new Error(`le lutteur n'est pas créé (${message?.trim() || 'sans message'})`);
+});
+await photo('perso-cree');
+await page.evaluate(() => { location.hash = '#accueil'; });
+await page.waitForTimeout(400);
 await fermerFenetres();
 
 // 2. Chaque écran.
-for (const [nom, h] of ECRANS) {
-  await page.evaluate((x) => { location.hash = x || '#menu'; }, h);
-  await page.waitForTimeout(200);
-  await photo(nom);
-  await fermerFenetres();
-}
+for (const [nom, h] of ECRANS) await photographier(nom, h);
+await page.evaluate(() => { localStorage.setItem('wbc-accueil-nouveau', '1'); });
+for (const [nom, h] of NOUVEL_ACCUEIL) await photographier(nom, h);
+await page.evaluate(() => { localStorage.removeItem('wbc-accueil-nouveau'); });
 
 // 3. Un combat d'entraînement : début, puis après quelques tours.
 await page.evaluate(() => { location.hash = '#rapide'; });
@@ -175,17 +229,18 @@ if (await lutter.isVisible().catch(() => false) || await dejaEnCombat()) {
     return true;
   };
   if (await jouer()) await photo('combat-apres-un-tour');
+  else rapport.push({ fichier: '(combat-apres-un-tour)', d: ['aucune action jouable au premier tour'] });
   for (let t = 0; t < 40 && await jouer(); t++);
   await photo('fin-de-combat');
-  // Puis l'écran des résultats (on touche l'écran de l'arbitre).
-  const arbitre = page.locator('[data-passer-arbitre]');
-  if (await arbitre.isVisible().catch(() => false)) {
-    await arbitre.click({ timeout: 2000 }).catch(() => {});
-    await page.waitForTimeout(700);
-    await fermerFenetres();
-    await photo('resultats-du-combat');
-  }
+  // Puis l'écran des résultats : on touche l'écran de l'arbitre, qui passe aussi tout seul au bout de 2,6 s.
+  await page.locator('[data-passer-arbitre]').click({ timeout: 1000 }).catch(() => {});
+  await page.waitForSelector('[data-passer-arbitre]', { state: 'detached', timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  await fermerFenetres();
+  await photo('resultats-du-combat');
+  if (await dejaEnCombat()) rapport.push({ fichier: '(fin du combat)', d: ['le combat n\'est pas fini après 40 tours'] });
 } else rapport.push({ fichier: '(combat)', d: ['aucun bouton « Lutter avec… » ni combat lancé'] });
+} catch (e) { arret = e; }
 
 await navigateur.close();
 serveur.close();
@@ -193,8 +248,14 @@ serveur.close();
 // Rapport en français.
 console.log(`Photos dans : ${DOSSIER}\n`);
 let problemes = 0;
-for (const { fichier, d } of rapport) {
+for (const { fichier, d, note } of rapport) {
   console.log(`${d.length ? '⚠️ ' : '✅'} ${fichier}`);
   for (const x of d) { console.log(`     - ${x}`); problemes++; }
+  if (note) console.log(`     · ${note}`);
+}
+if (arret) {
+  console.log(`\n⛔ Arrêt avant la fin : ${arret.message.split('\n')[0]}`);
+  for (const e of erreurs) console.log(`     - erreur : ${e}`);
+  process.exitCode = 1;
 }
 console.log(`\n${rapport.length} photos, ${problemes} problème(s) repéré(s) automatiquement.`);

@@ -633,6 +633,15 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Ajout (matin) : Corentin « fusionne Saint-Barth d'abord, garde New York sur la branche » : Saint-Barth fusionné seul (0.137.15),
   New York reste sur #343 ; le robot n'essaie Enzo que si les duels sont allumés dans la configuration.
 
+### 23/12/2026 — /captures réparé, CLAUDE.md rangé (claude/dev-local)
+- Fait : `scripts/captures.mjs` crée son lutteur, photographie couché (844 × 390) 32 écrans, le nouvel accueil et un combat entier ;
+  plus aucun appel au vrai serveur. `CLAUDE.md` 8 363 → 7 989 octets, version d'avant mot pour mot dans `docs/studio/archives/CLAUDE-2026-12-23.md`.
+- Erreur et réparation : on croyait seule l'étape « combat » cassée ; en fait 21 photos sur 23 montraient « Créer mon lutteur », et
+  chaque passage demandait un compte anonyme au serveur. Le rapport signale maintenant deux photos identiques.
+- Appris : un rapport tout vert ne prouve rien tant qu'on n'a pas vu le contrôle se déclencher : celui des bords ne voyait plus aucun
+  défaut (relecture). Essayer un contrôle avec un défaut posé exprès, et regarder la planche entière au moins une fois.
+- Règle de Corentin : « je valide toute tes question et prend le choix de tes recommendation » (choix 19 et 20 de la nuit).
+
 ### 23/12/2026 — WBC-RELAIS : essai du Tapis à deux par Firebase (claude/fil-firebase, à juger)
 - Fait : un fil Firebase derrière une option éteinte, règles, base imitée, mesures, séance iPhone : `docs/studio/FIL-FIREBASE.md`.
 - Règle de Corentin : question 16, prototype Firebase mesuré sur deux iPhone ; rien fusionné, rien envoyé au vrai serveur.
