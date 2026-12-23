@@ -222,4 +222,8 @@ ne bouge pas (la respiration s'accélère toujours un peu après un geste de l'a
 - **Autre piste, pas vérifiée auprès de lui** : au même instant, les règles font clignoter tout le corps du feinté en rouge et baissent son
   équilibre (« il a mordu »), option allumée ou non. Ce rouge peut aussi se lire comme une pénalité.
 
-**Preuves** : voir la demande de fusion. Un test vérifie que le corps ne réagit plus à un geste de l'autre (il échoue sur l'ancien code).
+**L'autre condition, « aucune baisse mesurable sur iPhone »** : tenue sur la séquence de 90 s (un passage avec, 60 images par seconde ; un
+sans, 59,9 ; l'animation prend 0,34 ms par image) : `docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`. Pas encore essayée dans un
+vrai combat.
+
+**Preuves** : voir la demande de fusion n° 356. Un test vérifie que le corps ne réagit plus à un geste de l'autre (il échoue sur l'ancien code).

@@ -364,7 +364,7 @@ export function defiArene(e: EtatTourChampions | undefined, id: string): { champ
 export function texteArene(e: EtatTourChampions | undefined, id: string): string {
   const c = championArene(id), ou = situationArene(e, id);
   if (!c || !ou) return '';
-  return dire(A.textes[ou], { mot: c.mot, n: etageChampion(c.id) });
+  return dire(A.textes[ou], { mot: c.mot, n: etageChampion(c.id), pieces: A.pieces.revanche });
 }
 /**
  * La fin d'un combat d'arène. Première victoire : des pièces et sa carte Épique ; la cinquième arène ajoute la prime

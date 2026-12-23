@@ -2,11 +2,28 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.19';
+export const VERSION = '0.137.21';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.21',
+    date: '2026-12-23',
+    lignes: [
+      'Coulisses : dans l\'animation des lutteurs en essai (option éteinte), celui qui subit une feinte ne sursaute plus.',
+      'Rien ne change dans tes combats.',
+    ],
+  },
+  {
+    version: '0.137.20',
+    date: '2026-12-23',
+    lignes: [
+      'À New York, quand tu bats un champion d\'arène pour la première fois, sa carte Épique s\'affiche maintenant en grand à ton retour dans la ville.',
+      'Si tu l\'avais déjà, le jeu te dit combien d\'exemplaires tu possèdes.',
+      'Avant une revanche, le champion rappelle qu\'elle rapporte des pièces : sa carte se gagne à la première victoire.',
+    ],
+  },
   {
     version: '0.137.19',
     date: '2026-12-23',

@@ -467,9 +467,11 @@ function trajetMetro(vers: string) {
   setTimeout(() => ecran.remove(), REGLES.monde.newYork.metro.trajet);
 }
 
+let gainAffiche = false; // la fenêtre « Mon lutteur » du retour de combat est ouverte : l'appel de Darius attend qu'elle se ferme
 function oterPetite() {
   petite?.remove();
   petite = null;
+  gainAffiche = false;
   signature = '';
 }
 
@@ -850,6 +852,7 @@ function annoncerLutteur(): boolean {
   } else {
     ouvrirPetite({ nom: 'Mon lutteur', texte: `${texteGain(g)}\n${f.max ? 'Il est au niveau maximum.' : `Niveau ${f.niveau} · expérience ${f.fait} / ${f.aFaire}.`}`, choix: [{ nom: 'Continuer', action: 'lutteurPlusTard' }], modale: true });
   }
+  gainAffiche = true;
   return true;
 }
 
@@ -1854,7 +1857,7 @@ function montrerPresentoir(cle: string, P: Presentoir, rang?: number) {
 // Une tenue vient d'être gagnée : le joueur l'apprend en revenant dans le monde.
 function annoncerTenues() {
   const e = lireTenues(S.collection.tenues);
-  if (!couche || petite || !e.aAnnoncer.length) return;
+  if (!couche || petite || tropheeEnAttente() || !e.aAnnoncer.length) return; // une carte gagnée attend : la tenue s'annonce au prochain retour
   const noms = e.aAnnoncer.map((t) => REGLES.tenues.noms[t]).join(' et ');
   S.collection.tenues = tenuesAnnoncees(e);
   sauver(S.collection);
@@ -2165,7 +2168,7 @@ function terminerMissionsSbh(finies: readonly MissionFinie[]) {
   // La fête (audit 9A) : rayons, médaillon, ruban, puis les pièces volent au compteur ; l'appel de Darius attend la fin.
   const F = REGLES.orEmail.fete;
   let fete = 0;
-  if (couche && actif()) fete = feter({ ruban: F.ruban, titre: derniere.titre, gain, debut: () => jouer(F.son), fin: () => { if (gain) envolPieces(gain); } });
+  if (couche && actif()) fete = feter({ ruban: F.ruban, titre: derniere.titre, gain, debut: () => jouer(F.son), fin: () => { if (gain) envolPieces(gain); if (tropheeEnAttente() && location.hash === '#monde') rafraichirMonde(); } });
   annoncerMission(derniere.titre, gain, derniere.n, v ? { titre: v.titre, objectif: v.objectif, cible: v.cible } : null, jourDe(), fete);
   if (!S.collection.montre?.recue || !v) noteMonde(`Mission accomplie : ${derniere.titre}${gain ? ` (+${gain} pièces)` : ''} !`);
 }
@@ -2772,9 +2775,13 @@ function rafraichirMonde() {
   const alertes = alertesMonde(aFaire(), LIEUX, idLieu);
   enCours?.alertes(alertes);
   miniAFaire = new Set(alertes);
-  // Une carte gagnée sur le tapis se montre d'abord ; « Continuer » relance ce rafraîchissement, et la carte est proposée.
-  if (!petite && location.hash === '#monde' && !document.querySelector('.voile, .revelation')) montrerCarteGagnee();
-  if (!annoncerRangement() && !annoncerLutteur()) proposerAuClub();
+  // Retour d'un combat, une fenêtre à la fois (23/12/2026) : la fête de la mission finie par ce combat, puis la carte gagnée, puis
+  // l'expérience ou la carte à ranger (« Continuer » relance ce rafraîchissement), enfin l'appel de Darius (montre.ts).
+  if (tropheeEnAttente()) avancerMissionsSbh();
+  if (!(tropheeEnAttente() && document.querySelector('.oe-fete'))) {
+    if (!petite && location.hash === '#monde' && !document.querySelector('.voile, .revelation')) montrerCarteGagnee();
+    if (!annoncerRangement() && !annoncerLutteur()) proposerAuClub();
+  }
   // Cocoach n'attend près de l'entrée de la Route qu'une fois le passage ouvert.
   // Île d'événement : le bateau du Port n'est là que pendant un événement (toujours dans l'aperçu d'essai) ; les
   // forains d'un stand fermé ne sont pas sur l'île.
@@ -3090,6 +3097,7 @@ brancherMontre({
   poser: poserFenetre, fermer: fermerPetite, visage: visageDe, faits: faitsMontre, objectif: objectifDuMoment, note: noteMonde, rafraichir: rafraichirMonde,
   // Le monde est à l'écran, le joueur a choisi son personnage, et rien ne le couvre.
   libre: () => !!couche && !!enCours && location.hash === '#monde' && !petite && !document.querySelector('.scene-traces') && !fenetreDuJeu() && !recompenseEnCours() && !enCombat() && !!lireAvatar(S.collection.avatar),
+  retour: () => !!couche && location.hash === '#monde' && (gainAffiche || tropheeEnAttente()),
   ancien: () => ancienMontre === true,
   aller: (cible) => { cibleMontre = cible; return guiderVersCible(); },
 });

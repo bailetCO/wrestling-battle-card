@@ -372,8 +372,8 @@ test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste 
 Séance faite par Corentin le 23/12/2026 (0.137.17) : points 1 à 16, 18 et 19 vérifiés et sortis d'ici (partie 10 ; 4G sans chiffre). Restent :
 17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis SUPPRIMER).
 19 bis. **Son** : la musique d'une autre appli n'est pas coupée tant qu'on n'a pas touché le jeu.
-20. **Animation des lutteurs (essai)** : un combat sans l'option, un avec ; à chaque fois Pause › Réglages › Diagnostic (images par
-seconde), et regarder si l'autre « sursaute » quand un lutteur feinte.
+20. **Animation des lutteurs (essai)** : un vrai combat avec l'option (la séquence de mesure est faite le 23/12 au soir, partie 10), et
+regarder les feintes : le sursaut est retiré depuis la 0.137.21.
 21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
 
 ---
@@ -660,6 +660,15 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   remesuré (40 %) et corrigé.
 - Outil : robot `MONDE_TAPIS=ny` (Tyrell, Enzo, Cocoach, Brody ; `SEUL=` pour un seul), scènes d'aperçu `usa-arene`, `usa-cocoach`, `usa-brody`.
 - À vérifier : New York sur l'iPhone de Corentin ; les quatre autres arènes et la seule revanche, pas jouées par le robot.
+
+### 23/12/2026 — Soir, séance iPhone de la 0.137.19 : la carte de New York ne se montrait pas (claude/dev-local, 0.137.20)
+- Trouvé par Corentin : après sa victoire à New York, il voit l'expérience de son lutteur mais pas la carte Épique. Le code l'ajoutait bien ;
+  rien ne la montrait au retour (oubli présent depuis les arènes du 11/12). Réparé : la fenêtre « Carte gagnée » des gardiens de pont.
+- Appris : le robot comptait la carte dans la sauvegarde sans regarder si le joueur la voit. Une récompense se vérifie à l'écran.
+- Erreur et réparation : ma première version passait les contrôles du robot, mais la photo montrait la carte mélangée à la fête de la mission.
+  Le retour montre maintenant une fenêtre à la fois : fête, carte, expérience, appel de Darius ; le robot contrôle cet ordre.
+- Mesuré (un passage), animation allumée : 60 images/s, pire 37 ms, 0,34 ms par image (`docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`).
+- Ses choix : Folkstyle clair, difficulté juste, Tokyo fluide, les trois finitions gardées ; la feinte ressemble à une pénalité : sursaut à retirer.
 
 ### 23/12/2026 — Soir, WBC-ANIM : le sursaut des feintes est retiré (claude/anim-simple-jambe, 0.137.21)
 - Fait : Corentin, option allumée, lit une feinte comme « une pénalité ou une perte de contrôle » : le feinté ne sursaute plus (condition
