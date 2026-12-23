@@ -79,10 +79,31 @@ function moduleMonde(): Plugin {
   };
 }
 
+// WBC-RELAIS (23/12/2026) : l'essai du fil Firebase (src/page/fil-firebase.ts) embarque la bibliothèque officielle de Firebase.
+// Construit à part, comme monde.js : fil-firebase.js n'est téléchargé que si l'essai est allumé, et le jeu ne grossit pas.
+function moduleFil(): Plugin {
+  return {
+    name: 'module-fil',
+    apply: 'build',
+    async generateBundle() {
+      const { build } = await import('vite');
+      const sortie = await build({
+        configFile: false,
+        logLevel: 'warn',
+        build: { write: false, emptyOutDir: false, copyPublicDir: false, minify: true, lib: { entry: 'src/page/fil-firebase.ts', formats: ['es'], fileName: () => 'fil-firebase.js' }, rollupOptions: { output: { minify: true } } },
+      });
+      for (const r of Array.isArray(sortie) ? sortie : [sortie]) {
+        if (!('output' in r)) continue;
+        for (const f of r.output) if (f.type === 'chunk') this.emitFile({ type: 'asset', fileName: f.isEntry ? 'fil-firebase.js' : f.fileName, source: f.code.replaceAll('\uFFFD', '\\ufffd') });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify(BUILD), __CANAL__: JSON.stringify(CANAL) },
-  plugins: [viteSingleFile(), remplacerCaractereInvalide(), fichierVersion(), moduleMonde()],
+  plugins: [viteSingleFile(), remplacerCaractereInvalide(), fichierVersion(), moduleMonde(), moduleFil()],
   // Les modèles 3D des personnages (src/monde/modeles.ts) sont rangés dans le jeu, pas téléchargés.
   assetsInclude: ['**/*.glb'],
 });

@@ -64,6 +64,34 @@
         }
       }
     },
+    "sallesTapis": {
+      "$code": {
+        "j": {
+          "h": {
+            ".write": "auth != null && $code.matches(/^[a-z]{5}$/) && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || newData.val() === auth.uid)"
+          },
+          "i": {
+            ".write": "auth != null && $code.matches(/^[a-z]{5}$/) && (!data.exists() || data.val() === auth.uid) && (!newData.exists() || (newData.val() === auth.uid && newData.parent().child('h').exists()))"
+          },
+          "$autre": {
+            ".validate": false
+          }
+        },
+        "h": {
+          ".read": "auth != null && data.parent().child('j/i').val() === auth.uid",
+          ".write": "auth != null && (data.parent().child('j/h').val() === auth.uid || newData.parent().child('j/h').val() === auth.uid)",
+          ".validate": "newData.isString() && newData.val().length <= 9000"
+        },
+        "i": {
+          ".read": "auth != null && data.parent().child('j/h').val() === auth.uid",
+          ".write": "auth != null && (data.parent().child('j/i').val() === auth.uid || newData.parent().child('j/i').val() === auth.uid)",
+          ".validate": "newData.isString() && newData.val().length <= 9000"
+        },
+        "$autre": {
+          ".validate": false
+        }
+      }
+    },
     "invitations": {
       ".read": "auth != null",
       "$hote": {

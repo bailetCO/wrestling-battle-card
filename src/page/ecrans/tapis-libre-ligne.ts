@@ -13,6 +13,7 @@ import type { Role } from '../enligne';
 import { NOMS_MODELES_JEU } from '../noms-modeles';
 import { jouer } from '../son';
 import { codeTapisValide, filLocal, filRelais, filRobot, nouveauCodeTapis, type FilTapis } from '../tapis-fil';
+import { TEXTES_FIL, derniereMesure, filEssai, filFirebase, filMesure, noterMesure } from '../fil-option';
 import { versionApercu } from '../canal';
 import { GABARIT_TAPIS } from '../tapis-libre/gabarit';
 import { demarrerTapisLibre, type MeneurLigne } from '../tapis-libre/jeu';
@@ -74,6 +75,7 @@ export function ecranSalonTapisLibre(retour?: () => void, message = ''): void {
       <span class="pt-vide"></span>
     </header>
     ${message ? `<p class="tll-message" role="status">${echap(message)}</p>` : ''}
+    ${derniereMesure().length ? `<p class="tll-message" data-tll="mesure">${derniereMesure().map(echap).join('<br>')}</p>` : ''}
     <div class="pt-av-cartes tll-deux">
       <section class="pt-av-carte" style="--pt-img:url(${IMG}${cheminImage('prime-time/carte-duel-ligne')})" aria-label="Créer une salle">
         <div class="pt-etiquettes"><span class="pt-vif">Tu invites</span></div>
@@ -127,7 +129,11 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
   if (a === 'ailleurs') return ecranSalonTapisLibre();
   const perso = relaisPerso();
   // Le fil du robot d'essai (aperçu, ou jeu ouvert sur l'ordinateur du studio) passe avant les autres, s'il est là.
-  const fil: FilTapis = (versionApercu || a === 'local' ? filRobot() : null) ?? (a === 'local' ? filLocal(code, role, SUJET) : filRelais(code, role, perso ? [perso] : undefined, SUJET));
+  // WBC-RELAIS (23/12/2026) : l'essai du fil Firebase (éteint par défaut, administrateur seulement, jamais en classé) ; avec
+  // `?fil=relais`, le relais est seulement mesuré, pour comparer. Sans essai, rien ne change.
+  const essai = filEssai(classe);
+  const brut: FilTapis = (versionApercu || a === 'local' ? filRobot() : null) ?? (essai === 'firebase' ? filFirebase(code, role) : a === 'local' ? filLocal(code, role, SUJET) : filRelais(code, role, perso ? [perso] : undefined, SUJET));
+  const { fil, mesure } = essai ? filMesure(brut) : { fil: brut, mesure: null };
   const profil = monProfil();
   const hote = role === 'hote' ? new HoteLibre(profil, creerHasard(nouvelleGraine()), reglage) : null;
   const invite = role === 'invite' ? new InviteLibre(profil) : null;
@@ -174,6 +180,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     if (hote) hote.quitter(); else invite!.quitter();
     for (let i = 0; i < 3; i++) envoyer(0, 0, true);
     setTimeout(() => fil.fermer(), 500);
+    if (mesure && essai) { mesure.arreter(maintenant()); noterMesure(mesure, essai, role); }
     jeu?.arreter(); enCours = null;
     if (surTapis) { S.tapisLigne = false; document.documentElement.classList.remove('tl-ouvert'); if (app.querySelector('main.tl')) app.innerHTML = ''; majAffichageMonde(); }
   };
@@ -199,6 +206,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
       ${hote && !classe ? `<button type="button" class="pt-titre pt-vif-bouton tll-inviter" data-tll="inviter">${echap(INV.bouton)}</button>
       <p class="tll-note" data-tll="inviter-note" role="status">${echap(INV.note)}</p>` : ''}
       <p class="tll-etat" data-tll="etat" role="status">Connexion…</p>
+      ${essai ? `<p class="tll-note" data-tll="essai">${echap(TEXTES_FIL[essai])}</p>` : ''}
     </div>
   </main>`;
   const salle = app.querySelector<HTMLElement>('.tll')!, etat = salle.querySelector<HTMLElement>('[data-tll="etat"]')!;
@@ -217,7 +225,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     const vu = hote ? !!hote.profilInvite : !!invite!.reglage;
     if (vu) { clearInterval(battement); return ouvrirTapis(); }
     // F5 (22/12/2026) : le texte et le délai de l'invité sont ceux des cartes (connexion-salle.ts, config.ts).
-    const texte = hote ? (fil.connecte() ? 'En attente de ton ami…' : 'Connexion…') : texteRechercheSalle(fil.connecte(), t - depuis, classe);
+    const texte = fil.note?.() ?? (hote ? (fil.connecte() ? 'En attente de ton ami…' : 'Connexion…') : texteRechercheSalle(fil.connecte(), t - depuis, classe));
     if (etat.textContent !== texte) etat.textContent = texte;
   }, 60);
 
@@ -252,7 +260,8 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
           envoyer(x, z);
           return { etat: i.etat(t), faits: i.evenements(), phase: i.hotePerdu(t) ? 'fin' : i.phase, dans: Math.max(0, i.dans - i.silence(t)), partie: i.partie, muet: i.phase !== 'fin' && i.silence(t) > L.alerteS };
         })();
-        if (r.phase === 'combat' && r.partie !== partieVue) { partieVue = r.partie; debut = t; if (classe) marquerClasseTapis(`${cleTapisDeux(code, partieVue)}-classe`, false); }
+        if (r.phase === 'combat' && r.partie !== partieVue) { partieVue = r.partie; debut = t; mesure?.commencer(t); if (classe) marquerClasseTapis(`${cleTapisDeux(code, partieVue)}-classe`, false); }
+        if (r.phase === 'fin') mesure?.arreter(t);
         phaseVue = r.phase;
         return r;
       },
