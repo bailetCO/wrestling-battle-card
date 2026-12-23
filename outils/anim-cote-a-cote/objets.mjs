@@ -11,6 +11,7 @@ const [ADRESSE, SECONDES = '30'] = process.argv.slice(2), PAS_MS = 16;
 if (!ADRESSE) { console.error('Usage : node objets.mjs <adresse> [secondes]'); process.exit(1); }
 const nav = await chromium.launch({ channel: 'chromium' });
 const p = await nav.newPage({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 }), T0 = Date.parse('2026-12-23T06:00:00Z');
+const local = new URL(ADRESSE).origin; await p.route((u) => !u.href.startsWith(local) && !/^(data|blob):/.test(u.href), (r) => r.abort()); // rien ne sort du Mac
 await p.clock.install({ time: T0 }); await p.clock.pauseAt(T0 + 1024); await p.goto(ADRESSE);
 for (const t0 = Date.now(); ;) {
   await p.clock.runFor(PAS_MS * 2); await new Promise((ok) => setTimeout(ok, 30));
