@@ -13,6 +13,8 @@ export const NOUVEAUTES: Nouveautes[] = [
     lignes: [
       'Tapis Libre : le combat ne se fige plus au coup d\'envoi quand c\'est le tout premier son de ta partie.',
       'Le son se prépare maintenant pendant « Le tapis se déroule… », sans rallonger le chargement.',
+      'Tapis Libre : au sol, l\'ordinateur réagit comme un humain ; il ne touche plus à l\'instant où le curseur entre dans sa zone.',
+      'Les Règles du tapis expliquent le tombé : dessus, retourne un adversaire épuisé. Garde ton souffle !',
     ],
   },
   {

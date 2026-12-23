@@ -48,7 +48,8 @@ export function finTapisCocoach(grade: number, gagne: boolean, score: [number, n
   if (moiDef) quete({ type: 'combat', mode: 'rapide', gagne, niveau, auto: false, tombe, ecart: score[0] - score[1], points: score[0], nation: moiDef.nation, niveauCarte: moiDef.niveau ?? moiDef.rarete, feintes: 0, contres: 0, champion: false, combos: 0, ruptures: 0, souffle: false, enchainement: false, infini: false, rival: true, tours: 0, epuisement: 0, lutteur: moiId!, periodesPerdues: 0 });
   histoire({ type: 'combat', gagne, combos: 0, enchainement: false, infini: false, auto: false });
   sauver(c);
-  return `Cocoach : « ${gagne ? (grade >= 4 ? T.gagneChampion : T.gagne) : T.perdu} »`;
+  // Perdu par tombé : Cocoach explique (Corentin, QCM du 23/12/2026).
+  return `Cocoach : « ${gagne ? (grade >= 4 ? T.gagneChampion : T.gagne) : tombe ? T.perduTombe : T.perdu} »`;
 }
 
 /** « Combattre Cocoach » (ou « Le combat de champion ») au bunker : le Tapis Libre, en lutte libre, par-dessus le monde. */

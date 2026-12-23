@@ -18,9 +18,10 @@ export interface MemoireIA {
   /** Le sens dans lequel il tourne, et quand il en change. */ sens: 1 | -1; changeDans: number;
   /** Style Réflexe, sur le dos : la flèche qu'il a vue, son temps de réaction, et s'il la suit bien. */ fleche?: object; flecheDans?: number; flecheJuste?: boolean;
   /** Au sol : il était dans sa zone à l'image d'avant, quand il essaiera au hasard, et s'il vise le cœur (Folkstyle : le renversement). */ dedans: boolean; solDans: number; coeur: boolean;
+  /** Au sol : il a vu le curseur entrer dans sa zone et va appuyer dans ces secondes-là (son temps de réaction) ; null : rien de prévu. */ appuiDans?: number | null;
 }
 const entre = (h: Hasard, [a, b]: readonly number[]) => a + (b - a) * h();
-export const memoireIA = (h: Hasard, niveau: number, mode: Mode = 'libre'): MemoireIA => ({ attaqueDans: entre(h, niveauxDe(mode)[niveau].attaqueS), projet: null, prepare: false, sens: h() < 0.5 ? 1 : -1, changeDans: 1.5, dedans: false, solDans: 1.5, coeur: false });
+export const memoireIA = (h: Hasard, niveau: number, mode: Mode = 'libre'): MemoireIA => ({ attaqueDans: entre(h, niveauxDe(mode)[niveau].attaqueS), projet: null, prepare: false, sens: h() < 0.5 ? 1 : -1, changeDans: 1.5, dedans: false, solDans: 1.5, coeur: false, appuiDans: null });
 /** L'élan des attaques de l'ordinateur et ses atouts, selon son niveau (à donner à `tapisNeuf`). */
 export const elanIA = (niveau: number, mode: Mode = 'libre'): number => niveauxDe(mode)[niveau].elan;
 export const atoutsIA = (niveau: number, mode: Mode = 'libre'): Atouts => ({ attaque: niveauxDe(mode)[niveau].attaque, defense: niveauxDe(mode)[niveau].defense });
@@ -53,12 +54,21 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
     // Folkstyle, dessous : il vise parfois le cœur de sa zone (le renversement), surtout aux niveaux élevés.
     const vise = viseSol(e, j, dt), veutCoeur = m.coeur && e.mode === 'folk' && e.sol!.dessus !== j && e.sol!.danger === null;
     const dedans = veutCoeur ? vise === 'coeur' : e.mode === 'folk' && e.sol!.dessus !== j ? vise === 'zone' : vise !== 'hors', entree = dedans && !m.dedans; m.dedans = dedans; m.solDans -= dt;
-    if (!peutLancer(e, j, 'sol')) return rien;
-    if (entree && h() < N.sol) { m.coeur = h() < N.sol * 0.3; return { ...rien, geste: 'sol' }; }
+    if (!peutLancer(e, j, 'sol')) { m.appuiDans = null; return rien; }
+    // Son temps de réaction (C.sol.reactionIAS, Corentin, 23/12/2026) : il appuie un peu après avoir vu le curseur entrer, et rate
+    // si le curseur est déjà sorti de sa zone (comme un joueur).
+    if (m.appuiDans != null) {
+      m.appuiDans -= dt;
+      // `auBordIA` : au bord de sa zone, il n'attend plus (le curseur en sortirait avant son appui).
+      const auBord = C.sol.auBordIA && viseSol(e, j, dt) !== 'hors' && viseSol(e, j, 2 * dt) === 'hors';
+      if (m.appuiDans > 0 && !auBord) return rien;
+      m.appuiDans = null; return { ...rien, geste: 'sol' };
+    }
+    if (entree && h() < N.sol) { m.coeur = h() < N.sol * 0.3; if (C.sol.reactionIAS > 0) { m.appuiDans = C.sol.reactionIAS; return rien; } return { ...rien, geste: 'sol' }; }
     if (m.solDans <= 0) { m.solDans = entre(h, [1.6, 3.2]); if (vise === 'hors' && h() < 0.5) return { ...rien, geste: 'sol' }; }
     return rien;
   }
-  m.dedans = false;
+  m.dedans = false; m.appuiDans = null;
   if (e.phase !== 'debout' || moi.geste || moi.fige > 0) return rien;
 
   const d = distance(e), cap = capVers(e, j), vers = { x: Math.sin(cap), z: Math.cos(cap) }, cote = { x: vers.z * m.sens, z: -vers.x * m.sens };

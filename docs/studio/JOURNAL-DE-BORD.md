@@ -171,6 +171,9 @@ studio-commun. Studio WBC = toute l'équipe ; « Studio Cocoach » = la marque ;
 **Pour vérifier**
 - **L'aperçu d'essai** : le vrai jeu avec une partie fictive (coach « Testeur »), coupé du serveur, toujours au
   même lien (`outils/apercu-jeu/`).
+- **Mesurer avant de proposer un réglage de difficulté** (23/12/2026, D1) : `serie()` de `src/moteur/tapis-libre-robots.ts` (un
+  débutant simulé contre chaque niveau) chiffre chaque variante en 1 à 2 minutes ; le « temps humain strict » décrit d'abord à
+  Corentin aurait rendu l'ordinateur bien trop faible (Folkstyle niveau 3 : 23 → 93 %).
 - **Le robot d'essai** (`outils/apercu-jeu/essai.mjs`) : il joue seul en taille iPhone, **réseau bloqué**,
   contrôle les images cassées, ce qui déborde, les boutons trop petits, et s'arrête au premier défaut.
   Un mode par sujet (`LIEU=`, `SAC=1`, `PONT=1`, `MALIK=1`…).
@@ -575,3 +578,10 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Règle de Corentin : « Oui, lance-la » (correction de WBC-11, le 22/12 au soir).
 - Appris aussi : mesurer avant de croire. Les hypothèses de la fiche (dessin, ombres, textures) étaient fausses.
 - À vérifier : la séance iPhone (point 9 de la partie 7).
+
+### 23/12/2026 — D1, séance iPhone de l'étape 1 : le sol du Tapis Libre (claude/d1-sol-humain)
+- Fait : l'ordinateur au sol réagit en temps humain (0,2 s, appui au bord de sa zone), lutte libre et Folkstyle, partout ; le tombé
+  expliqué dans les Règles et par Cocoach après un tombé au bunker (`tests/tapis-sol-ia.test.ts`).
+- Règle de Corentin : « test tout marche » ; QCM « Temps humain, partout », « Au bord, libre + Folkstyle », « Accepter plus facile ».
+- Appris : un QCM de réglage montre les chiffres de chaque niveau touché, pas seulement du niveau en cause (le niveau 2 a bougé le plus).
+- À vérifier : Cocoach champion sur iPhone après ce réglage ; le Folkstyle (niveaux 2 et 3 plus faciles) à juger à l'étape 2 (USA).

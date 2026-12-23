@@ -427,7 +427,9 @@ test('aucune façon de jouer sans réfléchir ne gagne presque toujours (sauf au
 });
 test('les niveaux : un débutant gagne presque toujours au niveau 1, une fois sur deux au niveau 2, rarement au niveau 3 ; suivre les conseils aide', () => {
   const N = 40, d = [0, 1, 2].map((n) => serie('debutant', n, N)), c = [0, 1, 2].map((n) => serie('suitLesConseils', n, N)), b = [0, 1, 2].map((n) => serie('bon', n, N));
-  assert.ok(d[0].victoires >= 0.75, `débutant, niveau 1 : ${d[0].victoires}`); assert.ok(d[1].victoires >= 0.25 && d[1].victoires <= 0.65, `débutant, niveau 2 : ${d[1].victoires}`); assert.ok(d[2].victoires <= 0.4, `débutant, niveau 3 : ${d[2].victoires}`);
+  // Niveau 2 plus facile depuis le temps humain de l'ordinateur au sol (Corentin, QCM du 23/12/2026 : « Accepter plus facile » ;
+  // 77,5 % mesuré, avant 58 %). Ancienne cible : 25 à 65 %.
+  assert.ok(d[0].victoires >= 0.75, `débutant, niveau 1 : ${d[0].victoires}`); assert.ok(d[1].victoires >= 0.25 && d[1].victoires <= 0.85, `débutant, niveau 2 : ${d[1].victoires}`); assert.ok(d[2].victoires <= 0.4, `débutant, niveau 3 : ${d[2].victoires}`);
   assert.ok(c[0].victoires >= 0.9, `conseils, niveau 1 : ${c[0].victoires}`);
   assert.ok(b[0].victoires >= 0.9 && b[1].victoires >= 0.7 && b[2].victoires >= 0.4 && b[2].victoires <= 0.8 && b[0].victoires >= b[2].victoires, `bon : ${b.map((x) => x.victoires)}`);
   for (const s of [...d, ...c]) assert.ok(s.dureeS >= 60, `durée ${s.dureeS}`);
@@ -586,7 +588,9 @@ test('Folkstyle : l’ordinateur et les joueurs simulés choisissent leur positi
 test('Folkstyle : fuir, attendre, foncer ou sortir du tapis fait perdre ; un débutant gagne au niveau 1 ; attaquer sans réfléchir ne suffit pas au niveau 3', () => {
   const N = 30, S = (nom: string, niveau: number) => serie(nom, niveau, N, 1, 'folk');
   for (const nom of ['tortue', 'fuyard', 'fonceur', 'sorteur']) for (const niveau of [0, 2]) assert.ok(S(nom, niveau).victoires <= 0.15, `${nom}, niveau ${niveau + 1}`);
-  const d = [0, 1, 2].map((n) => S('debutant', n)); assert.ok(d[0].victoires >= 0.8, `débutant, niveau 1 : ${d[0].victoires}`); assert.ok(d[1].victoires >= 0.2 && d[1].victoires <= 0.75, `débutant, niveau 2 : ${d[1].victoires}`); assert.ok(d[2].victoires <= 0.5, `débutant, niveau 3 : ${d[2].victoires}`);
+  const d = [0, 1, 2].map((n) => S('debutant', n)); assert.ok(d[0].victoires >= 0.8, `débutant, niveau 1 : ${d[0].victoires}`); assert.ok(d[1].victoires >= 0.2 && d[1].victoires <= 0.9, `débutant, niveau 2 : ${d[1].victoires}`); assert.ok(d[2].victoires <= 0.65, `débutant, niveau 3 : ${d[2].victoires}`);
+  // Folkstyle plus facile aux niveaux 2 et 3 depuis le temps humain de l'ordinateur au sol (Corentin, QCM du 23/12/2026 : « Au bord,
+  // libre + Folkstyle » puis « Accepter plus facile » ; mesuré 80 % et 56,7 %). Anciennes cibles : 20 à 75 % et au plus 50 %.
   for (const nom of ['jambesSansArret', 'projectionSansArret', 'preparerSansArret', 'feinteJambes']) assert.ok(S(nom, 2).victoires <= 0.6, `${nom}, niveau 3`);
   for (const s of d) assert.ok(s.dureeS >= 90 && s.dureeS <= 330, `durée ${s.dureeS}`);
 });
