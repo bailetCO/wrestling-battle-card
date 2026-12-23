@@ -1640,7 +1640,8 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
 .pt-na-cote em svg { width: 15px; height: 15px; }
 /* L'illustration de l'Histoire n'est jamais recadrée sur le visage : on la cale par le haut. */
 .pt-na-histoire { background-image: linear-gradient(90deg, rgba(9, 15, 29, .99), rgba(16, 20, 35, .9) 25%, rgba(16, 20, 35, .3) 57%, transparent 75%), var(--pt-img); background-position: center 8%; }
-.pt-na-luttes { background-image: linear-gradient(90deg, rgba(8, 16, 31, .97), rgba(8, 16, 32, .86) 33%, rgba(8, 16, 32, .05) 75%), var(--pt-img); background-position: center 47%; }
+/* Luttes du monde : l'illustration entière en hauteur, calée à droite (les quatre médaillons restent entiers). */
+.pt-na-luttes { background-image: linear-gradient(90deg, rgba(8, 16, 31, .97), rgba(8, 16, 32, .86) 40%, rgba(8, 16, 32, .05) 78%), var(--pt-img); background-size: 100% 100%, auto 108%; background-position: 0 0, right 45%; }
 
 /* La barre du bas */
 .pt-na-barre { flex: none; display: flex; align-items: center; height: calc(55px + var(--pt-sa-bas)); padding-bottom: var(--pt-sa-bas); }

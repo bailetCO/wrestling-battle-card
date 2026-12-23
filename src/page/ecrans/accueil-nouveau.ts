@@ -163,9 +163,9 @@ export function ecranRubrique(h: string, lesAlertes: Alerte[] = []): void {
   const modes = new Map(modesDeCartes().flatMap((g) => g.entrees).map((m) => [m.href, m] as const));
   const vues = r.tuiles.map((t) => vueTuile(t, modes));
   const fondRubrique = fondDe(r.adresse);
-  // Dans le Profil : ce que l'ancien bandeau « En direct » proposait (cadeau, récompenses, compte, installer le jeu).
-  const aFaire = r.id === 'profil' ? lesAlertes.filter((x) => x.cle !== 'reprise' && x.cle !== 'recharger') : [];
-  app.innerHTML = `<main class="pt-menu pt-ecran pt-na pt-na-rubrique pt-na-${r.id}"${fondRubrique ? ` style="--pt-fond:url(${IMG}ui/fonds/${fondRubrique}.webp)"` : ''} aria-label="${echap(r.titre)}">
+  // Dans le Profil : ce que l'ancien bandeau « En direct » proposait et qui n'a pas sa tuile (installer le jeu, le compte).
+  const aFaire = r.id === 'profil' ? lesAlertes.filter((x) => x.cle === 'installer' || x.cle === 'creer' || x.cle === 'retrouver') : [];
+  app.innerHTML = `<main class="pt-menu pt-ecran pt-na pt-na-rubrique pt-na-r-${r.id}"${fondRubrique ? ` style="--pt-fond:url(${IMG}ui/fonds/${fondRubrique}.webp)"` : ''} aria-label="${echap(r.titre)}">
     <header class="pt-entete pt-na-entete">
       <button type="button" class="pt-na-retour" data-na="menu" aria-label="Retour au menu principal">${SVG.retour}<span class="pt-titre">${echap(r.id === 'profil' ? (c.coach || r.titre) : r.titre)}</span></button>
       <span class="pt-vide"></span>
