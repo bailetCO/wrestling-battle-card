@@ -10,7 +10,8 @@ import { avecBonusEquipe, coachDe, monBonusEquipe } from '../mon-equipe';
 import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
 import { ouvrirCocoachTapis } from './cocoach-tapis';
-import { surTapisMonde } from '../../moteur/tapis-monde';
+import { lancerAreneTapis, lancerDuelTapis, lancerFantomeTapis, lancerGardienTapis, lancerRivalTapis, lancerTotoTapis } from './monde-tapis';
+import { gardienSurTapis, surTapisMonde } from '../../moteur/tapis-monde';
 import { ecranBD } from './combat-bd';
 import { ecranTapis } from './combat-tapis';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
@@ -1581,6 +1582,9 @@ export function lancerMalik(lutteur?: string) {
 // Un fantôme de l'Île des Lutteurs (règles : src/moteur/ile-lutteurs.ts) : le coach du joueur (ou une carte de son
 // équipe) contre l'habillage du fantôme, à la force de la semaine. Sans effet si le fantôme refuse le combat aujourd'hui.
 export function lancerFantomeIle(i: number, lutteur?: string) {
+  // D1 (étape 2, nuit du 23/12/2026) : ce combat se joue sur le Tapis Libre (./monde-tapis.ts) ; le combat BD ci-dessous reste prêt
+  // (retirer son nom de REGLES.combat3d.tapisLibre.monde.combats le remet).
+  if (surTapisMonde('ile')) return lancerFantomeTapis(i);
   const jour = jourDe(), f = fantomesDeLaSemaine(lundiDe(jour))[i], moi = moiMonde(lutteur);
   if (!f || !moi || refusIle(S.collection.ileLutteurs, jour, i)) return;
   const p = palierIle(S.collection.ileLutteurs, jour);
@@ -1639,6 +1643,9 @@ export function lancerDuelTour(id: string, lutteur?: string) {
 // Un champion de quartier dans son arène de New York (règles : src/moteur/tour.ts) : le lutteur du joueur (ou une
 // carte de son équipe) contre sa carte Épique, à une force qui monte avec les champions déjà battus.
 export function lancerAreneQuartier(id: string, lutteur?: string) {
+  // D1 (étape 2, nuit du 23/12/2026) : ce combat se joue sur le Tapis Libre (./monde-tapis.ts) ; le combat BD ci-dessous reste prêt
+  // (retirer son nom de REGLES.combat3d.tapisLibre.monde.combats le remet).
+  if (surTapisMonde('arene')) return lancerAreneTapis(id);
   const d = defiArene(S.collection.tour, id), moi = moiMonde(lutteur);
   if (!d || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(d.carte), d.grade);
@@ -1652,7 +1659,12 @@ export function lancerAreneQuartier(id: string, lutteur?: string) {
 // Un fantôme de pont (monde ouvert ; règles dans src/moteur/ponts.ts) : le coach du joueur contre la carte du fantôme.
 // `lutteur` : la carte choisie par le joueur dans son équipe, pour un gardien qui le demande (Cocoach).
 export function lancerGardien(perso: string, lutteur?: string) {
-  const g = gardienDe(perso), moi = moiMonde(lutteur);
+  // D1 (étape 2, nuit du 23/12/2026) : ce combat se joue sur le Tapis Libre (./monde-tapis.ts) ; le combat BD ci-dessous reste prêt
+  // (retirer son nom de REGLES.combat3d.tapisLibre.monde.combats le remet).
+  // Un gardien qui fait choisir une carte de l'équipe (Cocoach, Route des Nations) reste en combat BD.
+  const g = gardienDe(perso);
+  if (g && gardienSurTapis(g.gardien)) return lancerGardienTapis(perso);
+  const moi = moiMonde(lutteur);
   if (!g || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
   humainImpose = mondeAvec(moi);
@@ -1665,6 +1677,9 @@ export function lancerGardien(perso: string, lutteur?: string) {
 // Le Rival du monde ouvert (règles dans src/moteur/rival.ts) : le coach du joueur (ou une carte de son équipe) contre
 // la carte du palier du Rival, à son nom.
 export function lancerRivalMonde(lutteur?: string) {
+  // D1 (étape 2, nuit du 23/12/2026) : ce combat se joue sur le Tapis Libre (./monde-tapis.ts) ; le combat BD ci-dessous reste prêt
+  // (retirer son nom de REGLES.combat3d.tapisLibre.monde.combats le remet).
+  if (surTapisMonde('rival')) return lancerRivalTapis();
   const moi = moiMonde(lutteur);
   if (!moi || !rivalPresent(S.collection.rivalMonde)) return;
   const d = defiRival(S.collection.rivalMonde);
@@ -1678,6 +1693,9 @@ export function lancerRivalMonde(lutteur?: string) {
 }
 // Toto (règles dans src/moteur/toto.ts) : le duel de la troisième rencontre, contre sa carte, à son nom.
 export function lancerToto() {
+  // D1 (étape 2, nuit du 23/12/2026) : ce combat se joue sur le Tapis Libre (./monde-tapis.ts) ; le combat BD ci-dessous reste prêt
+  // (retirer son nom de REGLES.combat3d.tapisLibre.monde.combats le remet).
+  if (surTapisMonde('toto')) return lancerTotoTapis();
   // Le joueur combat avec son lutteur, équipé pour ce combat de l'affaire de Coco qu'il a retrouvée.
   const moi = moiMonde(), e = S.collection.toto;
   if (!moi || !e || !totoDefie(e)) return;
@@ -1711,6 +1729,9 @@ export function lancerCocoachBunker(grade: number, lutteur?: string) {
 // Un duel de mission (les USA : Enzo, Cocoach, le champion universitaire ; src/moteur/traces.ts, tâche « duel ») : le
 // coach du joueur (ou une carte de son équipe) contre la carte du personnage, à son niveau, à son nom. Combat BD.
 export function lancerDuelTraces(d: { id: string; carte: string; grade: number; niveau: Niveau }, nom: string, perso: string, lutteur?: string) {
+  // D1 (étape 2, nuit du 23/12/2026) : ce combat se joue sur le Tapis Libre (./monde-tapis.ts) ; le combat BD ci-dessous reste prêt
+  // (retirer son nom de REGLES.combat3d.tapisLibre.monde.combats le remet).
+  if (surTapisMonde('duel')) return lancerDuelTapis(d, nom, perso);
   const moi = moiMonde(lutteur);
   if (!moi) return;
   const rival = d.carte === ID_RIVAL;
