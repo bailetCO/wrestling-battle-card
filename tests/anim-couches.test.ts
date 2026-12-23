@@ -61,11 +61,15 @@ test('WBC-ANIM : de près, la garde descend et les bras montent ; de loin, rien'
   assert.ok(loin.baisse < 1e-3 && loin.bras === 0);
 });
 
-test('WBC-ANIM : l’autre lance un geste, il sursaute (bassin plus bas, buste en arrière), puis se remet', () => {
-  const geste = (i: number) => ({ gesteAdverse: i >= 30 ? (i - 30) * DT : null });
-  const pendant = jouer(40, () => ({ x: 0, z: 0 }), geste).s, apres = jouer(160, () => ({ x: 0, z: 0 }), (i) => ({ gesteAdverse: i >= 30 && i < 60 ? (i - 30) * DT : null })).s;
-  assert.ok(pendant.baisse > 0.01 && pendant.penche < -0.03, `sursaut : ${pendant.baisse}, ${pendant.penche}`);
-  assert.ok(apres.baisse < 0.005 && Math.abs(apres.penche) < 0.01);
+test('WBC-ANIM : l’autre lance un geste (feinte, attaque), le corps ne réagit pas (plus de sursaut : Corentin, 23/12/2026)', () => {
+  for (const x of [1.1, 2, 3]) { // au contact, à la distance de garde, de loin
+    const sans = coucheNeuve(), avec = coucheNeuve(), adv = { x, z: 0 };
+    for (let i = 0; i < 160; i++) {
+      const a = avancerCouche(sans, entree(0, 0, { adv }), DT), b = avancerCouche(avec, entree(0, 0, { adv, gesteAdverse: i >= 30 && i < 60 ? (i - 30) * DT : null }), DT);
+      assert.deepEqual({ ...b, souffle: 0 }, { ...a, souffle: 0 }, `image ${i}, à ${x} m : la même pose, à la respiration près`);
+      assert.ok(Math.abs(b.souffle) <= K.souffle.amp[1]);
+    }
+  }
 });
 
 test('WBC-ANIM : une place qui saute (replacement) ne fait pas de vitesse ; la couche sort en fondu ; elle ne touche pas à ce qu’elle lit', () => {

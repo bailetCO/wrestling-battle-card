@@ -4030,8 +4030,6 @@ export const REGLES = {
         souffle: { hz: [0.3, 0.6] as [number, number], amp: [0.02, 0.045] as [number, number], effortS: 4 },
         // Le combat des mains : de près, les bras montent vers l'autre et les mains cherchent le contact, en petites touches.
         mains: { procheM: [2.0, 1.1] as [number, number], bras: 0.3, avantBras: -0.22, touche: 0.2, hz: [1.3, 1.75] as [number, number] },
-        // L'autre lance un geste (feinte, attaque…) : sursaut pendant `s` secondes (le bassin descend, le buste recule).
-        sursaut: { s: 0.4, baisse: 0.04, penche: -0.08 }, // 1 bis : −20 % (ChatGPT)
         // Les pieds : posés, ils accrochent le tapis ; ils font un pas quand le corps s'en éloigne de `seuilM` (un pied à la fois),
         // en `dureeS`, levés de `hautM`, posés là où le corps sera `avanceS` plus tard. Pendant le pas, le bassin glisse de
         // `bassinM` vers le pied posé et creuse de `creuxM`. 1 bis (ChatGPT) : le pas part 10 % plus tôt (`seuilM` 0,17 → 0,153), et dès

@@ -660,3 +660,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   remesuré (40 %) et corrigé.
 - Outil : robot `MONDE_TAPIS=ny` (Tyrell, Enzo, Cocoach, Brody ; `SEUL=` pour un seul), scènes d'aperçu `usa-arene`, `usa-cocoach`, `usa-brody`.
 - À vérifier : New York sur l'iPhone de Corentin ; les quatre autres arènes et la seule revanche, pas jouées par le robot.
+
+### 23/12/2026 — Soir, WBC-ANIM : le sursaut des feintes est retiré (claude/anim-simple-jambe, 0.137.21)
+- Fait : Corentin, option allumée, lit une feinte comme « une pénalité ou une perte de contrôle » : le feinté ne sursaute plus (condition
+  de la réunion n° 3). Option éteinte : jeu identique. Mesures et tableau : `docs/studio/WBC-ANIM-AUDIT.md`, § 10.
+- Appris : ce qu'il décrit (bras tendus, jambe avant qui recule) est surtout le geste de celui qui feinte, présent aussi sans l'option :
+  avant de retirer un effet sur un retour, mesurer d'où vient chaque mouvement décrit.
+- Erreur et réparation : le sursaut durait 0,4 s, la feinte 0,3 s ; il était coupé net (bassin : 7 cm en 4 images). Retiré avec lui.
+- À vérifier : lequel des deux Corentin regardait ; l'éclair rouge du feinté peut aussi se lire comme une pénalité.
