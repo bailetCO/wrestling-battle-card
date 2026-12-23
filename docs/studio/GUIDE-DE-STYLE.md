@@ -535,6 +535,8 @@ Le même écran depuis Mon profil (rubrique Réglages : un lien), le lien « Ré
 - **Son, Affichage, Jeu, Compte** : un panneau sur les deux autres colonnes, les réglages en lignes de 48 px sur deux colonnes
   (panneau clair, coins 4 px). **Interrupteur** : éteint, piste panneau et rond gris ; allumé, piste blanche et rond encre
   (pas d'orange : il reste au seul bouton d'action). Une phrase d'aide (11 px, gris) se met à côté de sa ligne.
+- **Essais de l'administrateur** (onglet Jeu, en dernier, lui seul les voit) : un interrupteur par essai, éteint au départ, gardé sur
+  l'appareil, avec « (essai) » dans son nom (« Nouvel accueil », « Animation des lutteurs »).
 - **Prises** (le glossaire du combat de cartes) : au milieu la liste, **seule zone qui défile**, rangée par famille (petite
   étiquette grise : Attaques, Défenses, Contres, Feintes, Hors famille), chaque prise sur une ligne de 40 px avec son coût
   (« −4 », gris, chiffres tabulaires) ; la prise choisie porte un trait orange de 3 px à gauche. À droite la **fiche** sur

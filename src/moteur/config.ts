@@ -3998,6 +3998,45 @@ export const REGLES = {
       // après une correction (WBC-04). Neuf tranches (`tranches`), notées chacune de 1 à 5 par le directeur créatif. Les instants
       // ci-dessous sont comptés depuis le début de leur tranche. `hasard` : le tirage rendu à chaque fois (0 : tout ce qui est tenté
       // réussit, comme dans le premier combat guidé). `gain` : le joystick pousse de `gain` par mètre d'écart avec le point visé.
+      // WBC-ANIM, étape 1 (prototype à juger, 23/12/2026 ; src/moteur/anim-couches.ts et src/monde/anim-couches.ts) : debout, en
+      // garde, une animation calculée par-dessus les clips relevés (inchangés). Affichage seulement : aucune règle ne la lit.
+      // Allumée seulement par l'adresse (`?anim=couches`) tant que Corentin n'a pas jugé. Longueurs en mètres du tapis, angles en
+      // radians, temps en secondes, `omega` : la raideur d'un ressort (par seconde), `zeta` : son amortissement (1 : sans rebond).
+      animCouches: {
+        // L'option (éteinte par défaut, administrateur seulement ; src/page/anim-option.ts) : le réglage gardé sur l'appareil, et son texte.
+        option: { cle: 'wbc-anim-couches', interrupteur: 'Animation des lutteurs (essai)' },
+        // La vitesse et l'accélération lues sur la place des lutteurs (lissées) ; une place qui saute de plus de `sautM` : on repart à 0.
+        vitesseS: 0.08, accelS: 0.12, sautM: 0.3, vitesseMaxMS: 3,
+        // La couche entre et sort en fondu (`poidsS`), pour ne jamais sauter d'une pose à l'autre.
+        poidsS: 0.25,
+        // Le pivot : le bassin et les pieds suivent le cap avec un léger retard, le buste et la tête d'abord (torsion, au plus `torsionMax`).
+        cap: { omega: 15, zeta: 1 }, torsionMax: 0.6, teteMax: 0.3, teteDuBuste: 0.45,
+        // En pas chassé, les hanches tournent vers où il va (`parMS` par m/s de côté, au plus `max`) ; le buste reste face à l'autre.
+        hanches: { parMS: 0.2, max: 0.32, omega: 8, zeta: 0.9 },
+        // Penché dans l'accélération (`parMS2` par m/s²) ; au freinage, en arrière ; un léger rebond à l'arrêt (zeta < 1).
+        // 1 bis (ChatGPT, 23/12 vers 3 h 10 : « rebond au freinage −20 % ») : zeta 0,5 → 0,55, le rebond passe de 16 % à 13 %.
+        penche: { parMS2: 0.018, avantMax: 0.2, arriereMax: 0.16, omega: 10, zeta: 0.55 },
+        roule: { parMS2: 0.012, max: 0.12, omega: 10, zeta: 0.5 },
+        // Le bassin descend quand l'autre est proche (`procheM` : de loin à près, jusqu'à `procheMax`), au freinage et quand l'autre
+        // fonce sur lui (`approcheParMS` par m/s qui se rapproche), au plus `max`.
+        baisse: { procheM: [2.2, 1.0] as [number, number], procheMax: 0.06, freinParMS2: 0.005, approcheParMS: 0.03, max: 0.12, omega: 11, zeta: 0.75 },
+        // Le mélange de la garde et de la garde qui avance (entre deux vitesses, au lieu d'un seuil), et la cadence du clip :
+        // `cadence[0] + cadence[1] × vitesse / vitesseMS` secondes de clip par seconde (comme avant).
+        mouvement: { seuilMS: [0.06, 0.4] as [number, number], tau: 0.12 }, cadence: [0.55, 1.05] as [number, number],
+        // La respiration : plus vite et plus fort après l'effort (`effortS` : le temps pour souffler).
+        souffle: { hz: [0.3, 0.6] as [number, number], amp: [0.02, 0.045] as [number, number], effortS: 4 },
+        // Le combat des mains : de près, les bras montent vers l'autre et les mains cherchent le contact, en petites touches.
+        mains: { procheM: [2.0, 1.1] as [number, number], bras: 0.3, avantBras: -0.22, touche: 0.2, hz: [1.3, 1.75] as [number, number] },
+        // L'autre lance un geste (feinte, attaque…) : sursaut pendant `s` secondes (le bassin descend, le buste recule).
+        sursaut: { s: 0.4, baisse: 0.04, penche: -0.08 }, // 1 bis : −20 % (ChatGPT)
+        // Les pieds : posés, ils accrochent le tapis ; ils font un pas quand le corps s'en éloigne de `seuilM` (un pied à la fois),
+        // en `dureeS`, levés de `hautM`, posés là où le corps sera `avanceS` plus tard. Pendant le pas, le bassin glisse de
+        // `bassinM` vers le pied posé et creuse de `creuxM`. 1 bis (ChatGPT) : le pas part 10 % plus tôt (`seuilM` 0,17 → 0,153), et dès
+        // que la jambe d'appui est tendue à `tenduMax` de sa longueur (défaut relevé : « la jambe arrive presque tendue avant que le pied se replace »).
+        // La hauteur où les orteils touchent le tapis (celle des clips, sur la pointe des pieds) : suivie telle quelle pendant les
+        // `solEntreeS` premières secondes (le corps se relève), puis elle descend en `solBasS` et remonte en `solS` secondes.
+        pieds: { seuilM: 0.153, tenduMax: 0.93, dureeS: 0.2, hautM: 0.07, avanceS: 0.12, bassinM: 0.025, creuxM: 0.018, solS: 1.2, solBasS: 0.1, solEntreeS: 0.6 },
+      },
       mesure: {
         dureeS: 90, pasS: 1 / 60, hasard: 0, gain: 3,
         // Lancée par ?mesure (page, relecture du 22/12/2026) : elle attend la fin de l'écran de chargement et de toutes les prises

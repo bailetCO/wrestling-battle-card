@@ -26,6 +26,7 @@ import { fenetreReglagesSon } from './reglages-son';
 import { ouvrirTuto } from './tutos-courts';
 import { adminConnu } from '../admin';
 import { accueilNouveauActif, choisirAccueilNouveau } from '../accueil-option';
+import { animCouchesChoisie, choisirAnimCouches } from '../anim-option';
 
 const T = REGLES.primeTime.reglagesEcran;
 type Onglet = (typeof T.onglets)[number]['id'];
@@ -67,7 +68,8 @@ function vueOnglet(o: Exclude<Onglet, 'prises'>): string {
     <div class="pt-rg-double">${bascule('data-rg-invitations', `⚔️ ${echap(T.invitations)}`, invitationsActivees())}<p class="pt-rg-note">${echap(T.invitationsNote)}</p></div>
     <a class="pf-interrupteur" href="${REGLES.primeTime.premier.modifier}"><span>${echap(T.experience)}</span><i aria-hidden="true">›</i></a>
     <div class="pf-interrupteur fixe"><span>${echap(T.langue)}</span><span class="pf-langues"><b>${echap(T.francais)}</b><small>${echap(T.anglais)}</small></span></div>
-    ${adminConnu() ? bascule('data-rg-accueil', echap(REGLES.primeTime.accueilNouveau.textes.interrupteur), accueilNouveauActif()) : ''}`;
+    ${adminConnu() ? bascule('data-rg-accueil', echap(REGLES.primeTime.accueilNouveau.textes.interrupteur), accueilNouveauActif()) : ''}
+    ${adminConnu() ? bascule('data-rg-anim', echap(REGLES.combat3d.tapisLibre.animCouches.option.interrupteur), animCouchesChoisie()) : ''}`;
   return `
     <div class="pf-interrupteur fixe"><span>${echap(T.version)}</span><b>${echap(T.versionTexte.replace('{v}', VERSION))}</b></div>
     <a class="pf-interrupteur" href="#support"><span><img class="pf-ico" src="${IMG}personnages/jarvis/visage-sourire.webp" alt="" width="22" height="22"> ${echap(T.support)}</span><i aria-hidden="true">›</i></a>
@@ -101,6 +103,8 @@ function brancherOnglet(page: HTMLElement): void {
   page.querySelector('[data-rg-notifs]')?.addEventListener('click', () => { jouer('clic'); fenetreNotifications(); });
   // Le nouvel accueil (lot A, 23/12/2026) : l'interrupteur n'existe que pour l'administrateur reconnu sur ce téléphone.
   basculer(page, '[data-rg-accueil]', () => choisirAccueilNouveau(!accueilNouveauActif()));
+  // L'animation calculée du Tapis Libre (WBC-ANIM, 23/12/2026) : même porte ; elle prend effet au prochain combat ouvert.
+  basculer(page, '[data-rg-anim]', () => choisirAnimCouches(!animCouchesChoisie()));
   page.querySelector('[data-rg-avis]')?.addEventListener('click', () => { jouer('clic'); fenetreAvis(); });
   page.querySelector('[data-rg-profil]')?.addEventListener('click', () => { jouer('clic'); allerAuCompte(); });
 }

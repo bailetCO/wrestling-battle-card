@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { estSolo, imageClip, dureeClip, doigts, type Version } from '../moteur/clip-a-deux';
 import { avanceesAction, type PoseAction, type PosePantin } from '../moteur/action-monde';
-import { cacheClips, dureeFichier, imageFichier, type BilanPrises, type FichierClip } from '../moteur/clip-fichier';
+import { cacheClips, corpsFichier, dureeFichier, imageFichier, type BilanPrises, type FichierClip } from '../moteur/clip-fichier';
 import { REGLES } from '../moteur/config';
 import { poussiereDu } from '../moteur/impact';
 import { chargerModeleNomme, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
@@ -89,6 +89,24 @@ export function instantDe(action: string, version: Version, tClip: number): Inst
 }
 /** Le bassin d'une posture (mètres). */
 export const bassinDe = (p: Posture): THREE.Vector3 => new THREE.Vector3(0, BASSIN, 0).applyQuaternion(p.quat).add(p.pos);
+const lu: PosePantin = { haut: 0, penche: 0, tourne: 0, cote: 0, roule: 0, pieces: {} }, versAxe = new THREE.Vector3();
+/** La posture du corps `k` d'une garde (0 : l'attaquant du clip, 1 : l'autre) à la seconde `t`, son bassin posé en (`x`, `z`) mètres de
+ *  la scène, tourné vers `cap`, rangée dans `p` : la même que celle d'`instantDe` replacée par la scène, sans créer d'objet (WBC-ANIM).
+ *  Faux (`p` ne compte pas) si le fichier de la garde n'est pas là : la scène prend alors le chemin ordinaire. */
+export function gardeDans(action: string, version: Version, t: number, k: 0 | 1, x: number, z: number, cap: number, p: Posture): boolean {
+  const f = prises.deja(action);
+  if (!f || estSolo(action)) return false;
+  for (const n in p.pieces) p.pieces[n] = 0;
+  lu.pieces = p.pieces;
+  if (!corpsFichier(f, version, Math.min(t, dureeFichier(f, version)), k === 0 ? 'a' : 'd', lu) || p.pieces.poingGauche === undefined) return false;
+  // Le demi-tour du second corps du clip et celui de la scène (cap − π) s'annulent : il regarde vers `cap`, comme le premier.
+  p.quat.setFromAxisAngle(AXE_Y, cap + (lu.tourne ?? 0)).multiply(q.setFromAxisAngle(AXE_X, lu.penche)).multiply(q.setFromAxisAngle(AXE_Y, lu.roule ?? 0));
+  // Le bassin (à BASSIN au-dessus de l'origine du corps) est à l'aplomb de sa place : l'origine recule d'autant.
+  versAxe.set(0, BASSIN, 0).applyQuaternion(p.quat);
+  p.pos.set(x - versAxe.x, lu.haut * T, z - versAxe.z);
+  p.doigts[0][0] = p.pieces.poingGauche; p.doigts[0][1] = p.pieces.pointeGauche ?? 0; p.doigts[1][0] = p.pieces.poingDroit ?? 0; p.doigts[1][1] = p.pieces.pointeDroit ?? 0;
+  return true;
+}
 export function poserLutteur(L: Lutteur3D, p: Posture) {
   L.g.position.copy(p.pos); L.g.quaternion.copy(p.quat);
   if (L.pantin) poserPantin(L.pantin, p.pieces);

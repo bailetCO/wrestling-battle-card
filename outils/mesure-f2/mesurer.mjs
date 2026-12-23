@@ -65,11 +65,14 @@ for (let k = 1; k <= Number(N); k++) {
   await p.screenshot({ path: `${SORTIE}/passage-${k}-fin.png` });
   const texte = await p.$eval('.pt-pause .pt-diag-texte', (z) => z.value);
   const score = await p.evaluate(() => window.__tapis.etat().score);
+  // WBC-ANIM (23/12/2026) : le temps passé dans l'animation calculée (adresse ?anim=couches), s'il y en a une.
+  const couches = await p.evaluate(() => window.__tapis.scene?.mesures?.().couches ?? null);
   const gl = await p.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); const d = c?.getExtension('WEBGL_debug_renderer_info'); return d ? c.getParameter(d.UNMASKED_RENDERER_WEBGL) : '?'; });
   const rapport = [`Passage ${k} · ${ETIQUETTE} · ${new Date().toLocaleString('fr-FR')}`, `Adresse : ${ADRESSE}`, `Navigateur : Chromium sans fenêtre (Playwright), 844×390, ${gl}`,
     `Séquence partie à ${depart} s après l'ouverture ; fin à ${s()} s ; score ${JSON.stringify(score)}`,
+    `Animation calculée (WBC-ANIM) : ${couches?.images ? `${((couches.ms / couches.images) * 2).toFixed(3)} ms par image pour les deux lutteurs (${couches.images / 2} images)` : 'éteinte'}`,
     `Réponses en erreur (${echecs.length}) : ${[...new Set(echecs)].slice(0, 30).join(' · ') || 'aucune'}`, `Erreurs de page : ${erreurs.join(' | ') || 'aucune'}`, '', texte].join('\n');
   writeFileSync(`${SORTIE}/passage-${k}.txt`, rapport);
-  console.log(rapport.split('\n').filter((l) => /^(Passage|Séquence|Réponses|Erreurs|Images|Temps par|Prises|Calculs|Calcul par)|s · /.test(l)).join('\n'), '\n');
+  console.log(rapport.split('\n').filter((l) => /^(Passage|Séquence|Animation|Réponses|Erreurs|Images|Temps par|Prises|Calculs|Calcul par)|s · /.test(l)).join('\n'), '\n');
   await nav.close();
 }
