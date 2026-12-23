@@ -175,6 +175,8 @@ administrateur seulement) : éteinte, on ne voit que la première, comme aujourd
 
 - **Règles inchangées** : elles ne connaissent que « simple-jambe » (mêmes chances, points, durée de 6,1 s, instants forts à 1,3 et
   5,2 s). Vérifié sur 60 s de combat, pas à pas : 3 600 relevés, 0 différent entre les trois finitions.
+- **Option éteinte = jeu identique** (étape 1 contre étape 2, 90 s, tous les 16 ms) : 5 400 états du combat et 5 400 envois à la carte
+  graphique, 0 différent.
 - **Où** : la liste est dans `REGLES.combat3d.tapisLibre.finitions` ; le choix, dans `src/moteur/finitions.ts` ; les poses, dans
   `outils/clips/simple-jambe-finitions.ts` (cuites en `public/clips/simple-jambe-tourner.json` et `-renverser.json`, 37 Ko chacune,
   chargées seulement option allumée). Un clip absent : on montre la prise d'aujourd'hui.
