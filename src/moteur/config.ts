@@ -3959,7 +3959,7 @@ export const REGLES = {
       // par niveau au-dessus du 1, au plus +`plafond` (atteint au niveau 21). Pour comparer : l'ordinateur au niveau 3 a +35 % et +30 %.
       // `cocoach` : sa force est imposée par la mission, en lutte libre (ni le choix des règles ni celui du niveau) : l'épreuve
       // (mission 19, grade 3) au niveau 2 du tapis (indice 1), le combat de champion (grade `gradeChampion` et plus) au niveau 3.
-      // Étape 2 (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 », à juger sur une branche) : les grands adversaires
+      // Étape 2 (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 » ; New York après la séance iPhone : « Oui ») : les grands adversaires
       // passent au tapis : gardiens des ponts, Rival, Toto, Île des Lutteurs, champions des arènes de New York, duels des missions
       // des USA. `folk` : ceux qui se jouent en Folkstyle (les USA) ; les autres en lutte libre. `niveauParBD` : le niveau du
       // tapis (0 à 2) qui remplace celui de l'ordinateur du combat BD, imposé (ni règles ni niveau à choisir). `revancheJamais` :
@@ -3968,11 +3968,8 @@ export const REGLES = {
       // l'adversaire est Cocoach lui-même (sinon deux Cocoach). `modelesLegers` : les modèles allégés (hors de
       // REGLES.monde.modeles.detailles) allumés quand même sur le tapis, un par un, après les avoir vus dans les prises et au sol :
       // Tengiz et Pedro, les gardiens des deux premiers ponts (Corentin, 23/12/2026).
-      // Saint-Barth d'abord (Corentin, 23/12/2026 : « fusionne Saint-Barth d'abord, garde New York sur la branche ») : les arènes de
-      // New York et les duels des USA restent en combat BD ; leur passage au tapis (Folkstyle, `folk`) attend sur la branche
-      // claude/d1-etape2 : ajouter 'arene' et 'duel' à `combats` l'allume.
       monde: {
-        combats: ['cocoach', 'gardien', 'rival', 'toto', 'ile'] as readonly string[],
+        combats: ['cocoach', 'gardien', 'rival', 'toto', 'ile', 'arene', 'duel'] as readonly string[],
         folk: ['arene', 'duel'] as readonly string[],
         niveauParBD: { facile: 0, normal: 1, fort: 2 } as Record<string, number>,
         revancheJamais: ['toto', 'ile'] as readonly string[],

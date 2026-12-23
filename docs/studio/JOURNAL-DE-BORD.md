@@ -174,6 +174,7 @@ studio-commun. Studio WBC = toute l'équipe ; « Studio Cocoach » = la marque ;
 - **Mesurer avant de proposer un réglage de difficulté** (23/12/2026, D1) : `serie()` de `src/moteur/tapis-libre-robots.ts` (un
   débutant simulé contre chaque niveau) chiffre chaque variante en 1 à 2 minutes ; le « temps humain strict » décrit d'abord à
   Corentin aurait rendu l'ordinateur bien trop faible (Folkstyle niveau 3 : 23 → 93 %).
+  Au moins 1 000 combats par case : à 40 combats, le débutant gagnait 57 % en Folkstyle niveau 3 ; à 2 000, 40 % (0.137.19).
 - **Le robot d'essai** (`outils/apercu-jeu/essai.mjs`) : il joue seul en taille iPhone, **réseau bloqué**,
   contrôle les images cassées, ce qui déborde, les boutons trop petits, et s'arrête au premier défaut.
   Un mode par sujet (`LIEU=`, `SAC=1`, `PONT=1`, `MALIK=1`…).
@@ -652,3 +653,10 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Ses choix : nouvel accueil « Pareil » (ni plus clair ni moins clair) ; simple jambe « Garder les trois » ; Tokyo « Ça me plaît ».
 - Appris : une page à cocher (boutons, notes, « Copier mes réponses ») rend toute la séance en un seul message.
 - À vérifier : l'animation des lutteurs, pas encore essayée ; son « Je n'ai rien remarqué » sur les feintes est donc à redemander.
+
+### 23/12/2026 — D1, New York sur le Tapis Libre, en Folkstyle (claude/d1-etape2, 0.137.19)
+- Fait : arènes de quartier et duels des missions 28 à 30 sur le tapis, après le « Oui » de Corentin ; aucun chiffre changé.
+- Erreur et réparation : le « 57 % » du Folkstyle niveau 3, annoncé et écrit au cahier des charges, venait de 40 combats seulement ;
+  remesuré (40 %) et corrigé.
+- Outil : robot `MONDE_TAPIS=ny` (Tyrell, Enzo, Cocoach, Brody ; `SEUL=` pour un seul), scènes d'aperçu `usa-arene`, `usa-cocoach`, `usa-brody`.
+- À vérifier : New York sur l'iPhone de Corentin ; les quatre autres arènes et la seule revanche, pas jouées par le robot.

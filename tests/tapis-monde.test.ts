@@ -5,16 +5,14 @@ import { REGLES } from '../src/moteur/config';
 import { modelePrevu } from '../src/moteur/modeles-monde';
 import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, gardienSurTapis, modeTapisMonde, modeleAdversaireTapis, modelePrevuTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
 import { ATTAQUES, chanceAttaque, tapisNeuf } from '../src/moteur/tapis-libre';
+import { CHAMPIONS_ARENES, defiArene, finArene } from '../src/moteur/tour';
+import { MISSIONS_SBH } from '../src/moteur/traces-textes';
 
 const W = REGLES.combat3d.tapisLibre.monde;
 
-test('Tapis dans le monde (D1, étapes 1 et 2) : les combats principaux de Saint-Barth passent sur le tapis, les petits défis restent en combat BD', () => {
-  for (const c of ['cocoach', 'gardien', 'rival', 'toto', 'ile']) assert.equal(surTapisMonde(c), true, c);
+test('Tapis dans le monde (D1, étapes 1 et 2) : les combats principaux passent sur le tapis, les petits défis restent en combat BD', () => {
+  for (const c of ['cocoach', 'gardien', 'rival', 'toto', 'ile', 'arene', 'duel']) assert.equal(surTapisMonde(c), true, c);
   for (const c of ['avis', 'coureur', 'tour', 'tourDuel', 'malik']) assert.equal(surTapisMonde(c), false, c);
-});
-
-test('Tapis dans le monde : Saint-Barth d’abord, New York (arènes, duels des USA) reste en combat BD (Corentin, 23/12/2026)', () => {
-  for (const c of ['arene', 'duel']) assert.equal(surTapisMonde(c), false, c);
 });
 
 test('Tapis dans le monde : tous les gardiens des ponts, sauf Cocoach à la Route des Nations (il fait choisir une carte de l’équipe)', () => {
@@ -35,6 +33,15 @@ test('Tapis dans le monde (étape 2) : le niveau du tapis vient de celui de l’
   assert.equal(niveauTapisDeBD('fort'), 2);
   assert.equal(niveauTapisDeBD(undefined), 1);
   assert.equal(niveauTapisDeBD('inconnu'), 1);
+});
+
+test('Tapis dans le monde : à New York, la force monte avec les champions battus (1, 2, 2, 3, 3), puis les duels des missions au niveau 3', () => {
+  let e: Parameters<typeof defiArene>[0] = undefined;
+  const niveaux = CHAMPIONS_ARENES.map((c) => { const n = niveauTapisDeBD(defiArene(e, c.id)?.niveau); e = finArene(e, c.id, true).etat; return n; });
+  assert.deepEqual(niveaux, [0, 1, 1, 2, 2]);
+  const duels = MISSIONS_SBH.flatMap((m) => m.pas).flatMap((p) => (p.type === 'faire' && p.tache.type === 'duel' ? [p.tache] : []));
+  assert.deepEqual(duels.map((d) => d.id), ['enzo-ny', 'cocoach-ny', 'brody-callahan']);
+  for (const d of duels) assert.equal(niveauTapisDeBD(d.niveau), 2, d.id);
 });
 
 test('Tapis dans le monde (étape 2) : pas de revanche pour un combat par jour ou par semaine', () => {

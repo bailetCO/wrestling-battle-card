@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.18';
+export const VERSION = '0.137.19';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.19',
+    date: '2026-12-23',
+    lignes: [
+      'À New York, les champions des arènes de quartier et les duels des missions (Enzo, Cocoach, le champion universitaire) se jouent maintenant sur le Tapis Libre.',
+      'Là-bas, on lutte en Folkstyle, la lutte universitaire américaine : une amenée vaut 3 points, puis tout se joue au sol.',
+      'Règles et niveau sont imposés par l\'adversaire ; ce que tu gagnes reste le même qu\'avant.',
+      'Les étages de la Tour des Champions et le combat devant la Route des Nations restent en combat de cartes.',
+    ],
+  },
   {
     version: '0.137.18',
     date: '2026-12-23',
@@ -38,7 +48,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'À Saint-Barth, les grands combats du monde se jouent maintenant sur le Tapis Libre : les gardiens des ponts, le Rival, Toto et l\'Île des Lutteurs.',
       'Règles et niveau sont imposés par l\'adversaire, en lutte libre ; ce que tu gagnes reste le même qu\'avant.',
       'Toto et les lutteurs de l\'Île ne donnent toujours qu\'un combat : pas de revanche, même perdu.',
-      'À New York et devant la Route des Nations, tu luttes toujours en combat de cartes.',
+      'Devant la Route des Nations, tu luttes toujours en combat de cartes.',
     ],
   },
   {
