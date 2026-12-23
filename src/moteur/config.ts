@@ -4002,7 +4002,7 @@ export const REGLES = {
       // réussit, comme dans le premier combat guidé). `gain` : le joystick pousse de `gain` par mètre d'écart avec le point visé.
       // WBC-ANIM, étape 1 (prototype à juger, 23/12/2026 ; src/moteur/anim-couches.ts et src/monde/anim-couches.ts) : debout, en
       // garde, une animation calculée par-dessus les clips relevés (inchangés). Affichage seulement : aucune règle ne la lit.
-      // Allumée seulement par l'adresse (`?anim=couches`) tant que Corentin n'a pas jugé. Longueurs en mètres du tapis, angles en
+      // Éteinte par défaut, réservée à l'administrateur (src/page/anim-option.ts). Longueurs en mètres du tapis, angles en
       // radians, temps en secondes, `omega` : la raideur d'un ressort (par seconde), `zeta` : son amortissement (1 : sans rebond).
       // Les finitions (WBC-ANIM, étape 2 ; Corentin, 23/12/2026) : une prise réussie se montre de plusieurs façons, chacune à son tour
       // (src/moteur/finitions.ts). Affichage seulement, avec la même option que `animCouches`. La prise relevée sur ses vidéos en premier.

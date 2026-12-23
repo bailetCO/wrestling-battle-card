@@ -134,7 +134,8 @@ Ses choix : le prototype est gardé (question 7a), il va dans la version de test
   prend effet au prochain combat ouvert, dans tous les Tapis Libres (contre l'ordinateur, le monde, entre amis, classé). Un joueur
   ordinaire ne l'a jamais, même avec l'adresse ou le réglage (`src/page/anim-option.ts`, `tests/anim-option.test.ts`).
 - **La scène** ne lit plus l'adresse : la page lui donne l'option. Éteinte, la couche n'est pas créée.
-- **Le Diagnostic de la Pause** ajoute une ligne quand elle est allumée : « Animation calculée (essai) : allumée · … ms par image ».
+- **Le Diagnostic de la Pause** dit toujours son état (depuis la 0.137.18) : « Animation des lutteurs (essai) : allumée · … ms par image »
+  ou « éteinte dans ce combat », et `anim=1` ou `anim=0` dans la dernière ligne : deux mesures ne se confondent plus.
 - **Plus d'objets créés à chaque image** : postures, vecteurs, ressorts et réponses sont remplis de nouveau ; les deux gardes sont
   relues sans passer par des objets intermédiaires (`corpsFichier`, `gardeDans`). Seule l'entrée en garde crée une pose neuve (la scène
   garde l'ancienne pendant son fondu).
@@ -162,7 +163,10 @@ précision de la mesure) ; option allumée avant ce travail 97,4 Ko, **maintenan
 
 **Pas vérifié** : la fluidité sur un vrai iPhone (Corentin : l'interrupteur, puis Pause › Diagnostic, une fois sans, une fois avec).
 
-## 9. Étape 2 : la simple jambe à trois finitions (à juger, 23/12/2026)
+## 9. Étape 2 : la simple jambe à trois finitions (23/12/2026)
+
+**Jugée par Corentin le 23/12/2026 (séance iPhone, sur la vidéo) : « Garder les trois ».** Dans la version de test depuis la 0.137.18,
+option toujours éteinte. Il n'a pas encore essayé l'option sur son iPhone : la fluidité et le sursaut des feintes (−20 %) restent à juger.
 
 La simple jambe réussie se montre de trois façons, chacune à son tour dans un combat. Même option que l'étape 1 (éteinte par défaut,
 administrateur seulement) : éteinte, on ne voit que la première, comme aujourd'hui.

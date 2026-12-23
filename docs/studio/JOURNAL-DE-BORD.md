@@ -651,8 +651,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : pour prouver que deux versions dessinent la même chose, figer le hasard, l'horloge et l'ordre des téléchargements (`FIXE=1`,
   `outils/anim-cote-a-cote/`) et comparer ce qui part à la carte graphique ; un passage témoin (la même version deux fois) est indispensable.
 
-### 23/12/2026 — Matin, WBC-ANIM étape 2 : la simple jambe à trois finitions, à juger (claude/anim-simple-jambe, rien fusionné)
+### 23/12/2026 — Matin, WBC-ANIM étape 2 : la simple jambe à trois finitions (claude/anim-simple-jambe)
 - Fait : « Tourner » et « Renverser » s'ajoutent à la prise d'aujourd'hui (« Faucher »), chacune à son tour, sous la même option éteinte.
   Affichage seulement : combat identique sur 3 600 relevés.
 - Appris : composer une finition prend moins de temps quand elle garde le début et la fin de prises déjà relevées (même durée, mêmes
   instants forts) : seul le milieu est à inventer, et les règles n'ont rien à savoir.
+- Ajout (séance iPhone) : Corentin garde les trois ; elles entrent dans la version de test (0.137.18), option éteinte.
+- Appris : un diagnostic qui se tait quand une option est éteinte prête à confusion (sa mesure, collée sous « Animation », semblait un essai
+  de l'option) : il écrit maintenant « allumée » ou « éteinte ».

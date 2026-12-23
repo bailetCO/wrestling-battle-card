@@ -458,7 +458,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (!perf) return `${REGLES.primeTime.pause.diagnostic.eteintTexte}\nVersion ${base.version} (${base.build}, ${base.canal}) · ${base.appareil}`;
     const s = scene.mesures?.(), maintenant = performance.now();
     const texte = texteDiagnostic(bilanImages(perf.m, maintenant), {
-      ...base, dpr: s?.dpr ?? (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1), ...(s ? { toile: s.toile, prises: s.prises, ...(s.couches ? { animCalculee: s.couches } : {}) } : {}),
+      ...base, dpr: s?.dpr ?? (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1), ...(s ? { toile: s.toile, prises: s.prises, animCalculee: s.couches ?? null } : {}),
       secours: { attente: perf.d3.attente, apresEchec: perf.d3.apresEchec, ms: perf.d3.ms },
     });
     // Après (ou pendant) la séquence de mesure : son bilan tranche par tranche, sous le diagnostic du combat.
