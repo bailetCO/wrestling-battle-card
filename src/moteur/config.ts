@@ -3966,11 +3966,8 @@ export const REGLES = {
       // un seul combat par jour ou par semaine (pas de revanche, même perdu, comme le combat BD). `secours` : le modèle 3D d'un
       // adversaire sans modèle articulé à lui (REGLES.combatBD.persoSecours) ; `coachSecours` : le coach du bord du tapis quand
       // l'adversaire est Cocoach lui-même (sinon deux Cocoach).
-      // Saint-Barth d'abord (Corentin, 23/12/2026 : « fusionne Saint-Barth d'abord, garde New York sur la branche ») : les arènes de
-      // New York et les duels des USA restent en combat BD ; leur passage au tapis (Folkstyle, `folk`) attend sur la branche
-      // claude/d1-etape2 : ajouter 'arene' et 'duel' à `combats` l'allume.
       monde: {
-        combats: ['cocoach', 'gardien', 'rival', 'toto', 'ile'] as readonly string[],
+        combats: ['cocoach', 'gardien', 'rival', 'toto', 'ile', 'arene', 'duel'] as readonly string[],
         folk: ['arene', 'duel'] as readonly string[],
         niveauParBD: { facile: 0, normal: 1, fort: 2 } as Record<string, number>,
         revancheJamais: ['toto', 'ile'] as readonly string[],
