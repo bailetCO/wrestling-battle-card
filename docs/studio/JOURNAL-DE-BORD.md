@@ -585,3 +585,10 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Règle de Corentin : « test tout marche » ; QCM « Temps humain, partout », « Au bord, libre + Folkstyle », « Accepter plus facile ».
 - Appris : un QCM de réglage montre les chiffres de chaque niveau touché, pas seulement du niveau en cause (le niveau 2 a bougé le plus).
 - À vérifier : Cocoach champion sur iPhone après ce réglage ; le Folkstyle (niveaux 2 et 3 plus faciles) à juger à l'étape 2 (USA).
+
+### 23/12/2026 — Rangement de decisions-suite.md (claude/rangement-decisions-suite-23-12)
+- Fait : `docs/monde-ouvert/decisions-suite.md` passe de 40 415 à 25 301 octets (alerte du hook de synchro, plafond 40 000) ; ses
+  deux plus anciennes parties (décisions du 7 au 10/12, liste « En attente » du 10/12 : lignes 12 à 123) sont mot pour mot dans
+  `docs/monde-ouvert/archives/decisions-suite-resume-du-2026-12-07-au-2026-12-10.md` ; un résumé par thème reste à leur place.
+- Appris : la méthode de la partie 10 (couper par position, copier sans retaper, trois preuves) sert telle quelle pour ce fichier.
+- À vérifier : les décisions du 7 au 10/12 ne se lisent plus ligne à ligne dans le résumé : les chercher dans l'archive (`grep -n`).

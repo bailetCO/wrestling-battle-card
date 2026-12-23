@@ -1,0 +1,116 @@
+# decisions-suite : archive des décisions du 7 au 10/12/2026 et de la liste « En attente » du 10/12 (rangement mot pour mot)
+Source : `docs/monde-ouvert/decisions-suite.md` (main au commit 8d2d591e), lignes 12 à 123, copiées sans rien retaper le 23/12/2026 : le fichier dépassait le plafond de 40 Ko signalé par `scripts/synchro.sh`.
+Ne pas lire en entier : chercher un mot avec `grep -n`. Un résumé par thème reste dans `docs/monde-ouvert/decisions-suite.md`. Ces décisions restent en vigueur, sauf quand une décision plus récente de ce fichier les remplace. Archive jamais modifiée après coup.
+
+## Décisions en vigueur
+
+### Monde et îles
+- Style 3D stylisé, proche des illustrations WBC ; règles du monde ouvert gardées pour toute la 1.0 ; la 1.0 sort quand elle est aboutie, Corentin la publie lui-même (08/12).
+- Les images ChatGPT d'îles et de maisons sont des maquettes : cohérence de génération obligatoire (bible visuelle) (07/12).
+- Équipe du monde : 5 lutteurs + coach, une seule version par personne ; actions : une par famille + la spéciale (07/12).
+- Un combat du monde ne se lance que par un dialogue avec un personnage lié à ce combat (style Pokémon) (08/12).
+- Entrer dans un bâtiment = nouvelle scène intérieure ; parler = boîte de dialogue ; toujours un moyen visible de revenir au monde (07/12).
+- Fenêtre d'action en haut de l'écran, légèrement transparente ; jeu à deux pouces en portrait (08/12).
+- Sept îles validées sur maquette (Principale = Saint-Barthélemy, Montagne = Saba, Compétition = Martinique, Sociale = Marie-Galante, Sable = Anguilla, Lutteurs = Guadeloupe, Événement = îlet Pinel) ; arbres des Caraïbes ; reliefs en collines et sommets (09/12).
+- Toutes les îles agrandies en 1,5 avec bâtiments plus espacés ; marche 3,6 m/s, course 9,4 m/s (10/12).
+- Taille du personnage fixée à 1,8 cm ; zoom normal près d'un bâtiment, x 0,8 au loin, x 1,4 en dialogue ; caméra reculée de 15 % (09/12).
+- Sur une île on marche partout : un élément qui change dans le temps (bunker) a deux versions, fermée et ouverte, au même endroit (09/12).
+- Sable : on peut marcher jusqu'au bord de l'eau (chevilles) ; contours arrondis ; lumière selon l'heure du téléphone (matin 6-9 h, jour 9-18 h, fin de journée 18-21 h, nuit 21-6 h) ; vrai soleil, une journée du jeu = 4 h réelles ; mer vivante (10/12).
+- Caméra par défaut : suivi du dos, un 2e doigt fait tourner, retour dans le dos au lâcher ; monde en « petite planète » ; réglable par la Caméra de Corentin dans sa maison. Ciel vivant dessiné par le code (10/12).
+- Ordre d'ouverture calé sur les 33 quêtes de l'histoire : ponts Montagne (q.3), Compétition (q.8), Sociale (q.10), Sable (q.14) ; Boutique q.9, Forge q.12, Village olympique q.24 ; à chaque ouverture un message de Darius puis un petit événement sur la carte. Pendant les essais toutes les îles restent accessibles (08/12).
+- Ponts : un gardien par pont (Tengiz Montagne ; Pedro Compétition ; 2 Sociale ; 3 Sable, le dernier en ordinateur fort), 40 à 80 pièces par gardien, objet I ou II au dernier ; on les redéfie après la 1re saison (08/12).
+- Cocoach bloque la Route des Nations ; gagné ou perdu, il donne un conseil et le passage s'ouvre (40 pièces si gagné) ; 20 pièces et une astuce à chaque nation battue (08/12).
+- Île d'événement : bateau seulement pendant un événement, 3 stands (Noël tenu par Jo en tenue de Noël, Nemea, Yalouz) ; stands qui se chevauchent, sponsors qui s'annoncent et se remercient (08/12).
+- Stand Yalouz du 1er au 15 janvier 2027, mêmes objets et prix que Nemea à la marque Yalouz ; stands « édition limitée » : 3 objets par semaine, jamais de cartes, objet en rupture affiché mais non achetable, prix doublé (08/12).
+- Voyage rapide : carte + navette entre les îles ; calendrier au Port ; la Carte en grand en style C (Maquette) par défaut, A ou B au choix, liste « À faire » avec « Y aller » (08-09/12).
+- Île des Lutteurs : accès par navette une fois les 4 ponts ouverts ; 5 lutteurs, un seul accepte le combat par jour, ordre à trouver ; 40 pièces par victoire ; cadeau des 5 victoires = booster de l'événement en cours ou passé ; rattrapage du week-end = 3 combats ; ils changent chaque lundi ; textes : « lutteurs » (et non « fantômes » ou « rivaux ») (08-09/12).
+- Îlot du vieux sage : se débloque en finissant la Carrière 2 fois (reporté, pas fait) (08/12).
+- Maison de Corentin (Cocoach) à Grand Fond avec anecdotes ; bunker caché qui s'ouvre à la fin de l'histoire (2 boosters épiques et une carte Coco, une seule fois) ; rocher fermé : JARVIS garde le mystère (« ça sonne creux ») (09-10/12).
+- Sentiers en spirale et points de vue au sommet des montagnes ; curiosités gardées (09-10/12).
+- Points de sauvegarde : position gardée, automatique, suit le compte (08/12).
+- PNJ de 4 sortes (lutteur, combattant, rival, événement), jamais transparents (seul JARVIS est un hologramme) ; tout le monde se promène dans sa zone et s'arrête devant le joueur (09/12).
+- Rival unique : Enzo Varga, apparaît devant une nouveauté (île débloquée, événement), récompense = pièces + un objet. Personnage d'événement (Coureur) : file d'île en île une fois battu (09/12).
+- Bêta 2.0 : lien depuis le profil (version d'essai séparée, rangement préfixé `beta2:`) ; annonce publique seulement quand les vrais modèles 3D sont intégrés, avec « combats 3D à venir » ; Corentin filme son écran (10/12).
+- Combat de monde : refuser = petite croix sur la bulle des choix ; plus d'exception « impossible à refuser » (09/12).
+- Sections de l'ancien jeu refaites au design du monde : présentoirs (cadre A, textes longs derrière « ? »), tapis de l'équipe, présentoir à ruban pour Ma collection, tableau d'affiches pour les Quêtes, chemin du Pass ; outils d'ancienne page placés par personnage ou casier (10/12).
+- Boutons du monde : mini-carte ronde en haut à droite, infos en haut à gauche, barre de boutons en bas ; Darius et JARVIS sous la mini-carte (09-10/12).
+- Intérieurs agrandis et décorés, meubles « à taille humaine » (10/12).
+- Casino : mis de côté jusqu'à un jeu jouable en 3D ; jamais d'argent réel, jetons offerts jamais achetables (09/12).
+- Types de carte (Lutte libre, Gréco, féminine, Beach) et sous-types en boucle à environ 20 % ; bonus d'équipe de type proposé (à vérifier : jamais codé) (09/12).
+- Tests finaux avec Corentin et deux amis ; accord des créateurs pour leurs images ; conformité (probabilités, contrôle parental, mention « Partenaire ») (08/12).
+
+### Objets, quêtes et collection
+- Fusion d'objets seulement à la Forge, avec confirmation : I→II = 3 identiques + 25 pièces, II→III = 3 identiques + 75 ; aucun objet d'événement (Nemea, Noël, Yalouz) ne fusionne (08/12).
+- Sac de 10 objets à échanger ; surplus au coffre-fort de la Maison du lutteur ; « objet rare » (échange) distinct de « objet utilisable » (09-10/12).
+- Objets rares par activité : Exploration, Combats (4 par semaine), Quêtes de personnages, Événements ; Ludo n'échange que Exploration et Combats, 4 + 4 choisis, contre les quatre objets de niveau III ; il puise aussi dans le coffre-fort ; les deux autres catégories forment une collection souvenir (10/12).
+- Maman de Coco : un des 7 objets perdus par jour, 4 cachettes par objet, 40 pièces par objet rendu, booster Épique pour la semaine complète ; les objets cachés reviennent chaque semaine (09-10/12).
+- Papa de Coco : apparaît après une carrière ou une saison finie, un cadeau par anecdote, 5 au plus (10/12).
+- Toto : scénario de l'affaire perdue, duel au dojo du Club, objet de niveau II (III une semaine sur quatre), 30 pièces de consolation (10/12).
+- Collection dans le monde : Carnet de 124 fiches, Légendaire battu = 5 fragments (sur 20), Album de 7 pages (un booster Épique par page), avis de recherche (60 pièces, un par jour), Club vivant à 5 lutteurs avec 2 choix (« S'entraîner avec lui », « Voir sa carte ») (08-10/12).
+- Arbitre des tournois : question quotidienne sur le règlement, 20 pièces + 10 par jour de série (plafond 80), série stricte ; commentateur J.M. : avis interne validé par Corentin = carte mystère Légendaire une fois ; partage = booster rare + 20 pièces par jour (09/12).
+- Sac à dos : coach + équipe échangés contre le Club (25 places, selon son niveau), seulement dans le monde ; carte gagnée proposée d'abord à l'équipe (08/12).
+- Mercato saisonnier : un double de Noël contre une carte Classique de même rareté et de même niveau, un échange par jour (08/12).
+- Les 3 cartes « Secret » de Cocoach (nouvelle rareté, cadre propre à chacune, un peu plus fortes que Champion du Monde) : styles et chiffres après la refonte du combat ; en attendant le bunker donne la carte Classique (09/12).
+
+### Personnages et modèles 3D
+- Visages 3D laissés tels quels (on verra après un mois de retours) ; dans les dialogues, illustrations ChatGPT (12 expressions) ; bulles de dialogue à deux personnages, style B par défaut (08-09/12).
+- Rôles : Tony forgeron, Eric gardien du Vestiaire, Jo au comptoir ; Malik 25 pièces par affrontement gagné, 5 par jour, +1 niveau de difficulté à chaque affrontement ; Cocoach devant la Route des Nations (08/12).
+- Joueur : choix « Lutteur / Lutteuse » au début ; tenues de sport (1re victoire après le tutoriel) et Beach (1re victoire sur l'Île de Sable, gardiens du pont compris), changées au Vestiaire (09/12).
+- Tenues : sport officielle très travaillée, logo WBC partout, sponsors avec leur marque ; professeurs incognito validés (08/12).
+- Modèles livrés : volumes de couleur unie, rendu de base préféré par Corentin ; gabarit à 15 pièces rigides articulées pour tous les personnages, poses à la main pour les scènes de combat, budget d'essai environ 50 $ (10/12).
+- 16 créateurs et le casier n° 13 branchés ; Marwan, Johnny, Yalouz et Yanis branchés tels quels, avec leurs logos (exception à la règle) ; Micka nulle part ; Cocoach = modèle du joueur, jumeaux : l'aventurier en attendant (10/12).
+- Photos de famille : la Maman de Coco a son visage rond provisoire ; Ludo (frère de Corentin) = brocanteur ; jamais de photo de personne réelle dans le dépôt (09/12).
+- Eric en tenue Blackout : skin lié à la carte d'Eric (gratuit), changé au casier des tenues et sur la fiche ; sinon Eric en gardien bleu nuit ; son rôle sur une autre île à décider (à vérifier) (10/12).
+- Rien ne se code pour un modèle tant qu'il n'est pas livré (Eric Blackout, skins des personnes réelles) (10/12).
+
+### Combats du monde, cerveau et niveaux
+- Refonte du combat codée (liste de `combat-changements-2026-12-09.md`) ; Tricotage et Fuite stratégique pour tous ; règle ambiguë = choix le plus logique noté dans `combat-a-confirmer.md` ; équilibrage ajusté par Claude avec avant/après (09-10/12).
+- Combat 3D (projet, pas encore jouable : le combat de Malik s’ouvre sur l’écran de cartes, voir `combat-3d-etat.md`) : le joueur se déplace sur le tapis, touches d'actions avec recharge ; premier adversaire d'essai Malik ; poses à la main, 3D par défaut (09/12). Tapis d'essai réservé aux essais, qui deviendra un entraînement libre (10/12).
+- Scènes de combat 3D : 82 validées, 7 corrigées ; référence `scenes-combat-validees.md` (10/12).
+- Action de lutte dans le monde (double jambe) : sur un personnage qui propose un combat, le combat se lance ; sinon il fait semblant de vouloir lutter ; sur Malik le combat part tout de suite avec Mon lutteur ; relevés plus courts, phrase pendant le relevé, le joueur reste là où il s'est relevé (10/12).
+- Prendre le dos après une esquive aux jambes : bouton de 1,5 s, +2 points, seulement dans le monde et si l'esquive a donné la Vision de jeu ; l'ordinateur le fait selon son niveau (facile jamais, normal 1/3, fort 2/3) ; écart de 10 points = période arrêtée tout de suite (10/12).
+- Sortie de zone avec point et retour au centre : seulement en combat de cartes, rien dans le monde (10/12).
+- Lutteur dirigé par le jeu : un seul cerveau, 3 niveaux + « expert » pour Toto et Levan ; l'adversaire ne fuit jamais ; style de lutte propre à chaque personnage, montré sur sa fiche avant le combat ; cibles joueur expérimenté 60 % normal / 45 % fort ; facile laissé à 76 % ; Rival et Bakary laissés plus durs (10/12).
+- Cartes à niveaux (monde seulement) : plafonds 10/15/20/25/30 selon la rareté ; expérience 100 % au lutteur, 50 % aux autres, au coach et à Mon lutteur au bord du tapis ; +1 Force par niveau, +1 % Récup. tous les 10 niveaux, +1 Endurance tous les 20 ; Coachs = les six cartes « Coach », Darius coach monte comme eux, sans bonus d'équipe ; un skin = un style (10/12).
+- Mon lutteur : niveau au lieu de rareté seulement dans le monde ; carte « Le galon » aussi en combat ; 2 points par niveau, 30 niveaux ; île finie = +200 d'expérience ; points reprenables gratuitement ; au niveau 30, plus fort qu'une Légendaire ; proposé en premier au choix du lutteur (10/12).
+- Équipes libres : les quatre familles ne sont pas obligatoires dans une équipe (10/12).
+
+### Cartes et quatre familles d'actions
+- Chaque carte a 4 actions de 4 familles (attaque, défense, contre, feinte) dans tout le jeu ; l'attaque retirée passe dans les déblocages de fusion ; l'Explosif garde la simple jambe ; pas de Tricotage dans les familles ; 34 lutteurs corrigés après simulation (10/12).
+- Malik : une attaque aux jambes à chaque affrontement, dans le monde seulement (10/12).
+- Série de base : livret de collection non jouable en équipe, à battre en Carrière pour débloquer ses cartes ; communes non jouables dans le monde (08/12).
+- Patron des cartes : celui de Noël (voir CLAUDE.md) (02/12).
+
+### Montre connectée
+- Darius remet la montre à l'arrivée sur la piste ; elle remplace son médaillon (JARVIS garde le sien) ; tout le monde voit la scène d'arrivée une fois, même un joueur avancé (10/12).
+- Textes réécrits pour le monde, sans relecture préalable, ton WBC ; écrivent JARVIS, adversaires, proches, gardiens ; premier but : gagner contre Malik ; « Y aller » pose seulement une flèche (10/12).
+
+### Hall d'accueil et compteur
+- Hall d'aéroport style WBC, écran plein, 6 guichets (SBH Adventure seul ouvert) ; maquette 3 « scène à toucher + passeport » ; reprise là où le joueur était ; tampon daté de la mise à jour (10/12).
+- Compteur des testeurs : compte tous les joueurs différents, sans exception ; affiché dans le Hall de la démo et près de l'entrée de la bêta sur l'accueil ; fenêtre avant d'entrer (données sauvegardées, cadeau le 25 après la sortie officielle) ; équipe de départ Coach David, Cocoach, Quentin, Malik, Christophe, Ameline (10/12).
+
+### Skins
+- Le joueur choisit un skin parmi les personnes réelles : tenue de sport de leur discipline, proposé seulement si le joueur possède la carte (gratuit), filtré par le sexe choisi (femmes : Jo, Améline, Manon) ; StickiFlo oui, Team Warrior non (10/12).
+- Skin porté = pastille irisée + hologramme sur la grande carte (10/12).
+
+### Règles de travail et de publication
+- Envoi direct sur GitHub, branche `monde-ouvert` seulement : jamais main, jamais de demande de fusion, jamais /publier, rien sur le serveur (08/12) ; exceptions de Corentin : la bêta depuis le profil et le compteur (10/12) ; images générées intégrées et publiées sans redemander ; « dès qu'on est bon je te laisse publier et fusionner » (10/12).
+- Questions en QCM ; plan court avant les gros chantiers ; plan et rapport d'abord pour les études (analyse comparative faite) (08-09/12).
+- Photos de personnes réelles : jamais dans le dépôt, accord de la personne (09/12).
+- Nouvelle règle ou nouveau texte à relire : noté « à confirmer », jamais décidé seul (10/12).
+
+## En attente / à faire
+- Robot MERCATO (`MERCATO=1`) : échoue, agit sous l'écran de chargement ; à reprendre.
+- Pages de prompts et images manquantes : fiches 4 vues des 9 personnes sans modèle (Aldric, Améline, Axel, Manon, Rifat, Sofiane, Stephan, Virgil, StickiFlo) ; Eric Blackout (lot 3D prêt, pas envoyé) ; visages Papa de Coco, Maman de Coco, Toto ; carte exclusive du bunker et 3 cartes Secret ; Darius en tenue de coach ; hall.webp, 6 tampons, icône d'avion ; icônes de la montre ; cadres et écrans de Mon lutteur.
+- Modèles 3D attendus : lots `3d-ile-2` (20), `3d-persos-2` (11), `3d-combat` (3), meubles, belvédère, bunker ouvert et fermé, autres îles.
+- Questions ouvertes : « facile qui s'entête » et hauteur du casier n° 13 (sans réponse : on garde l'actuel) ; « Eric sur une autre île » (île et message) ; expert qui prend le dos 2 fois sur 3 ? ; 6 phrases de styles à relire ; « dernier gardien » = Levan ? ; fonds du Carnet, de l'Album et des avis.
+- Pas codé : combats 3D en jeu et filière animation ; cartes gagnées dans l'équipe du monde ; skins des personnes réelles et leur écran ; cartes d'événements futurs possédées mais pas jouables ; sortie de zone en 3D ; Île Casino ; îlot du vieux sage ; verrouillage par l'histoire.
+- Tutoriel de lancement pour un nouveau joueur, après les modèles 3D et le but du jeu.
+- Ville vivante selon le calendrier (5 avatars d'amis/club, bots sinon) : demande le serveur, rien de codé.
+- Dialogues avec les deux avatars en 3D animée.
+- Rival : nom et portrait faits, carte propre à créer ; Coureur : nom, portrait, carte, vraie récompense.
+- Niveau visible sur la fiche d'une carte ; notes de puissance non recalculées ; défis du jour c25 et c26 trop faciles, à revoir.
+- À vérifier sur un vrai iPhone (Safari) : fluidité des relevés, caméra à deux doigts, ciel, geste du Hall, rendu des modèles.
+- Serveur : règle `betaTesteurs` et total `testeursBeta` partent avec la publication du soir, à contrôler.
+- Texte de nouveauté 0.110.0 (« un week-end sur deux ») à revoir ; les 12 astuces de la Route des Nations à faire relire.
+
