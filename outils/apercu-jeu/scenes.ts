@@ -107,7 +107,7 @@ export const SCENES: Scene[] = [
     regler: traces(5, 1) },
   { id: 'traces-video', nom: 'Missions · la vidéo de Cocoach (mission 14)', detail: 'Dans la maison de Grand Fond : le Papa de Coco montre la vidéo du dernier entraînement (image provisoire).', lieu: 'corentin', objet: 'papa-maison',
     regler: traces(14, 1) },
-  { id: 'traces-bunker', nom: 'Missions · l’épreuve de Cocoach (mission 19)', detail: 'Le bunker ouvert : Cocoach se présente (dialogue), puis propose le combat au niveau Légendaire (« Combattre Cocoach »).', lieu: 'bunker', objet: 'bunker-coco',
+  { id: 'traces-bunker', nom: 'Missions · l’épreuve de Cocoach (mission 19)', detail: 'Le bunker ouvert : Cocoach se présente (dialogue), puis propose le combat sur le Tapis Libre (« Combattre Cocoach »).', lieu: 'bunker', objet: 'bunker-coco',
     regler: traces(19) },
   { id: 'traces-champion', nom: 'Missions · le champion de Saint-Barth (mission 20)', detail: 'Le combat de champion gagné : Cocoach confie son carnet WATW (image provisoire), Darius appelle pour le ticket des USA.', lieu: 'bunker', objet: 'bunker-coco',
     // D2 (22/12/2026) : l'Île des Lutteurs déjà faite (une semaine complète), la « Dernière épreuve » passe toute seule.

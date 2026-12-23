@@ -149,14 +149,14 @@ export const MISSIONS_SBH: readonly MissionSbh[] = [
       { qui: 'bunker-coco', texte: 'Oui, c’est moi, Cocoach. Je me suis caché ici pour préparer quelque chose de grand.' },
       { qui: 'bunker-coco', texte: 'Avant de te le montrer, je dois savoir ce que tu vaux. Sur le tapis, maintenant !' },
     ] },
-    { type: 'faire', tache: { type: 'cocoach', grade: 3, ancienne: 'rival-legendaire' }, cible: 'bunker-coco', objectif: 'Bats Cocoach au niveau Légendaire, dans le bunker (en jouant toi-même).' },
+    { type: 'faire', tache: { type: 'cocoach', grade: 3, ancienne: 'rival-legendaire' }, cible: 'bunker-coco', objectif: 'Bats Cocoach sur le tapis du bunker, en lutte libre.' },
   ] },
   { n: 20, acte: 5, titre: 'Le champion de Saint-Barth', pas: [
     { type: 'parler', perso: 'bunker-coco', rendre: true, objectif: 'Retourne voir Cocoach, au bunker.', dialogue: [
       { qui: 'bunker-coco', texte: 'Pas mal du tout, Coach. Tu as tenu. Mais un champion, c’est autre chose.' },
-      { qui: 'bunker-coco', texte: 'Le vrai combat : moi, au niveau Champion du Monde. Celui qui gagne est le champion de Saint-Barth.' },
+      { qui: 'bunker-coco', texte: 'Le vrai combat : cette fois, je ne retiens rien. Celui qui gagne est le champion de Saint-Barth.' },
     ] },
-    { type: 'faire', tache: { type: 'cocoach', grade: 4, ancienne: 'rival-champion' }, cible: 'bunker-coco', objectif: 'Le combat de champion : bats Cocoach Champion du Monde, au bunker.' },
+    { type: 'faire', tache: { type: 'cocoach', grade: 4, ancienne: 'rival-champion' }, cible: 'bunker-coco', objectif: 'Le combat de champion : bats Cocoach à pleine puissance, sur le tapis du bunker.' },
     // La fin de Saint-Barth, c'est le champion ET l'Île des Lutteurs (Corentin, 22/12/2026, D2 « Les deux ») : déjà faite
     // avant (une semaine complète), cette étape passe toute seule ; sinon, elle attend avant le carnet de Cocoach.
     // « ileLutteurs » : mot-clé résolu par la page (le premier lutteur de la semaine pas encore battu, comme la quête de l'île).
