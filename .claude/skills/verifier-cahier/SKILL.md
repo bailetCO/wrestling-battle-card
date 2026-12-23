@@ -17,8 +17,10 @@ endurance, force, récupération, 4 actions de base, carte de départ) avec
 
 ## 2. La partie à lire soi-même
 
-Le cahier fait plus de 700 lignes. Le parcourir **section par section** et comparer avec le
-code concerné. Les plus importantes :
+Le cahier fait plus de 3 600 lignes (environ 700 Ko au 23/12/2026) : **ne jamais l'ouvrir en entier** (CLAUDE.md,
+« Économie de jetons »). Lister ses sections (`grep -n '^## \|^### ' CAHIER_DES_CHARGES.md`), chercher un mot
+(`grep -n "mot" CAHIER_DES_CHARGES.md`), puis lire seulement les lignes trouvées (`sed -n 'début,finp'`) et comparer avec le
+code concerné. Les sections les plus importantes :
 
 | Section du cahier | Où regarder dans le code |
 | --- | --- |
@@ -46,7 +48,7 @@ En français simple, trié du plus important au moins important :
    « lequel a raison ? ».
 2. **Cahier pas à jour** : des chiffres qui ont changé dans le jeu (par exemple après un
    équilibrage) sans être recopiés dans le cahier. Proposer de les recopier.
-3. **Règles ambiguës** : sous forme de questions, avec 2 ou 3 réponses possibles et la
+3. **Règles ambiguës** : sous forme de questions à choix (QCM, CLAUDE.md), avec 2 ou 3 réponses possibles et la
    recommandation de Claude.
 4. **Petites choses** : fautes, doublons, sections mal rangées.
 
