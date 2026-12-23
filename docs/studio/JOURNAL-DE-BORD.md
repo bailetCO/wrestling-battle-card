@@ -368,28 +368,12 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
 
 **Séance iPhone en attente** (ajout du 22/12/2026, lot F ; source : description de la demande de fusion #329). Sur la version de
 test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste (règle de la partie 1), avec une ligne dans la partie 10.
-1. **J11** : ouvrir Tapis Libre en 4G, chronométrer « Le tapis se déroule… » (jamais plus de 4 s de plus).
-2. **WBC-05** : mode avion, ouvrir le tapis : « Le tapis n'a pas pu se charger » ; remettre le réseau, « Réessayer ».
-3. **WBC-07** : « Combat entre amis » : le tapis d'abord, « Rejoindre », les cartes, le classé en bas.
-4. **WBC-08** : créer une salle du tapis, « Inviter » : le menu de partage ; s'envoyer le lien et le toucher : Safari s'ouvre dans
-   la salle (sur iPhone, un lien s'ouvre dans Safari, pas dans le jeu posé sur l'écran d'accueil).
-5. **WBC-09** : Mon lutteur → Profil s'ouvre sans forcer la création de la carte Personnage.
-6. **WBC-10** : fermer l'appli et la rouvrir : une fenêtre au plus, puis les bulles une par une.
-7. **F1** (jamais vérifié sur téléphone) : bouger le joystick et toucher Pause avec un autre doigt.
-8. **D1, étape 1** (entrée du 22/12 de la partie 10) : gel au départ du tapis (WBC-11) et sensation de l'avantage, avant les étapes 2 et 3.
-9. **WBC-11** (0.137.9, gel de départ corrigé) : sur la version de test, ouvrir l'adresse `?mesure` sans rien toucher, laisser
-   finir les 90 s, puis lire « Garde » dans le diagnostic (Pause › Réglages › Diagnostic) : « pire » sous 100 ms (avant : 0,6 s sur le Mac).
-
-Corrigé le 23/12/2026 : le point 8 est fait (séance iPhone de D1, 23/12, « test tout marche », `decisions-suite.md`) ; reste
-Cocoach champion sur iPhone après le réglage du sol (entrée D1 du 23/12).
-Ajout du 23/12/2026 : la séance des ajouts Prime Time du 19/12, jamais faite (branche `claude/seance-iphone-ajouts`), couché :
-10. **Avant-match** (Carrière) : « VS », départ seul en 3 s, « Lutter ▸ ». 11. **Fin de combat** sur un écran, « Rejouer », « Le combat
-tour par tour ». 12. **Réglages** : 5 onglets, son coupé puis rallumé. 13. **Prises** : « German suplex », « ▶ Essayer ». 14. **Pause du
-monde** : « Tous les réglages », Caméra, « Forme et style du monde ». 15. **Classement** en ligne : Division et V–D de chacun.
-16. **Compte** : « Connexions liées ». 17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis
-SUPPRIMER). 18. **À valider** : le fond Entraînement derrière la fiche d'une prise.
-19. **Son au premier toucher** (0.137.12) : ouvrir le jeu, attendre le menu, toucher l'écran : pas de gel, puis le son marche ; la
-musique d'une autre appli n'est pas coupée tant qu'on n'a pas touché le jeu (`docs/studio/mesures/son-premier-toucher-2026-12-23/`).
+Séance faite par Corentin le 23/12/2026 (0.137.17) : points 1 à 16, 18 et 19 vérifiés et sortis d'ici (partie 10 ; 4G sans chiffre). Restent :
+17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis SUPPRIMER).
+19 bis. **Son** : la musique d'une autre appli n'est pas coupée tant qu'on n'a pas touché le jeu.
+20. **Animation des lutteurs (essai)** : un combat sans l'option, un avec ; à chaque fois Pause › Réglages › Diagnostic (images par
+seconde), et regarder si l'autre « sursaute » quand un lutteur feinte.
+21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
 
 ---
 
@@ -650,3 +634,12 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   lutteurs (essai) », administrateur seulement, éteinte. À vérifier par lui : la fluidité sur iPhone (Diagnostic de la Pause, sans puis avec).
 - Appris : pour prouver que deux versions dessinent la même chose, figer le hasard, l'horloge et l'ordre des téléchargements (`FIXE=1`,
   `outils/anim-cote-a-cote/`) et comparer ce qui part à la carte graphique ; un passage témoin (la même version deux fois) est indispensable.
+
+### 23/12/2026 — Séance iPhone de la 0.137.17, puis publication (claude/dev-local)
+- Fait : Corentin a rempli la page « Séance iPhone du 23/12 » : 26 points répondus sur 27, aucun « Problème ». Il a validé la 0.137.17 dans
+  le tableau de bord ; publication lancée par la discussion (sa règle du 22/12).
+- Mesuré (un passage) : 59,9 images/s, garde « pire » 34 ms (but : 100), 0 ms de ralenti : WBC-11 est réglé sur un vrai iPhone
+  (`docs/studio/mesures/iphone-0.137.17-2026-12-23/`).
+- Ses choix : nouvel accueil « Pareil » (ni plus clair ni moins clair) ; simple jambe « Garder les trois » ; Tokyo « Ça me plaît ».
+- Appris : une page à cocher (boutons, notes, « Copier mes réponses ») rend toute la séance en un seul message.
+- À vérifier : l'animation des lutteurs, pas encore essayée ; son « Je n'ai rien remarqué » sur les feintes est donc à redemander.

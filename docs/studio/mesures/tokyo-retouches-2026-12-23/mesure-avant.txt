@@ -1,0 +1,12 @@
+allee · caméra jeu · 33 images/s en moyenne (30.5 ms), 25 dans les pires moments · 155219 triangles · 81 appels · 1920×1080
+allee · caméra basse · 33 images/s en moyenne (30.7 ms), 14 dans les pires moments · 156203 triangles · 100 appels · 1920×1080
+carrefour · caméra jeu · 41 images/s en moyenne (24.5 ms), 37 dans les pires moments · 148575 triangles · 99 appels · 1920×1080
+carrefour · caméra basse · 39 images/s en moyenne (25.4 ms), 36 dans les pires moments · 148588 triangles · 136 appels · 1920×1080
+allee · caméra jeu · 33 images/s en moyenne (30.6 ms), 30 dans les pires moments · 155219 triangles · 81 appels · 1920×1080
+allee · caméra basse · 34 images/s en moyenne (29.2 ms), 31 dans les pires moments · 156203 triangles · 100 appels · 1920×1080
+carrefour · caméra jeu · 38 images/s en moyenne (26 ms), 19 dans les pires moments · 148575 triangles · 99 appels · 1920×1080
+carrefour · caméra basse · 36 images/s en moyenne (27.5 ms), 10 dans les pires moments · 148588 triangles · 136 appels · 1920×1080
+allee · caméra jeu · 23 images/s en moyenne (44.1 ms), 9 dans les pires moments · 155219 triangles · 81 appels · 1920×1080
+allee · caméra basse · 25 images/s en moyenne (40.4 ms), 15 dans les pires moments · 156203 triangles · 100 appels · 1920×1080
+carrefour · caméra jeu · 30 images/s en moyenne (33.7 ms), 17 dans les pires moments · 148575 triangles · 99 appels · 1920×1080
+carrefour · caméra basse · 28 images/s en moyenne (35.7 ms), 17 dans les pires moments · 148588 triangles · 136 appels · 1920×1080
