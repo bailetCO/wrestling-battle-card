@@ -14,7 +14,15 @@ export const NOUVEAUTES: Nouveautes[] = [
       'À New York, les champions des arènes de quartier et les duels des missions (Enzo, Cocoach, le champion universitaire) se jouent maintenant sur le Tapis Libre.',
       'Là-bas, on lutte en Folkstyle, la lutte universitaire américaine : une amenée vaut 3 points, puis tout se joue au sol.',
       'Règles et niveau sont imposés par l\'adversaire ; ce que tu gagnes reste le même qu\'avant.',
-      'Les combats de la Tour des Champions et le combat devant la Route des Nations restent en combat de cartes.',
+      'Les étages de la Tour des Champions et le combat devant la Route des Nations restent en combat de cartes.',
+    ],
+  },
+  {
+    version: '0.137.18',
+    date: '2026-12-23',
+    lignes: [
+      'Coulisses : au Tapis Libre, la simple jambe réussie peut se terminer de trois façons ; c\'est en essai, caché derrière la même option éteinte.',
+      'Rien ne change dans tes combats.',
     ],
   },
   {

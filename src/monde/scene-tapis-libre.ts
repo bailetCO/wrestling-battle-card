@@ -9,6 +9,7 @@ import { TAILLE_M, attaqueDe, autre, capVers, clipPour, elanClip, horlogeScene, 
 import { instantsForts } from '../moteur/impact';
 import { animateurDe, type Animateur } from './animations';
 import { creerCouches, creerSondePieds } from './anim-couches';
+import { clipsDesFinitions, creerFinitions } from '../moteur/finitions';
 import { HAUTEUR_PERSONNAGE } from './modeles';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, gardeDans, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 import type { BilanPrises } from '../moteur/clip-fichier';
@@ -123,6 +124,7 @@ function creerSalle(scene: THREE.Scene, R: number, m: number) {
  *  exactement celle d'avant (c'est la page qui les allume, src/page/anim-option.ts : administrateur seulement). */
 export interface OptionsScene {
   joueur?: string; adversaire?: string; calme?: boolean; couches?: boolean; sondePieds?: boolean;
+  /** WBC-ANIM, étape 2 (avec `couches`) : la première finition montrée (0 par défaut), pour les films. */ finition?: number;
   /** L'entraîneur du bord (D1 : un autre que Cocoach quand c'est lui l'adversaire). */
   coach?: string;
 }
@@ -177,6 +179,14 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   const gardeT = [0, 1.3], montre: (Posture | null)[] = [null, null], avant: (Posture | null)[] = [null, null], cle = ['', ''], fonduDe = [0, 0], fonduS = [0.3, 0.3];
   /** La dernière scène jouée (les corps y restent pendant le travail au sol). */
   let derniere: { s: Pick<Scene, 'action' | 'version' | 'meneur' | 'milieu' | 'cap' | 'de'>; t: number } | null = null, solVu: object | null = null;
+  // Les finitions d'une prise (WBC-ANIM, étape 2, même option) : la scène montrée est celle des règles, avec le clip de la finition.
+  const chargees = new Set<string>(), finitions = o.couches ? creerFinitions(o.finition ?? 0, (x) => chargees.has(x)) : null;
+  const montree: Pick<Scene, 'action' | 'version' | 'meneur' | 'milieu' | 'cap' | 'de'> = { action: '', version: 'reussie', meneur: 0, milieu: { x: 0, z: 0 }, cap: 0, de: 0 };
+  const aMontrer = (s: Scene): typeof montree => {
+    if (!finitions) return s;
+    montree.action = finitions.clip(s); montree.version = s.version; montree.meneur = s.meneur; montree.milieu = s.milieu; montree.cap = s.cap; montree.de = s.de;
+    return montree;
+  };
   let finDepuis = -1, finAzimut = 0, gagnant: Qui = 0, danses = ['', ''];
   // La marche (retour au centre, arbitre) : le mouvement « marche » commun aux modèles à squelette, quand il est là.
   const marcheurs: (Animateur | null)[] = [null, null, null], MARCHE = REGLES.monde.animations.marche;
@@ -339,6 +349,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     const voulu = deCote(cap0) + TROIS_QUARTS, dAz = THREE.MathUtils.euclideanModulo(voulu - vue.azimut + Math.PI, 2 * Math.PI) - Math.PI;
     let but = { azimut: ecart > 0.3 * m && Math.abs(dAz) > ZONE_MORTE ? voulu - Math.sign(dAz) * ZONE_MORTE : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
     const marche = [false, false];
+    if (finitions && e.phase !== 'scene') finitions.hors();
     if (couches) { actifs[0] = actifs[1] = false; dureesGardes[0] = dureeDe(GARDES[0], 'reussie'); dureesGardes[1] = dureeDe(GARDES[1], 'reussie'); }
     if (finDepuis >= 0) {
       // La fin : au centre, face à la caméra ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.
@@ -353,8 +364,8 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       poserLutteur(arbitre, droit({ x: -Math.sin(face) * 0.35, z: -Math.cos(face) * 0.35 }, face, t > 1 && t < 3.4 ? { ...baisses, ...bras(dedans(autre(gagnant))) } : baisses));
       but = { azimut: face, hauteur: 0.16, loin: 6.2 * m * large(), x: 0, z: 0, y: 0.95 * m, zoom: 1 };
     } else if (e.phase === 'scene' && e.scene) {
-      const s = e.scene, h = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false), deux = duo(s, h.tClip);
-      derniere = { s, t: h.tClip };
+      const s = e.scene, h = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false), aVoir = aMontrer(s), deux = duo(aVoir, h.tClip);
+      derniere = { s: aVoir, t: h.tClip };
       if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${s.action}-${s.version}-${s.meneur}`, 0.22);
       // La caméra passe de côté, plus près ; pendant le ralenti de la chute, au ras du tapis.
       // La caméra reste large et à sa place pendant une prise ordinaire ; pour une grosse prise (4 points, contre, Grande Prise), elle
@@ -433,7 +444,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
   let tout: Promise<unknown> = new Promise(() => undefined);
   return {
-    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled(charger.map(prechargerPrise)); }),
+    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled([...charger.map(prechargerPrise), ...(finitions ? clipsDesFinitions().map((x) => prechargerPrise(x).then((oui) => { if (oui) chargees.add(x); })) : [])]); }),
     toutCharge: () => tout.then(() => undefined),
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },
@@ -443,7 +454,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     signal: () => { signalDepuis = heure; },
     celebrer: (qui, clip) => { if (VICTOIRES.includes(clip)) provocs[qui] = clip; },
     finir: (g, choisie) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
-    recommencer: () => { couches?.remettre(); solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
+    recommencer: () => { couches?.remettre(); finitions?.recommencer(); solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },

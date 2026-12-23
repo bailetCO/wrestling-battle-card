@@ -3,6 +3,7 @@
 // fréquence déduite de la médiane, P95 plafonné, horloge arrondie à la milliseconde comme dans Safari).
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
 import { bilanImages, mesureNeuve, noterImage, oublierProchaine, texteDiagnostic, type MesureImages } from '../src/page/mesure-images';
 
@@ -152,7 +153,7 @@ describe('Compteur d’images : le texte « Copier le diagnostic »', () => {
     assert.match(txt, /écran 60 Hz/);
     assert.match(txt, /garde-base : 404/);
     assert.match(txt, /Animation en cours : double-jambe/);
-    assert.doesNotMatch(txt, /calculée|anim_ms/, 'l’animation calculée (WBC-ANIM) ne se dit que si l’option est allumée');
+    assert.doesNotMatch(txt, /Animation des lutteurs|anim=|anim_ms/, 'sans scène 3D pour le dire, le diagnostic ne devine pas l’état de l’option (WBC-ANIM)');
     const derniere = txt.split('\n').at(-1)!;
     assert.match(derniere, /^version=0\.137\.2 build=abc123 canal=test dpr=3 images=60 ips=60 /);
     assert.match(derniere, / retard1_pct=0 retard2_pct=0 /);
@@ -160,10 +161,15 @@ describe('Compteur d’images : le texte « Copier le diagnostic »', () => {
     assert.match(derniere, / prises_ok=3 prises_ko=1 secours=42$/);
   });
 
-  it('l’animation calculée du Tapis Libre (option WBC-ANIM allumée) dit son temps par image, pour les deux lutteurs', () => {
-    const txt = texteDiagnostic(bilanImages(mesureNeuve(), 0), { version: 'v', build: 'b', canal: 'test', appareil: 'iPhone', dpr: 3, animCalculee: { ms: 30, images: 200 } });
-    assert.match(txt, /Animation calculée \(essai\) : allumée · 0.3 ms par image pour les deux lutteurs/);
-    assert.match(txt.split('\n').at(-1)!, / anim_ms=0\.3$/);
+  it('l’animation calculée du Tapis Libre (option WBC-ANIM) : allumée, son temps par image ; éteinte, c’est écrit aussi', () => {
+    const i = { version: 'v', build: 'b', canal: 'test', appareil: 'iPhone', dpr: 3 };
+    const txt = texteDiagnostic(bilanImages(mesureNeuve(), 0), { ...i, animCalculee: { ms: 30, images: 200 } });
+    assert.match(txt, /Animation des lutteurs \(essai\) : allumée · 0.3 ms par image pour les deux lutteurs/);
+    assert.match(txt.split('\n').at(-1)!, / anim=1 anim_ms=0\.3$/);
+    const eteint = texteDiagnostic(bilanImages(mesureNeuve(), 0), { ...i, animCalculee: null });
+    assert.match(eteint, /^Animation des lutteurs \(essai\) : éteinte dans ce combat$/m);
+    assert.match(eteint.split('\n').at(-1)!, / anim=0$/); assert.doesNotMatch(eteint, /anim_ms/);
+    assert.match(readFileSync(new URL('../src/page/tapis-libre/jeu.ts', import.meta.url), 'utf8'), /animCalculee: s\.couches \?\? null/, 'le combat dit toujours l’état');
   });
 
   it('P95 plafonné et écran inconnu sont écrits comme tels', () => {

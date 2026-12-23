@@ -635,6 +635,15 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : pour prouver que deux versions dessinent la même chose, figer le hasard, l'horloge et l'ordre des téléchargements (`FIXE=1`,
   `outils/anim-cote-a-cote/`) et comparer ce qui part à la carte graphique ; un passage témoin (la même version deux fois) est indispensable.
 
+### 23/12/2026 — Matin, WBC-ANIM étape 2 : la simple jambe à trois finitions (claude/anim-simple-jambe)
+- Fait : « Tourner » et « Renverser » s'ajoutent à la prise d'aujourd'hui (« Faucher »), chacune à son tour, sous la même option éteinte.
+  Affichage seulement : combat identique sur 3 600 relevés.
+- Appris : composer une finition prend moins de temps quand elle garde le début et la fin de prises déjà relevées (même durée, mêmes
+  instants forts) : seul le milieu est à inventer, et les règles n'ont rien à savoir.
+- Ajout (séance iPhone) : Corentin garde les trois ; elles entrent dans la version de test (0.137.18), option éteinte.
+- Appris : un diagnostic qui se tait quand une option est éteinte prête à confusion : il écrit maintenant « allumée » ou « éteinte ».
+- Erreur et réparation (relecture) : le test des places de fin oubliait le corps couché (0,64 m d'écart) ; il passe par `bassinsCalcules`.
+
 ### 23/12/2026 — Séance iPhone de la 0.137.17, puis publication (claude/dev-local)
 - Fait : Corentin a rempli la page « Séance iPhone du 23/12 » : 26 points répondus sur 27, aucun « Problème ». Il a validé la 0.137.17 dans
   le tableau de bord ; publication lancée par la discussion (sa règle du 22/12).

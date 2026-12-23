@@ -46,9 +46,10 @@ test('l’administrateur reconnu, en ligne : l’option s’allume ; après un c
 
 test('l’adresse des mesures : ?anim=couches et ?sondePieds, rien d’autre', async () => {
   const { demandeAnim } = await import('../src/page/anim-option');
-  assert.deepEqual(demandeAnim('?mesure&anim=couches'), { couches: true, sondePieds: false });
-  assert.deepEqual(demandeAnim('?mesure&sondePieds'), { couches: false, sondePieds: true });
-  for (const r of ['', '?', '?anim', '?anim=oui', '?anim=couchesX', '?mesure']) assert.deepEqual(demandeAnim(r), { couches: false, sondePieds: false }, r);
+  assert.deepEqual(demandeAnim('?mesure&anim=couches'), { couches: true, sondePieds: false, finition: null });
+  assert.deepEqual(demandeAnim('?mesure&sondePieds'), { couches: false, sondePieds: true, finition: null });
+  assert.deepEqual(demandeAnim('?mesure&anim=couches&finition=2'), { couches: true, sondePieds: false, finition: 2 });
+  for (const r of ['', '?', '?anim', '?anim=oui', '?anim=couchesX', '?mesure', '?finition', '?finition=x', '?finition=12']) assert.deepEqual(demandeAnim(r), { couches: false, sondePieds: false, finition: null }, r);
 });
 
 test('l’interrupteur est dans Réglages › Jeu, pour l’administrateur seulement ; la scène ne lit ni l’adresse ni le réglage', () => {
