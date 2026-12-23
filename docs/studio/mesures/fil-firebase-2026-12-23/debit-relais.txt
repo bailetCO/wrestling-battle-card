@@ -1,0 +1,9 @@
+broker.emqx.io:8084 · 8/s : 120/120 reçus ; perdus : 
+broker.emqx.io:8084 · 10/s : 148/150 reçus ; perdus : 50 121
+broker.emqx.io:8084 · 12/s : 149/180 reçus ; perdus : 12 13 24 25 36 37 48 49 60 61 72 73 84 85 96 97 108 109 120 121 122 133 134 135 …
+broker.emqx.io:8084 · 15/s : 149/225 reçus ; perdus : 13 14 15 16 17 28 29 30 31 32 43 44 45 46 47 58 59 60 61 72 73 74 75 76 …
+broker.hivemq.com:8884 · 8/s : 120/120 reçus ; perdus : 
+broker.hivemq.com:8884 · 10/s : 150/150 reçus ; perdus : 
+broker.hivemq.com:8884 · 12/s : 180/180 reçus ; perdus : 
+broker.hivemq.com:8884 · 15/s : 225/225 reçus ; perdus : 
+

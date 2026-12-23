@@ -632,3 +632,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Ajout : contrôles de ChatGPT (réunion 6) dans le robot, tout vert : défaite puis revanche, pas de gain en double, Île sans revanche.
 - Ajout (matin) : Corentin « fusionne Saint-Barth d'abord, garde New York sur la branche » : Saint-Barth fusionné seul (0.137.15),
   New York reste sur #343 ; le robot n'essaie Enzo que si les duels sont allumés dans la configuration.
+
+### 23/12/2026 — WBC-RELAIS : essai du Tapis à deux par Firebase (claude/fil-firebase, à juger)
+- Fait : un fil Firebase derrière une option éteinte, règles, base imitée, mesures, séance iPhone : `docs/studio/FIL-FIREBASE.md`.
+- Règle de Corentin : question 16, prototype Firebase mesuré sur deux iPhone ; rien fusionné, rien envoyé au vrai serveur.
+- Appris : broker.emqx.io jette ce qui dépasse 10 messages par seconde et par téléphone ; l'invité en envoie jusqu'à 15, son lutteur
+  s'arrête presque chaque seconde dans le jeu actuel. À 9 par seconde, plus rien ne se perd (non corrigé ici).
+- Appris : une relecture indépendante a trouvé trois vrais défauts de reconnexion que 14 tests verts ne voyaient pas.
+- À vérifier : le vrai Firebase (jamais essayé), puis la séance de la partie 5.

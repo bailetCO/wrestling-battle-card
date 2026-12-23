@@ -1,0 +1,15 @@
+Fil « relais » · 23/12/2026 08:21:59 · combat mesuré 63 s · charge du Mac 46 / 73 / 87 · images par seconde : hôte 52, invité 50
+Relais : wss://broker.emqx.io:8084/mqtt
+États de l’hôte vers l’invité : 173 ms en général, 351 ms à 95 %, 1210 ms au pire ; 8.8 envoyés/s, 8.9 reçus/s ; coupures > 300 ms : 8 (la plus longue 515 ms)
+Commandes de l’invité vers l’hôte : 171 ms en général, 323 ms à 95 %, 1722 ms au pire ; 12.7 envoyés/s, 9.6 reçus/s ; coupures > 300 ms : 57 (la plus longue 702 ms)
+Données par seconde, au ras du réseau : l’hôte envoie 19933 et reçoit 2270 octets ; l’invité envoie 3063 et reçoit 19797 octets
+Reçu par les deux téléphones : 1.32 Mo par minute de combat
+
+Ce que le jeu affiche dans le salon de l’hôte :
+Mesure · relais publics · téléphone qui invite · 0 min 59 s
+Aller-retour : 354 ms en général, 522 ms dans les mauvais moments (95 %), 969 ms au pire
+Coupures de plus de 0,3 s : 56 (la plus longue : 0,70 s)
+Par seconde : 9,0 envoyés, 9,5 reçus
+Données : 1,22 Mo envoyés, 0,11 Mo reçus
+
+Erreurs de page : aucune

@@ -3530,6 +3530,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       combat (ton ami gagne) ». **Carte de fin** : Victoire, Défaite ou Connexion perdue, « Sur abandon » si l'un a quitté, et le
       bouton « Revanche » (« Revanche demandée… », « Ton ami veut sa revanche ! ») ; elle part quand les deux l'ont touché. Les
       messages passent par les relais publics déjà utilisés par le combat entre amis (rien sur notre serveur).
+      Essai du 23/12/2026 (WBC-RELAIS, éteint par défaut, version de test seulement, jamais en classé) : les mêmes messages
+      par Firebase, lisibles des deux joueurs seuls, pour comparer sur deux iPhone (`docs/studio/FIL-FIREBASE.md`).
       Reste à faire : le branchement des autres entrées « en ligne » (étape 3, discussion Prime Time).
     - **Ce qui compte (étape 3a, Corentin, QCM du 19/12/2026 : « quêtes + récompenses »** ; `src/moteur/tapis-deux-compte.ts`,
       `REGLES.combat3d.tapisLibre.ligne.compte`). Chaque partie (revanches comprises) compte une fois. Victoire : les médailles et
