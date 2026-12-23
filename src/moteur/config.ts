@@ -3732,6 +3732,7 @@ export const REGLES = {
           parametre: 'fil', cle: 'wbc-fil', cleBase: 'wbc-fil-base',
           enRouteMax: 8, // écritures pas encore confirmées par le serveur, au plus ; au-delà, seul le dernier message attend
           confirmationMaxS: 4, // aucune écriture confirmée depuis ce temps : la connexion est morte, on la refait (avant `absenceS`)
+          battementS: 3, // rien envoyé depuis ce temps (l'hôte attend son ami) : on redit sa place, pour savoir si la connexion vit
           reessaiS: 1.2, // place refusée (l'hôte n'est pas encore là) ou écoute coupée : on redemande après ce temps
           refusMax: 4, // … après ce nombre de refus de suite, l'écran d'attente le dit
           jetonVerifieS: 60, // le jeton de connexion (1 heure) est revérifié à ce rythme, renouvelé sans couper le combat

@@ -136,7 +136,7 @@ await B.page.waitForTimeout(1500);
 const reste = base ? JSON.stringify(base.arbre) : null;
 const rapport = [
   `Fil « ${MODE} » · ${new Date().toLocaleString('fr-FR')} · combat mesuré ${duree.toFixed(0)} s · charge du Mac ${loadavg().map((x) => x.toFixed(0)).join(' / ')} · images par seconde : hôte ${fA.toFixed(0)}, invité ${fB.toFixed(0)}`,
-  base ? `Base imitée : ${RETARD} ms par trajet, plus 0 à ${GIGUE} ms au hasard ; ${base.compte.refus} refus${base.refuses.length ? ` (${base.refuses.join(' ; ')})` : ''} ; reste dans la base après le départ de l'hôte : ${reste}` : `Relais : ${RELAIS}`,
+  base ? `Base imitée : ${RETARD} ms par trajet, plus 0 à ${GIGUE} ms au hasard ; ${base.compte.clients} connexions en tout (2 = aucune refaite) ; ${base.compte.refus} refus${base.refuses.length ? ` (${base.refuses.join(' ; ')})` : ''} ; reste dans la base après le départ de l'hôte : ${reste}` : `Relais : ${RELAIS}`,
   ligne('États de l’hôte vers l’invité', etats), ligne('Commandes de l’invité vers l’hôte', commandes),
   `Données par seconde, au ras du réseau : l’hôte envoie ${octets(0, 'sortis').toFixed(0)} et reçoit ${octets(0, 'entres').toFixed(0)} octets ; l’invité envoie ${octets(1, 'sortis').toFixed(0)} et reçoit ${octets(1, 'entres').toFixed(0)} octets`,
   `Reçu par les deux téléphones : ${(recusS * 60 / 1e6).toFixed(2)} Mo par minute de combat`,

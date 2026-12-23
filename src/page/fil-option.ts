@@ -1,13 +1,13 @@
 // WBC-RELAIS (23/12/2026) : l'essai du fil Firebase pour le Tapis à deux, entre amis. ÉTEINT PAR DÉFAUT : sans lui, rien ne change,
 // les relais publics restent le chemin normal. `?fil=firebase` l'allume sur cet appareil, `?fil=relais` garde le relais en le
-// mesurant (pour comparer), `?fil=non` éteint tout. Réservé à l'administrateur et à l'adresse locale du Mac (même porte que le
-// compteur de performances) ; jamais en classé. Pas de secours par relais : si Firebase échoue, l'écran d'attente le dit.
+// mesurant (pour comparer), `?fil=non` éteint tout. Seulement dans la version de test (réservée à l'administrateur) et à l'adresse
+// locale du Mac : allumé là, il ne suit pas dans le jeu public, où un ami resterait sur le relais. Jamais en classé. Pas de secours par relais : si Firebase échoue, l'écran d'attente le dit.
 import { REGLES } from '../moteur/config';
 import { demandeFil, filDeSalle, lignesBilan, MesureFil, type FilEssai } from '../moteur/fil-essai';
 import { versionApercu, versionTest } from './canal';
 import type { Role } from './enligne';
 import { FIREBASE, connexion } from './firebase';
-import { diagnosticPermis } from './perf-admin';
+import { porteOuverte } from './perf-admin';
 import type { FilTapis } from './tapis-fil';
 
 const F = REGLES.combat3d.tapisLibre.ligne.filFirebase;
@@ -27,7 +27,7 @@ export function lireOptionFil(): void {
 
 /** L'essai en cours sur cet appareil pour une salle (null : le chemin normal). */
 export const filEssai = (classe: boolean): FilEssai | null =>
-  filDeSalle({ memorise: lire(F.cle), permis: !versionApercu && (versionTest || diagnosticPermis()), classe });
+  filDeSalle({ memorise: lire(F.cle), permis: !versionApercu && (versionTest || porteOuverte(false, location.hostname)), classe });
 
 type ModuleFil = typeof import('./fil-firebase');
 const charger = (): Promise<ModuleFil> => (import.meta.env?.DEV ? import('./fil-firebase')
@@ -54,14 +54,18 @@ export function filFirebase(code: string, role: Role): FilTapis {
   };
 }
 
+// Le dernier combat mesuré : le salon l'affiche au retour (à photographier pendant la séance sur deux iPhone).
+let dernier: string[] = [];
+
 const heure = () => performance.now() / 1000;
 /** Un fil qu'on regarde passer : mêmes messages, comptés pendant le combat. */
 export function filMesure(fil: FilTapis): { fil: FilTapis; mesure: MesureFil } {
   const mesure = new MesureFil();
+  dernier = []; // une nouvelle salle : la mesure de la précédente ne doit pas tromper
   return {
     mesure,
     fil: {
-      envoyer(texte) { mesure.envoye(texte, heure()); fil.envoyer(texte); },
+      envoyer(texte) { if (fil.connecte()) mesure.envoye(texte, heure()); fil.envoyer(texte); },
       surMessage(fn) { fil.surMessage((t) => { mesure.recu(t, heure()); fn(t); }); },
       connecte: () => fil.connecte(),
       note: () => fil.note?.() ?? null,
@@ -70,8 +74,6 @@ export function filMesure(fil: FilTapis): { fil: FilTapis; mesure: MesureFil } {
   };
 }
 
-// Le dernier combat mesuré : le salon l'affiche au retour (à photographier pendant la séance sur deux iPhone).
-let dernier: string[] = [];
 export const noterMesure = (m: MesureFil, essai: FilEssai, role: Role): void => {
   const b = m.bilan(heure());
   if (b) dernier = lignesBilan(b, essai, role);

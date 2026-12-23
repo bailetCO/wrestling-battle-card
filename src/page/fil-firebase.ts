@@ -11,7 +11,7 @@
 // (sans place, le serveur refuse l'écoute). Les messages perdus ne se renvoient pas : le dialogue du combat est fait pour.
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import * as interne from 'firebase/app';
-import { child, connectDatabaseEmulator, getDatabase, goOffline, goOnline, onDisconnect, onValue, ref, set, update } from 'firebase/database';
+import { child, connectDatabaseEmulator, forceWebSockets, getDatabase, goOffline, goOnline, onDisconnect, onValue, ref, set, update } from 'firebase/database';
 import { FileEnvois } from '../moteur/fil-essai';
 import type { Role } from './enligne';
 import type { FilTapis } from './tapis-fil';
@@ -22,7 +22,7 @@ export interface OptionsFilFirebase {
   /** Pour les essais sur le Mac : le serveur imité (« 127.0.0.1:9000 »), à la place de la vraie base. */ local?: string;
   /** La connexion du jeu (src/page/firebase.ts) : le joueur garde le même identifiant que partout ailleurs. */
   connexion: () => Promise<{ uid: string; jeton: string }>;
-  reglages: { enRouteMax: number; confirmationMaxS: number; reessaiS: number; refusMax: number; jetonVerifieS: number };
+  reglages: { enRouteMax: number; confirmationMaxS: number; battementS: number; reessaiS: number; refusMax: number; jetonVerifieS: number };
   /** Ce que l'écran d'attente dit quand le serveur refuse la place plusieurs fois de suite. */ texteRefus: string;
 }
 
@@ -49,12 +49,15 @@ export function ouvrirFilFirebase(o: OptionsFilFirebase): FilTapis {
   const app = initializeApp({ databaseURL: o.base }, `wbc-fil-${++numero}`);
   const ecoutesJeton = new Set<EcouteJeton>();
   brancherConnexion(app, o.connexion, ecoutesJeton);
+  forceWebSockets(); // sinon, après un essai raté, la bibliothèque repart par des requêtes répétées, bien plus lentes
   const db = getDatabase(app);
   if (o.local) { const [hote, port] = o.local.split(':'); connectDatabaseEmulator(db, hote, Number(port)); }
   const salle = ref(db, `sallesTapis/${o.code}`), partir = { [moi]: null, [`j/${moi}`]: null };
 
   let ecoute: (texte: string) => void = () => undefined;
-  let fini = false, enLigne = false, enPlace = false, enPrise = false, refus = 0, vie = 0, perdue = heure(); // `vie` : une par connexion ; `perdue` : hors ligne depuis
+  let fini = false, enLigne = false, enPlace = false, enPrise = false, refus = 0, vie = 0, bascule = heure(), ecrit = 0, demande: number | null = null;
+  // `vie` : une par connexion ; `bascule` : heure du dernier changement (en ligne ou non) ; `ecrit` : dernière écriture ;
+  // `demande` : depuis quand le serveur doit répondre pour la place (null : rien demandé).
   let arreterEcoute: (() => void) | null = null, reessai: ReturnType<typeof setTimeout> | null = null;
 
   const lacher = () => { enPlace = false; arreterEcoute?.(); arreterEcoute = null; };
@@ -66,7 +69,9 @@ export function ouvrirFilFirebase(o: OptionsFilFirebase): FilTapis {
     enPrise = true;
     try {
       const { uid } = await o.connexion();
-      await update(salle, { [`j/${moi}`]: uid, [moi]: null });
+      if (fini || v !== vie) return;
+      ecrit = demande = heure();
+      await update(salle, { [`j/${moi}`]: uid, [moi]: null }).finally(() => { if (v === vie) demande = null; });
       if (fini || v !== vie) return;
       void onDisconnect(salle).update(partir).catch(() => undefined);
       refus = 0; enPlace = true;
@@ -77,15 +82,23 @@ export function ouvrirFilFirebase(o: OptionsFilFirebase): FilTapis {
     }
   }
 
-  const file = new FileEnvois(R.enRouteMax, (texte) => set(child(salle, moi), texte).catch((e: unknown) => {
-    // Refusé en plein combat : le serveur a cru le téléphone parti et a effacé sa place. On la reprend.
-    if (!fini && enPlace) { lacher(); void prendrePlace(); }
-    throw e;
-  }), heure);
+  // Refusé alors qu'on se croit en place : le serveur a cru le téléphone parti et a effacé sa place. On la reprend.
+  const refuse = (v: number) => { if (!fini && enPlace && v === vie) { lacher(); void prendrePlace(); } };
+  const file = new FileEnvois(R.enRouteMax, (texte) => { const v = vie; ecrit = heure(); return set(child(salle, moi), texte).catch((e: unknown) => { refuse(v); throw e; }); }, heure);
+  /** Rien à dire (l'hôte qui attend son ami) : on redit sa place de temps en temps. Si le serveur l'avait effacée, elle revient ; si
+   *  la connexion est morte sans le dire, la garde le voit à l'absence de réponse. */
+  async function battre(): Promise<void> {
+    const v = vie;
+    ecrit = heure();
+    const s = await o.connexion().catch(() => null); // le renouvellement du jeton peut traîner : ce n'est pas la base qui se tait
+    if (!s || fini || !enPlace || v !== vie) return;
+    ecrit = demande = heure();
+    try { await set(child(salle, `j/${moi}`), s.uid); } catch { refuse(v); } finally { if (v === vie) demande = null; }
+  }
 
   const arreterInfo = onValue(ref(db, '.info/connected'), (s) => {
-    if (enLigne) perdue = heure();
-    enLigne = s.val() === true; vie++;
+    if (enLigne !== (s.val() === true)) bascule = heure();
+    enLigne = s.val() === true; vie++; demande = null;
     lacher();
     if (enLigne) void prendrePlace();
   });
@@ -95,7 +108,9 @@ export function ouvrirFilFirebase(o: OptionsFilFirebase): FilTapis {
   const garde = setInterval(() => {
     const t = heure();
     if (enLigne) essais = 0;
-    const attendu = enLigne ? file.silence() : t - perdue;
+    if (enPlace && demande === null && t - ecrit > R.battementS) void battre();
+    // En ligne, on compte depuis le retour au plus : les messages d'avant la coupure ne disent rien de la nouvelle connexion.
+    const attendu = enLigne ? Math.min(t - bascule, Math.max(file.silence(), demande === null ? 0 : t - demande)) : t - bascule;
     if (attendu < R.confirmationMaxS || t - refaite < R.confirmationMaxS * 2 ** essais) return;
     refaite = t; if (!enLigne) essais++;
     goOffline(db); goOnline(db);
@@ -118,7 +133,7 @@ export function ouvrirFilFirebase(o: OptionsFilFirebase): FilTapis {
       if (fini) return;
       fini = true;
       clearInterval(garde); clearInterval(renouveler); if (reessai) clearTimeout(reessai);
-      const place = enPlace, dernier = file.prendreAttente();
+      const place = enPlace || enPrise, dernier = file.prendreAttente();
       arreterInfo(); lacher();
       // Le dernier mot part d'abord, puis la place s'efface ; au bout de 3 s, on ferme quand même (le serveur fera le ménage).
       const menage = place ? Promise.all([dernier ? set(child(salle, moi), dernier) : null, update(salle, partir)]).catch(() => undefined) : Promise.resolve();
