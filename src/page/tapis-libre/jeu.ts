@@ -25,7 +25,7 @@ import { bilanImages, mesureNeuve, noterImage, oublierProchaine, texteDiagnostic
 import { avancerMesure, commandesMesure, etatMesure, hasardMesure, sequenceNeuve, TRANCHES_MESURE, type SequenceMesure } from '../../moteur/tapis-libre-mesure';
 import { entrerTranche, finirSuivi, gelerTranche, noterTranche, oublierTranche, reelTotal, suiviNeuf, texteTranches, type SuiviTranches } from '../mesure-sequence';
 import type { MesuresScene, TapisLance } from '../../monde/scene-tapis-libre';
-import { jouer, sonFin, vibrer } from '../son';
+import { jouer, preparerSon, sonFin, vibrer } from '../son';
 
 /** Le combat à deux, en ligne (19/12/2026) : l'écran ne fait plus tourner les règles ni l'ordinateur, il suit ce meneur
  *  (src/page/ecrans/tapis-libre-ligne.ts, qui tient le fil entre les deux téléphones). */
@@ -114,7 +114,11 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const souffles = [id('souffle0'), id('souffle1')], tetes = [id('tete0'), id('tete1')], alerte = id('alerte');
   const scene = o.scene(id('scene'));
   type Etape = 'charge' | 'accueil' | 'combat' | 'fin';
-  const etape = (x: Etape) => { page.dataset.etape = x; };
+  // WBC-11 (gel de départ, 22/12/2026) : des repères sans affichage (`performance.mark`, lus par outils/mesure-f2 et la trace
+  // Chrome) : la fin du chargement, la première image de chaque combat, le premier pas des règles (les commandes répondent).
+  // `reperes` : 1 = première image notée, 2 = premier pas noté ; remis à zéro à chaque combat.
+  let reperes = 0;
+  const etape = (x: Etape) => { if (x === 'combat') reperes = 0; page.dataset.etape = x; };
 
   // Style Réflexe : 13 niveaux (0 à 12). Un adversaire du jeu réglé sur 3 niveaux (coach du Nexus…) prend le niveau correspondant.
   let niveauR: number = o.niveauReflexe !== undefined ? Math.min(Math.max(Math.round(o.niveauReflexe), 0), NIVEAUX_REFLEXE.length - 1)
@@ -517,6 +521,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       reste += dt;
       while (reste >= PAS && e.phase !== 'fin') {
         reste -= PAS; placesAvant = [e.l[0].pos, e.l[1].pos];
+        if (!(reperes & 2)) { reperes |= 2; performance.mark('wbc:tapis-commandes'); }
         if (seqMesure) {
           // La séquence de mesure (lot F2.2) : les deux lutteurs suivent le script, pas après pas.
           const ev = avancer(e, PAS, commandesMesure(seqMesure, e), hasardMesure(seqMesure)); raconter(ev); avancerMesure(seqMesure, e, ev, PAS);
@@ -535,6 +540,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
     if (!o.ligne && !enPause && gel <= 0 && (e.phase === 'debout' || e.phase === 'replace')) e.l.forEach((l, j) => { const p = placesAvant[j], d = Math.hypot(l.pos.x - p.x, l.pos.z - p.z); if (d > 1e-6 && d < 0.2) l.pos = { x: p.x + (l.pos.x - p.x) * k, z: p.z + (l.pos.z - p.z) * k }; });
     const tRegles = perf ? performance.now() : 0;
+    if (!(reperes & 1) && page.dataset.etape === 'combat') { reperes |= 1; performance.mark('wbc:tapis-garde'); }
     scene.montrer(e, enPause ? 0 : dt);
     const tScene = perf ? performance.now() : 0;
     afficher();
@@ -748,7 +754,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (M.celebrationAdverse) scene.celebrer?.(1, M.celebrationAdverse);
     scene.recommencer(); etape('combat'); dire('Prêt ?', `On attend ${M.nomAdverse}`, '', 0); M.pret();
   }
-  const ouvrir = () => (o.ligne ? attendreLigne() : o.mesure ? attendreMesure() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil());
+  const ouvrir = () => { performance.mark('wbc:tapis-fin-chargement'); return o.ligne ? attendreLigne() : o.mesure ? attendreMesure() : o.guideDirect ? depart(true) : o.direct ? depart(false) : accueil(); };
   if (o.guideDirect) {
     const bEtape = id<HTMLButtonElement>('guide-etape');
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
@@ -759,6 +765,9 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.
   const prisesMax = REGLES.combat3d.tapisLibre.chargement.prisesMaxS * 1000;
   void scene.prets().then(() => auPlus(scene.toutCharge?.() ?? Promise.resolve(), prisesMax)).then(ouvrir, ouvrir);
+  // WBC-11 (gel de départ, 22/12/2026) : le haut-parleur s'ouvre pendant « Le tapis se déroule… », une fois l'écran dessiné,
+  // et plus au coup d'envoi (son ouverture bloquait la page 0,6 s quand personne n'avait encore touché l'écran ; voir son.ts).
+  requestAnimationFrame(() => setTimeout(() => { if (!fini) preparerSon(); }, 0));
   // Pour les essais (robot, captures) : l'état du combat et la scène.
   Object.assign(window, { __tapis: { etat: () => e, guide: () => guide, entrainer: () => depart(true), scene, lancer, essai, ...(diagnosticPermis() ? { mesurer, mesure: () => ({ enCours: !!seqMesure, t: seqMesure?.t ?? null, tranche: seqMesure?.tranche ?? null, texte: suivi ?? suiviFini ? texteTranches(TRANCHES_MESURE, (suivi ?? suiviFini)!, performance.now()) : null }) } : {}), hasard: (h: () => number) => { hasard = h; } } });
   return {

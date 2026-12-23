@@ -264,6 +264,9 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   `?mesure`), sur les 9 tranches de 10 s de la grille de ChatGPT (22/12 ; l. 143-145, 147-158).
 - Instants des règles calculés d'avance (`src/moteur/bassins-cuits.ts`, `npx tsx outils/clips/cuire.ts --bassins` ; un test dit
   si la table est périmée) : combat identique au bit près, 4,5 s de calcul ramenées à 52 ms (22-23/12 ; l. 171-175).
+- Trouver la cause d'un gel : `TRACE=1` de `outils/mesure-f2/mesurer.mjs` (trace Chrome + sonde WebGL image par image),
+  `lire-trace.mjs`, repères `wbc:` du jeu, puis un profil du processeur ; le gel de départ venait du son, pas de la 3D
+  (WBC-11, 22/12 ; `docs/studio/mesures/wbc11-2026-12-22/`).
 
 ---
 
@@ -371,6 +374,8 @@ test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste 
 6. **WBC-10** : fermer l'appli et la rouvrir : une fenêtre au plus, puis les bulles une par une.
 7. **F1** (jamais vérifié sur téléphone) : bouger le joystick et toucher Pause avec un autre doigt.
 8. **D1, étape 1** (entrée du 22/12 de la partie 10) : gel au départ du tapis (WBC-11) et sensation de l'avantage, avant les étapes 2 et 3.
+9. **WBC-11** (0.137.9, gel de départ corrigé) : sur la version de test, ouvrir l'adresse `?mesure` sans rien toucher, laisser
+   finir les 90 s, puis lire « Garde » dans le diagnostic (Pause › Réglages › Diagnostic) : « pire » sous 100 ms (avant : 0,6 s sur le Mac).
 
 ---
 
@@ -564,6 +569,15 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   liste « Séance iPhone en attente » ; précision ajoutée à la règle de la séance iPhone (partie 1).
 - Appris : une séance iPhone écrite seulement dans une demande de fusion n'est relue par aucune discussion.
 - Règle de Corentin : « la séance iphone sera récupérer par les autres discussion ? (existante et future) », puis « Oui, ajoute-les ».
+
+### 22/12/2026 — WBC-11 : le gel de départ du Tapis Libre venait du son (claude/wbc11-gel-depart)
+- Fait : trace Chrome et sonde du dessin dans l'outil de mesure (`TRACE=1`), repères `wbc:` dans le jeu ; le haut-parleur
+  s'ouvre pendant « Le tapis se déroule… » (`preparerSon`) ; version 0.137.9. Mesures : `docs/studio/mesures/wbc11-2026-12-22/`.
+- Appris : le gel (615-668 ms) était l'ouverture du haut-parleur au premier son (coup d'envoi), 593 ms d'un bloc ; chez un
+  joueur qui a touché les menus, il s'ouvre avant. Après : pire image du départ 18 à 44 ms, chargement pas plus long, 10-2.
+- Règle de Corentin : « Oui, lance-la » (correction de WBC-11, le 22/12 au soir).
+- Appris aussi : mesurer avant de croire. Les hypothèses de la fiche (dessin, ombres, textures) étaient fausses.
+- À vérifier : la séance iPhone (point 9 de la partie 7).
 
 ### 23/12/2026 — D1, séance iPhone de l'étape 1 : le sol du Tapis Libre (claude/d1-sol-humain)
 - Fait : l'ordinateur au sol réagit en temps humain (0,2 s, appui au bord de sa zone), lutte libre et Folkstyle, partout ; le tombé

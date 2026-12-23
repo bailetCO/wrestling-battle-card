@@ -1,0 +1,39 @@
+Sonde du dessin (WBC-11) · temps depuis « wbc:tapis-garde » · 872 images notées
+
+Repères du jeu :
+  wbc:tapis-premier-rendu      -5.584 s
+  wbc:tapis-fin-chargement     -4.441 s
+  wbc:tapis-garde              0.000 s
+  wbc:tapis-commandes          0.016 s
+
+Programmes de dessin préparés (linkProgram) : 9 en tout, 0 après le repère
+  le dernier à -4.558 s
+
+Images lentes (écart avec la précédente > 40 ms, ou jeu > 25 ms) :
+  -6.067 s · écart 183 ms · jeu 0.2 ms · WebGL 0.0 ms · 
+  -6.000 s · écart 17 ms · jeu 42.3 ms · WebGL 0.0 ms · bufferSubData ×1 0.0 ms · clear ×2 0.0 ms · useProgram ×7 0.0 ms · drawElements ×26 0.0 ms · drawArrays ×1 0.0 ms
+  -5.517 s · écart 483 ms · jeu 48.5 ms · WebGL 0.0 ms · bufferSubData ×1 0.0 ms · clear ×2 0.0 ms · useProgram ×7 0.0 ms · drawElements ×26 0.0 ms · drawArrays ×1 0.0 ms
+  -4.817 s · écart 700 ms · jeu 105.4 ms · WebGL 0.3 ms · bufferData ×102 0.2 ms · useProgram ×7 0.1 ms · bufferSubData ×1 0.0 ms · clear ×2 0.0 ms · drawElements ×93 0.0 ms · drawArrays ×1 0.0 ms
+  -4.667 s · écart 150 ms · jeu 3.7 ms · WebGL 0.1 ms · drawElements ×93 0.1 ms · bufferSubData ×1 0.0 ms · clear ×2 0.0 ms · useProgram ×7 0.0 ms · drawArrays ×1 0.0 ms
+  -4.617 s · écart 17 ms · jeu 76.0 ms · WebGL 61.3 ms · getProgramInfoLog ×3 54.2 ms · getShaderInfoLog ×6 3.6 ms · texSubImage2D ×2 1.5 ms · getProgramParameter ×9 1.3 ms · bufferData ×4 0.3 ms · getActiveUniform ×49 0.2 ms
+  -4.551 s · écart 67 ms · jeu 36.0 ms · WebGL 19.0 ms · texSubImage2D ×7 17.4 ms · bufferData ×12 1.6 ms · bufferSubData ×1 0.0 ms · clear ×2 0.0 ms · useProgram ×9 0.0 ms · texStorage2D ×6 0.0 ms
+  -4.484 s · écart 67 ms · jeu 3.7 ms · WebGL 0.6 ms · bufferSubData ×1 0.4 ms · texSubImage2D ×4 0.1 ms · drawElements ×94 0.1 ms · clear ×2 0.0 ms · useProgram ×9 0.0 ms · drawArrays ×1 0.0 ms
+  5.516 s · écart 17 ms · jeu 34.8 ms · WebGL 0.1 ms · drawElements ×94 0.1 ms · bufferSubData ×1 0.0 ms · clear ×2 0.0 ms · useProgram ×9 0.0 ms · texSubImage2D ×4 0.0 ms · drawArrays ×1 0.0 ms
+
+Hors des images : WebGL 106.4 ms · getProgramInfoLog ×6 63.4 ms · getExtension ×8 29.7 ms · getShaderInfoLog ×12 7.4 ms · getProgramParameter ×18 1.8 ms · texSubImage2D ×2 1.5 ms · getParameter ×16 0.8 ms
+
+Appels WebGL de plus de 4 ms :
+  -5.886 s · getExtension 5.8 ms
+  -5.696 s · getExtension 18.5 ms
+  -5.673 s · getProgramInfoLog 4.5 ms
+  -5.664 s · getProgramInfoLog 17.6 ms
+  -5.639 s · getProgramInfoLog 18.3 ms
+  -5.615 s · getProgramInfoLog 9.0 ms
+  -5.605 s · getProgramInfoLog 5.8 ms
+  -5.593 s · getProgramInfoLog 8.2 ms
+  -4.607 s · getProgramInfoLog 30.9 ms
+  -4.572 s · getProgramInfoLog 9.2 ms
+  -4.558 s · getProgramInfoLog 14.1 ms
+  -4.497 s · texSubImage2D 6.7 ms
+  -4.488 s · texSubImage2D 5.6 ms
+  -4.482 s · texSubImage2D 5.1 ms

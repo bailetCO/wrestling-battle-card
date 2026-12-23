@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.8';
+export const VERSION = '0.137.9';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.9',
+    date: '2026-12-22',
+    lignes: [
+      'Tapis Libre : le combat ne se fige plus au coup d\'envoi quand c\'est le tout premier son de ta partie.',
+      'Le son se prépare maintenant pendant « Le tapis se déroule… », sans rallonger le chargement.',
+      'Tapis Libre : au sol, l\'ordinateur réagit comme un humain ; il ne touche plus à l\'instant où le curseur entre dans sa zone.',
+      'Les Règles du tapis expliquent le tombé : dessus, retourne un adversaire épuisé. Garde ton souffle !',
+    ],
+  },
   {
     version: '0.137.8',
     date: '2026-12-22',
@@ -14,8 +24,6 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Saint-Barth : l\'épreuve de Cocoach et le combat de champion, au bunker, se jouent maintenant sur le Tapis Libre, en lutte libre.',
       'Ton lutteur y compte un peu : chaque niveau de Mon lutteur lui donne +0,5 % en attaque et en défense (jusqu\'à +10 %). C\'est surtout ton adresse qui gagne.',
       'Perdu ? Demande ta revanche tout de suite. Gagné ? La mission avance, comme avant.',
-      'Tapis Libre : au sol, l\'ordinateur réagit comme un humain ; il ne touche plus à l\'instant où le curseur entre dans sa zone.',
-      'Les Règles du tapis expliquent le tombé : dessus, retourne un adversaire épuisé. Garde ton souffle !',
     ],
   },
   {
