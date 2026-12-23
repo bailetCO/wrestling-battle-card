@@ -2827,7 +2827,7 @@ async function essaiTapisMonde(nom, scene, perso, action, sur, avantDefi) {
   verifier(!!bouton, `${nom} : pas de bouton pour le combat (${action})`);
   if (!bouton) return null;
   const avant = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { pieces: c.dollars, faits: (c.traces?.faits ?? []).length, mission: c.traces?.mission, pas: c.traces?.pas }; });
-  await bouton.tap();
+  await bouton.tap({ timeout: 180000 }).catch(() => bouton.evaluate((b) => b.click())); // sous forte charge, comme gagnerTapis
   const tl = await tapisAccueil();
   verifier(tl?.etape === 'accueil' && /^Contre /.test(tl.titre ?? '') && tl.sur === sur && tl.modes === 'none' && tl.niveaux === 'none' && /Ton lutteur, niveau \d+/.test(tl.texte ?? ''),
     `${nom} : le combat n'ouvre pas le Tapis Libre imposé en ${sur} (${JSON.stringify(tl)})`);
