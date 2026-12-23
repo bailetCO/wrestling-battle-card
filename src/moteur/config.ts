@@ -4002,6 +4002,10 @@ export const REGLES = {
       // garde, une animation calculée par-dessus les clips relevés (inchangés). Affichage seulement : aucune règle ne la lit.
       // Allumée seulement par l'adresse (`?anim=couches`) tant que Corentin n'a pas jugé. Longueurs en mètres du tapis, angles en
       // radians, temps en secondes, `omega` : la raideur d'un ressort (par seconde), `zeta` : son amortissement (1 : sans rebond).
+      // Les finitions (WBC-ANIM, étape 2 ; Corentin, 23/12/2026) : une prise réussie se montre de plusieurs façons, chacune à son tour
+      // (src/moteur/finitions.ts). Affichage seulement, avec la même option que `animCouches`. La prise relevée sur ses vidéos en premier.
+      // `reculS` : en ligne, l'âge d'une scène peut reculer d'autant sans que ce soit une nouvelle scène.
+      finitions: { version: 'reussie', reculS: 0.5, clips: { 'simple-jambe': ['simple-jambe', 'simple-jambe-tourner', 'simple-jambe-renverser'] } as Record<string, readonly string[]> },
       animCouches: {
         // L'option (éteinte par défaut, administrateur seulement ; src/page/anim-option.ts) : le réglage gardé sur l'appareil, et son texte.
         option: { cle: 'wbc-anim-couches', interrupteur: 'Animation des lutteurs (essai)' },
@@ -4100,6 +4104,8 @@ export const REGLES = {
       instants: {
         'double-jambe': { reussie: [1.42, 3.75], bloquee: [1.58], contree: [1.43, 3.4], ecrasee: [1.58] },
         'simple-jambe': { reussie: [1.3, 5.2], bloquee: [2], contree: [4.9, 6.18], ecrasee: [3.25] },
+        'simple-jambe-tourner': { reussie: [1.3, 5.2] },
+        'simple-jambe-renverser': { reussie: [1.3, 5.2] },
         'ceinture-arriere': { reussie: [2.1, 4.65], bloquee: [2], contree: [2.05, 4.3], ecrasee: [3.5, 5.7] },
         'arrache': { reussie: [1.55, 4.3], bloquee: [1.55], contree: [1.55, 4.1], ecrasee: [1.55, 5.25] },
         'tour-de-hanche': { reussie: [1, 3.9], bloquee: [1, 2], ecrasee: [1, 3.45, 3.75], contree: [1, 2.8, 4.45] },

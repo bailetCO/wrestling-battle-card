@@ -162,3 +162,22 @@ précision de la mesure) ; option allumée avant ce travail 97,4 Ko, **maintenan
 
 **Pas vérifié** : la fluidité sur un vrai iPhone (Corentin : l'interrupteur, puis Pause › Diagnostic, une fois sans, une fois avec).
 
+## 9. Étape 2 : la simple jambe à trois finitions (à juger, 23/12/2026)
+
+La simple jambe réussie se montre de trois façons, chacune à son tour dans un combat. Même option que l'étape 1 (éteinte par défaut,
+administrateur seulement) : éteinte, on ne voit que la première, comme aujourd'hui.
+
+| Finition | Ce qu'on voit | D'où elle vient |
+|---|---|---|
+| **Faucher** | il lève la jambe, se colle à l'autre et balaie la jambe d'appui | la prise d'aujourd'hui, relevée sur les vidéos de Corentin |
+| **Tourner** | la cuisse serrée, il pèse de l'épaule et recule en tournant ; l'autre s'assoit puis bascule sur le dos | composée ici |
+| **Renverser** | il repasse dessous, prend la deuxième jambe, le soulève et tombe avec lui | composée ici ; la fin reprend celle de la double jambe relevée |
+
+- **Règles inchangées** : elles ne connaissent que « simple-jambe » (mêmes chances, points, durée de 6,1 s, instants forts à 1,3 et
+  5,2 s). Vérifié sur 60 s de combat, pas à pas : 3 600 relevés, 0 différent entre les trois finitions.
+- **Où** : la liste est dans `REGLES.combat3d.tapisLibre.finitions` ; le choix, dans `src/moteur/finitions.ts` ; les poses, dans
+  `outils/clips/simple-jambe-finitions.ts` (cuites en `public/clips/simple-jambe-tourner.json` et `-renverser.json`, 37 Ko chacune,
+  chargées seulement option allumée). Un clip absent : on montre la prise d'aujourd'hui.
+- **La vidéo** : `outils/anim-cote-a-cote/assembler-trois.sh` ; `?mesure&anim=couches&finition=0|1|2` choisit la première montrée.
+- **Limites** : les deux nouvelles sont composées à la main, pas relevées sur une vidéo de lutte ; elles ne se voient que quand la prise
+  réussit ; l'éclair de l'impact cache le moment où le dos touche le tapis (il est le même pour toutes les prises).
