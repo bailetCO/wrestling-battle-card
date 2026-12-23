@@ -1,0 +1,16 @@
+Fil « firebase » · 23/12/2026 08:20:32 · combat mesuré 63 s · charge du Mac 68 / 85 / 92 · images par seconde : hôte 52, invité 44
+Base imitée : 75 ms par trajet, plus 0 à 10 ms au hasard ; 1 refus (uid-essai-a · écriture · /sallesTapis/ssqkg/h + /sallesTapis/ssqkg/j/h) ; reste dans la base après le départ de l'hôte : {"sallesTapis":{"ssqkg":{"j":{"i":"uid-essai-b"},"i":"{\"t\":\"i\",\"n\":826,\"moi\":{\"nom\":\"Essai B\",\"modele\":\"aventurier\",\"tag\":\"\",\"couleurs\":[\"\",\"\"],\"celebration\":\"\"},\"x\":0,\"z\":0,\"actes\":[],\"vu\":570,\"depuis\":3.243,\"quitte\":false,\"pret\":true,\"cache\":false}"}}}
+États de l’hôte vers l’invité : 222 ms en général, 608 ms à 95 %, 2328 ms au pire ; 8.7 envoyés/s, 8.8 reçus/s ; coupures > 300 ms : 9 (la plus longue 613 ms)
+Commandes de l’invité vers l’hôte : 208 ms en général, 551 ms à 95 %, 1215 ms au pire ; 11.9 envoyés/s, 11.9 reçus/s ; coupures > 300 ms : 13 (la plus longue 959 ms)
+Données par seconde, au ras du réseau : l’hôte envoie 23527 et reçoit 4218 octets ; l’invité envoie 3944 et reçoit 23954 octets
+Reçu par les deux téléphones : 1.69 Mo par minute de combat
+Sorti de la base (ce que Firebase facture, sans le chiffrement) : 1.73 Mo par minute (mesure comprenant le départ)
+
+Ce que le jeu affiche dans le salon de l’hôte :
+Mesure · Firebase · téléphone qui invite · 0 min 58 s
+Aller-retour : 422 ms en général, 976 ms dans les mauvais moments (95 %), 1409 ms au pire
+Coupures de plus de 0,3 s : 10 (la plus longue : 0,90 s)
+Par seconde : 8,8 envoyés, 12,2 reçus
+Données : 1,19 Mo envoyés, 0,14 Mo reçus
+
+Erreurs de page : aucune

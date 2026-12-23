@@ -49,6 +49,7 @@ import { ouvrirTapisLibre } from './tapis-libre';
 import { lienSalleEnAttente } from '../lien-salle';
 import { finirOuverture } from '../accueil-unique';
 import { accueilNouveauActif, lireOptionAccueil } from '../accueil-option';
+import { lireOptionFil } from '../fil-option';
 import { estRubrique } from '../../moteur/accueil-nouveau';
 import { ecranRubrique } from './accueil-nouveau';
 import { toutesLesAlertes } from './menu-principal';
@@ -63,6 +64,7 @@ let ouverture = true;
 
 export function route() {
   lireOptionAccueil(); // ?accueil=nouveau ou ?accueil=ancien (lot A, 23/12/2026) : retenu sur l'appareil, retiré de l'adresse
+  lireOptionFil(); // ?fil=firebase, relais ou non (WBC-RELAIS, 23/12/2026) : l'essai du fil du Tapis à deux, éteint par défaut
   setTimeout(majAffichageMonde, 0); // monde ouvert : fenêtre par-dessus le monde ou plein écran, une fois l'écran dessiné
   setTimeout(annoncerBeta2, 1200); // bêta 2.0 (13/12/2026) : le message du lancement, une fois, à un joueur existant
   if (retenirSortie()) return; // combat en cours : « Quitter le combat ? » (audit B5)

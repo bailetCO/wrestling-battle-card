@@ -3724,6 +3724,24 @@ export const REGLES = {
           texte: 'Tu as quitté le jeu trop longtemps : combat interrompu, il ne compte pas.',
           texteClasse: 'Tu as quitté le jeu trop longtemps : c’est un abandon.',
         },
+        // WBC-RELAIS (Corentin, 23/12/2026, choix 16a : un prototype Firebase, mesuré sur deux iPhone) : le fil du Tapis à deux entre
+        // amis peut passer par la base en direct du projet au lieu des relais publics. Éteint par défaut : `?fil=firebase` l'allume
+        // sur cet appareil, `?fil=relais` garde le relais en le mesurant (pour comparer), `?fil=non` éteint tout. Réservé à
+        // l'administrateur et au Mac du studio ; jamais en classé (l'adversaire, lui, est sur le relais). src/page/fil-option.ts.
+        filFirebase: {
+          parametre: 'fil', cle: 'wbc-fil', cleBase: 'wbc-fil-base',
+          enRouteMax: 8, // écritures pas encore confirmées par le serveur, au plus ; au-delà, seul le dernier message attend
+          confirmationMaxS: 4, // aucune écriture confirmée depuis ce temps : la connexion est morte, on la refait (avant `absenceS`)
+          battementS: 3, // rien envoyé depuis ce temps (l'hôte attend son ami) : on redit sa place, pour savoir si la connexion vit
+          reessaiS: 1.2, // place refusée (l'hôte n'est pas encore là) ou écoute coupée : on redemande après ce temps
+          refusMax: 4, // … après ce nombre de refus de suite, l'écran d'attente le dit
+          jetonVerifieS: 60, // le jeton de connexion (1 heure) est revérifié à ce rythme, renouvelé sans couper le combat
+          textes: {
+            firebase: 'Essai : fil Firebase', relais: 'Essai : relais publics, mesurés',
+            refuse: 'Le serveur refuse la salle : ton ami n’y est pas encore, ou les règles ne sont pas posées.',
+            indisponible: 'Le fil Firebase ne s’ouvre pas sur cet appareil.',
+          },
+        },
         departS: 3, // compte à rebours une fois les deux joueurs là
         actesMax: 8, // boutons en attente dans un message, au plus
         faitsMax: 24, // derniers événements du combat joints à chaque état (annonces, points, sons)

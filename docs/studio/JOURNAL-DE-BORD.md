@@ -641,3 +641,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : un rapport tout vert ne prouve rien tant qu'on n'a pas vu le contrôle se déclencher : celui des bords ne voyait plus aucun
   défaut (relecture). Essayer un contrôle avec un défaut posé exprès, et regarder la planche entière au moins une fois.
 - Règle de Corentin : « je valide toute tes question et prend le choix de tes recommendation » (choix 19 et 20 de la nuit).
+
+### 23/12/2026 — WBC-RELAIS : essai du Tapis à deux par Firebase (claude/fil-firebase, à juger)
+- Fait : un fil Firebase derrière une option éteinte, règles, base imitée, mesures, séance iPhone : `docs/studio/FIL-FIREBASE.md`.
+- Règle de Corentin : question 16, prototype Firebase mesuré sur deux iPhone ; rien fusionné, rien envoyé au vrai serveur.
+- Appris : broker.emqx.io jette ce qui dépasse 10 messages par seconde et par téléphone ; l'invité en envoie jusqu'à 15, son lutteur
+  s'arrête presque chaque seconde dans le jeu actuel. À 9 par seconde, plus rien ne se perd (non corrigé ici).
+- Appris : une relecture indépendante a trouvé trois vrais défauts de reconnexion que 14 tests verts ne voyaient pas.
+- À vérifier : le vrai Firebase (jamais essayé), puis la séance de la partie 5.

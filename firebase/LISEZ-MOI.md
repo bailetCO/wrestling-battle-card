@@ -9,6 +9,8 @@ après chaque modification.
   anonyme) n'écrit que sa propre place, avec son état (30 000 caractères au plus) et l'heure
   donnée par le serveur. On ne peut lire une salle qu'en connaissant son code ; la liste des
   salles n'est lisible par personne.
+  Tapis à deux, essai du 23/12/2026 (`sallesTapis/<code>`, éteint par défaut) : seuls les deux joueurs de la salle lisent et écrivent,
+  chacun son message (9 000 caractères au plus). À coller avant la séance sur deux iPhone : `docs/studio/FIL-FIREBASE.md`, partie 4.
 - `firestore.rules` → Firestore Database, onglet **Règles** : remplacer tout le texte, puis **Publier**.
   (28/11/2026 : palmarès, champ facultatif `carrieres` = carrières terminées, pour départager le classement de saison. Tant que ces règles ne sont pas publiées, le jeu envoie la ligne sans ce champ.)
   Avis et signalements de bug (`avis`) : dépôt seulement, champs et tailles contrôlés, un envoi

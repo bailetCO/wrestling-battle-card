@@ -10,6 +10,8 @@ export interface FilTapis {
   envoyer(texte: string): void;
   surMessage(fn: (texte: string) => void): void;
   connecte(): boolean;
+  /** Un mot pour l'écran d'attente quand le fil ne s'ouvre pas (essai du fil Firebase, fil-option.ts). */
+  note?(): string | null;
   fermer(): void;
 }
 
