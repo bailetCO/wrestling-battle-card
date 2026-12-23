@@ -138,5 +138,27 @@ Ses choix : le prototype est gardé (question 7a), il va dans la version de test
 - **Plus d'objets créés à chaque image** : postures, vecteurs, ressorts et réponses sont remplis de nouveau ; les deux gardes sont
   relues sans passer par des objets intermédiaires (`corpsFichier`, `gardeDans`). Seule l'entrée en garde crée une pose neuve (la scène
   garde l'ancienne pendant son fondu).
+- **Un défaut trouvé par la relecture, corrigé** : au retour d'une prise ou du sol, les pieds restaient en l'air jusqu'à 3 s (la hauteur du
+  tapis était lissée depuis un corps encore couché). Elle suit maintenant le clip pendant 0,6 s, puis descend vite et remonte
+  lentement (`solEntreeS`, `solBasS`, `solS`). Deux tests jouent la couche sur un vrai squelette et voient l'ancien défaut.
 
-@@MESURES@@
+**Preuve « option éteinte = jeu identique »** (main 0.137.15 contre cette branche 0.137.16, séquence de mesure de 90 s, un relevé à
+chaque pas de 16 ms ; `FIXE=1`, `outils/anim-cote-a-cote/filmer.mjs` et `comparer.mjs`) :
+
+| Comparé | Relevés | Différents |
+|---|---|---|
+| L'état du combat (règles), pas par pas | 5 400 | **0** |
+| Tout ce qui est dessiné (places, os, caméra, lumières, nombre de triangles envoyés à la carte graphique), pas par pas | 5 400 | **0** |
+| L'image de l'écran (640 × 640), une toutes les 0,8 s, pixel par pixel | 114 | 20, de 2 niveaux sur 255 au plus |
+| Témoin : main contre main, les trois mêmes comparaisons | 5 400 · 5 400 · 114 | **0 · 0 · 19**, de 2 niveaux sur 255 au plus |
+| Option **allumée** : l'état du combat, pas par pas | 5 400 | **0** |
+
+Les 20 images qui diffèrent ne viennent pas de cette branche : la version des joueurs comparée à elle-même en donne 19, du même ordre
+(invisible à l'œil), alors que ce qui est envoyé à la carte graphique est identique. C'est la carte graphique qui arrondit autrement
+d'un passage à l'autre.
+
+**Objets créés par image** (30 s de la séquence, partie 3D, `objets.mjs`) : main 72,7 Ko ; option éteinte 73,0 Ko (même chose, à la
+précision de la mesure) ; option allumée avant ce travail 97,4 Ko, **maintenant 60,7 Ko** : moins que l'animation d'aujourd'hui.
+
+**Pas vérifié** : la fluidité sur un vrai iPhone (Corentin : l'interrupteur, puis Pause › Diagnostic, une fois sans, une fois avec).
+

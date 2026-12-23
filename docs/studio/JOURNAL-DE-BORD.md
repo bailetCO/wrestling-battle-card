@@ -648,5 +648,5 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   (une cinématique inverse garde la hauteur de contact du clip) ; le gabarit est à plat : `retargetClip` y déforme (39°), inutile chez nous.
 - Ajout (matin) : Corentin garde le prototype ; il entre dans la version de test (0.137.16) derrière Réglages › Jeu › « Animation des
   lutteurs (essai) », administrateur seulement, éteinte. À vérifier par lui : la fluidité sur iPhone (Diagnostic de la Pause, sans puis avec).
-- Appris : pour comparer deux versions au pixel près, rejouer le hasard, couper le réseau et arrêter les pulsations des boutons
-  (`FIXE=1`, `outils/anim-cote-a-cote/`) ; un passage témoin (la même version deux fois) dit si la mesure est stable.
+- Appris : pour prouver que deux versions dessinent la même chose, figer le hasard, l'horloge et l'ordre des téléchargements (`FIXE=1`,
+  `outils/anim-cote-a-cote/`) et comparer ce qui part à la carte graphique ; un passage témoin (la même version deux fois) est indispensable.
