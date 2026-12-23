@@ -4,7 +4,7 @@
 // Chaque couche du nouveau style s'allume ou s'éteint à part, pour mesurer ce qu'elle coûte.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { Lot, dessiner, habitant } from './formes';
+import { Lot, dessiner, habillageBoutiques, habitant, vitresImmeuble } from './formes';
 import { TOKYO, poses, solEn, type Pose } from './quartier';
 
 export interface Couches { decors: boolean; sols: boolean; eau: boolean; ciel: boolean; ombres: boolean; petales: boolean }
@@ -22,7 +22,30 @@ async function chargerModele(genre: string): Promise<THREE.Object3D> {
   for (let i = 0; i < texte.length; i++) octets[i] = texte.charCodeAt(i);
   const gltf = await new GLTFLoader().parseAsync(octets.buffer, '');
   gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  if (genre === 'immeuble') gltf.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m?.map) m.map = beige(m.map); });
   return gltf.scene;
+}
+/**
+ * L'immeuble d'angle (retouche du 23/12/2026, D5 : « trop sombre et gris, voulu beige ») : ses murs prennent le gris neutre de sa
+ * texture (107, 107, 107 : 416 m² sur 650). On repeint ce gris en plâtre beige, un peu nuancé du haut vers le bas, sans toucher
+ * aux autres couleurs (enseignes, rideaux, bois). Les fenêtres éclairées sont posées à part (vitresImmeuble, formes.ts).
+ */
+function beige(t: THREE.Texture): THREE.Texture {
+  const img = t.image as CanvasImageSource & { width: number; height: number };
+  const toile = document.createElement('canvas'); toile.width = img.width; toile.height = img.height;
+  const c = toile.getContext('2d')!; c.drawImage(img, 0, 0);
+  const d = c.getImageData(0, 0, toile.width, toile.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    if (Math.abs(r - 107) > 6 || Math.abs(g - 107) > 6 || Math.abs(b - 107) > 6) continue;
+    const y = Math.floor(i / 4 / toile.width) / toile.height, v = 1 - 0.06 * y;
+    p[i] = 232 * v; p[i + 1] = 214 * v; p[i + 2] = 180 * v;
+  }
+  c.putImageData(d, 0, 0);
+  const n = new THREE.CanvasTexture(toile);
+  n.flipY = t.flipY; n.colorSpace = t.colorSpace; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.magFilter = t.magFilter; n.minFilter = t.minFilter; n.anisotropy = t.anisotropy;
+  t.dispose();
+  return n;
 }
 
 // ---------- Les sols peints (nouveau style) : de petites images dessinées par le code, répétées ----------
@@ -292,7 +315,11 @@ export function construire(couches: Couches, leger: boolean, ombresFines = true)
     const lots = new Map<string, Lot>(), lot = (x: number, z: number) => { const k = `${Math.floor(x / 30)},${Math.floor(z / 30)}`; let l = lots.get(k); if (!l) { l = new Lot(); lots.set(k, l); } return l; };
     const recus = new Map<string, Pose[]>();
     for (const q of poses()) {
-      if (aModele(q.genre)) { const k = `${q.genre}|${Math.floor(q.x / 30)},${Math.floor(q.z / 30)}`; recus.set(k, [...(recus.get(k) ?? []), q]); continue; }
+      if (aModele(q.genre)) {
+        const k = `${q.genre}|${Math.floor(q.x / 30)},${Math.floor(q.z / 30)}`; recus.set(k, [...(recus.get(k) ?? []), q]);
+        if (q.genre === 'immeuble') vitresImmeuble(lot(q.x, q.z), q); // ses fenêtres éclairées (retouche du 23/12/2026)
+        continue;
+      }
       dessiner(lot(q.x, q.z), q);
     }
     // Les modèles 3D reçus : chaque modèle est lu une seule fois, puis dessiné en série (un seul appel par pièce et par
@@ -315,6 +342,7 @@ export function construire(couches: Couches, leger: boolean, ombresFines = true)
       }));
     }
     const loin = new Lot(); fixe(loin); lots.set('fixe', loin);
+    if (aModele('boutique-a')) { const bouts = new Lot(); habillageBoutiques(bouts); lots.set('bouts', bouts); } // les bouts et le dos de la rue commerçante
     for (const l of lots.values()) {
       const f = l.finir();
       if (f.decor) scene.add(f.decor);

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { Lot, boite, boule, cyl, dur, feuillage, hasard, toit, tronc, type Teinte } from '../../src/monde/peint';
 export { Lot };
-import type { Genre, Pose } from './quartier';
+import { TOKYO, type Genre, type Pose } from './quartier';
 
 const TUILE: Teinte = [0x46605b, 0x8fa89c], TUILE_CLAIRE: Teinte = [0x587069, 0xa5bbaf];
 /** Un toit complet : les tuiles, l'épaisseur de l'avant-toit, le faîte et ses deux ornements dorés. */
@@ -28,14 +28,14 @@ function lanterne(L: Lot, x: number, y: number, z: number, r: number, h: number,
   L.mettre(dur(r * 0.5, h * 0.62, 0.04), x, y, z + r * 0.985, bande);
   L.mettre(dur(r * 0.5, h * 0.62, 0.04), x, y, z - r * 0.985, bande);
 }
-/** Une rangée de fenêtres sur la façade avant d'un volume (z = p / 2) : la plupart éclairées, quelques-unes sombres. */
-function fenetres(L: Lot, l: number, p: number, y1: number, y2: number, graine: number, cote: 'z' | 'x' = 'z') {
+/** Une rangée de fenêtres sur une façade d'un volume (devant : z = p / 2 ; `face` -1 : derrière) : la plupart éclairées. */
+function fenetres(L: Lot, l: number, p: number, y1: number, y2: number, graine: number, cote: 'z' | 'x' = 'z', face: 1 | -1 = 1) {
   const nb = Math.max(1, Math.floor((cote === 'z' ? l : p) / 1.7)), rangs = Math.max(1, Math.floor((y2 - y1) / 2.7));
   for (let r = 0; r < rangs; r++) for (let i = 0; i < nb; i++) {
     const u = ((i + 0.5) / nb - 0.5) * ((cote === 'z' ? l : p) - 0.8), y = y1 + (r + 0.5) * (y2 - y1) / rangs, allume = hasard(graine + r * 13 + i * 7) > 0.35;
     const g = dur(cote === 'z' ? 0.95 : 0.06, 1.25, cote === 'z' ? 0.06 : 0.95);
-    L.mettre(g, cote === 'z' ? u : l / 2 + 0.01, y, cote === 'z' ? p / 2 + 0.01 : u, allume ? [0xffc46b, 0xffe9b0] : [0x2b3a55, 0x46597c], { lueur: allume });
-    L.mettre(dur(cote === 'z' ? 1.15 : 0.1, 0.1, cote === 'z' ? 0.1 : 1.15), cote === 'z' ? u : l / 2 + 0.03, y - 0.7, cote === 'z' ? p / 2 + 0.03 : u, 0xe9e2d2);
+    L.mettre(g, cote === 'z' ? u : face * (l / 2 + 0.01), y, cote === 'z' ? face * (p / 2 + 0.01) : u, allume ? [0xffc46b, 0xffe9b0] : [0x2b3a55, 0x46597c], { lueur: allume });
+    L.mettre(dur(cote === 'z' ? 1.15 : 0.1, 0.1, cote === 'z' ? 0.1 : 1.15), cote === 'z' ? u : face * (l / 2 + 0.03), y - 0.7, cote === 'z' ? face * (p / 2 + 0.03) : u, 0xe9e2d2);
   }
 }
 
@@ -111,6 +111,23 @@ const DESSINS: Record<Genre, (L: Lot, q: Pose) => void> = {
     L.mettre(boite(1.3, 0.7, 0.7, 0.05), 0, 0.85, 2.3, BOIS); // le tronc à offrandes
     poserToit(L, 4, 3.2, 1.9, 1, 0.6, 2.95, [0x35553f, 0x6f9a78]); // un toit de cuivre vert-de-gris
     lanterne(L, 0, 2.25, 1.75, 0.3, 0.55, 0xf4ead0, 0x8a2a22);
+    // Retouches du 23/12/2026 (D5) : marches de pierre, portes à claire-voie, corde sacrée et papiers, cloche, renards, plaquettes.
+    L.mettre(boite(2.4, 0.2, 0.55, 0.04), 0, 0.1, 2.3, PIERRE); L.mettre(boite(2.2, 0.2, 0.45, 0.04), 0, 0.3, 2.05, PIERRE);
+    for (let i = 0; i < 7; i++) L.mettre(dur(0.05, 1.6, 0.05), -0.72 + i * 0.24, 1.45, 1.28, [0x6b4a30, 0x9a7048]); // la claire-voie
+    L.mettre(dur(1.6, 0.06, 0.05), 0, 1.75, 1.28, [0x6b4a30, 0x9a7048]);
+    for (let i = 0; i < 9; i++) { const t = i / 8 - 0.5; L.mettre(cyl(0.085, 0.085, 0.46, 8), t * 3.5, 2.72 - (0.25 - t * t) * 0.5, 1.62, [0xb89b5e, 0xe8d39a], { rz: Math.PI / 2 + t * 0.5 }); } // la corde de paille
+    for (const x of [-1.05, 0, 1.05]) for (let k = 0; k < 3; k++) L.mettre(dur(0.16, 0.13, 0.02), x + (k % 2 ? 0.06 : -0.06), 2.42 - k * 0.14, 1.66, 0xffffff); // les papiers en zigzag
+    L.mettre(boule(0.16, 1), 0, 2.5, 1.72, [0xb8891f, 0xf1cf63]); // la cloche
+    for (let k = 0; k < 5; k++) L.mettre(cyl(0.035, 0.035, 0.2, 6), 0, 2.27 - k * 0.2, 1.74, k % 2 ? 0xffffff : 0xd9342b);
+    for (const k of [-1, 1]) { // les deux renards de pierre, sur leur socle, avec leur bavoir rouge
+      L.mettre(boite(0.5, 0.7, 0.5, 0.05), k * 1.75, 0.35, 2.55, PIERRE);
+      L.mettre(boule(0.2, 1), k * 1.75, 0.92, 2.55, [0xc9c5ba, 0xe9e6dc], { sy: 1.4 });
+      L.mettre(boule(0.13, 1), k * 1.75, 1.27, 2.62, [0xd5d1c6, 0xefece3]);
+      for (const e of [-1, 1]) L.mettre(cyl(0.0, 0.05, 0.14, 6), k * 1.75 + e * 0.07, 1.42, 2.6, 0xe3dfd4);
+      L.mettre(dur(0.24, 0.14, 0.05), k * 1.75, 1.08, 2.72, 0xd9342b);
+    }
+    L.mettre(boite(1.4, 1.1, 0.12, 0.03), 2.1, 1.05, 0.9, BOIS, { ry: -0.5 }); // le présentoir des plaquettes de vœux
+    for (let i = 0; i < 8; i++) L.mettre(dur(0.22, 0.15, 0.03), 2.1 + Math.cos(-0.5) * (-0.45 + (i % 4) * 0.3), 1.2 - Math.floor(i / 4) * 0.25, 0.9 - Math.sin(-0.5) * (-0.45 + (i % 4) * 0.3) + 0.08, [0xd9b07a, 0xf2d7a8], { ry: -0.5 });
   },
   'boutique-a': (L) => boutique(L, ROUGE, [0xc9302a, 0xf0594a], 0xffffff, 0),
   'boutique-b': (L) => boutique(L, [0x35261c, 0x5d4330], [0x1f3766, 0x3b5fa5], 0xf4ead0, 1),
@@ -137,16 +154,42 @@ const DESSINS: Record<Genre, (L: Lot, q: Pose) => void> = {
     const l = q.l ?? 6, p = q.p ?? 6, h = q.h ?? 6, f = FACADES[(q.teinte ?? 0) % FACADES.length], g = q.x * 7 + q.z * 13;
     L.mettre(boite(l, h, p, 0.14), 0, h / 2, 0, f, { ombre: 2.4 });
     fenetres(L, l, p, 0.6, h - 0.3, g);
+    // Retouches du 23/12/2026 (D5) : plus de grand mur aveugle. Fenêtres derrière, une colonne sur un côté, gouttière,
+    // climatiseur ; un réservoir d'eau sur les toits plats des maisons hautes (pas de balcon : certaines façades touchent presque
+    // le dos des boutiques).
+    fenetres(L, l, p, 0.6, h - 0.3, g + 5, 'z', -1);
+    if (h > 5.5) fenetres(L, l, p, 2.2, h - 0.3, g + 11, 'x', hasard(g + 1) > 0.5 ? 1 : -1);
+    for (const k of [1, -1]) L.mettre(cyl(0.06, 0.06, h - 0.2, 6), l / 2 - 0.25, (h - 0.2) / 2, k * (p / 2 + 0.07), 0x6f7378);
+    L.mettre(boite(0.8, 0.55, 0.3, 0.05), -l * 0.22, Math.min(2.4, h - 1), -(p / 2 + 0.17), [0xc9ccd0, 0xeef0f2]);
+    L.mettre(cyl(0.2, 0.2, 0.04, 14), -l * 0.22 + 0.12, Math.min(2.4, h - 1), -(p / 2 + 0.33), 0x5c6168, { rx: Math.PI / 2 });
+    if (h >= 7.5 && hasard(g + 17) > 0.5) { L.mettre(cyl(0.6, 0.6, 1.1, 12), -l * 0.25, h + 0.85, -p * 0.15, [0x8b8f95, 0xc2c7cc]); for (const k of [-1, 1]) L.mettre(dur(0.08, 0.5, 0.08), -l * 0.25 + k * 0.4, h + 0.3, -p * 0.15, 0x55595f); }
     if (h <= 5.5) poserToit(L, l - 0.2, p - 0.2, 1.3, 0.5, 0.25, h, hasard(g) > 0.5 ? TUILE : [0x4a3a35, 0x7d6258], false);
     else { L.mettre(boite(l + 0.2, 0.4, p + 0.2, 0.05), 0, h + 0.1, 0, [0x7d7568, 0xa9a08f]); L.mettre(boite(0.9, 0.7, 0.6, 0.08), l * 0.2, h + 0.6, 0, 0xd7dbe0); }
     if (hasard(g + 3) > 0.5) L.mettre(dur(l * 0.6, 0.5, 0.9), 0, 2.9, p / 2 + 0.4, [[0xc9302a, 0xf0594a], [0x1f3766, 0x3b5fa5], [0xd98a2b, 0xf5c05a]][Math.floor(hasard(g + 9) * 3)] as Teinte, { rx: 0.35 }); // un auvent
   },
   koban(L) {
-    L.mettre(boite(4.5, 3.2, 3.5, 0.2), 0, 1.6, 0, [0xd9dee3, 0xffffff], { ombre: 1.2 });
-    L.mettre(boite(4.9, 0.3, 3.9, 0.1), 0, 3.35, 0, [0x2a4f8f, 0x4d79c2]);
-    L.mettre(dur(1.2, 2.1, 0.06), 0, 1.15, 1.76, [0x26344d, 0x4b6187]);
-    for (const k of [-1, 1]) L.mettre(dur(1, 1, 0.06), k * 1.5, 1.8, 1.76, [0xffd78a, 0xfff1c9], { lueur: true });
-    L.mettre(boule(0.22), 0, 2.75, 1.85, 0xff4a3a, { lueur: true });
+    L.mettre(boite(4.9, 0.25, 3.9, 0.05), 0, 0.12, 0, PIERRE); // le socle
+    L.mettre(boite(4.5, 3.2, 3.5, 0.2), 0, 1.85, 0, [0xd9dee3, 0xffffff], { ombre: 1.2 });
+    L.mettre(boite(4.56, 0.85, 3.56, 0.06), 0, 0.68, 0, [0x8f8a80, 0xb6b0a4]); // le bas des murs, en carreaux
+    L.mettre(boite(4.9, 0.3, 3.9, 0.1), 0, 3.6, 0, [0x2a4f8f, 0x4d79c2]);
+    L.mettre(boite(4.6, 0.18, 3.6, 0.05), 0, 3.84, 0, [0xd9dee3, 0xf2f4f6]);
+    L.mettre(dur(2.6, 0.12, 1.3), 0, 2.95, 2.35, [0x2a4f8f, 0x4d79c2], { rx: 0.12 }); // l'auvent au-dessus de la porte
+    L.mettre(dur(1.25, 2.25, 0.08), 0, 1.38, 1.77, [0x26344d, 0x4b6187]); // la porte vitrée
+    L.mettre(dur(0.9, 1.0, 0.03), 0, 1.85, 1.82, [0xbfe6ff, 0xeaf7ff], { lueur: true });
+    for (const k of [-1, 1]) {
+      L.mettre(dur(1.12, 1.12, 0.07), k * 1.5, 2.0, 1.77, 0x3a4250); // le cadre des fenêtres
+      L.mettre(dur(1, 1, 0.06), k * 1.5, 2.0, 1.8, [0xffd78a, 0xfff1c9], { lueur: true });
+      L.mettre(dur(0.04, 1, 0.04), k * 1.5, 2.0, 1.84, 0x3a4250);
+      L.mettre(dur(0.06, 0.9, 0.9), k * 2.27, 2.1, 0, [0xffd78a, 0xfff1c9], { lueur: true }); // une fenêtre de chaque côté
+    }
+    L.mettre(dur(2.2, 0.36, 0.04), 0, 3.15, 1.79, 0xffffff); // l'enseigne, sans écriture
+    L.mettre(dur(2.2, 0.06, 0.05), 0, 3.0, 1.8, 0x2a4f8f);
+    L.mettre(cyl(0.2, 0.2, 0.05, 5), 0, 3.17, 1.83, [0xc99a2e, 0xffe08a], { rx: Math.PI / 2 }); // l'insigne doré
+    L.mettre(cyl(0.035, 0.035, 0.45, 6), 2.0, 3.0, 1.95, 0x6f7378, { rx: Math.PI / 2 }); // la lampe rouge, sur sa potence
+    L.mettre(boule(0.22), 2.0, 2.85, 2.2, 0xff4a3a, { lueur: true });
+    L.mettre(dur(0.95, 0.75, 0.05), -2.27, 1.55, 0.6, [0xa77d4d, 0xc99d68], { ry: Math.PI / 2 }); // le panneau d'avis, sur le côté
+    for (let i = 0; i < 4; i++) L.mettre(dur(0.3, 0.22, 0.02), -2.31, 1.45 + (i >> 1) * 0.28, 0.42 + (i % 2) * 0.36, [0xffffff, 0xf2c230, 0x7fc8f0, 0xf19bb8][i], { ry: Math.PI / 2 });
+    L.mettre(cyl(0.03, 0.03, 1.4, 5), -1.6, 4.6, -1.2, 0x55595f); // l'antenne
   },
   'lanterne-pierre'(L) {
     L.mettre(cyl(0.42, 0.5, 0.25, 6), 0, 0.12, 0, [0x6c7a5a, 0x9c9a90]);
@@ -233,9 +276,16 @@ const DESSINS: Record<Genre, (L: Lot, q: Pose) => void> = {
     masses.forEach(([x, y, z, r], i) => feuillage(L, x, y, z, r, g + i, i % 2 ? 0xb8321f : 0xc9461f, i % 2 ? 0xf2913c : 0xf06a3a, 0.6));
   },
   banc(L) {
-    for (const z of [-0.18, 0, 0.18]) L.mettre(boite(1.6, 0.06, 0.14, 0.02), 0, 0.46, z, BOIS);
-    for (const y of [0.72, 0.9]) L.mettre(boite(1.6, 0.12, 0.05, 0.02), 0, y, -0.28, BOIS);
-    for (const x of [-0.65, 0.65]) { L.mettre(boite(0.08, 0.46, 0.5, 0.02), x, 0.23, 0, 0x3a3f46); L.mettre(boite(0.07, 0.55, 0.07, 0.02), x, 0.72, -0.3, 0x3a3f46); }
+    // Retouche du 23/12/2026 (D5) : des lattes espacées, un dossier incliné, des pieds de fonte avec accoudoirs.
+    for (const z of [-0.2, -0.07, 0.06, 0.19]) L.mettre(boite(1.7, 0.05, 0.1, 0.02), 0, 0.46, z, [0x8a5a34, 0xb07a4a]);
+    for (const y of [0.66, 0.8, 0.94]) L.mettre(boite(1.7, 0.09, 0.04, 0.015), 0, y, -0.3 - (y - 0.66) * 0.25, [0x8a5a34, 0xb07a4a], { rx: -0.25 });
+    for (const x of [-0.72, 0.72]) {
+      L.mettre(boite(0.07, 0.44, 0.07, 0.02), x, 0.22, 0.2, 0x2f3338); L.mettre(boite(0.07, 0.98, 0.07, 0.02), x, 0.49, -0.27, 0x2f3338, { rx: -0.12 });
+      L.mettre(boite(0.07, 0.06, 0.52, 0.02), x, 0.42, -0.03, 0x2f3338);
+      L.mettre(boite(0.09, 0.05, 0.5, 0.02), x, 0.66, 0.0, [0x8a5a34, 0xb07a4a]); // l'accoudoir
+      L.mettre(boite(0.06, 0.24, 0.06, 0.02), x, 0.54, 0.2, 0x2f3338);
+    }
+    L.mettre(boite(1.9, 0.04, 0.75, 0.02), 0, 0.02, -0.02, PIERRE); // la dalle
   },
 };
 
@@ -263,6 +313,69 @@ function boutique(L: Lot, cadre: Teinte, auvent: Teinte, bord: number, sorte: nu
   L.mettre(boite(2.4, 0.5, 0.1, 0.03), 0, 3.25, 1.75, sorte === 1 ? BOIS : [0xe6dcc4, 0xfbf5e4]); // l'enseigne, sans écriture
   L.mettre(dur(1.5, 0.09, 0.03), 0, 3.25, 1.81, sorte === 1 ? 0xf2c230 : 0x8a2a22);
   for (const k of [-1, 1]) lanterne(L, k * 1.45, 2.25, 2.05, 0.2, 0.42, sorte === 2 ? 0xf4ead0 : 0xd9342b, sorte === 2 ? 0x8a2a22 : 0x1c1c1c);
+}
+
+/**
+ * L'immeuble d'angle (modèle 3D reçu) : ses fenêtres éclairées (retouche du 23/12/2026, D5). Le modèle n'a que les rebords des
+ * fenêtres (façades sud et est, 3 étages, relevés dans le fichier : 4,6 m, 7,6 m et 10,5 m) ; on pose une vitre peinte au-dessus de
+ * chacun, la plupart allumées, avec ses croisillons.
+ */
+export function vitresImmeuble(L: Lot, q: Pose) {
+  L.placer(q.x, q.z, q.tour ?? 0, 0);
+  const COLONNES = [-2.55, -0.95, 0.65], REBORDS = [4.6, 7.6, 10.5], d = 3.55;
+  for (const face of ['sud', 'est'] as const) COLONNES.forEach((u, i) => REBORDS.forEach((y0, r) => {
+    const allume = hasard(i * 7 + r * 13 + (face === 'est' ? 41 : 0)) > 0.22, y = y0 + 0.82, enZ = face === 'sud';
+    const [x, z] = enZ ? [u, d] : [d, u];
+    L.mettre(dur(enZ ? 0.82 : 0.04, 1.3, enZ ? 0.04 : 0.82), x, y, z, allume ? [0xffc46b, 0xffe9b0] : [0x2b3a55, 0x46597c], { lueur: allume });
+    L.mettre(dur(enZ ? 0.04 : 0.05, 1.3, enZ ? 0.05 : 0.04), x + (enZ ? 0 : 0.01), y, z + (enZ ? 0.01 : 0), 0xf3ecdc); // les croisillons
+    L.mettre(dur(enZ ? 0.82 : 0.05, 0.04, enZ ? 0.05 : 0.82), x + (enZ ? 0 : 0.01), y + 0.1, z + (enZ ? 0.01 : 0), 0xf3ecdc);
+  }));
+}
+
+/**
+ * Les bouts et l'arrière de la rue commerçante (retouche du 23/12/2026, D5) : les modèles des boutiques ont des côtés et un dos
+ * nus, visibles aux deux bouts de chaque rangée. On les habille : mur de plâtre et cadre de bois, petites fenêtres hautes,
+ * gouttières, une lanterne et une enseigne sans écriture aux bouts, côté rue.
+ */
+export function habillageBoutiques(L: Lot) {
+  const B = TOKYO.boutiques, demi = 2.23, dos = 2.06, n = B.nombre;
+  const zSud = B.z0 + demi, zNord = B.z0 - (n - 1) * B.pas - demi, long = zSud - zNord, milieu = (zSud + zNord) / 2;
+  for (const s of [-1, 1]) {
+    const xDos = s * (B.x + dos), xAvant = s * (B.x - 2.27), large = Math.abs(xDos - xAvant);
+    L.placer(0, 0, 0, 0);
+    // Le dos de la rangée : un long mur de plâtre, une planche en haut, un poteau entre deux boutiques.
+    L.mettre(dur(0.06, 3.5, long), xDos + s * 0.03, 1.75, milieu, [0xc9bba0, 0xeadfc6]);
+    L.mettre(dur(0.08, 0.25, long), xDos + s * 0.07, 3.55, milieu, [0x4b3020, 0x7a5236]);
+    L.mettre(dur(0.08, 0.35, long), xDos + s * 0.07, 0.17, milieu, PIERRE);
+    for (let i = 0; i <= n; i++) L.mettre(dur(0.08, 3.4, 0.16), xDos + s * 0.07, 1.7, zSud - i * B.pas, [0x4b3020, 0x7a5236]);
+    for (let i = 0; i < n; i++) {
+      const z = B.z0 - i * B.pas, allume = hasard(i * 5 + s * 3) > 0.45;
+      L.mettre(dur(0.05, 0.45, 0.8), xDos + s * 0.09, 2.6, z - 0.6, allume ? [0xffc46b, 0xffe9b0] : [0x2b3a55, 0x46597c], { lueur: allume });
+      if (i % 3 === 1) L.mettre(cyl(0.05, 0.05, 3.3, 6), xDos + s * 0.13, 1.65, z + 1.4, 0x6f7378);
+    }
+    // Les deux bouts : un pignon de plâtre encadré de bois, au sud une lanterne et une enseigne, au nord une gouttière.
+    for (const [z, f] of [[zSud, 1], [zNord, -1]] as const) {
+      const xm = (xDos + xAvant) / 2;
+      L.mettre(dur(large, 3.6, 0.06), xm, 1.8, z + f * 0.03, [0xc9bba0, 0xeadfc6]);
+      L.mettre(dur(large + 0.1, 0.3, 0.1), xm, 0.15, z + f * 0.07, PIERRE);
+      L.mettre(dur(large + 0.1, 0.22, 0.1), xm, 3.55, z + f * 0.07, [0x4b3020, 0x7a5236]);
+      for (const x of [xAvant, xDos]) L.mettre(dur(0.16, 3.6, 0.1), x + Math.sign(xm - x) * 0.08, 1.8, z + f * 0.07, [0x4b3020, 0x7a5236]);
+      L.mettre(dur(0.1, 3.4, 0.08), xm, 1.8, z + f * 0.08, [0x4b3020, 0x7a5236]);
+      if (f === 1) {
+        L.mettre(boite(0.5, 1.7, 0.08, 0.03), xm - s * 0.9, 2.1, z + 0.1, [0x8f2820, 0xd9463a]); // l'enseigne verticale, sans écriture
+        L.mettre(dur(0.3, 0.06, 0.02), xm - s * 0.9, 2.5, z + 0.15, 0xf2c230);
+        lanterne(L, xm + s * 0.9, 2.5, z + 0.35, 0.22, 0.45);
+        L.mettre(cyl(0.22, 0.18, 0.45, 10), xm + s * 0.9, 0.22, z + 0.35, [0x6b4a30, 0x9a7048]); // un pot et sa plante
+        L.mettre(boule(0.32, 1), xm + s * 0.9, 0.7, z + 0.35, [0x2f6b3c, 0x5fa86a]);
+      } else {
+        L.mettre(cyl(0.06, 0.06, 3.4, 6), xm + s * 0.8, 1.7, z - 0.1, 0x6f7378);
+        L.mettre(dur(1.04, 0.64, 0.05), xm - s * 0.5, 2.5, z - 0.07, [0x4b3020, 0x7a5236]); // le cadre et le rebord
+        L.mettre(dur(0.9, 0.5, 0.05), xm - s * 0.5, 2.5, z - 0.1, [0xffc46b, 0xffe9b0], { lueur: true });
+        L.mettre(dur(0.04, 0.5, 0.04), xm - s * 0.5, 2.5, z - 0.13, [0x4b3020, 0x7a5236]);
+        L.mettre(dur(1.1, 0.06, 0.12), xm - s * 0.5, 2.15, z - 0.1, 0xe9e2d2);
+      }
+    }
+  }
 }
 
 /** Dessine un décor du nouveau style dans le lot. */
