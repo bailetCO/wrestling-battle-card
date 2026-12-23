@@ -2154,7 +2154,8 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   imposés (le niveau du tapis vient de celui de l'ordinateur du combat BD : facile → 1, normal → 2, fort → 3), lutte libre à
   Saint-Barth, **Folkstyle aux USA** (arènes de New York, duels des missions), l'avantage plafonné de Mon lutteur, pas de revanche
   après une victoire, ni du tout pour Toto et l'Île des Lutteurs (un combat par semaine, un par jour), ni pour un gardien qui laisse
-  passer. L'adversaire a le modèle 3D de son personnage du monde s'il est articulé, sinon le lutteur générique ; quand c'est Cocoach,
+  passer. L'adversaire a le modèle 3D de son personnage du monde s'il est allumé sur le tapis (les modèles détaillés, plus Tengiz et
+  Pedro depuis la version 0.137.17 : `modelesLegers`), sinon le lutteur générique ; quand c'est Cocoach,
   un autre coach se tient au bord du tapis (correction de l'étape 1 : Cocoach avait le modèle du Rival). Gains inchangés : ceux de
   chaque combat BD (pièces, objets, ponts libérés, carte mystère, cartes d'arène, missions, carnet des lutteurs, expérience de Mon
   lutteur et de l'équipe, quêtes, mode histoire). Restent en combat BD (petits défis) : l'avis de recherche, le Coureur, la Tour et
