@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.16';
+export const VERSION = '0.137.17';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.17',
+    date: '2026-12-23',
+    lignes: [
+      'Sur les ponts de Saint-Barth, Tengiz et Pedro luttent maintenant sur le Tapis Libre avec leur vrai personnage en 3D.',
+      'Leur force et ce que tu gagnes ne changent pas.',
+    ],
+  },
   {
     version: '0.137.16',
     date: '2026-12-23',

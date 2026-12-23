@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
+import { modelePrevu } from '../src/moteur/modeles-monde';
 import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, gardienSurTapis, modeTapisMonde, modeleAdversaireTapis, modelePrevuTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
 import { ATTAQUES, chanceAttaque, tapisNeuf } from '../src/moteur/tapis-libre';
 
@@ -41,14 +43,26 @@ test('Tapis dans le monde (étape 2) : pas de revanche pour un combat par jour o
 });
 
 test('Tapis dans le monde (étape 2) : le modèle de l’adversaire, sinon le lutteur générique ; un autre coach quand c’est Cocoach', () => {
-  const ranges = ['cocoach', 'rival', 'tengiz', 'mannequin-bleu'], detailles = ['cocoach', 'rival'];
+  const ranges = ['cocoach', 'rival', 'tengiz', 'vendeur', 'mannequin-bleu'], detailles = ['cocoach', 'rival'];
   assert.equal(modeleAdversaireTapis('cocoach', ranges, detailles), 'cocoach');
-  assert.equal(modeleAdversaireTapis('tengiz', ranges, detailles), W.secours, 'modèle allégé : pas allumé sur le tapis pour l’instant');
+  assert.equal(modeleAdversaireTapis('tengiz', ranges, detailles), 'tengiz', 'modèle allégé, allumé sur le tapis (Corentin, 23/12/2026)');
+  assert.equal(modeleAdversaireTapis('vendeur', ranges, detailles), W.secours, 'modèle allégé, pas allumé');
   assert.equal(modeleAdversaireTapis('pedro', ranges, detailles), W.secours, 'pas rangé dans le jeu');
   assert.equal(modeleAdversaireTapis(null, ranges, detailles), W.secours);
   assert.equal(coachTapisMonde('cocoach'), W.coachSecours);
   assert.equal(coachTapisMonde('rival'), 'cocoach');
   assert.ok(REGLES.monde.modeles.detailles.includes(W.coachSecours), 'le coach de secours est articulé');
+});
+
+test('Tapis dans le monde : Tengiz et Pedro luttent avec leur vrai modèle, les autres gardiens avec le lutteur générique (Corentin, 23/12/2026)', () => {
+  const range = (nom: string) => existsSync(`src/monde/modeles/${nom}.glb`);
+  for (const nom of [...W.modelesLegers, W.secours]) assert.ok(range(nom), `${nom}.glb est dans le jeu`);
+  const attendu: Record<string, string> = { 'fantome-tengiz': 'tengiz', 'fantome-pedro': 'pedro' };
+  for (const { gardiens } of Object.values(REGLES.ponts)) for (const { perso } of gardiens as readonly { perso: string }[]) {
+    if (perso === 'route-cocoach') continue; // la Route des Nations reste un combat de cartes
+    const prevu = modelePrevuTapis(perso, modelePrevu), ranges = prevu && range(prevu) ? [prevu] : [];
+    assert.equal(modeleAdversaireTapis(prevu, ranges, REGLES.monde.modeles.detailles), attendu[perso] ?? W.secours, perso);
+  }
 });
 
 test('Tapis dans le monde (étape 2) : Enzo et Cocoach gardent leur visage à New York', () => {

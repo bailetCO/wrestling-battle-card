@@ -15,6 +15,7 @@ export interface ReglesTapisMonde {
   revancheJamais: readonly string[];
   secours: string;
   coachSecours: string;
+  modelesLegers: readonly string[];
   modeleParPerso: Record<string, string>;
   monLutteur: { parNiveau: number; plafond: number };
   cocoach: { mode: Mode; epreuve: number; champion: number; gradeChampion: number };
@@ -73,11 +74,10 @@ export const revancheTapisMonde = (combat: string, R: ReglesTapisMonde = W): 'de
 
 /**
  * Le modèle 3D de l'adversaire sur le tapis : celui de son personnage du monde (`prevu`, voir modelePrevu), s'il est rangé dans
- * le jeu et détaillé (`detailles`) ; sinon le lutteur générique. Les modèles allégés (Tengiz, Pedro) sont articulés eux aussi : les
- * allumer est un choix de Corentin (docs/monde-ouvert/modeles-3d-adversaires.md).
+ * le jeu et détaillé (`detailles`), ou allégé mais allumé sur le tapis (`modelesLegers` : Tengiz et Pedro) ; sinon le lutteur générique.
  */
 export function modeleAdversaireTapis(prevu: string | null, ranges: readonly string[], detailles: readonly string[], R: ReglesTapisMonde = W): string {
-  return prevu && ranges.includes(prevu) && detailles.includes(prevu) ? prevu : R.secours;
+  return prevu && ranges.includes(prevu) && (detailles.includes(prevu) || R.modelesLegers.includes(prevu)) ? prevu : R.secours;
 }
 /** Le modèle prévu sur le tapis pour un personnage : celui des mêmes personnes sous un autre nom (Enzo, Cocoach à New York), sinon
  *  celui du monde (`duMonde`, voir modelePrevu). */

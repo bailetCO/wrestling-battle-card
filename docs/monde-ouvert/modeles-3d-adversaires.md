@@ -8,17 +8,21 @@ adversaires sans modèle, et on prépare cette liste. Rien n'est lancé : **0 cr
 - **12 modèles à demander** : 6 à Saint-Barth, 6 à New York.
 - **6 peuvent partir dès l'accord sur le prix** (leur fiche 4 vues existe) : Toto et les cinq champions de quartier.
 - **6 ont d'abord besoin d'une fiche 4 vues** (image ChatGPT, 0 crédit) : Bakary, Jasur, Almaz, Kian, Levan, Brody Callahan.
-- **Tengiz et Pedro ne sont pas à demander** : leur modèle est déjà dans le jeu et fonctionne sur le tapis (voir plus bas).
+- **Tengiz et Pedro ne sont pas à demander** : leur modèle est déjà dans le jeu, allumé sur le tapis (voir plus bas).
 
-## Déjà prêts, à allumer : Tengiz et Pedro (0 crédit)
+## Déjà allumés : Tengiz et Pedro (0 crédit)
+
+Corentin, 23/12/2026 : « Oui » (allumer leurs vrais modèles sur le tapis). Fait en version 0.137.17 :
+`REGLES.combat3d.tapisLibre.monde.modelesLegers`. Seuls les gardiens de leurs deux ponts sont concernés ; les lutteurs de l'Île qui
+portent leur carte gardent le lutteur générique.
 
 Correction : le rapport de la nuit du 23/12 disait leurs modèles « rangés mais pas articulés ». C'est faux. Ils ont un squelette
-et les 15 articulations du gabarit, comme tous les personnages du jeu. La liste `REGLES.monde.modeles.detailles` indique
-seulement la finesse (15 000 triangles au lieu de 6 000), pas l'articulation ; le tapis s'en servait à tort comme filtre.
+et les 15 articulations du gabarit. La liste `REGLES.monde.modeles.detailles` indique seulement la finesse (15 000 triangles au lieu
+de 6 000), pas l'articulation.
 
-Essai du 23/12 dans l'aperçu : Tengiz et Pedro entrent sur le tapis et tiennent la garde. La cape de Tengiz se plisse ; Pedro garde
-son chapeau et sa canne à pêche. **Pas encore vu : les projections et le sol.** Les allumer change ce que voit le joueur :
-Corentin décide.
+Vus dans la séquence de mesure du tapis (90 s, `?mesure`), en attaque et en défense : double jambe, simple jambe, tour de hanche,
+contre, retournement au sol. Les corps suivent partout. **Défaut connu** : la cape de Tengiz reste raide, elle se plisse en garde et
+pointe quand il est au sol. Pas regardés un par un : arraché, bras roulé, ceinture arrière.
 
 ## La liste
 
