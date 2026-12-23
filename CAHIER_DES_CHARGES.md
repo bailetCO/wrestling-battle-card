@@ -2144,9 +2144,11 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   « Revanche » ou ✕ ; gagné : pas de revanche, ✕ ramène devant Cocoach. Quitter en plein combat ne compte pas. Les autres
   combats du monde restent en combat BD. Réglages : `REGLES.combat3d.tapisLibre.monde` ; règles : `src/moteur/tapis-monde.ts` ;
   écran : `src/page/ecrans/cocoach-tapis.ts` ; tests : `tests/tapis-monde.test.ts` ; robot : `BUNKER=1`.
-  **D1, étape 2 : les grands adversaires sur le Tapis Libre** (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 », à juger
-  sur une branche, non fusionnée) : les gardiens des ponts, le Rival, Toto, les lutteurs de l'Île des Lutteurs, les champions des
-  arènes de New York et les duels des missions des USA se jouent sur le Tapis Libre, comme Cocoach au bunker : règles et niveau
+  **D1, étape 2 : les grands adversaires sur le Tapis Libre** (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 » ; puis
+  « fusionne Saint-Barth d'abord, garde New York sur la branche ») : les gardiens des ponts, le Rival, Toto et les lutteurs de
+  l'Île des Lutteurs se jouent sur le Tapis Libre, comme Cocoach au bunker. **Les champions des arènes de New York et les duels des
+  missions des USA restent pour l'instant en combat BD** : leur passage au tapis, en Folkstyle, attend sur la branche
+  `claude/d1-etape2` (#343) ; ce qui suit vaut pour eux le jour où ils passent au tapis. Règles et niveau
   imposés (le niveau du tapis vient de celui de l'ordinateur du combat BD : facile → 1, normal → 2, fort → 3), lutte libre à
   Saint-Barth, **Folkstyle aux USA** (arènes de New York, duels des missions), l'avantage plafonné de Mon lutteur, pas de revanche
   après une victoire, ni du tout pour Toto et l'Île des Lutteurs (un combat par semaine, un par jour), ni pour un gardien qui laisse

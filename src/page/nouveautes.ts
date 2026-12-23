@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.14';
+export const VERSION = '0.137.15';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.15',
+    date: '2026-12-23',
+    lignes: [
+      'À Saint-Barth, les grands combats du monde se jouent maintenant sur le Tapis Libre : les gardiens des ponts, le Rival, Toto et l\'Île des Lutteurs.',
+      'Règles et niveau sont imposés par l\'adversaire, en lutte libre ; ce que tu gagnes reste le même qu\'avant.',
+      'Toto et les lutteurs de l\'Île ne donnent toujours qu\'un combat : pas de revanche, même perdu.',
+      'À New York, les arènes et les duels restent en combat de cartes pour l\'instant.',
+    ],
+  },
   {
     version: '0.137.14',
     date: '2026-12-23',
