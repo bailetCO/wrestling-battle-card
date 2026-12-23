@@ -12,6 +12,7 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-23',
     lignes: [
       'Coulisses : battre Cocoach champion au bunker, sur le Tapis Libre, compte de nouveau pour le classement « Ordinateur fort ».',
+      'Rien d\'autre ne change dans le jeu.',
     ],
   },
   {
