@@ -82,3 +82,36 @@ test('WBC-ANIM : les mêmes entrées donnent exactement les mêmes poses', () =>
   const b = jouer(200, (i) => ({ x: Math.sin(i / 30), z: Math.cos(i / 47) }), (i) => ({ gesteAdverse: i % 90 < 20 ? (i % 90) * DT : null })).s;
   assert.deepEqual(a, b);
 });
+
+// La cinématique inverse à deux os (src/monde/anim-couches.ts), sur une jambe faite de trois os Three.js, sans navigateur.
+import * as THREE from 'three';
+import { deuxOs } from '../src/monde/anim-couches';
+const jambe = () => {
+  const bassin = new THREE.Object3D(), cuisse = new THREE.Bone(), genou = new THREE.Bone(), pied = new THREE.Bone();
+  bassin.add(cuisse); cuisse.add(genou); genou.add(pied);
+  cuisse.position.set(0.1, 1, 0); genou.position.set(0, -0.45, 0); pied.position.set(0, -0.43, 0);
+  cuisse.rotation.x = -0.2; genou.rotation.x = 0.4; pied.rotation.x = -0.2; // le genou plié vers l'avant
+  bassin.updateMatrixWorld(true);
+  return { bassin, cuisse, genou, pied };
+};
+const DEVANT = new THREE.Vector3(0, 0, 1), monde = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3());
+
+test('WBC-ANIM : la jambe pose la cheville exactement sur la cible, garde ses longueurs et l’orientation de la semelle', () => {
+  const j = jambe(), semelle = j.pied.getWorldQuaternion(new THREE.Quaternion()), cible = new THREE.Vector3(0.18, 0.25, 0.12);
+  deuxOs(j.cuisse, j.genou, j.pied, cible, DEVANT);
+  assert.ok(monde(j.pied).distanceTo(cible) < 1e-4, `écart ${monde(j.pied).distanceTo(cible)}`);
+  assert.ok(Math.abs(monde(j.cuisse).distanceTo(monde(j.genou)) - 0.45) < 1e-6 && Math.abs(monde(j.genou).distanceTo(monde(j.pied)) - 0.43) < 1e-6);
+  assert.ok(j.pied.getWorldQuaternion(new THREE.Quaternion()).angleTo(semelle) < 1e-4, 'la semelle garde son orientation');
+});
+
+test('WBC-ANIM : une cible hors de portée donne une jambe tendue vers elle, sans NaN, même 200 fois de suite', () => {
+  const j = jambe(), loin = new THREE.Vector3(0.1, -2, 0.5);
+  deuxOs(j.cuisse, j.genou, j.pied, loin, DEVANT);
+  const h = monde(j.cuisse), p = monde(j.pied), vers = loin.clone().sub(h).normalize();
+  assert.ok(h.distanceTo(p) > 0.879 && h.distanceTo(p) <= 0.88 + 1e-9, 'tendue (presque toute sa longueur)');
+  assert.ok(p.clone().sub(h).normalize().angleTo(vers) < 1e-3, 'dans la direction de la cible');
+  for (let i = 0; i < 200; i++) {
+    deuxOs(j.cuisse, j.genou, j.pied, new THREE.Vector3(0.1 + 0.3 * Math.sin(i), 0.2 + 0.3 * Math.cos(i / 3), 0.4 * Math.sin(i / 7)), DEVANT);
+    for (const o of [j.cuisse, j.genou, j.pied]) assert.ok([o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w].every(Number.isFinite) && Math.abs(o.quaternion.length() - 1) < 1e-6);
+  }
+});

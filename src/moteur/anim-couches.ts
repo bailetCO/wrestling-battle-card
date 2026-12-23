@@ -101,7 +101,8 @@ export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number): So
   const recule = vAvant < -0.25 * vitesse;
   c.tBase = (c.tBase + dt) % Math.max(1e-6, x.dureeBase);
   const tAv = c.tAvance + dt * (recule ? -1 : 1) * (K.cadence[0] + K.cadence[1] * borne(vitesse / VITESSE, 0, 1.5)) * (c.mouvement > 0.01 ? 1 : 0);
-  c.tAvance = ((tAv % x.dureeAvance) + x.dureeAvance) % Math.max(1e-6, x.dureeAvance);
+  const dA = Math.max(1e-6, x.dureeAvance); // un clip pas encore chargé (durée 0) ne donne pas NaN (relecture de la nuit)
+  c.tAvance = ((tAv % dA) + dA) % dA;
   // La respiration : plus rapide et plus ample après l'effort ; l'effort monte vite et retombe en `effortS`.
   const effort = borne(vitesse / VITESSE + (x.gesteAdverse !== null ? 0.5 : 0), 0, 1);
   c.effort = effort > c.effort ? lisser(c.effort, effort, 0.5, dt) : lisser(c.effort, effort, K.souffle.effortS, dt);

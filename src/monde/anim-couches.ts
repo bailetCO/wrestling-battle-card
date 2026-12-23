@@ -63,6 +63,16 @@ export function deuxOs(cuisse: THREE.Object3D, genou: THREE.Object3D, pied: THRE
   genou.getWorldQuaternion(qp); pied.quaternion.copy(qp.invert().multiply(qPied)); pied.updateMatrixWorld(true);
 }
 
+/** La rotation locale de repos d'un os, lue dans la pose d'origine du squelette (sa propre rotation s'il n'en fait pas partie). */
+function reposDe(peau: THREE.SkinnedMesh | null, o: THREE.Object3D): THREE.Quaternion {
+  const sq = peau?.skeleton, i = sq ? sq.bones.indexOf(o as THREE.Bone) : -1;
+  if (!sq || i < 0) return o.quaternion.clone();
+  const k = o.parent ? sq.bones.indexOf(o.parent as THREE.Bone) : -1, monde = sq.boneInverses[i].clone().invert();
+  const local = k >= 0 ? sq.boneInverses[k].clone().multiply(monde) : monde, q = new THREE.Quaternion();
+  local.decompose(new THREE.Vector3(), q, new THREE.Vector3());
+  return q;
+}
+
 function osDe(L: Lutteur3D): Os | null | undefined {
   if (!L.pantin) return undefined; // pas encore chargé
   const os = new Map<string, THREE.Object3D>();
@@ -73,9 +83,12 @@ function osDe(L: Lutteur3D): Os | null | undefined {
   };
   const g = jambe('Left'), d = jambe('Right');
   if (!g || !d) return null;
-  // Les os à remettre au repos à chaque image : lus ici, avant toute correction (le tibia n'a alors que son pli, le buste rien).
+  // Les os à remettre au repos à chaque image : leur rotation de repos est lue dans la pose d'origine du squelette (`boneInverses`),
+  // jamais dans la pose du moment (qui peut être celle d'une marche ou d'une correction).
   const buste = ['Spine01', 'Spine'].map((n) => os.get(n)).filter((o): o is THREE.Object3D => !!o);
-  const repos: [THREE.Object3D, THREE.Quaternion][] = [g.genou, d.genou, ...buste].map((o) => [o, o.quaternion.clone()]);
+  let peau: THREE.SkinnedMesh | null = null;
+  L.g.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && !peau) peau = o as THREE.SkinnedMesh; });
+  const repos: [THREE.Object3D, THREE.Quaternion][] = [g.genou, d.genou, ...buste].map((o) => [o, reposDe(peau, o)]);
   return { jambes: [g, d], buste, tete: os.get('Head') ?? null, repos };
 }
 
@@ -125,14 +138,17 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number): Couches {
     apres(j, e, dt, actif) {
       const t0 = performance.now(), c = etats[j];
       if (!actif) {
-        // Pas posé par la couche à cette image : elle s'efface (et ses nombres continuent de suivre le combat).
+        // Pas posé par la couche à cette image : elle s'efface (et ses nombres continuent de suivre le combat). Le bassin n'est plus
+        // baissé par elle : les pieds ne doivent pas en tenir compte (relecture de la nuit).
+        chute[j] = 0;
         if (dejaPasse[j] !== c.heure) avancerCouche(c, { pos: e.l[j].pos, cap: capVers(e, j), adv: e.l[autre(j)].pos, advVit: etats[autre(j)].vit, gesteAdverse: null, actif: false, dureeBase: 1, dureeAvance: 1 }, dt);
       }
       dejaPasse[j] = -1;
       const o = lire(j), s = sorties[j], L = lutteurs[j];
+      // Le tibia : le pantin ne remet que son pli (x) ; le buste : jamais. On les remet au repos avant de corriger (sinon ça s'additionne),
+      // à chaque image, même quand la couche n'a encore rien posé (relecture de la nuit).
+      if (o) for (const [b, q] of o.repos) { if (b === o.jambes[0].genou || b === o.jambes[1].genou) { const x = b.rotation.x; b.quaternion.copy(q); b.rotation.x = x; } else b.quaternion.copy(q); }
       if (!o || !s || !L.pantin) { cout.ms += performance.now() - t0; return; }
-      // Le tibia : le pantin ne remet que son pli (x) ; le buste : jamais. On les remet au repos avant de corriger (sinon ça s'additionne).
-      for (const [b, q] of o.repos) { if (b === o.jambes[0].genou || b === o.jambes[1].genou) { const x = b.rotation.x; b.quaternion.copy(q); b.rotation.x = x; } else b.quaternion.copy(q); }
       const w = c.poids;
       if (w <= 0) { for (const jb of o.jambes) { jb.ancre = null; jb.pas = null; } cout.ms += performance.now() - t0; cout.images++; return; }
       L.g.updateMatrixWorld(true);
