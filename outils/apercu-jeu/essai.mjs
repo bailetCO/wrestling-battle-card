@@ -2753,18 +2753,18 @@ const tapisAccueil = async () => {
   await p.waitForSelector('main.tl[data-etape="accueil"]', { timeout: 90000 }).catch(() => {});
   return p.evaluate(() => { const m = document.querySelector('main.tl'), q = (s) => m?.querySelector(s); return m ? { etape: m.dataset.etape, titre: q('#titre')?.textContent, sur: q('#sur')?.textContent, modes: getComputedStyle(q('#modes')).display, niveaux: getComputedStyle(q('#niveaux').parentElement).display, texte: q('#texte')?.textContent, lutter: !q('#lancer').hidden } : null; });
 };
-const gagnerTapis = async () => {
+const gagnerTapis = async (gagner = true) => {
   // Sous forte charge, l'appui tactile de Playwright attend la page plus de 30 s (23/12/2026) : on l'attend 3 minutes ; en dernier
   // recours, un clic direct (le jeu n'y voit pas un vrai toucher : le navigateur refuse alors la vibration, sans gravité).
   await p.tap('main.tl #lancer', { timeout: 180000 }).catch(() => p.evaluate(() => document.querySelector('main.tl #lancer')?.click()));
-  const fin = await p.waitForFunction(() => {
+  const fin = await p.waitForFunction((g) => {
     const m = document.querySelector('main.tl'), e = window.__tapis?.etat();
     if (m?.dataset.etape === 'fin') return true;
     // Folkstyle : au début des périodes 2 et 3, le choix de la position (Debout pour le robot).
     if (e?.phase === 'choix') { const b = m?.querySelector('[data-position="debout"]'); if (b && b.offsetParent) b.click(); }
-    if (m?.dataset.etape === 'combat' && e && e.phase !== 'fin') { e.score[0] = 3; e.score[1] = 0; e.temps = Math.min(e.temps, 0.05); }
+    if (m?.dataset.etape === 'combat' && e && e.phase !== 'fin') { e.score[0] = g ? 3 : 0; e.score[1] = g ? 0 : 3; e.temps = Math.min(e.temps, 0.05); }
     return false;
-  }, null, { timeout: Number(process.env.TAPIS_MS || 240000), polling: 300 }).then(() => true, () => false); // sous forte charge, le combat avance au ralenti
+  }, gagner, { timeout: Number(process.env.TAPIS_MS || 240000), polling: 300 }).then(() => true, () => false); // sous forte charge, le combat avance au ralenti
   await pause(800);
   const apres = await p.evaluate(() => { const m = document.querySelector('main.tl'), c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { titre: m?.querySelector('#titre')?.textContent, texte: m?.querySelector('#texte')?.textContent, revanche: !m?.querySelector('#lancer')?.hidden, faits: c.traces?.faits ?? [], pieces: c.dollars, ponts: c.ponts ?? {} }; });
   return { fin, ...apres };
@@ -2821,7 +2821,7 @@ if (process.env.BUNKER) {
 }
 // D1, étape 2 (nuit du 23/12/2026) : un grand adversaire du monde, sur le Tapis Libre. `scene`, `perso` : où il attend ;
 // `action` : son bouton ; `sur` : les règles attendues (lutte libre à Saint-Barth, Folkstyle aux USA). Rend la victoire forcée.
-async function essaiTapisMonde(nom, scene, perso, action, sur, avantDefi) {
+async function essaiTapisMonde(nom, scene, perso, action, sur, avantDefi, opts = {}) {
   await allerScene(scene); await pause(2500);
   if (avantDefi) await avantDefi();
   else { await parlerA(perso); await pause(600); await finirDialogue(); await pause(600); if (!(await p.$(`.monde-carte .mc-choix button[data-action="${action}"]`))) { await parlerA(perso); await pause(600); } }
@@ -2835,6 +2835,15 @@ async function essaiTapisMonde(nom, scene, perso, action, sur, avantDefi) {
     `${nom} : le combat n'ouvre pas le Tapis Libre imposé en ${sur} (${JSON.stringify(tl)})`);
   await pause(2500); await cliche(`tapis-${scene}-accueil`);
   if (tl?.etape !== 'accueil') return null;
+  // Contrôles de ChatGPT (réunion 6, 23/12) : une défaite d'abord. Rien n'est gagné ; la revanche est proposée, sauf pour un combat
+  // par jour (Île des Lutteurs) ; on rejoue et on gagne, ou on rentre.
+  if (opts.perdre) {
+    const p1 = await gagnerTapis(false);
+    verifier(p1.fin && p1.titre === 'Défaite' && p1.revanche === !opts.sansRevanche, `${nom} : après une défaite, revanche ${opts.sansRevanche ? 'proposée à tort' : 'absente'} (${JSON.stringify(p1)})`);
+    verifier(p1.faits.length === avant.faits && p1.pieces === avant.pieces, `${nom} : une défaite a donné un gain (${JSON.stringify({ avant, p1 })})`);
+    await cliche(`tapis-${scene}-defaite`);
+    if (opts.sansRevanche) { await quitterTapis(); return { avant, fin: await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { pieces: c.dollars, faits: (c.traces?.faits ?? []).length, mission: c.traces?.mission, pas: c.traces?.pas, ile: c.ileLutteurs ?? null }; }), defaite: p1 }; }
+  }
   const apres = await gagnerTapis();
   verifier(apres.fin && apres.titre === 'Victoire !' && !apres.revanche, `${nom} : pas de victoire sans revanche sur le tapis (${JSON.stringify(apres)})`);
   await cliche(`tapis-${scene}-victoire`);
@@ -2848,6 +2857,31 @@ if (process.env.MONDE_TAPIS) {
   // Le Rival, sur l'Île Montagne : vaincu, il donne ses pièces.
   const rv = await essaiTapisMonde('Rival', 'rival', 'rival-montagne', 'rivalMonde', 'Lutte libre');
   if (rv) verifier(rv.fin.pieces > rv.avant.pieces, `Rival : pas de pièces après la victoire (${JSON.stringify(rv)})`);
+  // Pas de gain en double : la page rechargée après la victoire garde les mêmes pièces (contrôle de ChatGPT, réunion 6).
+  if (rv) {
+    await p.reload(); await attendreMonde(60000); await pause(1500);
+    const recharge = await p.evaluate(() => JSON.parse(localStorage.getItem('wbc-collection-v1')).dollars);
+    verifier(recharge === rv.fin.pieces, `Rival : les pièces changent au rechargement (${rv.fin.pieces} → ${recharge})`);
+  }
+  // Cocoach au bunker : une défaite (rien de gagné, la revanche proposée), puis la revanche gagnée : la mission avance.
+  const bd = await essaiTapisMonde('Bunker (défaite puis revanche)', 'traces-bunker', 'bunker-coco', 'cocoachBunker', 'Lutte libre', null, { perdre: true });
+  if (bd) verifier(bd.fin.mission > 19 || bd.fin.pas > 1, `Bunker : la mission n'avance pas après la revanche gagnée (${JSON.stringify(bd)})`);
+  // L'Île des Lutteurs : le lutteur du jour, une défaite : pas de revanche, le combat du jour est joué ; il refuse ensuite.
+  const lieuIle = lieux.find((l) => l.id === 'lutteurs'), fantomes = lieuIle.objets.filter((x) => x.id.startsWith('lutteurs-fantome-'));
+  let duJour = null;
+  const trouverDuJour = async () => {
+    for (const f of fantomes) {
+      for (let k = 0; k < 3; k++) { await va((await p.evaluate((id) => window.__porte?.(id) ?? null, f.id)) ?? f.porte); if (await p.waitForSelector('.monde-carte', { timeout: 1500 }).then(() => true, () => false)) break; }
+      if (await p.$('.monde-carte .mc-choix button[data-action="ileLutteurs"]')) { duJour = f; return; }
+      await fermerCarte().catch(() => {}); await pause(300);
+    }
+  };
+  const il = await essaiTapisMonde('Île des Lutteurs', 'lutteurs', null, 'ileLutteurs', 'Lutte libre', trouverDuJour, { perdre: true, sansRevanche: true });
+  if (il && duJour) {
+    verifier(JSON.stringify(il.fin.ile) !== JSON.stringify(null), `Île des Lutteurs : la défaite n'est pas notée (${JSON.stringify(il.fin)})`);
+    for (let k = 0; k < 3; k++) { await va((await p.evaluate((id) => window.__porte?.(id) ?? null, duJour.id)) ?? duJour.porte); if (await p.waitForSelector('.monde-carte', { timeout: 1500 }).then(() => true, () => false)) break; }
+    verifier(!(await p.$('.monde-carte .mc-choix button[data-action="ileLutteurs"]')), 'Île des Lutteurs : après la défaite du jour, le lutteur propose encore le combat');
+  }
   // Enzo, à New York (mission 28) : en Folkstyle ; vaincu, la mission avance.
   const ez = await essaiTapisMonde('Enzo', 'usa-rival', 'ny-rival', 'duelTraces', 'Folkstyle');
   if (ez) verifier(ez.fin.faits > ez.avant.faits || ez.fin.mission > ez.avant.mission || ez.fin.pas > ez.avant.pas, `Enzo : la mission n'avance pas après la victoire (${JSON.stringify(ez)})`);
