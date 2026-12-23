@@ -61,6 +61,9 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
   en artifact (images de `img/` en fichiers joints), donner le lien. Le document de prompts du dépôt reste la
   référence ; la page en est la version pratique pour le téléphone.
 - Mettre la page à jour (même lien) quand des fiches sont faites ou qu'il manque une image.
+- Précisé le 23/12/2026 (STUDIO-07, T21) : la chaîne d'images (session « Génération d'images ChatGPT (relais) », consignes
+  `/Users/coco/Projects/wbc-sync/PASSATION.md`) génère ces images dans ChatGPT à partir des pages « Pièces à joindre — … » et
+  des fiches `outils/pieces-a-joindre/lots/*.json`, les vérifie et les livre ; Corentin reçoit la planche et garde le dernier mot.
 
 ## Reels motion design (Corentin, 14/12/2026)
 - La vidéo bêta 2.0 est la référence : tout nouveau Reel pour @wrestlingbattlecard garde cette DA (plaques or en 3D

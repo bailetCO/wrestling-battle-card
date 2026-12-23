@@ -601,3 +601,5 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Fait : corrections datées : plan Prime Time (compte fait en 0.135.20), partie 7 (tenue du casier dans main, point 8 fait,
   séance du 19/12 en points 10 à 18), publication de la 0.137.7 ; registre de studio-commun à jour (commit `1503c59`).
 - À vérifier : le journal dépasse 60 000 octets ; le rangement du jeudi 24/12 s'en charge.
+- Ajout : STUDIO-07, les textes périmés des méthodes corrigés (T4 à T10 : /fin-etape, /publier, /captures, /promptcheck,
+  /nouveau-lutteur, /verifier-cahier, /avant-lancement ; T21 : CLAUDE.md) ; état dans `competences/textes-perimes.md` (studio-commun).

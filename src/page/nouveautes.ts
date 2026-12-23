@@ -15,6 +15,14 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.137.11',
+    date: '2026-12-23',
+    lignes: [
+      'Coulisses : les méthodes de travail du studio sont mises à jour (publication, photos, contrôles avant lancement).',
+      'Rien ne change dans le jeu.',
+    ],
+  },
+  {
     version: '0.137.10',
     date: '2026-12-23',
     lignes: [

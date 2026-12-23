@@ -12,12 +12,13 @@ lui montrent le résultat. Elles ne sont **jamais enregistrées dans le projet**
 ## Étapes
 
 1. Construire le jeu : `npm run build` (le programme photographie la version construite).
-2. Lancer : `npm run captures`
-   - Photos dans `.captures/`, numérotées dans l'ordre du parcours : accueil, menu,
-     chaque écran (`#combat`, `#arene`, `#rapide`, `#collection`, `#fusion`, `#tournois`,
-     `#club`, `#social`, `#histoire`, `#saison`, `#quetes`, `#recompenses`, `#regles`,
-     `#tutoriel`, `#amis`), puis un combat d'entraînement (début, après un tour, fin).
-   - Taille : iPhone 13 (390 px de large), comme le téléphone d'un joueur.
+2. Lancer : `npm run captures` (sur le Mac : `PLAYWRIGHT=/Users/coco/Projects/wbc-lot1/package.json npm run captures`,
+   voir « En cas de problème »).
+   - Photos dans `.captures/`, numérotées dans l'ordre du parcours : accueil, puis **les écrans de la liste `ECRANS`
+     de `scripts/captures.mjs`** (22 au 23/12/2026 ; la liste fait foi, pas ce texte), puis un combat d'entraînement
+     (début, après un tour, fin).
+   - Taille : celle du programme (`devices['iPhone 13']`, 390 px de large au 23/12/2026). Les écrans Prime Time se jouent
+     téléphone couché (guide de style, § 10) : pour juger un écran couché, le photographier aussi en paysage (script du scratchpad).
    - Le programme entre avec le pseudo « Photographe » (jamais « Coco », qui donne des bonus de test)
      et ferme tout seul les scènes de dialogue.
 3. Lire le rapport automatique : il signale la page plus large que l'écran, les éléments
@@ -42,6 +43,8 @@ photographié les fois suivantes.
 ## En cas de problème
 
 - « dist/index.html introuvable » : lancer `npm run build` avant.
-- Playwright introuvable : il est déjà installé dans les sessions cloud ; ne pas le réinstaller.
-  Sur un autre ordinateur, l'utilisateur n'en a pas besoin : c'est un outil pour Claude.
+- Playwright introuvable : il n'est pas dans les dépendances du dépôt (ne pas l'y ajouter, ne pas le réinstaller).
+  Le programme le prend ailleurs avec la variable `PLAYWRIGHT` = chemin d'un `package.json` qui l'a ; sur le Mac de Corentin,
+  `/Users/coco/Projects/wbc-lot1/package.json` (comme `outils/mesure-f2/mesurer.mjs`). Dans les sessions cloud, il est déjà
+  installé. L'utilisateur n'en a pas besoin : c'est un outil pour Claude.
 - Un clic bloqué par une fenêtre : regarder la photo, puis compléter `fermerFenetres()` dans le programme.
