@@ -5,6 +5,8 @@ import { REGLES } from '../src/moteur/config';
 import { modelePrevu } from '../src/moteur/modeles-monde';
 import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, gardienSurTapis, modeTapisMonde, modeleAdversaireTapis, modelePrevuTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
 import { ATTAQUES, chanceAttaque, tapisNeuf } from '../src/moteur/tapis-libre';
+import { CHAMPIONS_ARENES, defiArene, finArene } from '../src/moteur/tour';
+import { MISSIONS_SBH } from '../src/moteur/traces-textes';
 
 const W = REGLES.combat3d.tapisLibre.monde;
 
@@ -31,6 +33,15 @@ test('Tapis dans le monde (étape 2) : le niveau du tapis vient de celui de l’
   assert.equal(niveauTapisDeBD('fort'), 2);
   assert.equal(niveauTapisDeBD(undefined), 1);
   assert.equal(niveauTapisDeBD('inconnu'), 1);
+});
+
+test('Tapis dans le monde : à New York, la force monte avec les champions battus (1, 2, 2, 3, 3), puis les duels des missions au niveau 3', () => {
+  let e: Parameters<typeof defiArene>[0] = undefined;
+  const niveaux = CHAMPIONS_ARENES.map((c) => { const n = niveauTapisDeBD(defiArene(e, c.id)?.niveau); e = finArene(e, c.id, true).etat; return n; });
+  assert.deepEqual(niveaux, [0, 1, 1, 2, 2]);
+  const duels = MISSIONS_SBH.flatMap((m) => m.pas).flatMap((p) => (p.type === 'faire' && p.tache.type === 'duel' ? [p.tache] : []));
+  assert.deepEqual(duels.map((d) => d.id), ['enzo-ny', 'cocoach-ny', 'brody-callahan']);
+  for (const d of duels) assert.equal(niveauTapisDeBD(d.niveau), 2, d.id);
 });
 
 test('Tapis dans le monde (étape 2) : pas de revanche pour un combat par jour ou par semaine', () => {
