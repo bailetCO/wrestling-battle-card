@@ -62,18 +62,25 @@ export interface SortieCouche {
   /** Sa vitesse (m/s) dans le repère du tapis : les pieds se posent là où il va. */ vit: Vec2;
 }
 
-/** Avance la couche d'un lutteur de `dt` secondes et rend sa pose. Ne lit que des nombres : le même résultat pour les mêmes entrées. */
-export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number): SortieCouche {
+export const sortieNeuve = (): SortieCouche => ({
+  poids: 0, cap: 0, torsion: 0, tete: 0, penche: 0, roule: 0, baisse: 0, mouvement: 0, tBase: 0, tAvance: 0, recule: false, bras: 0, avantBras: 0, touches: [0, 0], souffle: 0, vit: { x: 0, z: 0 },
+});
+/** Une main qui cherche le contact : un petit geste vers l'avant, à son rythme. */
+const touche = (mains: number, hz: number, heure: number, d: number): number => mains * K.mains.touche * Math.max(0, Math.sin(2 * Math.PI * hz * heure + d)) ** 3;
+
+/** Avance la couche d'un lutteur de `dt` secondes et rend sa pose. Ne lit que des nombres : le même résultat pour les mêmes entrées.
+ *  `s` : la réponse à remplir (la scène redonne toujours la même, pour ne créer aucun objet à chaque image : étape 1 bis, 23/12/2026). */
+export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number, s: SortieCouche = sortieNeuve()): SortieCouche {
   c.heure += dt;
   // 1. La vitesse et l'accélération, lues sur la place (une place qui saute : un replacement, une prise finie → on repart de zéro).
   const saut = c.prec ? Math.hypot(x.pos.x - c.prec.x, x.pos.z - c.prec.z) : Infinity;
   if (dt > 0 && c.prec && saut <= K.sautM) {
     const rx = (x.pos.x - c.prec.x) / dt, rz = (x.pos.z - c.prec.z) / dt, n = Math.hypot(rx, rz), k = n > K.vitesseMaxMS ? K.vitesseMaxMS / n : 1;
     const vx = lisser(c.vit.x, rx * k, K.vitesseS, dt), vz = lisser(c.vit.z, rz * k, K.vitesseS, dt);
-    c.acc = { x: lisser(c.acc.x, (vx - c.vit.x) / dt, K.accelS, dt), z: lisser(c.acc.z, (vz - c.vit.z) / dt, K.accelS, dt) };
-    c.vit = { x: vx, z: vz };
-  } else if (saut > K.sautM) { c.vit = { x: 0, z: 0 }; c.acc = { x: 0, z: 0 }; }
-  c.prec = { ...x.pos };
+    c.acc.x = lisser(c.acc.x, (vx - c.vit.x) / dt, K.accelS, dt); c.acc.z = lisser(c.acc.z, (vz - c.vit.z) / dt, K.accelS, dt);
+    c.vit.x = vx; c.vit.z = vz;
+  } else if (saut > K.sautM) { c.vit.x = c.vit.z = 0; c.acc.x = c.acc.z = 0; }
+  c.prec ??= { x: 0, z: 0 }; c.prec.x = x.pos.x; c.prec.z = x.pos.z;
   // Le repère du lutteur : devant lui (vers l'autre) et sa droite (le même sens que les rotations de Three.js autour de la verticale).
   const fx = Math.sin(x.cap), fz = Math.cos(x.cap), dx = -Math.cos(x.cap), dz = Math.sin(x.cap);
   const vAvant = c.vit.x * fx + c.vit.z * fz, vCote = c.vit.x * dx + c.vit.z * dz, aAvant = c.acc.x * fx + c.acc.z * fz, aCote = c.acc.x * dx + c.acc.z * dz;
@@ -110,12 +117,11 @@ export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number): So
   const souffle = (K.souffle.amp[0] + (K.souffle.amp[1] - K.souffle.amp[0]) * c.effort) * Math.sin(2 * Math.PI * c.souffle);
   // Les mains : de près, les bras montent vers l'autre ; chaque main touche à son rythme (jamais les deux ensemble).
   const mains = entre(K.mains.procheM[0], K.mains.procheM[1], dist) * (1 - sursaut);
-  const touche = (hz: number, d: number) => mains * K.mains.touche * Math.max(0, Math.sin(2 * Math.PI * hz * c.heure + d)) ** 3;
-  return {
-    poids: c.poids, cap: capBassin, torsion, tete: borne(torsion * K.teteDuBuste, -K.teteMax, K.teteMax),
-    penche: c.penche.x + sursaut * K.sursaut.penche, roule: c.roule.x, baisse: c.baisse.x,
-    mouvement: c.mouvement, tBase: c.tBase, tAvance: c.tAvance, recule,
-    bras: mains * K.mains.bras, avantBras: mains * K.mains.avantBras, touches: [touche(K.mains.hz[0], 0), touche(K.mains.hz[1], 2.1)],
-    souffle, vit: { ...c.vit },
-  };
+  s.poids = c.poids; s.cap = capBassin; s.torsion = torsion; s.tete = borne(torsion * K.teteDuBuste, -K.teteMax, K.teteMax);
+  s.penche = c.penche.x + sursaut * K.sursaut.penche; s.roule = c.roule.x; s.baisse = c.baisse.x;
+  s.mouvement = c.mouvement; s.tBase = c.tBase; s.tAvance = c.tAvance; s.recule = recule;
+  s.bras = mains * K.mains.bras; s.avantBras = mains * K.mains.avantBras;
+  s.touches[0] = touche(mains, K.mains.hz[0], c.heure, 0); s.touches[1] = touche(mains, K.mains.hz[1], c.heure, 2.1);
+  s.souffle = souffle; s.vit.x = c.vit.x; s.vit.z = c.vit.z;
+  return s;
 }

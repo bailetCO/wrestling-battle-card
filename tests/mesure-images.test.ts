@@ -152,11 +152,18 @@ describe('Compteur d’images : le texte « Copier le diagnostic »', () => {
     assert.match(txt, /écran 60 Hz/);
     assert.match(txt, /garde-base : 404/);
     assert.match(txt, /Animation en cours : double-jambe/);
+    assert.doesNotMatch(txt, /calculée|anim_ms/, 'l’animation calculée (WBC-ANIM) ne se dit que si l’option est allumée');
     const derniere = txt.split('\n').at(-1)!;
     assert.match(derniere, /^version=0\.137\.2 build=abc123 canal=test dpr=3 images=60 ips=60 /);
     assert.match(derniere, / retard1_pct=0 retard2_pct=0 /);
     assert.match(derniere, / hz=60 /);
     assert.match(derniere, / prises_ok=3 prises_ko=1 secours=42$/);
+  });
+
+  it('l’animation calculée du Tapis Libre (option WBC-ANIM allumée) dit son temps par image, pour les deux lutteurs', () => {
+    const txt = texteDiagnostic(bilanImages(mesureNeuve(), 0), { version: 'v', build: 'b', canal: 'test', appareil: 'iPhone', dpr: 3, animCalculee: { ms: 30, images: 200 } });
+    assert.match(txt, /Animation calculée \(essai\) : allumée · 0.3 ms par image pour les deux lutteurs/);
+    assert.match(txt.split('\n').at(-1)!, / anim_ms=0\.3$/);
   });
 
   it('P95 plafonné et écran inconnu sont écrits comme tels', () => {

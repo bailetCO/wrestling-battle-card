@@ -101,8 +101,7 @@ Méthode :
 ## 6. Risques et suites
 
 - **iPhone** : la couche fait des calculs simples (quelques ressorts, deux jambes par lutteur) : 0,5 à 1 ms estimés (3 à 4 fois le
-  Mac). Elle crée encore quelques petits objets à chaque image : à remplacer par des objets réutilisés si elle est adoptée (moins de
-  ménage de la mémoire, donc moins d'à-coups). À vérifier sur un vrai téléphone (séance iPhone).
+  Mac). À vérifier sur un vrai téléphone (séance iPhone, § 8). Les petits objets créés à chaque image sont remplacés (§ 8).
 - Les clips de lutte ne bougent ni le dos ni les épaules : la couche y ajoute la respiration ; un vrai dos demanderait de nouveaux
   champs dans les clips (relevé vidéo) ou un buste calculé.
 - Étape suivante prévue (pas cette nuit) : la simple jambe à trois finitions.
@@ -124,3 +123,20 @@ Méthode :
   remise au repos des tibias et du buste avant la première garde (repos lu dans la pose d'origine du squelette), un NaN possible
   avec un clip pas encore chargé ; deux tests de la cinématique inverse ajoutés. Restent (mineurs, si le prototype est adopté) :
   les petits objets créés à chaque image, et un pas de clip qui saute si la couche rend la main faute de clip chargé.
+
+## 8. Étape 1 dans la version de test, derrière une option éteinte (Corentin, 23/12/2026 au matin)
+
+Ses choix : le prototype est gardé (question 7a), il va dans la version de test derrière une option **éteinte** (8a), le dos et les
+épaules feront une étape à part (10a). Le sursaut pendant les feintes (9) reste à −20 % tant qu'il n'a pas répondu.
+
+- **L'interrupteur** : Réglages › Jeu › « Animation des lutteurs (essai) », visible de l'administrateur seulement (son téléphone ouvre
+  le jeu par l'icône, sans barre d'adresse). Le réglage est gardé sur l'appareil (`wbc-anim-couches`), rien dans la sauvegarde. Il
+  prend effet au prochain combat ouvert, dans tous les Tapis Libres (contre l'ordinateur, le monde, entre amis, classé). Un joueur
+  ordinaire ne l'a jamais, même avec l'adresse ou le réglage (`src/page/anim-option.ts`, `tests/anim-option.test.ts`).
+- **La scène** ne lit plus l'adresse : la page lui donne l'option. Éteinte, la couche n'est pas créée.
+- **Le Diagnostic de la Pause** ajoute une ligne quand elle est allumée : « Animation calculée (essai) : allumée · … ms par image ».
+- **Plus d'objets créés à chaque image** : postures, vecteurs, ressorts et réponses sont remplis de nouveau ; les deux gardes sont
+  relues sans passer par des objets intermédiaires (`corpsFichier`, `gardeDans`). Seule l'entrée en garde crée une pose neuve (la scène
+  garde l'ancienne pendant son fondu).
+
+@@MESURES@@

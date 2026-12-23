@@ -3987,6 +3987,8 @@ export const REGLES = {
       // Allumée seulement par l'adresse (`?anim=couches`) tant que Corentin n'a pas jugé. Longueurs en mètres du tapis, angles en
       // radians, temps en secondes, `omega` : la raideur d'un ressort (par seconde), `zeta` : son amortissement (1 : sans rebond).
       animCouches: {
+        // L'option (éteinte par défaut, administrateur seulement ; src/page/anim-option.ts) : le réglage gardé sur l'appareil, et son texte.
+        option: { cle: 'wbc-anim-couches', interrupteur: 'Animation des lutteurs (essai)' },
         // La vitesse et l'accélération lues sur la place des lutteurs (lissées) ; une place qui saute de plus de `sautM` : on repart à 0.
         vitesseS: 0.08, accelS: 0.12, sautM: 0.3, vitesseMaxMS: 3,
         // La couche entre et sort en fondu (`poidsS`), pour ne jamais sauter d'une pose à l'autre.

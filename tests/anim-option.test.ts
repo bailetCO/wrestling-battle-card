@@ -1,0 +1,44 @@
+// L'option de l'animation calculée du Tapis Libre (WBC-ANIM, étape 1 ; Corentin, 23/12/2026 : « derrière une option éteinte »).
+// Éteinte par défaut ; réservée à l'administrateur reconnu sur ce téléphone (ou à l'adresse locale du Mac, pour les mesures) ; gardée
+// sur l'appareil, jamais dans la sauvegarde ; éteinte, la scène du Tapis Libre reçoit exactement ce qu'elle recevait avant.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { REGLES } from '../src/moteur/config';
+
+const O = REGLES.combat3d.tapisLibre.animCouches.option;
+const lire = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+
+async function avecPage(hote: string, f: (m: typeof import('../src/page/anim-option'), stock: Map<string, string>) => void) {
+  const g = globalThis as Record<string, unknown>, avant = { localStorage: g.localStorage, location: g.location }, stock = new Map<string, string>();
+  g.localStorage = { getItem: (k: string) => stock.get(k) ?? null, setItem: (k: string, v: string) => void stock.set(k, v), removeItem: (k: string) => void stock.delete(k) };
+  g.location = { search: '', hostname: hote, href: `https://${hote}/` };
+  try { f(await import('../src/page/anim-option'), stock); } finally { Object.assign(g, avant); }
+}
+
+test('l’option est éteinte par défaut ; elle s’allume et s’éteint sur l’appareil', () => avecPage('localhost', (m, stock) => {
+  assert.equal(m.animCouchesChoisie(), false); assert.deepEqual(m.optionsAnim(), {});
+  assert.equal(m.choisirAnimCouches(true), true); assert.equal(stock.get(O.cle), '1'); assert.deepEqual(m.optionsAnim(), { couches: true });
+  assert.equal(m.choisirAnimCouches(false), false); assert.equal(stock.has(O.cle), false, 'éteint : le réglage est effacé'); assert.deepEqual(m.optionsAnim(), {});
+}));
+
+test('un joueur ordinaire n’a jamais l’animation calculée, même avec le réglage sur son appareil', () => avecPage('bailetco.github.io', (m, stock) => {
+  stock.set(O.cle, '1');
+  assert.equal(m.animCouchesChoisie(), false); assert.deepEqual(m.optionsAnim(), {});
+}));
+
+test('l’adresse des mesures : ?anim=couches et ?sondePieds, rien d’autre', async () => {
+  const { demandeAnim } = await import('../src/page/anim-option');
+  assert.deepEqual(demandeAnim('?mesure&anim=couches'), { couches: true, sondePieds: false });
+  assert.deepEqual(demandeAnim('?mesure&sondePieds'), { couches: false, sondePieds: true });
+  for (const r of ['', '?', '?anim', '?anim=oui', '?anim=couchesX', '?mesure']) assert.deepEqual(demandeAnim(r), { couches: false, sondePieds: false }, r);
+});
+
+test('l’interrupteur est dans Réglages › Jeu, pour l’administrateur seulement ; la scène ne lit ni l’adresse ni le réglage', () => {
+  const r = lire('page/ecrans/reglages.ts');
+  assert.match(r, /\$\{adminConnu\(\) \? bascule\('data-rg-anim'/);
+  assert.match(r, /basculer\(page, '\[data-rg-anim\]'/);
+  for (const f of ['monde/scene-tapis-libre.ts', 'monde/anim-couches.ts', 'moteur/anim-couches.ts']) assert.doesNotMatch(lire(f), /localStorage|location\./, f);
+  assert.match(lire('monde/scene-tapis-libre.ts'), /const couches = o\.couches \? creerCouches\(/);
+  for (const f of ['page/ecrans/tapis-libre.ts', 'page/ecrans/tapis-libre-ligne.ts']) assert.match(lire(f), /\.\.\.optionsAnim\(\)/, f);
+});

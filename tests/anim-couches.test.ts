@@ -115,3 +115,49 @@ test('WBC-ANIM : une cible hors de portée donne une jambe tendue vers elle, san
     for (const o of [j.cuisse, j.genou, j.pied]) assert.ok([o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w].every(Number.isFinite) && Math.abs(o.quaternion.length() - 1) < 1e-6);
   }
 });
+
+// Étape 1 bis (23/12/2026) : rien n'est créé à chaque image (fluidité sur téléphone), et l'option qui l'allume.
+import { readFileSync } from 'node:fs';
+import { corpsFichier, imageFichier, type FichierClip } from '../src/moteur/clip-fichier';
+import { etatMesure } from '../src/moteur/tapis-libre-mesure';
+import { creerCouches } from '../src/monde/anim-couches';
+import type { Lutteur3D, Posture } from '../src/monde/lutteurs3d';
+import type { PosePantin } from '../src/moteur/action-monde';
+const lireClip = (n: string) => JSON.parse(readFileSync(new URL(`../public/clips/${n}.json`, import.meta.url), 'utf8')) as FichierClip;
+
+test('WBC-ANIM : la garde relue sans créer d’objet est exactement celle de la lecture ordinaire, pour les deux corps', () => {
+  for (const nom of ['garde-base', 'garde-avancer']) {
+    const f = lireClip(nom), p: PosePantin = { haut: 9, penche: 9, tourne: 9, cote: 9, roule: 9, pieces: {} };
+    for (const t of [-1, 0, 0.013, 0.777, 1.5, 3.999, 99]) {
+      const i = imageFichier(f, 'reussie', t)!;
+      assert.ok(corpsFichier(f, 'reussie', t, 'a', p)); assert.deepEqual(p, i.attaquant);
+      assert.ok(corpsFichier(f, 'reussie', t, 'd', p)); assert.deepEqual(p, i.defenseur);
+    }
+    assert.equal(corpsFichier(f, 'ratee' as never, 0, 'a', p), false);
+  }
+});
+
+/** Un lutteur sans squelette utile (la silhouette) : la couche pose quand même la garde. */
+const silhouette = (): Lutteur3D => ({ g: new THREE.Group(), pantin: null, doigts: { Gauche: [], Droit: [] }, charge: Promise.resolve() });
+const lecture = (_c: string, t: number, _j: number, pos: { x: number; z: number }, _cap: number, dans: Posture): Posture => { dans.pos.set(pos.x, 0, pos.z); dans.quat.identity(); dans.pieces.brasGauche = t; dans.pieces.buste = 0.5; return dans; };
+
+test('WBC-ANIM : en garde, la même pose est remplie à chaque image ; après un geste, une pose neuve (celle que la scène garde pour son fondu ne bouge plus)', () => {
+  const e = etatMesure(), c = creerCouches([silhouette(), silhouette()], 1, lecture), durees: [number, number] = [5, 5];
+  const a = c.garde(0, e, DT, durees)!; c.apres(0, e, DT, true);
+  const b = c.garde(0, e, DT, durees)!; c.apres(0, e, DT, true);
+  assert.equal(a, b, 'le même objet');
+  const bras = b.pieces.brasGauche, y = b.pos.y;
+  c.apres(0, e, DT, false); // un geste : la couche ne pose pas ce lutteur
+  const n = c.garde(0, e, DT, durees)!;
+  assert.notEqual(n, b, 'une pose neuve à la reprise'); assert.equal(b.pieces.brasGauche, bras); assert.equal(b.pos.y, y);
+  c.remettre();
+  assert.notEqual(c.garde(0, e, DT, durees), n, 'une revanche repart d’une pose neuve');
+});
+
+test('WBC-ANIM : les corrections ne s’additionnent pas d’une image à l’autre dans la pose remplie de nouveau', () => {
+  const e = etatMesure(), c = creerCouches([silhouette(), silhouette()], 1, lecture);
+  let p: Posture | null = null; for (let i = 0; i < 600; i++) { p = c.garde(0, e, DT, [5, 5]); c.apres(0, e, DT, true); }
+  assert.equal(p!.pieces.buste, 0.5);
+  for (const [n, x] of Object.entries(p!.pieces)) assert.ok(Math.abs(x) < 6 && Number.isFinite(x), `${n} : ${x}`);
+  assert.ok(Math.abs(p!.pieces.tourneBuste) <= K.torsionMax);
+});
