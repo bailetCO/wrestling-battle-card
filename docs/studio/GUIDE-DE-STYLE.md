@@ -574,6 +574,27 @@ En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de
 combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
 compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'action en gras souligné ; un appui fait l'action.
 
+### Le nouvel accueil, lot A (`#accueil` avec l'option allumée, nuit du 23/12/2026, **essai** : pas encore validé)
+Dossier WBC-Menu (maquette `Ecrans/01-home.jpg`) ; accord de Corentin : « Lot A derrière une option ». Éteint par défaut :
+l'accueil décrit plus haut reste celui des joueurs. Plan pour 844 × 390 : marges 19 px, en-tête 52 px, barre du bas 55 px,
+gouttières 12 et 10 px ; les tailles « petit écran » suivent la taille du menu (requêtes de conteneur), couché ou non.
+- **En-tête** : « WBC. », trait penché, « WRESTLING BATTLE CARD » (caché sous 760 px de large) ; à droite la gélule JARVIS, la
+  gélule Admin, le profil (rond de 28 px bordé d'orange avec l'initiale, point orange s'il y a quelque chose à prendre, le nom,
+  une flèche) et la roue dentée des Réglages (44 px). Une partie à reprendre ou une progression pas chargée : **gélule
+  « Reprendre »** (bord orange 1 px, fond orange à 14 %, 12 px), la seule chose qui passe avant le reste.
+- **Trois panneaux** (colonnes 1,12 / 1, coins 6 px, bord bleu pâle à 26 %) : le **Tapis Libre** sur deux rangées (étiquette
+  orange « /// LUTTE OLYMPIQUE », titre Barlow 34-54 px, deux boutons de 46 px : **« Lutter en solo »** orange texte encre et
+  « Entre amis » bordé ; le fond du panneau n'ouvre rien) ; **Histoire** et **Luttes du monde**, chacun un seul bouton (titre
+  Barlow 24-32 px, une ligne, un lien orange « Ma mission → » / « Explorer → »). L'illustration de l'Histoire est calée par le
+  haut (jamais le visage coupé) ; celle des Luttes du monde est entière en hauteur, calée à droite.
+- **Barre du bas** (55 px) : Entraînement, Compétition, Cartes, Boutique (dessin au trait 21 px gris bleuté, Inter 700 14 px,
+  traits fins entre eux ; le solde de pièces dans une petite gélule à côté de Boutique).
+- **Rubriques** (`#rubrique-entrainement`, `-competition`, `-cartes`, `-profil`) : en-tête « ‹ » orange et le titre Barlow 26 px,
+  les pièces à droite ; une grille de tuiles en deux colonnes qui défile en hauteur (panneau, icône peinte du jeu 34 px, titre
+  Barlow 22 px, ligne grise 12,5 px, chevron) ; une tuile verrouillée ou « Bientôt » à 50 % avec sa raison (cadenas et
+  condition). Fond : l'illustration de la section (src/page/fonds.ts) sous un voile encre à 80-92 %. Dans le Profil, les
+  messages « À faire » (installer le jeu, le compte) en tête, avec un trait orange à gauche.
+
 
 ---
 
@@ -639,3 +660,4 @@ compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'a
   (`.tll-choix` : contour blanc, orange quand il est choisi), le champ du code (`.tll-code` : Barlow 26 px, lettres espacées,
   contour orange quand on écrit, rouge si le code est faux) et le code de la salle en très grand (`.tll-grand`), avec l'état en
   orange dessous. Zones à toucher de 44 px au moins. Styles : fin de `src/page/tapis-libre/tapis-libre.css`.
+- 23/12/2026 (nuit) : le nouvel accueil du lot A, en essai derrière une option éteinte (§ 10, « Le nouvel accueil, lot A »).

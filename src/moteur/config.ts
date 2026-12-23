@@ -5014,7 +5014,9 @@ export const REGLES = {
   primeTime: {
     adresse: '#accueil',
     cartes: '#menu',
-    bases: ['#accueil', '#monde', '#hall', '#menu', '#aventure', '#enligne'] as const,
+    // Les quatre rubriques du nouvel accueil (lot A, 23/12/2026) sont des bases : « Retour » d'un écran ouvert depuis une
+    // rubrique y ramène. Elles ne s'ouvrent que si le nouvel accueil est allumé (accueilNouveau ci-dessous).
+    bases: ['#accueil', '#monde', '#hall', '#menu', '#aventure', '#enligne', '#rubrique-entrainement', '#rubrique-competition', '#rubrique-cartes', '#rubrique-profil'] as const,
     retours: ['', '#'] as readonly string[],
     couchee: 600,
     petitHaut: 360,
@@ -5036,6 +5038,74 @@ export const REGLES = {
       { id: 'boutique', titre: 'Boutique', ecran: '#boutique' },
       { id: 'evenements', titre: 'Événements', ecran: '#tournois' },
     ] as readonly { id: 'luttes' | 'collection' | 'boutique' | 'evenements'; titre: string; ecran?: string }[],
+    // Le nouvel accueil (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; Corentin : « Lot A derrière une option »). Trois
+    // panneaux au lieu de sept (Tapis Libre, Histoire, Luttes du monde), la barre du bas (Entraînement, Compétition, Cartes,
+    // Boutique) et quatre rubriques qui mènent aux écrans actuels. Éteint par défaut : `?accueil=nouveau` l'allume sur cet
+    // appareil (réglage local `cle`), `?accueil=ancien` l'éteint ; l'administrateur a aussi l'interrupteur dans Réglages › Jeu.
+    // L'ancien accueil reste la solution de repli. Règles : src/moteur/accueil-nouveau.ts ; écran : src/page/ecrans/accueil-nouveau.ts.
+    // `cible` d'une tuile : une adresse (« #collection ») ou une action du jeu (« action:solo ») ; `bientot` : pas encore ouverte.
+    // `fond` : l'illustration de la rubrique, prise dans public/ui/fonds/ par src/page/fonds.ts.
+    accueilNouveau: {
+      cle: 'wbc-accueil-nouveau',
+      parametre: 'accueil',
+      textes: {
+        tapisEtiquette: 'Lutte olympique', tapisTitre: 'Tapis Libre', solo: 'Lutter en solo', amis: 'Entre amis',
+        histoire: 'Histoire', maMission: 'Ma mission', commencer: 'Commencer',
+        luttes: 'Luttes du monde', luttesLigne: '{n} disciplines · {j} jouables', explorer: 'Explorer',
+        reglages: 'Réglages', menu: '‹ Menu principal', bientot: 'Bientôt', aFaire: 'À faire',
+        reprendre: 'Reprendre', recharger: 'Recharger',
+        interrupteur: 'Nouvel accueil (essai)',
+      },
+      barre: [
+        { id: 'entrainement', titre: 'Entraînement', cible: '#rubrique-entrainement' },
+        { id: 'competition', titre: 'Compétition', cible: '#rubrique-competition' },
+        { id: 'cartes', titre: 'Cartes', cible: '#rubrique-cartes' },
+        { id: 'boutique', titre: 'Boutique', cible: '#boutique' },
+      ] as readonly { id: 'entrainement' | 'competition' | 'cartes' | 'boutique'; titre: string; cible: string }[],
+      profil: '#rubrique-profil',
+      rubriques: [
+        { id: 'entrainement', adresse: '#rubrique-entrainement', titre: 'Entraînement', fond: 'entrainement', tuiles: [
+          { id: 'cocoach', titre: 'Avec Cocoach', ligne: 'Apprendre les prises, pas à pas', ico: 'medaille', cible: 'action:cocoach' },
+          { id: 'solo', titre: 'Contre l’ordinateur', ligne: 'Un combat tout de suite, au Tapis Libre', ico: 'ordinateur-fort', cible: 'action:solo' },
+          { id: 'partenaire', titre: 'Partenaire', ligne: 'Ouvrir une salle du tapis à deux', ico: 'combat-amis', cible: 'action:partenaire' },
+          { id: 'plage', titre: 'Lutte de plage', ligne: 'Un duel sur le sable', ico: 'beach', cible: 'action:plage' },
+          { id: 'tapis', titre: 'Tous les modes du Tapis', ligne: 'Défi du jour, entraînement et salle', ico: 'combat', cible: '#tapis' },
+          { id: 'prises', titre: 'Les prises', ligne: 'La bibliothèque en 3D', ico: 'enchainement', cible: 'action:prises', bientot: true },
+        ] },
+        { id: 'competition', adresse: '#rubrique-competition', titre: 'Compétition', fond: 'tournois', tuiles: [
+          { id: 'classe', titre: 'Classé', ligne: 'Tapis 3D ou cartes, contre ta division', ico: 'puissance', cible: 'action:classe' },
+          { id: 'tournois', titre: 'Tournois', ligne: 'Individuel et par équipe', ico: 'tournois', cible: '#tournois' },
+          { id: 'defi', titre: 'Défi du jour', ligne: 'Un adversaire par jour', ico: 'defi-jour', cible: 'action:defi' },
+          { id: 'classements', titre: 'Classements', ligne: 'Divisions, amis et pays', ico: 'classement', cible: '#classement' },
+          { id: 'nexus', titre: 'Nexus WBC', ligne: 'La place des joueurs en ligne', ico: 'en-ligne', cible: 'action:nexus' },
+          { id: 'enligne', titre: 'Autres modes en ligne', ligne: 'Duel éclair, D1, Pôle, amis', ico: 'equipe', cible: '#enligne' },
+          { id: 'regarder', titre: 'À regarder', ligne: 'Les combats en direct', ico: 'monde-micro', cible: 'action:regarder', bientot: true },
+        ] },
+        { id: 'cartes', adresse: '#rubrique-cartes', titre: 'Cartes', fond: 'arene', tuiles: [
+          { id: 'collection', titre: 'Ma collection', ligne: '{n} cartes', ico: 'collection', cible: '#collection' },
+          { id: 'combat', titre: 'Combat de cartes', ligne: 'Entraînement, en ligne, défis', ico: 'combat', cible: '#combat' },
+          { id: 'histoire', titre: 'Histoire des cartes', ligne: 'Le parcours des quêtes', ico: 'histoire', cible: '#histoire' },
+          { id: 'fusion', titre: 'Fusion', ligne: 'Améliorer ses cartes', ico: 'fusion', cible: '#fusion' },
+          { id: 'carriere', titre: 'Carrière', ligne: 'La tournée des nations', ico: 'carriere', cible: '#arene' },
+          { id: 'saison', titre: 'Saison sportive', ligne: 'La progression du club', ico: 'saison', cible: '#saison' },
+          { id: 'quetes', titre: 'Quêtes du jour', ligne: 'Objectifs du jour', ico: 'quetes', cible: '#quetes' },
+          { id: 'pass', titre: 'Pass du mois', ligne: 'Les paliers et leurs cadeaux', ico: 'pass', cible: '#pass' },
+        ] },
+        { id: 'profil', adresse: '#rubrique-profil', titre: 'Profil', fond: 'carriere', tuiles: [
+          { id: 'lutteur', titre: 'Mon lutteur', ligne: 'Profil, tenues et progression', ico: 'personnage-bleu', cible: '#lutteur' },
+          { id: 'cadeau', titre: 'Cadeau du jour', ligne: 'À récupérer', ico: 'cadeau', cible: 'action:cadeau' },
+          { id: 'recompenses', titre: 'Récompenses', ligne: 'Boosters et cadeaux à ouvrir', ico: 'bouton-coffre', cible: '#recompenses' },
+          { id: 'club', titre: 'Mon club', ligne: 'Tes lutteurs, niveau du club', ico: 'club', cible: '#club' },
+          { id: 'pole', titre: 'Mon Pôle Espoir', ligne: 'Championnat par équipe', ico: 'ceinture', cible: '#clan' },
+          { id: 'social', titre: 'Amis et social', ligne: 'Amis, pôles, parrainage', ico: 'social', cible: '#social' },
+          { id: 'challenges', titre: 'Challenge ton Créateur', ligne: 'Défie les créateurs', ico: 'createur', cible: '#challenges' },
+          { id: 'actualites', titre: 'Actualités', ligne: 'Les nouveautés du jeu', ico: 'notification', cible: 'action:nouveautes' },
+          { id: 'compte', titre: 'Mon compte', ligne: 'Sauvegarder ou récupérer ma progression', ico: 'sauvegarde', cible: 'action:compte' },
+          { id: 'modes', titre: 'Tous les modes', ligne: 'Retrouver les anciens accès', ico: 'bouton-menus', cible: '#aventure' },
+          { id: 'ancien', titre: 'Menu classique', ligne: 'Revenir à l’accueil d’avant (essai)', ico: 'reglages', cible: 'action:ancien' },
+        ] },
+      ] as readonly { id: 'entrainement' | 'competition' | 'cartes' | 'profil'; adresse: string; titre: string; fond: string; tuiles: readonly { id: string; titre: string; ligne: string; ico: string; cible: string; bientot?: boolean }[] }[],
+    },
     textes: {
       marque: 'Wrestling Battle Card',
       aventure: 'Aventure',

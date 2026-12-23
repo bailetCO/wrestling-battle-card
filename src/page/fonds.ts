@@ -3,6 +3,8 @@
 // body[data-fond]). Accueil et combat gardent leurs propres fonds ; Fin de combat et Mentions légales
 // restent sans illustration (choix de Corentin). Prompts : direction-artistique/fonds-ecrans/.
 
+import { REGLES } from '../moteur/config';
+
 const PAR_ADRESSE: Record<string, string> = {
   '#combat': 'entrainement', '#rapide': 'entrainement', '#arene': 'carriere',
   '#histoire': 'histoire', '#tournois': 'tournois', '#saison': 'saison', '#amis': 'amis',
@@ -18,6 +20,9 @@ const PAR_ADRESSE: Record<string, string> = {
   // Fond léger commun : écrans remplis de cartes et de listes.
   '#collection': 'leger', '#galerie': 'leger', '#fusion': 'leger', '#collection-noel': 'leger', '#profil': 'leger',
   '#tableau': 'leger', '#support': 'leger', '#social': 'leger', '#boutique': 'leger', '#regles': 'leger', '#tutoriel': 'leger',
+  // Les quatre rubriques du nouvel accueil (lot A, 23/12/2026) : Entraînement, Compétition (tournois), Cartes (arène), Profil
+  // (carrière, comme Mon lutteur). Choix provisoires de la nuit, à confirmer par Corentin (REGLES.primeTime.accueilNouveau).
+  ...Object.fromEntries(REGLES.primeTime.accueilNouveau.rubriques.map((r) => [r.adresse, r.fond])),
 };
 
 // Le fond de l'adresse (#collection…), ou null si l'écran n'en a pas.
