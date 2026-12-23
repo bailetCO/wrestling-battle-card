@@ -75,13 +75,17 @@ est vérifié identique au bit près dans le navigateur (`outils/anim-cote-a-cot
 
 Le Mac était très chargé par les autres discussions de nuit (charge de 40 à 196) : les chiffres de fluidité sont prudents.
 
-| Mesure | Avant | Après (`?anim=couches`) |
+| Mesure | Avant | Après (`?anim=couches`, version finale) |
 |---|---|---|
-| Combat (séquence de 90 s, `comparer.mjs`) | 2 813 instants relevés | les mêmes 2 813 : **0 différence**, même état final, **10-2** |
-| Images par seconde, séquence en temps réel | 59,9 i/s (P95 18,5 ms) | 59,8 i/s (P95 18,5 ms) ; les 4 tranches debout à **60 i/s** |
-| Coût de la couche | — | **0,21 ms** par image pour les deux lutteurs (16,7 ms disponibles) ; rien de plus à dessiner |
-| Glissement du pied d'appui (debout, sans geste, 40 s) | 29,4 cm/s | **6,2 cm/s** (−79 %) |
-| Hauteur des orteils du pied d'appui | 6,1 cm en moyenne (au plus bas 5,2) | 6,4 cm (au plus bas 5,3) : pas plus enfoncés |
+| Combat (séquence de 90 s, relevé à **chaque pas** des règles, `PAS_MS=16`) | 5 400 pas | les mêmes 5 400 : **0 différence**, même état final, **10-2** |
+| Images par seconde, en temps réel, mesurées par paires (avant puis après, même charge) | 60,0 i/s (Mac calme) ; 55,9 (pic de charge) | **59,9 i/s** ; 59,8 ; tranches debout 59,5 à 60 i/s ; P95 18,5 ms |
+| Coût de la couche | — | **0,21 à 0,38 ms** par image pour les deux lutteurs (16,7 ms disponibles) ; rien de plus à dessiner |
+| Glissement du pied d'appui (debout, sans geste, 40 s) | 29,4 cm/s | **4,6 à 4,9 cm/s** (−84 %) |
+| Hauteur des orteils du pied d'appui | 6,1 cm en moyenne (au plus bas 5,2) | 6,3 cm (au plus bas 5,2) : pas plus enfoncés |
+| Pas des pieds | — | 1,4 par lutteur et par seconde debout (pas de piétinement) |
+
+Les petites baisses d'images par seconde viennent de la charge du Mac : dans la première paire, c'est la version **sans** la couche qui
+est tombée à 55,9 i/s pendant un pic de charge.
 
 Constat en chemin : les gardes des clips sont **sur la pointe des pieds** (orteils 5 à 6 cm plus bas que ne le permet la cheville au
 repos). Une première version remettait la cheville à sa hauteur de repos et enfonçait les orteils de 2 à 5 cm : corrigée (le pied
