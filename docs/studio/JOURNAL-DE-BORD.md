@@ -610,6 +610,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Ajout : le son se prépare pendant la barre de chargement (0.137.12) : premier toucher 17 à 67 ms au lieu de 0,9 à 1,5 s (Mac chargé) ;
   appris : préparé pendant le logo, il retardait tout le chargement. Étude WBC-RELAIS : `missions/WBC-RELAIS.md` (studio-commun).
 
+### 23/12/2026 — Rangement de decisions-suite.md (claude/rangement-decisions-suite-23-12)
+- Fait : `docs/monde-ouvert/decisions-suite.md` 40 415 → 25 301 octets : les décisions du 7 au 10/12 et la liste « En attente » du
+  10/12 sont mot pour mot dans `docs/monde-ouvert/archives/decisions-suite-resume-du-2026-12-07-au-2026-12-10.md` (trois preuves, n° 339).
+- À vérifier : ces décisions ne se lisent plus ligne à ligne dans le résumé : les chercher dans l'archive (`grep -n`).
+
 ### 23/12/2026 (nuit) — D1, étape 2 : les grands adversaires sur le Tapis Libre (claude/d1-etape2)
 - Fait : gardiens, Rival, Toto, Île des Lutteurs, arènes de New York et duels des USA (Folkstyle) sur le tapis, socle commun
   `src/page/ecrans/monde-tapis.ts`, gains copiés branche par branche de fin.ts ; robot `MONDE_TAPIS=1` ; demande de fusion ouverte.
