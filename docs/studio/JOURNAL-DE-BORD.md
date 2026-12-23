@@ -377,6 +377,7 @@ test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste 
 8. **D1, étape 1** (entrée du 22/12 de la partie 10) : gel au départ du tapis (WBC-11) et sensation de l'avantage, avant les étapes 2 et 3.
 9. **WBC-11** (0.137.9, gel de départ corrigé) : sur la version de test, ouvrir l'adresse `?mesure` sans rien toucher, laisser
    finir les 90 s, puis lire « Garde » dans le diagnostic (Pause › Réglages › Diagnostic) : « pire » sous 100 ms (avant : 0,6 s sur le Mac).
+
 Corrigé le 23/12/2026 : le point 8 est fait (séance iPhone de D1, 23/12, « test tout marche », `decisions-suite.md`) ; reste
 Cocoach champion sur iPhone après le réglage du sol (entrée D1 du 23/12).
 Ajout du 23/12/2026 : la séance des ajouts Prime Time du 19/12, jamais faite (branche `claude/seance-iphone-ajouts`), couché :
