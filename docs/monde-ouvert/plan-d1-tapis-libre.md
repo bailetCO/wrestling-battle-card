@@ -17,7 +17,7 @@ s'applique pas, c'est visible) : gardiens, Rival, Toto, Île des Lutteurs, arèn
 Tapis Libre. L'étape 3 (petits défis, Darius, quêtes, Kit communication) attend son jugement.
 Puis (23/12/2026, matin) : « fusionne Saint-Barth d'abord, garde New York sur la branche » : **Saint-Barth fusionné** (gardiens,
 Rival, Toto, Île des Lutteurs) dans la version de test 0.137.15 ; les arènes de New York et les duels des USA (Folkstyle) restent
-sur `claude/d1-etape2` (#343), à juger.
+sur `claude/d1-etape2` (#349), à juger.
 
 **Réponses de Corentin (22/12/2026, dans la discussion qui a écrit ce plan)** : « 1. A / 2. A / 3. A et B quand le jeu sera à
 jour, en ajout additionnel de petits défis et quêtes hebdomadaire ou quaotidienne / 4. a ». Donc :

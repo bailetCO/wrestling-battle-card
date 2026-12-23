@@ -2146,7 +2146,7 @@ Chiffres dans `EVENEMENT_NEMEA.objets`, code dans `src/page/objets-nemea.ts`.
   écran : `src/page/ecrans/cocoach-tapis.ts` ; tests : `tests/tapis-monde.test.ts` ; robot : `BUNKER=1`.
   **D1, étape 2 : les grands adversaires sur le Tapis Libre** (accords de nuit de Corentin, 23/12/2026 : « D1 étape 2 » ; puis
   « fusionne Saint-Barth d'abord, garde New York sur la branche ») : les gardiens des ponts, le Rival, Toto et les lutteurs de
-  l'Île des Lutteurs (0.137.15), puis les champions des arènes de New York et les duels des missions des USA (#343, en Folkstyle)
+  l'Île des Lutteurs (0.137.15), puis les champions des arènes de New York et les duels des missions des USA (#349, en Folkstyle)
   se jouent sur le Tapis Libre, comme Cocoach au bunker. **Cocoach devant la Route des Nations reste en combat BD** : il fait
   choisir une carte de l'équipe, un choix sans effet sur le tapis (règle « Le plus prudent »). Règles et niveau
   imposés (le niveau du tapis vient de celui de l'ordinateur du combat BD : facile → 1, normal → 2, fort → 3), lutte libre à

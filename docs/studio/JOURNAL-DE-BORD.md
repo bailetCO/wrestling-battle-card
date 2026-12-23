@@ -631,4 +631,4 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - À vérifier : la séance iPhone de Corentin sur les six combats (niveaux, modèles génériques, Folkstyle à New York).
 - Ajout : contrôles de ChatGPT (réunion 6) dans le robot, tout vert : défaite puis revanche, pas de gain en double, Île sans revanche.
 - Ajout (matin) : Corentin « fusionne Saint-Barth d'abord, garde New York sur la branche » : Saint-Barth fusionné seul (0.137.15),
-  New York reste sur #343 ; le robot n'essaie Enzo que si les duels sont allumés dans la configuration.
+  New York reste sur #349 ; le robot n'essaie Enzo que si les duels sont allumés dans la configuration.
