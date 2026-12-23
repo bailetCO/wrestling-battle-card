@@ -620,3 +620,12 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   Tableau et preuves : `docs/studio/MENU-LOT-A.md` ; recette `outils/menu-lot-a/recette.mjs` (14/14, 11 tailles, hors ligne).
 - Appris : la version construite lancée en local parle au vrai serveur (compteur « 1 joueur en ligne ») ; la recette coupe
   maintenant tout réseau extérieur (`contexte.route`). Preuve « option éteinte = rien ne change » : photos main et branche à 0 pixel près.
+
+### 23/12/2026 — /captures réparé, CLAUDE.md rangé (claude/dev-local)
+- Fait : `scripts/captures.mjs` crée son lutteur, photographie couché (844 × 390) 32 écrans, le nouvel accueil et un combat entier ;
+  plus aucun appel au vrai serveur. `CLAUDE.md` 8 363 → 7 989 octets, version d'avant mot pour mot dans `docs/studio/archives/CLAUDE-2026-12-23.md`.
+- Erreur et réparation : on croyait seule l'étape « combat » cassée ; en fait 21 photos sur 23 montraient « Créer mon lutteur », et
+  chaque passage demandait un compte anonyme au serveur. Le rapport signale maintenant deux photos identiques.
+- Appris : un rapport tout vert ne prouve rien tant qu'on n'a pas vu le contrôle se déclencher : celui des bords ne voyait plus aucun
+  défaut (relecture). Essayer un contrôle avec un défaut posé exprès, et regarder la planche entière au moins une fois.
+- Règle de Corentin : « je valide toute tes question et prend le choix de tes recommendation » (choix 19 et 20 de la nuit).

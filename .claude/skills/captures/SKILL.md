@@ -14,15 +14,17 @@ lui montrent le résultat. Elles ne sont **jamais enregistrées dans le projet**
 1. Construire le jeu : `npm run build` (le programme photographie la version construite).
 2. Lancer : `npm run captures` (sur le Mac : `PLAYWRIGHT=/Users/coco/Projects/wbc-lot1/package.json npm run captures`,
    voir « En cas de problème »).
-   - Photos dans `.captures/`, numérotées dans l'ordre du parcours : accueil, puis **les écrans de la liste `ECRANS`
-     de `scripts/captures.mjs`** (22 au 23/12/2026 ; la liste fait foi, pas ce texte), puis un combat d'entraînement
-     (début, après un tour, fin).
-   - Taille : celle du programme (`devices['iPhone 13']`, 390 px de large au 23/12/2026). Les écrans Prime Time se jouent
-     téléphone couché (guide de style, § 10) : pour juger un écran couché, le photographier aussi en paysage (script du scratchpad).
-   - Le programme entre avec le pseudo « Photographe » (jamais « Coco », qui donne des bonus de test)
-     et ferme tout seul les scènes de dialogue.
+   - Photos dans `.captures/`, numérotées dans l'ordre du parcours : accueil, création du lutteur, puis **les écrans de la
+     liste `ECRANS` de `scripts/captures.mjs`** (la liste fait foi, pas ce texte), le nouvel accueil en essai, puis un
+     combat de cartes d'entraînement (début, après un tour, fin, résultats).
+   - `…-sans-fenetre` : le même écran, une fois fermée la fenêtre qui le cachait. `…-bas` : le bas d'un écran qui défile ;
+     le rapport dit combien de pixels restent cachés entre les deux (les photographier à part si on a touché cette zone).
+   - Taille : iPhone couché, 844 × 390 (depuis le 23/12/2026 : debout, le jeu se tourne et les photos sortent de côté).
+   - Le programme entre avec le pseudo « Photographe » (jamais « Coco », qui donne des bonus de test), crée son lutteur
+     et ferme tout seul les scènes de dialogue. Il ne parle jamais au vrai serveur (adresses extérieures coupées).
 3. Lire le rapport automatique : il signale la page plus large que l'écran, les éléments
-   qui dépassent du bord et les erreurs du navigateur.
+   qui dépassent du bord, les erreurs du navigateur et deux écrans qui donnent la même photo
+   (l'un des deux ne s'est pas ouvert : le 23/12/2026, 21 photos sur 23 montraient « Créer mon lutteur »).
 4. **Regarder soi-même les photos** des écrans touchés par la modification (outil Read
    sur l'image). La machine ne voit pas tout. Vérifier :
    - texte coupé, qui se chevauche ou colle à un bord ;
