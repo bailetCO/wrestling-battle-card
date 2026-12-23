@@ -29,7 +29,7 @@ import { demarrerCompte } from './ecrans/compte';
 import { demarrerClassement } from './ecrans/classement';
 import { demarrerMisesAJour } from './mise-a-jour';
 import { surveillerRafraichir, type EtatJeu } from './rafraichir';
-import { brancherClics, brancherDeblocage } from './son';
+import { brancherClics, brancherDeblocage, preparerSonAuChargement } from './son';
 import { demarrerOrchestre } from './orchestre';
 import { demarrerOrEmail } from './or-email';
 import { rafraichirNotifications } from './notifications';
@@ -127,6 +127,7 @@ rafraichirNotifications(); // joueur inscrit aux notifications : inscription ten
 demarrerOrEmail(); // « Or & Émail » : images du style, texte des bulles qui s'écrit (audit 4A, 13/12/2026)
 brancherClics(); // petit clic sur les boutons (sons et vibrations : src/page/son.ts)
 brancherDeblocage(); // le son s'ouvre au premier toucher (iPhone) et se tait quand le jeu passe en arrière-plan
+preparerSonAuChargement(); // le haut-parleur se prépare pendant la barre de chargement : plus de gel au premier toucher (23/12/2026)
 demarrerOrchestre(() => S.lieuMonde); // bruits du monde selon le lieu (src/page/orchestre.ts)
 // Nouvelle version en ligne : rechargement (un combat contre l'ordinateur est annulé, pas un combat en ligne).
 const etatJeu = () => (S.mode === 'ligne' ? 'enLigne' : (S.partie && !S.partie.etat.termine) || S.tuto ? 'combat' : 'libre') as EtatJeu;
