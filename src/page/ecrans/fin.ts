@@ -38,7 +38,7 @@ import { ICONE_MEDAILLE, compteur } from './accueil';
 import { ecranArene } from './carriere';
 import { miniCarteLutteur } from './club';
 import { boutonAuto, htmlTourAncien, ouvrirFenetre, lancer, lancerArene, lancerDefi, lancerGardien, lancerMalik, lancerTour, lancerRivalMonde, lancerCoureur, lancerCocoachBunker, relancerDuelTraces, lancerRejeuPerso, texteAuto } from './combat';
-import { avisFinCombat, carnetFinCombat } from './collection-monde';
+import { avisFinCombat, carnetFinCombat, carteChampionGagnee } from './collection-monde';
 import { S, app, echap, moiNom, nouvelleGraine } from './commun';
 import { route } from './navigation';
 import { annoncer, blocObjectif, histoire, lancerInterclub, mettreEnBoite, quete, queteCombat, saison } from './progression';
@@ -564,7 +564,7 @@ export function ecranFin() {
       S.collection.tour = r.etat;
       S.collection.dollars += r.pieces;
       if (r.objet) gagnerObjet(S.collection, r.objet);
-      if (r.carte) S.collection.exemplaires[r.carte] = (S.collection.exemplaires[r.carte] ?? 0) + 1; // la carte Légendaire d'un champion de quartier, à son étage
+      if (r.carte) carteChampionGagnee(r.carte, r.pieces); // la carte Légendaire d'un champion de quartier, à son étage
       S.messageSolo = r.texte + (r.objet ? REGLES.tour.habitants.textes.objet.replace('{objet}', nomObjet(r.objet)) : '');
       S.tourSuite = !r.fini;
     } else if (S.areneNY) {
@@ -572,7 +572,7 @@ export function ecranFin() {
       const r = finArene(S.collection.tour, S.areneNY, gagne);
       S.collection.tour = r.etat;
       S.collection.dollars += r.pieces;
-      if (r.carte) S.collection.exemplaires[r.carte] = (S.collection.exemplaires[r.carte] ?? 0) + 1;
+      if (r.carte) carteChampionGagnee(r.carte, r.pieces, r.toutes ? REGLES.tour.arenes.textes.suiteToutes : '');
       S.messageSolo = r.texte || (championArene(S.areneNY)?.nom ?? '');
     } else if (S.tourDuel) {
       // Un lutteur de la tour dans une maison : la semaine est notée ; gagné, des pièces et parfois un objet.

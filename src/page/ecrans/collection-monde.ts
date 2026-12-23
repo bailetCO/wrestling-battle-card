@@ -16,7 +16,7 @@ import { NOM_RARETE } from '../carte';
 import { jourDe } from '../club';
 import { fondDe } from '../fonds';
 import { possede, sauver } from '../collection';
-import { finCombatAvis, noterCombatMonde, objetsDejaLa, prendreRecompenseAlbum, texteGain, type GainCarnet } from '../carnet-monde';
+import { finCombatAvis, gagnerCarteChampion, noterCombatMonde, objetsDejaLa, prendreRecompenseAlbum, texteGain, type GainCarnet } from '../carnet-monde';
 import { jouer } from '../son';
 import { niveauDe } from './accueil';
 import { miniCarteLutteur } from './club';
@@ -167,16 +167,18 @@ export function montrerCarteGagnee(): boolean {
   const t = trophees[0];
   if (!t || !hote) return false;
   const l = trouverLutteur(t.carte), g = t.gain;
+  // Un champion de New York : sa carte n'a pas de fiche dans le Carnet ; un double se dit (« +1 »), il ne passe pas pour une nouvelle carte.
+  const horsCarnet = g.exemplaires !== undefined, double = (g.exemplaires ?? 1) > 1;
   const boite = poser(`trophee-${t.carte}`, 'cn-victoire', 'Carte gagnée', '@trophee');
   if (!boite) return false;
   const total = REGLES.collection.fragmentsPourLegendaire;
   boite.innerHTML = `<div class="cn-rayons" aria-hidden="true"></div>
     <h2>VICTOIRE</h2><p class="cn-score">Tu bats ${echap(t.qui)}</p>
     <div class="cn-ruban">${g.carte ? 'CARTE GAGNÉE' : 'FRAGMENTS GAGNÉS'}</div>
-    <div class="cn-porte">${g.carte ? '<span class="cn-nouv">Nouvelle !</span>' : `<span class="cn-nouv">+${g.fragments?.n ?? 0}</span>`}<span class="cn-carte${g.carte ? '' : ' cn-grise'}">${miniCarteLutteur(l, '', '', l.rarete)}</span></div>
-    <p class="cn-texte">${g.carte ? `<b>${echap(l.nom)}</b> rejoint ta collection.` : `<b>+${g.fragments?.n ?? 0} fragments</b> de ${echap(l.nom)} : ${g.fragments?.total ?? 0} / ${total}.<br>Les fragments se changent en carte à la Forge.`}${t.suite ? `<br>${echap(t.suite)}` : ''}</p>
-    <div class="cn-gains">${t.pieces ? `<span>${icone('piece', 'mg-ico')}+${t.pieces}</span>` : ''}<span>${ICONES.battu}Carnet : ${g.battus} ${pl(g.battus, 'battu')}</span></div>
-    <div class="cn-choix cn-deux"><button type="button" class="secondaire cn-sec" data-cn-fiche="${t.carte}">Voir sa fiche</button><button type="button" class="principal cn-pri" data-cn-continuer>Continuer</button></div>`;
+    <div class="cn-porte">${g.carte ? `<span class="cn-nouv">${double ? '+1' : 'Nouvelle !'}</span>` : `<span class="cn-nouv">+${g.fragments?.n ?? 0}</span>`}<span class="cn-carte${g.carte ? '' : ' cn-grise'}">${miniCarteLutteur(l, '', '', l.rarete)}</span></div>
+    <p class="cn-texte">${g.carte ? (double ? `<b>${echap(l.nom)}</b> : tu as maintenant ${g.exemplaires} exemplaires de sa carte.` : `<b>${echap(l.nom)}</b>${horsCarnet ? ` (${NOM_RARETE[l.rarete]})` : ''} rejoint ta collection.`) : `<b>+${g.fragments?.n ?? 0} fragments</b> de ${echap(l.nom)} : ${g.fragments?.total ?? 0} / ${total}.<br>Les fragments se changent en carte à la Forge.`}${t.suite ? `<br>${echap(t.suite)}` : ''}</p>
+    <div class="cn-gains">${t.pieces ? `<span>${icone('piece', 'mg-ico')}+${t.pieces}</span>` : ''}${horsCarnet ? '' : `<span>${ICONES.battu}Carnet : ${g.battus} ${pl(g.battus, 'battu')}</span>`}</div>
+    <div class="cn-choix${horsCarnet ? '' : ' cn-deux'}">${horsCarnet ? '' : `<button type="button" class="secondaire cn-sec" data-cn-fiche="${t.carte}">Voir sa fiche</button>`}<button type="button" class="principal cn-pri" data-cn-continuer>Continuer</button></div>`;
   jouer('niveau');
   const finir = () => { trophees = trophees.filter((x) => x !== t); };
   sur(boite, '[data-cn-continuer]', () => { finir(); hote?.fermer(); hote?.rafraichir(); });
@@ -211,6 +213,11 @@ export function carnetFinCombat(carte: string, gagne: boolean, carriere: boolean
   if (s.source === 'gardien' && S.gardien) { const x = suiteGardien(S.gardien); return apresVictoire(carte, gain, x.qui, x.pieces, x.suite, true); }
   if (s.source === 'ileLutteurs') return apresVictoire(carte, gain, fantomesDeLaSemaine(lundiDe(jourDe()))[S.fantomeIle ?? 0]?.pseudo ?? 'le lutteur', REGLES.ileLutteurs.pieces, '', true);
   return apresVictoire(carte, gain, trouverLutteur(carte).nom, 0, '', false); // Carrière : la phrase suffit, à l'écran de fin
+}
+/** Un champion de New York donne sa carte (arène : l'Épique ; son étage de la tour : la Légendaire) : elle entre dans la collection, et
+ * se montre au retour dans le monde comme celle d'un gardien de pont (Corentin, séance iPhone du 23/12/2026). */
+export function carteChampionGagnee(carte: string, pieces: number, suite = ''): void {
+  trophees.push({ carte, gain: gagnerCarteChampion(S.collection, carte), qui: trouverLutteur(carte).nom, pieces, suite });
 }
 /** Un combat du monde passé comme gagné (aperçu d'essai) : mêmes notes et mêmes gains qu'une vraie victoire. */
 export function carnetCombatPasse(combat: CombatMonde, ref: { gardien: string | null; ile: number | null }): string {

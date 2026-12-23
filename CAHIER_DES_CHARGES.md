@@ -3059,6 +3059,7 @@ Règles : `src/moteur/tour.ts` ; chiffres et textes : `REGLES.tour.arenes` ; car
 - **Ordre libre, force qui monte** : le 1er champion battu est « facile », puis « normal », « normal, carte de niveau 2 »,
   « fort, niveau 2 », et le 5e « fort, niveau 3 », quel que soit le quartier. Le champion lutte avec sa carte Épique.
 - **Première victoire** : 100 pièces et **sa carte Épique** (une seule fois). **Les cinq arènes** : 500 pièces de plus.
+  Sa carte se montre au retour dans la ville, dans la fenêtre « Carte gagnée » des gardiens de pont (23/12/2026) ; sa Légendaire aussi.
   Une défaite ne coûte rien : on retente.
 - **Une seule revanche** dans l'arène (80 pièces, **à confirmer**), à la force du moment. Ensuite le champion donne
   rendez-vous **à son étage de la grande montée** : 245 (Harlem), 246, 247, 248, 249 (Wall Street). Il y est maître

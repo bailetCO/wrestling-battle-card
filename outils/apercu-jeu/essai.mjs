@@ -2865,6 +2865,17 @@ async function essaiNewYork() {
     const g = await gainArene();
     verifier(ty.fin.pieces >= ty.avant.pieces + 100 && g.carte === avant.carte + 1 && !avant.battus.includes('tyrell-banks') && g.battus.includes('tyrell-banks'), `Arène de Harlem : les pièces, la carte Épique ou la victoire manquent (${JSON.stringify({ ...ty, carteAvant: avant.carte, ...g })})`);
     verifier(ty.fin.mission > ty.avant.mission, `Arène de Harlem : la mission n'avance pas après la victoire (${JSON.stringify(ty)})`);
+    // Sa carte se montre au retour (Corentin, séance iPhone du 23/12/2026 : elle arrivait sans être montrée), et seulement une fois.
+    for (let i = 0; i < 20 && !(await p.$('.cn-victoire')); i++) { await finirDialogue(); await pause(500); }
+    const carte = await p.evaluate(() => { const b = document.querySelector('.cn-victoire'); return b ? { ruban: b.querySelector('.cn-ruban')?.textContent, pastille: b.querySelector('.cn-nouv')?.textContent, texte: b.querySelector('.cn-texte')?.textContent, boutons: [...b.querySelectorAll('.cn-choix button')].map((x) => x.textContent) } : null; });
+    console.log('Arène de Harlem, la carte au retour :', JSON.stringify(carte));
+    verifier(carte?.ruban === 'CARTE GAGNÉE' && /Tyrell Banks/.test(carte.texte ?? '') && carte.pastille === (avant.carte ? '+1' : 'Nouvelle !') && carte.boutons.join() === 'Continuer', `Arène de Harlem : la carte gagnée ne se montre pas au retour (${JSON.stringify(carte)})`);
+    await cliche('tapis-usa-arene-carte');
+    if (carte) {
+      await p.tap('.cn-victoire [data-cn-continuer]'); await pause(1200);
+      verifier(!(await p.$('.cn-victoire')), 'Arène de Harlem : « Continuer » ne ferme pas la carte gagnée');
+      await cliche('tapis-usa-arene-apres-carte');
+    }
   }
   // Les duels des missions 28 à 30 : Enzo, Cocoach dans Central Park, Brody Callahan dans la Tour. Vaincus, la victoire est gardée dans
   // la sauvegarde. Un pas passé au milieu d'une mission n'y est écrit qu'à la sauvegarde suivante : pour Cocoach, on retourne donc

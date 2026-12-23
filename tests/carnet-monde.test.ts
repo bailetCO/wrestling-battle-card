@@ -2,10 +2,10 @@
 // la carte gagnée sur le tapis, l'avis de recherche, le booster d'une page d'Album.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LUTTEURS, REGLES, trouverLutteur } from '../src/moteur/config';
+import { CARTES_NY, LUTTEURS, REGLES, trouverLutteur } from '../src/moteur/config';
 import { chiffresFiche, fantomesDeLaSemaine, idAvis, lundiDe, majAvis, pageAlbum, tamponAlbum } from '../src/moteur';
 import { chargerDepuis, nbExemplaires, nouvelleCollection, possede, type Collection } from '../src/page/collection';
-import { finCombatAvis, lutteurDuPerso, lutteursDuClubVivant, noterCombatMonde, noterObjetTrouve, noterParole, objetsDejaLa, prendreRecompenseAlbum, texteGain } from '../src/page/carnet-monde';
+import { finCombatAvis, gagnerCarteChampion, lutteurDuPerso, lutteursDuClubVivant, noterCombatMonde, noterObjetTrouve, noterParole, objetsDejaLa, prendreRecompenseAlbum, texteGain } from '../src/page/carnet-monde';
 
 const JOUR = '2026-12-08';
 /** Une collection de départ, sans la carte `sauf`. */
@@ -87,6 +87,18 @@ test('Monde : un combat contre Malik est noté dans le Carnet, sans carte à la 
   assert.equal(chiffresFiche(c.carnet, REGLES.malik.carte).victoires, 1);
   assert.equal(nbExemplaires(c, REGLES.malik.carte), 0);
 });
+test('New York : la carte d’un champion entre dans la collection, et le gain dit combien d’exemplaires on a (à montrer au retour dans le monde)', () => {
+  const c = nouvelleCollection(), battus = Object.keys(c.carnet?.fiches ?? {}).length;
+  for (const l of CARTES_NY) {
+    assert.equal(nbExemplaires(c, l.id), 0);
+    assert.deepEqual(gagnerCarteChampion(c, l.id), { carte: l.id, fragments: null, battus: 0, exemplaires: 1 }, `${l.id} : une nouvelle carte`);
+    assert.equal(gagnerCarteChampion(c, l.id).exemplaires, 2, `${l.id} : un double se dit`);
+  }
+  assert.equal(Object.keys(c.carnet?.fiches ?? {}).length, battus, 'pas de fiche dans le Carnet : la série « NY » n’y est pas');
+  const relue = chargerDepuis(JSON.stringify(c), () => {});
+  for (const l of CARTES_NY) assert.equal(nbExemplaires(relue, l.id), 2, `${l.id} : gardée dans la sauvegarde`);
+});
+
 test('Avis de recherche : trouvé en lui parlant ; battu, ses pièces et sa carte ; le Carnet note tout', () => {
   const c = depart();
   c.avis = majAvis(undefined, JOUR, () => true, 4)!;

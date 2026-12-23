@@ -660,3 +660,10 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   remesuré (40 %) et corrigé.
 - Outil : robot `MONDE_TAPIS=ny` (Tyrell, Enzo, Cocoach, Brody ; `SEUL=` pour un seul), scènes d'aperçu `usa-arene`, `usa-cocoach`, `usa-brody`.
 - À vérifier : New York sur l'iPhone de Corentin ; les quatre autres arènes et la seule revanche, pas jouées par le robot.
+
+### 23/12/2026 — Soir, séance iPhone de la 0.137.19 : la carte de New York ne se montrait pas (claude/dev-local, 0.137.20)
+- Trouvé par Corentin : après sa victoire à New York, il voit l'expérience de son lutteur mais pas la carte Épique. Le code l'ajoutait bien ;
+  rien ne la montrait au retour (oubli présent depuis les arènes du 11/12). Réparé : la fenêtre « Carte gagnée » des gardiens de pont.
+- Appris : le robot comptait la carte dans la sauvegarde sans regarder si le joueur la voit. Une récompense se vérifie à l'écran.
+- Mesuré (un passage), animation allumée : 60 images/s, pire 37 ms, 0,34 ms par image (`docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`).
+- Ses choix : Folkstyle clair, difficulté juste, Tokyo fluide, les trois finitions gardées ; la feinte ressemble à une pénalité : sursaut à retirer.

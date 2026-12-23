@@ -30,7 +30,7 @@ import { gagnerObjet, nomObjet } from '../objets';
 import { objetRareCombat, objetRareEvenement } from '../objets-rares';
 import { compterCombatPriseEnMain } from '../prise-en-main';
 import { noterResultat } from '../stats-joueur';
-import { carnetFinCombat } from './collection-monde';
+import { carnetFinCombat, carteChampionGagnee } from './collection-monde';
 import { S } from './commun';
 import { quiLutte } from './duel-monde';
 import { histoire, quete } from './progression';
@@ -224,7 +224,7 @@ export function lancerAreneTapis(id: string): void {
 function finAreneTapis(id: string, carte: string, nom: string, niveauBD: Niveau, f: FinTapis): string {
   const c = S.collection, avant = reperesLutteur(c), r = finArene(c.tour, id, f.gagne);
   c.tour = r.etat; c.dollars += r.pieces;
-  if (r.carte) c.exemplaires[r.carte] = (c.exemplaires[r.carte] ?? 0) + 1;
+  if (r.carte) carteChampionGagnee(r.carte, r.pieces, r.toutes ? REGLES.tour.arenes.textes.suiteToutes : '');
   let texte = r.texte || nom;
   texte = plus(texte, gainsCommuns(f, { carte, nom, niveauBD, combatMonde: 'tour' }, avant));
   sauver(c);
