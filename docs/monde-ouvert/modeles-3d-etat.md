@@ -132,6 +132,9 @@ la session locale ; livré ; branché = visible dans le jeu.
 
 ## Images qui manquent (à demander à ChatGPT)
 
+Pour les adversaires du Tapis Libre, la liste à jour (23/12/2026) est dans `modeles-3d-adversaires.md` : elle fait foi (Toto a sa
+fiche 4 vues depuis).
+
 Fiches 4 vues, 1536 × 1024, fond uni #EDEFF3, même mise en page que les autres : Jo en tenue de Noël
 (`monde-jo-noel`, lot `monde-evenement.json`, déjà écrite), l'arbitre des tournois (`monde-arbitre-tournois`, déjà
 écrite), la Maman de Coco v2 et Ludo le brocanteur (lot `monde-maman-coco.json`, déjà écrites) ; à écrire : Papa de
