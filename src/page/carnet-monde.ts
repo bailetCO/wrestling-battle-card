@@ -42,7 +42,17 @@ export function noterParole(c: Collection, perso: string, jour: string): boolean
 /** Un objet caché est ramassé : l'Album le garde en mémoire. */
 export function noterObjetTrouve(c: Collection, objet: string): void { c.carnet = noterTrouvaille(c.carnet, objet); }
 
-export interface GainCarnet { carte: string | null; fragments: { nation: string; n: number; total: number } | null; battus: number }
+export interface GainCarnet { carte: string | null; fragments: { nation: string; n: number; total: number } | null; battus: number;
+  /** Une carte hors du Carnet (les champions de New York) : le nombre d'exemplaires après le gain ; absent : une carte du Carnet. */
+  exemplaires?: number }
+/**
+ * La carte d'un champion de New York (série « NY », hors du Carnet) : l'Épique dans son arène, la Légendaire à son étage de la tour.
+ * Un exemplaire de plus ; rend le gain à montrer au retour dans le monde (23/12/2026 : la carte arrivait sans être montrée).
+ */
+export function gagnerCarteChampion(c: Collection, carte: string): GainCarnet {
+  c.exemplaires[carte] = nbExemplaires(c, carte) + 1;
+  return { carte, fragments: null, battus: 0, exemplaires: nbExemplaires(c, carte) };
+}
 /**
  * Un combat contre un lutteur du monde est fini. Le Carnet le note ; une première victoire peut donner sa carte (un
  * exemplaire de plus) ou des fragments (Légendaire). Rend ce qui est gagné, ou null si rien.

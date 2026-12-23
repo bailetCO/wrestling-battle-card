@@ -2860,11 +2860,35 @@ async function essaiNewYork() {
   // gagné, la revanche proposée), puis la victoire : ses pièces, sa carte Épique, et la mission avance.
   const gainArene = () => p.evaluate(() => { const c = JSON.parse(localStorage.getItem('wbc-collection-v1')); return { carte: c.exemplaires?.['ny-tyrell-banks-epique'] ?? 0, battus: c.tour?.arenes?.battus ?? [] }; });
   let avant = null; // la partie d'essai a déjà cette carte : on compte ce que le combat ajoute
-  const ty = process.env.SEUL && process.env.SEUL !== 'usa-arene' ? null : await essaiTapisMonde('Arène de Harlem', 'usa-arene', 'tyrell-banks', 'areneDefi', 'Folkstyle', async () => { avant = await gainArene(); await parlerA('tyrell-banks'); await pause(600); }, { perdre: true });
+  const ty = process.env.SEUL && process.env.SEUL !== 'usa-arene' ? null : await essaiTapisMonde('Arène de Harlem', 'usa-arene', 'tyrell-banks', 'areneDefi', 'Folkstyle', async () => {
+    avant = await gainArene();
+    // Ce qui se montre au retour, dans l'ordre : une fenêtre à la fois (la fête est transparente : elle se mélangeait à la carte, 23/12).
+    await p.evaluate(() => { window.__retour = []; setInterval(() => {
+      const vu = [['fête', '.oe-fete:not(.of-attente)'], ['carte', '.cn-victoire'], ['expérience', '.monde-voile:not(.libre) .monde-carte'], ['appel', '.mt-appel']].filter(([, s]) => document.querySelector(s)).map(([n]) => n).join(' + ');
+      if (vu && window.__retour.at(-1) !== vu) window.__retour.push(vu);
+    }, 50); });
+    await parlerA('tyrell-banks'); await pause(600);
+  }, { perdre: true });
   if (ty) {
     const g = await gainArene();
     verifier(ty.fin.pieces >= ty.avant.pieces + 100 && g.carte === avant.carte + 1 && !avant.battus.includes('tyrell-banks') && g.battus.includes('tyrell-banks'), `Arène de Harlem : les pièces, la carte Épique ou la victoire manquent (${JSON.stringify({ ...ty, carteAvant: avant.carte, ...g })})`);
     verifier(ty.fin.mission > ty.avant.mission, `Arène de Harlem : la mission n'avance pas après la victoire (${JSON.stringify(ty)})`);
+    // Sa carte se montre au retour (Corentin, séance iPhone du 23/12/2026 : elle arrivait sans être montrée), et seulement une fois.
+    for (let i = 0; i < 20 && !(await p.$('.cn-victoire')); i++) { await finirDialogue(); await pause(500); }
+    const carte = await p.evaluate(() => { const b = document.querySelector('.cn-victoire'); return b ? { ruban: b.querySelector('.cn-ruban')?.textContent, pastille: b.querySelector('.cn-nouv')?.textContent, texte: b.querySelector('.cn-texte')?.textContent, boutons: [...b.querySelectorAll('.cn-choix button')].map((x) => x.textContent) } : null; });
+    console.log('Arène de Harlem, la carte au retour :', JSON.stringify(carte));
+    verifier(carte?.ruban === 'CARTE GAGNÉE' && /Tyrell Banks/.test(carte.texte ?? '') && carte.pastille === (avant.carte ? '+1' : 'Nouvelle !') && carte.boutons.join() === 'Continuer', `Arène de Harlem : la carte gagnée ne se montre pas au retour (${JSON.stringify(carte)})`);
+    await cliche('tapis-usa-arene-carte');
+    if (carte) {
+      await p.tap('.cn-victoire [data-cn-continuer]'); await pause(1200);
+      verifier(!(await p.$('.cn-victoire')), 'Arène de Harlem : « Continuer » ne ferme pas la carte gagnée');
+      await cliche('tapis-usa-arene-apres-carte');
+      for (let i = 0; i < 16 && !(await p.$('.mt-appel')); i++) { const c = await p.$('.monde-voile:not(.libre) .monde-carte .mc-choix button'); if (c) await c.tap().catch(() => {}); await pause(500); }
+      const ordre = await p.evaluate(() => window.__retour);
+      console.log('Arène de Harlem, les fenêtres du retour :', ordre.join(' > '));
+      verifier(!ordre.some((x) => /fête \+|carte \+/.test(x)) && ordre.indexOf('fête') >= 0 && ordre.lastIndexOf('fête') < ordre.indexOf('carte') && ordre.indexOf('carte') < ordre.indexOf('expérience') && ordre.indexOf('expérience') < ordre.indexOf('appel'), `Arène de Harlem : la fête, la carte, l'expérience et l'appel de Darius ne se suivent pas (${ordre.join(' > ')})`);
+      await cliche('tapis-usa-arene-appel');
+    }
   }
   // Les duels des missions 28 à 30 : Enzo, Cocoach dans Central Park, Brody Callahan dans la Tour. Vaincus, la victoire est gardée dans
   // la sauvegarde. Un pas passé au milieu d'une mission n'y est écrit qu'à la sauvegarde suivante : pour Cocoach, on retourne donc

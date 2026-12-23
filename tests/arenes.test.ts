@@ -70,6 +70,9 @@ test('arènes : une seule revanche dans l’arène, puis le champion attend à s
   e = battre(e, id);
   assert.equal(situationArene(e, id), 'revanche');
   assert.ok(defiArene(e, id), 'la revanche est possible');
+  // Avant la revanche, le champion dit ce qu'elle rapporte : des pièces, plus de carte (séance iPhone du 23/12/2026).
+  assert.match(texteArene(e, id), new RegExp(`carte Épique est déjà à toi.*rapportera ${A.pieces.revanche} pièces`));
+  assert.match(finArene(e, id, true).texte, /gagnée à ta première victoire/);
   assert.equal(finArene(e, id, false).etat, e, 'revanche perdue : elle reste à jouer');
   const f = finArene(e, id, true);
   assert.deepEqual([f.pieces, f.carte], [A.pieces.revanche, null], 'la carte ne se gagne qu’une fois');

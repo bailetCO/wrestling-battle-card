@@ -1,0 +1,21 @@
+Diagnostic WBC — 23/12/2026 18:11:52
+Version 0.137.19 (d5ea1c6e4c44, test) · iPhone iOS 18.7 · Safari · dpr 2 · toile 1748×804
+Images : 5416 · 60 i/s en moyenne (59 à l'instant) · écran 60 Hz
+Temps par image : moyen 16.7 ms · médian 17.5 ms · P95 19.5 ms · pire 37 ms
+Retards : 0.2 % des images manquent au moins 1 image d'écran · 0 % au moins 2 · ralenti 0 ms
+Calcul par image : règles 0.07 ms · 3D 2.39 ms · écran 0.33 ms
+Prises : 21 prêtes · 0 en cours · 0 en échec
+Calculs de secours pendant la mesure : 0 en attente · 0 après échec · 0 ms en tout
+Animation des lutteurs (essai) : allumée · 0.34 ms par image pour les deux lutteurs
+version=0.137.19 build=d5ea1c6e4c44 canal=test dpr=2 images=5416 ips=60 moy_ms=16.7 med_ms=17.5 p95_ms=19.5 pire_ms=37 retard1_pct=0.2 retard2_pct=0 ralenti_ms=0 hz=60 regles_ms=0.07 scene_ms=2.39 ecran_ms=0.33 prises_ok=21 prises_ko=0 secours=0 anim=1 anim_ms=0.34
+Séquence de mesure : 90 s de jeu en 90 s réelles (×1.00)
+0–10 s · Garde : 10 s réelles · 59.9 i/s · médian 17.5 ms · P95 20.5 ms · pire 29 ms · retards 0.3 %
+10–20 s · Marche et recul : 10 s réelles · 60 i/s · médian 17.5 ms · P95 20.5 ms · pire 33 ms · retards 0.2 %
+20–30 s · Déplacements circulaires : 10 s réelles · 60 i/s · médian 17.5 ms · P95 19.5 ms · pire 22 ms · retards 0 %
+30–40 s · Réactivité et feintes : 10 s réelles · 60 i/s · médian 17.5 ms · P95 19.5 ms · pire 22 ms · retards 0 %
+40–50 s · Double jambe : 10 s réelles · 60 i/s · médian 17.5 ms · P95 19.5 ms · pire 25 ms · retards 0.2 %
+50–60 s · Simple jambe : 10 s réelles · 60 i/s · médian 17.5 ms · P95 19.5 ms · pire 25 ms · retards 0.2 %
+60–70 s · Tour de hanche : 10 s réelles · 59.9 i/s · médian 17.5 ms · P95 19.5 ms · pire 31 ms · retards 0.3 %
+70–80 s · Sprawl et contre : 10 s réelles · 59.9 i/s · médian 17.5 ms · P95 17.5 ms · pire 37 ms · retards 0.3 %
+80–90 s · Passage au sol : 10 s réelles · 60 i/s · médian 17.5 ms · P95 18.5 ms · pire 24 ms · retards 0 %
+seq_reel_s=90 t1_reel_s=10 t1_ips=59.9 t1_med_ms=17.5 t1_pire_ms=29 t2_reel_s=10 t2_ips=60 t2_med_ms=17.5 t2_pire_ms=33 t3_reel_s=10 t3_ips=60 t3_med_ms=17.5 t3_pire_ms=22 t4_reel_s=10 t4_ips=60 t4_med_ms=17.5 t4_pire_ms=22 t5_reel_s=10 t5_ips=60 t5_med_ms=17.5 t5_pire_ms=25 t6_reel_s=10 t6_ips=60 t6_med_ms=17.5 t6_pire_ms=25 t7_reel_s=10 t7_ips=59.9 t7_med_ms=17.5 t7_pire_ms=31 t8_reel_s=10 t8_ips=59.9 t8_med_ms=17.5 t8_pire_ms=37 t9_reel_s=10 t9_ips=60 t9_med_ms=17.5 t9_pire_ms=24
