@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, modeTapisMonde, modeleAdversaireTapis, modelePrevuTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
+import { atoutsMonLutteur, avantageMonLutteur, coachTapisMonde, gardienSurTapis, modeTapisMonde, modeleAdversaireTapis, modelePrevuTapis, niveauTapisDeBD, phraseAvantage, reglageCocoachTapis, revancheTapisMonde, surTapisMonde } from '../src/moteur/tapis-monde';
 import { ATTAQUES, chanceAttaque, tapisNeuf } from '../src/moteur/tapis-libre';
 
 const W = REGLES.combat3d.tapisLibre.monde;
@@ -13,6 +13,13 @@ test('Tapis dans le monde (D1, étapes 1 et 2) : les combats principaux de Saint
 
 test('Tapis dans le monde : Saint-Barth d’abord, New York (arènes, duels des USA) reste en combat BD (Corentin, 23/12/2026)', () => {
   for (const c of ['arene', 'duel']) assert.equal(surTapisMonde(c), false, c);
+});
+
+test('Tapis dans le monde : tous les gardiens des ponts, sauf Cocoach à la Route des Nations (il fait choisir une carte de l’équipe)', () => {
+  const ponts = REGLES.ponts as unknown as Record<string, { gardiens: { perso: string; equipe?: boolean }[] }>;
+  const bd = Object.values(ponts).flatMap((p) => p.gardiens).filter((g) => !gardienSurTapis(g)).map((g) => g.perso);
+  assert.deepEqual(bd, ['route-cocoach']);
+  assert.equal(gardienSurTapis({}, { ...W, combats: ['cocoach'] }), false, 'gardiens éteints : combat BD');
 });
 
 test('Tapis dans le monde (étape 2) : Folkstyle aux USA, lutte libre à Saint-Barth', () => {

@@ -14,7 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'À Saint-Barth, les grands combats du monde se jouent maintenant sur le Tapis Libre : les gardiens des ponts, le Rival, Toto et l\'Île des Lutteurs.',
       'Règles et niveau sont imposés par l\'adversaire, en lutte libre ; ce que tu gagnes reste le même qu\'avant.',
       'Toto et les lutteurs de l\'Île ne donnent toujours qu\'un combat : pas de revanche, même perdu.',
-      'À New York, les arènes et les duels restent en combat de cartes pour l\'instant.',
+      'À New York et devant la Route des Nations, tu luttes toujours en combat de cartes.',
     ],
   },
   {

@@ -120,7 +120,7 @@ import { duelMalikDuJour, ouvrirDuelMalik } from './malik-duel';
 import { ouvrirTapisLibre } from './tapis-libre';
 import { choisirParmi, creerHasard } from '../../moteur/hasard';
 import { ouvrirDuelPlage, proposePlage } from './duel-plage';
-import { surTapisMonde } from '../../moteur/tapis-monde';
+import { gardienSurTapis, surTapisMonde } from '../../moteur/tapis-monde';
 import { lancerTour, lancerAreneQuartier, lancerDuelTour, lancerAvis, lancerFantomeIle, lancerGardien, lancerCoureur, lancerMalik, lancerRivalMonde, lancerToto, lancerCocoachBunker, relancerDuelTraces, styleCombatMonde } from './combat';
 import { choixToto, estObjetPerduToto, estToto, majToto, nomAffaireToto, objetPerduToto, ramasserToto, suiteToto, texteToto, totoACacher, totoDefie, totoPresent } from '../../moteur/toto';
 import { anecdote, anecdoteSuivante, bunkerACacher, indiceBunker, recompenseBunkerDue } from '../../moteur/corentin';
@@ -2537,7 +2537,7 @@ function fenetreDe(b: Batiment) {
     defiGardien = b.id; // la fenêtre fige le joueur : la scène ne dit plus devant qui il est
     const gain = `${g.gardien.pieces} pièces${g.gardien.objetNiveau ? ' et un objet' : ''}${g.gardien.laissePasser ? ' si tu gagnes' : ''}`;
     // Par défaut : commencer avec son coach, ou faire intervenir un membre de l'équipe (Cocoach garde son choix d'équipe).
-    const equipe: Choix[] = !g.gardien.equipe && aLEquipe() && !surTapisMonde('gardien') ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
+    const equipe: Choix[] = !g.gardien.equipe && aLEquipe() && !gardienSurTapis(g.gardien) ? [{ nom: 'Faire intervenir mon équipe', action: 'gardienEquipe' }] : [];
     return ouvrirPetite({ nom: b.nom, visage: visageDe(b.id), humeur: 'defi', texte: `${g.gardien.texte} (À gagner : ${gain}.)`, choix: [...choixDe(b).map((x) => (equipe.length ? { ...x, nom: 'Commencer avec mon lutteur' } : x)), ...equipe], modale: true, forcee: true, enjeu: { carte: g.gardien.carte, source: 'gardien' } });
   }
   // Cocoach, près de l'entrée de la Route des Nations : il félicite à chaque nouvelle nation battue.

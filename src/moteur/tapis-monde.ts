@@ -24,6 +24,10 @@ const W: ReglesTapisMonde = REGLES.combat3d.tapisLibre.monde;
 
 /** Ce combat du monde (le nom de REGLES.combatBD.adversaires : 'cocoach'…) se joue-t-il sur le Tapis Libre ? */
 export const surTapisMonde = (combat: string, R: ReglesTapisMonde = W): boolean => R.combats.includes(combat);
+/** Le combat de ce gardien de pont se joue-t-il sur le tapis ? Pas celui qui fait choisir une carte de l'équipe (Cocoach, devant la
+ *  Route des Nations) : ce choix n'aurait aucun effet sur le tapis, il reste en combat BD (réunion 6 de la nuit du 23/12/2026,
+ *  règle de Corentin « Le plus prudent »). */
+export const gardienSurTapis = (g: { equipe?: boolean }, R: ReglesTapisMonde = W): boolean => surTapisMonde('gardien', R) && !g.equipe;
 
 /** L'avantage du niveau de Mon lutteur, en part (0,05 = +5 %) : +`parNiveau` par niveau au-dessus du 1, au plus `plafond`. */
 export function avantageMonLutteur(niveau: number, R: ReglesTapisMonde = W): number {

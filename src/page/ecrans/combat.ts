@@ -11,7 +11,7 @@ import { adversaireRejeu } from '../personnage-quetes';
 import { noterDebutCombat } from './quitter-combat';
 import { ouvrirCocoachTapis } from './cocoach-tapis';
 import { lancerAreneTapis, lancerDuelTapis, lancerFantomeTapis, lancerGardienTapis, lancerRivalTapis, lancerTotoTapis } from './monde-tapis';
-import { surTapisMonde } from '../../moteur/tapis-monde';
+import { gardienSurTapis, surTapisMonde } from '../../moteur/tapis-monde';
 import { ecranBD } from './combat-bd';
 import { ecranTapis } from './combat-tapis';
 import { ID_PERSONNAGE, enregistrerFiche } from '../personnage';
@@ -1661,8 +1661,10 @@ export function lancerAreneQuartier(id: string, lutteur?: string) {
 export function lancerGardien(perso: string, lutteur?: string) {
   // D1 (étape 2, nuit du 23/12/2026) : ce combat se joue sur le Tapis Libre (./monde-tapis.ts) ; le combat BD ci-dessous reste prêt
   // (retirer son nom de REGLES.combat3d.tapisLibre.monde.combats le remet).
-  if (surTapisMonde('gardien')) return lancerGardienTapis(perso);
-  const g = gardienDe(perso), moi = moiMonde(lutteur);
+  // Un gardien qui fait choisir une carte de l'équipe (Cocoach, Route des Nations) reste en combat BD.
+  const g = gardienDe(perso);
+  if (g && gardienSurTapis(g.gardien)) return lancerGardienTapis(perso);
+  const moi = moiMonde(lutteur);
   if (!g || !moi) return;
   ordiImpose = avecGrade(trouverLutteur(g.gardien.carte), g.gardien.grade);
   humainImpose = mondeAvec(moi);
