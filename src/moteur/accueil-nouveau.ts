@@ -40,10 +40,5 @@ export function lireCible(cible: string): Cible {
 
 /** Les actions que l'écran sait faire (src/page/ecrans/accueil-nouveau.ts) ; une tuile n'en vise jamais une autre. */
 export const ACTIONS_ACCUEIL = ['solo', 'cocoach', 'partenaire', 'plage', 'prises', 'classe', 'defi', 'nexus', 'regarder', 'cadeau', 'nouveautes', 'compte', 'ancien'] as const;
-
-/**
- * Les actions qui ne lancent rien d'elles-mêmes à l'ouverture d'une rubrique : aucune. Une tuile n'agit qu'au toucher, et
- * la tuile « Classé » ouvre l'écran des salles sans lancer de recherche (01-Navigation.md : « Aucun lancement automatique
- * de recherche à l'ouverture du menu »). Les actions avec un effet (un combat, une récompense) sont listées ici.
- */
-export const ACTIONS_AVEC_EFFET: readonly string[] = ['solo', 'cocoach', 'plage', 'defi', 'cadeau'];
+// Aucune action ne part à l'ouverture d'une rubrique : une tuile n'agit qu'au toucher, et « Classé » ouvre l'écran des salles
+// sans lancer de recherche (01-Navigation.md : « Aucun lancement automatique de recherche à l'ouverture du menu »).

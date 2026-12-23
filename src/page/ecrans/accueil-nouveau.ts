@@ -167,12 +167,12 @@ export function ecranRubrique(h: string, lesAlertes: Alerte[] = []): void {
   const aFaire = r.id === 'profil' ? lesAlertes.filter((x) => x.cle === 'installer' || x.cle === 'creer' || x.cle === 'retrouver') : [];
   app.innerHTML = `<main class="pt-menu pt-ecran pt-na pt-na-rubrique pt-na-r-${r.id}"${fondRubrique ? ` style="--pt-fond:url(${IMG}ui/fonds/${fondRubrique}.webp)"` : ''} aria-label="${echap(r.titre)}">
     <header class="pt-entete pt-na-entete">
-      <button type="button" class="pt-na-retour" data-na="menu" aria-label="Retour au menu principal">${SVG.retour}<span class="pt-titre">${echap(r.id === 'profil' ? (c.coach || r.titre) : r.titre)}</span></button>
+      <button type="button" class="pt-na-retour" data-na="menu" aria-label="${echap(r.id === 'profil' ? (c.coach || r.titre) : r.titre)} : retour au menu principal">${SVG.retour}<span class="pt-titre">${echap(r.id === 'profil' ? (c.coach || r.titre) : r.titre)}</span></button>
       <span class="pt-vide"></span>
       <span class="pt-pieces">${c.dollars ?? 0} <small>pièces</small></span>
     </header>
     <div class="pt-na-defile" data-na-defile>
-      ${aFaire.length ? `<div class="pt-na-afaire" role="list" aria-label="${echap(T.aFaire)}">${aFaire.map((x, i) => `<button type="button" role="listitem" data-na-afaire="${i}"><i aria-hidden="true"></i><span>${x.html}</span></button>`).join('')}</div>` : ''}
+      ${aFaire.length ? `<ul class="pt-na-afaire" aria-label="${echap(T.aFaire)}">${aFaire.map((x, i) => `<li><button type="button" data-na-afaire="${i}"><i aria-hidden="true"></i><span>${x.html}</span></button></li>`).join('')}</ul>` : ''}
       <div class="pt-na-grille">
         ${vues.map((v) => `<button type="button" class="pt-na-tuile${v.verrou ? ' verrou' : ''}" data-tuile="${v.id}"${v.ferme ? ' disabled' : ''}>
           ${icone(v.ico, 'pt-na-ico')}

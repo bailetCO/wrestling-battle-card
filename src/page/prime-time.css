@@ -1665,7 +1665,7 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
 .pt-na-ico { width: 34px; height: 34px; object-fit: contain; flex: none; }
 .pt-na-cadenas { width: 13px; height: 13px; }
 .pt-na-pastille { position: absolute; top: 10px; left: 40px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--pt-direct); color: #fff; font: 700 10px/16px var(--pt-texte); font-style: normal; text-align: center; }
-.pt-na-afaire { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pt-na-afaire { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
 .pt-na-afaire button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 3px; background: var(--pt-panneau) !important; border-left: 3px solid var(--pt-orange) !important; font-size: 12.5px; }
 
 /* Petits écrans : d'abord les détails décoratifs, puis les sous-titres facultatifs (01-Navigation.md, règles d'écran). */

@@ -1,4 +1,5 @@
-// Recette du nouvel accueil (lot A, nuit du 23/12/2026) sur la version construite, sans fenêtre, en taille téléphone.
+// Recette du nouvel accueil (lot A, nuit du 23/12/2026) sur la version construite, sans fenêtre, en taille téléphone,
+// hors ligne (toute requête vers l'extérieur du serveur local est coupée).
 // Photos avant / après (option éteinte, puis allumée), contrôle des débordements et des touches sur 11 tailles d'écran,
 // et parcours de la recette de 03-Recette.md (ce qui se vérifie sur le Mac). Aucun réseau réel : aucune salle n'est créée,
 // aucun code n'est envoyé, aucune recherche de classé ne part.
@@ -44,6 +45,8 @@ let etat; // la sauvegarde du joueur de test, avec sa carte Personnage (créée 
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 async function ouvrir({ l = 844, h = 390, dsf = 2, nouveau = true, hash = '#accueil' } = {}) {
   const contexte = await navigateur.newContext({ viewport: { width: l, height: h }, deviceScaleFactor: dsf, isMobile: l < 1000, hasTouch: true, userAgent: UA, ...(etat ? { storageState: etat } : {}) });
+  // Hors ligne : rien ne sort du Mac (ni serveur du jeu, ni relais) ; c'est aussi le cas « sans réseau » de 01-Navigation.md.
+  await contexte.route((u) => !u.href.startsWith(BASE), (r) => r.abort());
   const page = await contexte.newPage();
   const erreurs = [];
   page.on('pageerror', (e) => erreurs.push(e.message));
@@ -245,6 +248,7 @@ for (const r of ['entrainement', 'competition', 'cartes', 'profil']) await parco
   const vus = [];
   for (const t of tuiles) {
     if (t.ferme) { vus.push(`${t.id} (éteinte)`); continue; }
+    if (t.id === 'ancien') { vus.push('ancien (parcours à part, plus bas)'); continue; } // il éteint l'option
     try {
     const adresse = await page.evaluate(() => location.hash);
     await toucher(page, `[data-tuile="${t.id}"]`);
