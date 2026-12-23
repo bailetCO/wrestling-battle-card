@@ -73,7 +73,8 @@ export const revancheTapisMonde = (combat: string, R: ReglesTapisMonde = W): 'de
 
 /**
  * Le modèle 3D de l'adversaire sur le tapis : celui de son personnage du monde (`prevu`, voir modelePrevu), s'il est rangé dans
- * le jeu et articulé (`detailles` : les clips des prises en ont besoin) ; sinon le lutteur générique.
+ * le jeu et détaillé (`detailles`) ; sinon le lutteur générique. Les modèles allégés (Tengiz, Pedro) sont articulés eux aussi : les
+ * allumer est un choix de Corentin (docs/monde-ouvert/modeles-3d-adversaires.md).
  */
 export function modeleAdversaireTapis(prevu: string | null, ranges: readonly string[], detailles: readonly string[], R: ReglesTapisMonde = W): string {
   return prevu && ranges.includes(prevu) && detailles.includes(prevu) ? prevu : R.secours;
