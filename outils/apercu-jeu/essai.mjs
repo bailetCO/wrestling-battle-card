@@ -2754,8 +2754,9 @@ const tapisAccueil = async () => {
   return p.evaluate(() => { const m = document.querySelector('main.tl'), q = (s) => m?.querySelector(s); return m ? { etape: m.dataset.etape, titre: q('#titre')?.textContent, sur: q('#sur')?.textContent, modes: getComputedStyle(q('#modes')).display, niveaux: getComputedStyle(q('#niveaux').parentElement).display, texte: q('#texte')?.textContent, lutter: !q('#lancer').hidden } : null; });
 };
 const gagnerTapis = async () => {
-  // Un clic direct : sous forte charge, l'appui tactile de Playwright attend la page plus de 30 s (23/12/2026).
-  await p.evaluate(() => document.querySelector('main.tl #lancer')?.click());
+  // Sous forte charge, l'appui tactile de Playwright attend la page plus de 30 s (23/12/2026) : on l'attend 3 minutes ; en dernier
+  // recours, un clic direct (le jeu n'y voit pas un vrai toucher : le navigateur refuse alors la vibration, sans gravité).
+  await p.tap('main.tl #lancer', { timeout: 180000 }).catch(() => p.evaluate(() => document.querySelector('main.tl #lancer')?.click()));
   const fin = await p.waitForFunction(() => {
     const m = document.querySelector('main.tl'), e = window.__tapis?.etat();
     if (m?.dataset.etape === 'fin') return true;
@@ -2768,7 +2769,7 @@ const gagnerTapis = async () => {
 };
 const quitterTapis = async () => {
   await p.evaluate(() => document.querySelector('main.tl')?.classList.remove('spectacle'));
-  await p.evaluate(() => document.querySelector('main.tl #quitter')?.click()); await pause(1500);
+  await p.tap('main.tl #quitter', { timeout: 180000 }).catch(() => p.evaluate(() => document.querySelector('main.tl #quitter')?.click())); await pause(1500);
   await attendreMonde(60000).catch(() => {}); await pause(1500);
 };
 // 13. L'épreuve de Cocoach au bunker (mission 19) : Cocoach se présente, puis propose le combat, sur le Tapis Libre (D1, étape 1,
