@@ -4009,7 +4009,52 @@ export const REGLES = {
       // ci-dessous sont comptés depuis le début de leur tranche. `hasard` : le tirage rendu à chaque fois (0 : tout ce qui est tenté
       // réussit, comme dans le premier combat guidé). `gain` : le joystick pousse de `gain` par mètre d'écart avec le point visé.
       // Les gardes personnelles (essai n° 2, Corentin, 23/12/2026 ; src/monde/gardes-perso.ts) : par modèle 3D. Affichage seulement.
-      gardesPerso: {},
+      // La garde relevée sur les vidéos reste la base : ces écarts s'y ajoutent, le bassin garde sa place au sol et les pieds restent au
+      // tapis (src/moteur/gardes-perso.ts). Longueurs en mètres du tapis, angles en radians, `hz` : tours par seconde, `phase` : en tours.
+      // Les pièces (bras, buste, tête…) : mêmes noms et même sens que les poses du jeu. `pieds`, `talons` : [gauche (derrière), droit (devant)].
+      gardesPerso: {
+        // `fonduS` : elle s'installe en autant de secondes. `sautS` : au-delà, la seconde du clip a sauté (il recommence), ce n'est pas du
+        // temps passé. `jambeTendue` : jamais une jambe plus tendue que cette part. `semelle` : les angles du pied (`de`, `a` : pointe vers
+        // le bas ; `tranche` : sur le côté) où l'on cherche les points de la semelle qui touchent ; `pointe` : le pied sur sa pointe.
+        // `appuisClip` : où la garde commune pose les pieds [vers sa gauche, vers l'avant] depuis l'aplomb du bassin (mesuré dans
+        // public/clips/garde-base.json).
+        commun: { fonduS: 0.45, sautS: 0.25, jambeTendue: 0.97, semelle: { de: -0.6, a: 1.2, n: 13, tranche: 0.25, pointe: 0.4 }, appuisClip: [[0.2, -0.418], [-0.173, 0.276]] as readonly (readonly [number, number])[] },
+        modeles: {
+          // La garde haute : Cocoach, le coach. Droit, grand, patient : il attend, les mains hautes devant lui.
+          cocoach: {
+            haut: 0.09, penche: -0.5, pieds: [[0.17, -0.25], [-0.15, 0.2]], talons: [-0.1, 0],
+            pieces: { buste: -0.18, tete: 0.66, brasGauche: 0, brasDroit: 0.2, avantBrasGauche: 0.24, avantBrasDroit: -0.24, ecarteBrasGauche: 0.3, ecarteBrasDroit: 0.34, mainGauche: 0.45, mainDroite: 0.45 },
+            mouvements: [
+              { quoi: 'haut', amp: 0.006, hz: 0.27, phase: 0 }, { quoi: 'roule', amp: 0.02, hz: 0.19, phase: 0.2 }, { quoi: 'tourneBuste', amp: 0.05, hz: 0.19, phase: 0 },
+              { quoi: 'brasDroit', amp: 0.07, hz: 0.31, phase: 0 }, { quoi: 'avantBrasDroit', amp: 0.1, hz: 0.31, phase: 0.55 },
+              { quoi: 'brasGauche', amp: 0.05, hz: 0.31, phase: 0.4 }, { quoi: 'avantBrasGauche', amp: 0.08, hz: 0.31, phase: 0.9 },
+            ],
+          },
+          // La garde basse : Pedro, coach de jiu-jitsu brésilien (« au sol, tout de suite ! »). Genoux très fléchis, dos penché, les mains
+          // près du tapis ; ramassé comme un ressort, prêt à bondir.
+          pedro: {
+            haut: -0.24, penche: 0.24, pieds: [[0.27, -0.34], [-0.26, 0.3]], talons: [0.12, 0.16],
+            pieces: { buste: 0.12, tete: -0.24, brasGauche: 0.42, brasDroit: 0.62, avantBrasGauche: -0.55, avantBrasDroit: -0.6, ecarteBrasGauche: 0.22, ecarteBrasDroit: 0.22, mainGauche: 0.3, mainDroite: 0.3, vrilleJambeGauche: 0.15, vrilleJambeDroite: 0.15 },
+            mouvements: [
+              { quoi: 'haut', amp: 0.013, hz: 0.75, phase: 0 }, { quoi: 'penche', amp: 0.025, hz: 0.75, phase: 0.5 }, { quoi: 'talons', amp: 0.05, hz: 0.75, phase: 0.05 },
+              { quoi: 'brasDroit', amp: 0.09, hz: 0.75, phase: 0.1 }, { quoi: 'brasGauche', amp: 0.09, hz: 0.75, phase: 0.6 }, { quoi: 'tourneBuste', amp: 0.05, hz: 0.375, phase: 0 },
+            ],
+          },
+          // La garde mobile : Enzo Varga, le Rival, jeune prodige. Léger, sur la pointe des pieds, il ne tient pas en place.
+          rival: {
+            haut: 0.045, penche: -0.22, pieds: [[0.18, -0.26], [-0.17, 0.2]], talons: [0.2, 0.22],
+            pieces: { buste: -0.1, tete: 0.3, brasGauche: -0.2, brasDroit: 0.3, avantBrasGauche: 0.6, avantBrasDroit: -0.05, ecarteBrasGauche: 0.16, ecarteBrasDroit: 0.14, mainGauche: 0.3, mainDroite: 0.3 },
+            mouvements: [
+              { quoi: 'haut', amp: 0.024, hz: 2.5, phase: 0 }, { quoi: 'talons', amp: 0.13, hz: 2.5, phase: 0 },
+              { quoi: 'tourneBuste', amp: 0.17, hz: 0.625, phase: 0.1 }, { quoi: 'tourneTete', amp: -0.14, hz: 0.625, phase: 0.1 }, { quoi: 'inclineBuste', amp: 0.07, hz: 0.625, phase: 0.35 },
+              { quoi: 'brasDroit', amp: 0.22, hz: 1.25, phase: 0 }, { quoi: 'avantBrasDroit', amp: 0.3, hz: 1.25, phase: 0.55 },
+              { quoi: 'brasGauche', amp: 0.2, hz: 1.25, phase: 0.45 }, { quoi: 'avantBrasGauche', amp: 0.26, hz: 1.25, phase: 0 },
+            ],
+            pas: { periodeS: 1.6, dureeS: 0.32, hautM: 0.06, talon: 0.25, roule: 0.08, basculeS: 0.35 },
+          },
+        } as Record<string, { haut: number; penche: number; pieds: readonly (readonly [number, number])[]; talons: readonly number[]; pieces: Record<string, number>;
+          mouvements: readonly { quoi: string; amp: number; hz: number; phase: number }[]; pas?: { periodeS: number; dureeS: number; hautM: number; talon: number; roule: number; basculeS: number } }>,
+      },
       // WBC-ANIM, étape 1 (prototype à juger, 23/12/2026 ; src/moteur/anim-couches.ts et src/monde/anim-couches.ts) : debout, en
       // garde, une animation calculée par-dessus les clips relevés (inchangés). Affichage seulement : aucune règle ne la lit.
       // Éteinte par défaut, réservée à l'administrateur (src/page/anim-option.ts). Longueurs en mètres du tapis, angles en
