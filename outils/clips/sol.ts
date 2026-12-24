@@ -172,7 +172,7 @@ function enVentre(source: Prise, o: { lache: number; choc: number; fin: number; 
   const tombe = chute.map((p) => {
     const k = (p.t - o.lache) / (o.choc - o.lache), roule = o.tour * 150 * k ** 1.4, pieces = melange(p.defenseur.pieces, CHUTE, Math.min(1, k * 1.15));
     // Les épaules et les bras partent les premiers.
-    pieces.tourneBuste = rond(-o.tour * 38 * RAD * Math.sin(Math.PI * Math.min(1, k * 0.9 + 0.1)));
+    pieces.tourneBuste = rond((pieces.tourneBuste ?? 0) - o.tour * 38 * RAD * Math.sin(Math.PI * Math.min(1, k * 0.9 + 0.1)));
     return cle(p.t, p.attaquant, { ...p.defenseur, roule: rond(((p.defenseur.roule ?? 0)) + roule * RAD), pieces });
   });
   const m = o.choc + (o.fin - o.choc) * 0.45;
