@@ -3757,7 +3757,40 @@ export const REGLES = {
       depart: { ecartM: 2.2 },
       // Le replacement (sortie, arbitre qui relève, nouvelle période) : le chrono s'arrête, les deux reviennent au centre en marchant
       // (`leverS` : le temps de se relever du sol d'abord), l'arbitre fait signe (`signalS`), puis le chrono et les boutons repartent.
-      replacement: { vitesseMS: 1.7, leverS: 0.9, attenteS: 0.35, signalS: 1.1 },
+      // `leverDosS` : pareil, quand l'un des deux était sur le dos (il roule d'abord à plat ventre).
+      replacement: { vitesseMS: 1.7, leverS: 1.9, leverDosS: 2.3, attenteS: 0.35, signalS: 1.1 },
+      // Les positions du combat au sol (Corentin, 24/12/2026 ; src/moteur/sol-positions.ts, affichage : src/monde/sol-positions.ts,
+      // scènes : outils/clips/sol.ts). Après une prise à 4 points, il est sur le dos et l'autre se couche en travers ; après une
+      // amenée à 2 points, il tombe à plat ventre et l'autre le contrôle de côté. `ventre` : la scène d'une amenée où il tourne
+      // pendant la chute. `boucles` : la scène de chaque position (`quatre` : la position de l'arbitre du Folkstyle).
+      solPositions: {
+        ventre: { 'simple-jambe': 'simple-jambe-ventre', 'double-jambe': 'double-jambe-ventre' } as Record<string, string>,
+        boucles: { ventre: 'sol-cote', dos: 'sol-plaque', quatre: 'sol-arbitre' },
+        // Les passages d'une position à l'autre : leur scène, la position où ils finissent, de combien la tête a tourné (`tour`, degrés),
+        // si l'autre a changé de côté (`cote` : -1) et si les deux ont échangé leurs places. `vitesse` : 1 = la vitesse de la scène.
+        mouvements: {
+          ceinture: { clip: 'sol-ceinture', fin: 'ventre', tour: 0, cote: -1, echange: false, vitesse: 1 },
+          basculer: { clip: 'sol-basculer', fin: 'dos', tour: 0, cote: 1, echange: false, vitesse: 1 },
+          sortie: { clip: 'sol-sortie', fin: 'ventre', tour: 0, cote: 1, echange: false, vitesse: 1 },
+          ecraser: { clip: 'sol-ecraser', fin: 'dos', tour: 0, cote: 1, echange: false, vitesse: 1 },
+          switch: { clip: 'sol-switch', fin: 'ventre', tour: 24, cote: -1, echange: true, vitesse: 1 },
+        },
+        // Se relever au milieu du combat (« Debout ! », Échappement) : le temps des étapes, selon d'où il part.
+        // Debout, ils sont à `ecartLeverM` mètres au moins l'un de l'autre.
+        leverS: { ventre: 1.7, dos: 2.1, quatre: 1.3 }, ecartLeverM: 1.3,
+        // L'attaquant s'installe : personne ne touche la jauge avant `installeS` secondes ; `suiteS` : l'attente après un passage.
+        installeS: 0.9, suiteS: 0.3,
+        // Sur le dos (lutte libre) : au cœur de sa zone, celui du dessous sort et se relève d'un coup ; ailleurs dans sa zone, il roule
+        // à plat ventre et ça continue au sol.
+        sortieDirecte: true,
+        // L'affichage. Un corps rejoint sa nouvelle position en `fonduS` secondes, plus `fonduParM` par mètre et `fonduParRad` par radian
+        // à parcourir (au plus `fonduMaxS`) ; l'attaquant contourne l'autre en s'écartant de `contourM`, à petits pas (`pasM`, `pasRad`),
+        // à genoux (l'instant `parT` de la scène sol-lever) si le chemin dépasse `parDe` (mètres + radians), en `parS` secondes au moins, les genoux pliés dès la première part de `genoux`, dépliés après la seconde.
+        // Le relevé : ses `etapes` (secondes de la scène sol-lever), d'où l'on part selon son état ; il se tourne vers l'autre à partir de
+        // `tourneDe` (part du relevé) ; `leverRythme` : la durée d'une seconde de scène. Quand le combat
+        // reprend tout de suite (une attaque écrasée), un corps encore au tapis (avant l'étape `deboutDe`) se relève en `deboutS` secondes.
+        affichage: { fonduS: 0.16, fonduParM: 0.4, fonduParRad: 0.16, fonduMaxS: 0.85, contourM: 0.25, pasM: 0.45, pasRad: 0.3, parT: 1.65, parDe: 0.9, parS: 0.75, genoux: [0.35, 0.55], etapes: [0, 0.3, 0.6, 0.95, 1.3, 1.65, 2, 2.28, 2.6], tourneDe: 0.35, leverRythme: 0.88, deboutS: 0.8, deboutDe: 2 },
+      },
       // Le corps : on ne se traverse pas ; on court moins vite fatigué.
       distance: { minM: 0.95, maxM: 7 }, vitesseMS: 1.9, recul: { postM: 0.55 },
       // Les trois boutons. Jambes : double jambe jusqu'à `doubleM`, simple jambe au-delà. Pré-action : claquer la tête au contact
@@ -3822,7 +3855,7 @@ export const REGLES = {
       // Sans rien, l'arbitre relève les lutteurs après `maxS`. Tombé : un retournement sur un lutteur dans le rouge d'endurance.
       // `reactionIAS` (Corentin, QCM du 23/12/2026, « temps humain, partout ») : au sol, l'ordinateur voit le curseur entrer dans sa
       // zone, puis appuie ce temps-là plus tard, comme un joueur ; trop tard, c'est raté. Avant : il appuyait à l'instant même.
-      sol: { maxS: 9, vitesse: 0.95, largeur: { dessus: 0.16, dessous: 0.22 }, releverParS: 0.015, parEquilibre: 0.5, apresRetournement: 0.7, min: 0.07, max: 0.5, rateS: 0.9, tombe: 0.3, rouleS: 1.1, retournementsMax: 1, reactionIAS: 0.2, auBordIA: true },
+      sol: { maxS: 9, vitesse: 0.95, largeur: { dessus: 0.16, dessous: 0.22 }, releverParS: 0.015, parEquilibre: 0.5, apresRetournement: 0.7, min: 0.07, max: 0.5, rateS: 0.9, tombe: 0.3, retournementsMax: 1, reactionIAS: 0.2, auBordIA: true },
       // La Grande Prise : la jauge monte avec les réussites ; pleine, la prochaine projection passe à coup sûr (5 points).
       grande: { max: 100, amenee: 30, projection: 35, contre: 40, ecrasee: 25, retournement: 20, preparer: 12 },
       // La passivité : sans attaquer pendant `avertiS` secondes debout, un avertissement ; `pointS` de plus, 1 point pour l'autre ;
@@ -4017,7 +4050,7 @@ export const REGLES = {
       // Les finitions (WBC-ANIM, étape 2 ; Corentin, 23/12/2026) : une prise réussie se montre de plusieurs façons, chacune à son tour
       // (src/moteur/finitions.ts). Affichage seulement, avec la même option que `animCouches`. La prise relevée sur ses vidéos en premier.
       // `reculS` : en ligne, l'âge d'une scène peut reculer d'autant sans que ce soit une nouvelle scène.
-      finitions: { version: 'reussie', reculS: 0.5, clips: { 'simple-jambe': ['simple-jambe', 'simple-jambe-tourner', 'simple-jambe-renverser'] } as Record<string, readonly string[]> },
+      finitions: { version: 'reussie', reculS: 0.5, clips: { 'simple-jambe': ['simple-jambe', 'simple-jambe-tourner', 'simple-jambe-renverser'], 'simple-jambe-ventre': ['simple-jambe-ventre', 'simple-jambe-tourner-ventre', 'simple-jambe-renverser-ventre'] } as Record<string, readonly string[]> },
       animCouches: {
         // L'option (éteinte par défaut, administrateur seulement ; src/page/anim-option.ts) : le réglage gardé sur l'appareil, et son texte.
         option: { cle: 'wbc-anim-couches', interrupteur: 'Animation des lutteurs (essai)' },
@@ -4068,16 +4101,17 @@ export const REGLES = {
         // Lancée par ?mesure (page, relecture du 22/12/2026) : elle attend la fin de l'écran de chargement et de toutes les prises
         // (au plus `attenteMaxS`), regardés tous les `pasMs`, puis `calmeMs` de calme avant de partir.
         ouverture: { attenteMaxS: 30, pasMs: 200, calmeMs: 1000 },
+        // Depuis le relevé par étapes (24/12/2026), les prises ont une tranche plus longue, prise sur la garde, la marche et les feintes.
         tranches: [
-          { id: 'garde', nom: 'Garde', debutS: 0, finS: 10 },
-          { id: 'marche', nom: 'Marche et recul', debutS: 10, finS: 20 },
-          { id: 'cercle', nom: 'Déplacements circulaires', debutS: 20, finS: 30 },
-          { id: 'feintes', nom: 'Réactivité et feintes', debutS: 30, finS: 40 },
-          { id: 'double-jambe', nom: 'Double jambe', debutS: 40, finS: 50 },
-          { id: 'simple-jambe', nom: 'Simple jambe', debutS: 50, finS: 60 },
-          { id: 'tour-de-hanche', nom: 'Tour de hanche', debutS: 60, finS: 70 },
-          { id: 'sprawl-contre', nom: 'Sprawl et contre', debutS: 70, finS: 80 },
-          { id: 'sol', nom: 'Passage au sol', debutS: 80, finS: 90 },
+          { id: 'garde', nom: 'Garde', debutS: 0, finS: 8 },
+          { id: 'marche', nom: 'Marche et recul', debutS: 8, finS: 17 },
+          { id: 'cercle', nom: 'Déplacements circulaires', debutS: 17, finS: 27 },
+          { id: 'feintes', nom: 'Réactivité et feintes', debutS: 27, finS: 36 },
+          { id: 'double-jambe', nom: 'Double jambe', debutS: 36, finS: 46 },
+          { id: 'simple-jambe', nom: 'Simple jambe', debutS: 46, finS: 57 },
+          { id: 'tour-de-hanche', nom: 'Tour de hanche', debutS: 57, finS: 69 },
+          { id: 'sprawl-contre', nom: 'Sprawl et contre', debutS: 69, finS: 78 },
+          { id: 'sol', nom: 'Passage au sol', debutS: 78, finS: 90 },
         ],
         // Marche et recul : à `avanceS`, le lutteur 0 avance de `ecartM` vers l'autre, qui recule d'autant ; à `reculS`, les deux
         // reviennent à leur place. Joystick au plus `joystick` : une marche, pas une course.
@@ -4098,8 +4132,8 @@ export const REGLES = {
         } as Record<string, { qui: 0 | 1; prise: string; distanceM: number }>,
         departS: 0, presM: 0.05, joystick: 1,
         // Le sol amené par ces prises : l'arbitre relève les lutteurs après `arbitreS` secondes (au lieu de `sol.maxS`), pour que la
-        // prise, le sol et le retour au centre tiennent dans leur tranche de 10 s.
-        arbitre: ['double-jambe', 'simple-jambe', 'tour-de-hanche'] as readonly string[], arbitreS: 1.2,
+        // prise, le sol et le retour au centre tiennent dans leur tranche.
+        arbitre: ['double-jambe', 'simple-jambe', 'tour-de-hanche'] as readonly string[], arbitreS: 1.1,
         // Le sprawl du défenseur part à cette part de l'élan de la simple jambe (après 1 − `defense.orPart` : c'est un contre).
         sprawlPart: 0.8,
         // Passage au sol : à partir de cet instant, le lutteur 0 (dessus) touche dès que le curseur est dans son doré.
@@ -4163,6 +4197,19 @@ export const REGLES = {
         'laamb-entree': { reussie: [] },
         'laamb-danse': { reussie: [] },
         'laamb-frappe': { reussie: [2.52] },
+        'sol-cote': { reussie: [] },
+        'sol-arbitre': { reussie: [] },
+        'sol-plaque': { reussie: [] },
+        'sol-ceinture': { reussie: [] },
+        'sol-basculer': { reussie: [] },
+        'sol-sortie': { reussie: [] },
+        'sol-ecraser': { reussie: [] },
+        'sol-switch': { reussie: [] },
+        'sol-lever': { reussie: [] },
+        'simple-jambe-ventre': { reussie: [1.3, 5.2] },
+        'simple-jambe-tourner-ventre': { reussie: [1.3, 5.2] },
+        'simple-jambe-renverser-ventre': { reussie: [1.3, 5.2] },
+        'double-jambe-ventre': { reussie: [1.42, 3.75] },
       } as Record<string, Record<string, number[]>>,
       ralentis: {
         'double-jambe': { contree: [[2.7, 3.3, 0.5]] },

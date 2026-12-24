@@ -9,13 +9,14 @@
 
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
+import { angleSimple, type CorpsSol } from './sol-positions';
 import { commandeIA, memoireIA, type MemoireIA } from './tapis-libre-ia';
 import {
   autre, avancer, BOUTONS, BOUTONS_REFLEXE, coupDEnvoi, gesteDuBouton, gesteReflexe, tapisNeuf,
   type Bouton, type BoutonReflexe, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui,
 } from './tapis-libre';
 
-const C = REGLES.combat3d.tapisLibre, L = C.ligne;
+const C = REGLES.combat3d.tapisLibre, L = C.ligne, POS = C.solPositions;
 const MODES: readonly Mode[] = ['libre', 'folk', 'reflexe'];
 const PHASES_TAPIS = ['debout', 'scene', 'sol', 'replace', 'choix', 'fin'];
 const TYPES_FAIT = ['annonce', 'points', 'fin', 'scene', 'centre', 'effet', 'signal', 'erreur'];
@@ -71,7 +72,7 @@ export function miroir(e: EtatTapis): EtatTapis {
       points: e.scene.points ? { ...e.scene.points, qui: autre(e.scene.points.qui) } : null,
       suite: e.scene.suite.type === 'sol' ? { ...e.scene.suite, dessus: autre(e.scene.suite.dessus) } : { type: 'debout' },
     } : null,
-    sol: e.sol ? { ...e.sol, dessus: autre(e.sol.dessus), centres: inv(e.sol.centres), ...(e.sol.fleches ? { fleches: inv([pt(e.sol.fleches[0]), pt(e.sol.fleches[1])]) } : {}) } : null,
+    sol: e.sol ? { ...e.sol, dessus: autre(e.sol.dessus), centres: inv(e.sol.centres), ...(e.sol.fleches ? { fleches: inv([pt(e.sol.fleches[0]), pt(e.sol.fleches[1])]) } : {}), ...(e.sol.corps ? { corps: { ...e.sol.corps, place: { ...e.sol.corps.place, ...pt(e.sol.corps.place), cap: angleSimple(e.sol.corps.place.cap + Math.PI) } } } : {}) } : null,
     replace: e.replace ? { ...e.replace, cibles: inv([pt(e.replace.cibles[0]), pt(e.replace.cibles[1])]), sol: qui(e.replace.sol) } : null,
   };
 }
@@ -144,13 +145,19 @@ export function lireMessageInviteLibre(texte: string): MessageInviteLibre | null
   return { t: 'i', n: o.n, moi: profilPropre(o.moi), x: o.x * k, z: o.z * k, actes, vu: o.vu, depuis: Math.max(0, o.depuis), quitte: o.quitte === true, pret: o.pret === true, cache: o.cache === true };
 }
 
-function etatLisible(x: unknown): x is EtatTapis {
+/** Les positions du sol : une position et un passage connus, sinon l'affichage ne saurait pas quelle scène jouer. */
+function corpsLisible(c: Partial<CorpsSol> | null): boolean {
+  return !!c && Object.hasOwn(POS.boucles, c.pos as string) && point(c.place) && nombre(c.place!.cap) && (c.place!.cote === 1 || c.place!.cote === -1)
+    && (c.mouv === null || (!!c.mouv && (c.mouv.type === 'lever' || Object.hasOwn(POS.mouvements, c.mouv.type)) && nombre(c.mouv.age) && nombre(c.mouv.duree) && c.mouv.duree > 0));
+}
+export function etatLisible(x: unknown): x is EtatTapis {
   const e = x as Partial<EtatTapis> | null;
   if (!e || !PHASES_TAPIS.includes(e.phase as string) || !MODES.includes(e.mode as Mode) || !nombre(e.temps) || !nombre(e.periode)) return false;
   for (const p of [e.score, e.plusGrosse, e.controle, e.elan, e.erreur, e.manches]) if (!paire(p, nombre)) return false;
   if (!paire(e.manuel, (v) => typeof v === 'boolean') || !paire(e.atouts, (a) => nombre((a as { attaque?: unknown })?.attaque) && nombre((a as { defense?: unknown })?.defense))) return false;
   if (!paire(e.l, (l) => { const v = l as EtatTapis['l'][0] | null; return !!v && point(v.pos) && [v.equilibre, v.endurance, v.grande, v.fige, v.recharge, v.ouvert, v.allure, v.vers, v.repli, v.provoc].every(nombre) && (v.geste === null || (typeof v.geste?.id === 'string' && nombre(v.geste.age) && nombre(v.geste.duree))); })) return false;
   if (e.scene !== null && !(e.scene && typeof e.scene.action === 'string' && typeof e.scene.version === 'string' && point(e.scene.milieu) && [e.scene.cap, e.scene.de, e.scene.jusqua, e.scene.age, e.scene.duree].every(nombre) && e.scene.suite && (e.scene.meneur === 0 || e.scene.meneur === 1))) return false;
+  if (e.sol?.corps !== undefined && !corpsLisible(e.sol.corps)) return false;
   if (e.sol !== null && !(e.sol && (e.sol.dessus === 0 || e.sol.dessus === 1) && nombre(e.sol.age) && paire(e.sol.centres, nombre) && (e.sol.fleches === undefined || paire(e.sol.fleches, point)))) return false;
   if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente))) return false;
   if (e.choix !== null && !(e.choix && (e.choix.qui === 0 || e.choix.qui === 1) && nombre(e.choix.age))) return false;

@@ -20,7 +20,7 @@ test('la simple jambe réussie a trois finitions ; les autres versions et les au
   assert.deepEqual(finitionsDe(SJ, 'reussie'), TROIS);
   for (const v of ['bloquee', 'contree', 'ecrasee']) assert.equal(finitionsDe(SJ, v), null, v);
   assert.equal(finitionsDe('double-jambe', 'reussie'), null);
-  assert.deepEqual(clipsDesFinitions(), TROIS.slice(1));
+  assert.deepEqual(clipsDesFinitions(), [...TROIS.slice(1), ...TROIS.slice(1).map((x) => `${x}-ventre`)], 'et les mêmes, à plat ventre'); assert.deepEqual(finitionsDe(`${SJ}-ventre`, 'reussie'), TROIS.map((x) => `${x}-ventre`));
 });
 
 test('chacune à son tour, une seule par scène, du début à la fin ; une revanche repart de la première', () => {

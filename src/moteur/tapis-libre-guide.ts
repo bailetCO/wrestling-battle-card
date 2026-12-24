@@ -52,7 +52,7 @@ export function avancerGuide(g: Guide, e: EtatTapis, ev: readonly Evenement[], d
   else if (etape === 'jambes' || etape === 'projection') { ouvrir(etape === 'projection'); if (marque) aller(g, etape === 'jambes' ? 'sol' : 'sol2'); }
   else if (etape === 'sol' || etape === 'sol2') {
     if (e.phase === 'sol') { g.vu = true; lui.equilibre = Math.min(lui.equilibre, 15); } // la zone dorée est large : on apprend
-    if (etape === 'sol' && ev.some((x) => x.type === 'points' && x.qui === 0 && x.texte === 'Retournement')) aller(g, 'retour');
+    if (etape === 'sol' && ev.some((x) => x.type === 'points' && x.qui === 0 && (x.texte === 'Retournement' || x.texte === 'Mise en danger'))) aller(g, 'retour');
     // Le sol s'est fini sans retournement : on reprend l'attaque (étape 1), ou l'on passe à la suite (étape 2).
     else if (g.vu && e.phase !== 'sol' && e.phase !== 'scene') aller(g, etape === 'sol' ? 'jambes' : 'defense');
   } else if (etape === 'retour') { if (e.phase === 'debout') aller(g, 'pres'); }

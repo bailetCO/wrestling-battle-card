@@ -169,7 +169,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
-  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'], 'Provocation': ['Provocation !', 'or'] };
+  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Sorti !': ['Sorti !', 'or'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'], 'Provocation': ['Provocation !', 'or'] };
   // ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
   const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), claque = id('claque');
   const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -394,13 +394,13 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
       jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
       jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
-      const folk = e.mode === 'folk', tenu = danger !== null, coeur = folk && !dessus && !tenu;
-      // Folkstyle, dessous : le cœur de la zone (la bande blanche) donne le renversement.
+      const folk = e.mode === 'folk', tenu = danger !== null, surLeDos = e.sol!.corps?.pos === 'dos', coeur = !dessus && (folk ? !tenu : surLeDos);
+      // Dessous, le cœur de la zone (la bande blanche) : en Folkstyle, il renverse ; sur le dos en lutte libre, il se relève d'un coup.
       jauge.classList.toggle('coeur', coeur); if (coeur) { const l = z.largeur * FK.coeur; jaugeCoeur.style.left = `${(z.centre - l / 2) * 100}%`; jaugeCoeur.style.width = `${l * 100}%`; }
       jauge.classList.toggle('renverse', coeur && pret && dansLeCoeur(e, 0));
-      ecrire(bSol.querySelector('span')!, !folk ? (dessus ? 'Retourner' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : 'Basculer') : tenu ? 'Se dégager' : 'S’échapper');
-      const attente = roule || (!pret && e.sol!.age < 0.8) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
-      ecrire(aide, attente ?? (!folk ? (dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever')
+      ecrire(bSol.querySelector('span')!, !folk ? (dessus ? (surLeDos ? 'Plaquer' : 'Retourner') : surLeDos ? 'Sortir' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : 'Basculer') : tenu ? 'Se dégager' : 'S’échapper');
+      const attente = roule || (!pret && e.sol!.age < C.solPositions.installeS) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
+      ecrire(aide, attente ?? (!folk ? (dessus ? (surLeDos ? 'Il est sur le dos : touche dans le doré pour le plaquer' : 'Tu es dessus : touche dans le doré pour le retourner') : surLeDos ? 'Sur le dos : le doré te retourne, le blanc te relève' : 'Tu es dessous : touche dans le doré pour te relever')
         : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : touche dans le doré pour le basculer') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
     } else ecrire(aide, guide ? '' : debout || solR ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : '');
     if (guide && e.phase === 'sol') ecrire(aide, '');

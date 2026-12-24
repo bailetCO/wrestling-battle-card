@@ -1,0 +1,44 @@
+// Les scénarios de l'atelier du sol : ce que chacun demande, instant par instant. `hasard` : le tirage rendu à chaque fois (0 : tout réussit).
+import { dansLaZone, dansLeCoeur, margeBord, peutLancer, type Commande, type EtatTapis, type Mode, type Qui } from '../../src/moteur/tapis-libre';
+
+export interface Scenario { mode: Mode; sol?: boolean; hasard?: number; depart?: (e: EtatTapis) => void; commandes: (e: EtatTapis, t: number) => [Commande, Commande] }
+const rien = (): Commande => ({ x: 0, z: 0 });
+/** Le lutteur `j` lance `prise` une fois, à la bonne distance ; puis `ausol` décide de ce qui se passe au sol. */
+const prise = (id: string, ecart: number, o: Partial<Scenario> & { ausol?: (e: EtatTapis, t: number) => { qui: Qui; coeur?: boolean } | null } = {}): Scenario => {
+  let depuis = -1;
+  return { mode: 'libre', hasard: 0, ...o,
+    depart: (e) => { depuis = -1; e.l[0].pos = { x: -ecart / 2, z: 0 }; e.l[1].pos = { x: ecart / 2, z: 0 }; o.depart?.(e); },
+    commandes: (e, t) => {
+      const c: [Commande, Commande] = [rien(), rien()];
+      if (e.phase === 'debout' && depuis < 0 && t > 0.4 && peutLancer(e, 0, id)) { c[0].geste = id; depuis = t; }
+      if (e.phase === 'sol' && o.ausol) { const q = o.ausol(e, e.sol!.age); if (q && peutLancer(e, q.qui, 'sol') && (q.coeur ? dansLeCoeur(e, q.qui) : dansLaZone(e, q.qui) && !dansLeCoeur(e, q.qui))) c[q.qui].geste = 'sol'; }
+      return c;
+    } };
+};
+/** Les deux déplacés ensemble : le lutteur 1 est à `marge` mètres du bord. */
+const auBord = (e: EtatTapis, marge: number) => { const dx = margeBord(e.l[1]) - marge; for (const l of e.l) l.pos.x += dx; };
+export const SCENARIOS: Record<string, Scenario> = {
+  // 4 points : plaquage, puis rien (l'arbitre relève).
+  'hanche-plaque': prise('tour-de-hanche', 1.3),
+  // 4 points : plaquage, il sort sur le ventre, puis se relève.
+  'hanche-sortie': prise('tour-de-hanche', 1.3, { ausol: (e, t) => (t > 2.4 ? { qui: 1 } : null) }),
+  'hanche-debout': prise('tour-de-hanche', 1.3, { ausol: (e, t) => (t > 2 ? { qui: 1, coeur: true } : null) }),
+  'souleve-plaque': prise('souleve', 1.3, { ausol: (e, t) => (t > 2.4 ? { qui: 0 } : null) }),
+  'arrache-sortie': prise('arrache', 1.3, { ausol: (e, t) => (t > 2.4 ? { qui: 1 } : null) }),
+  'bras-roule-plaque': prise('bras-roule', 1.3),
+  // 2 points : à plat ventre, contrôle de côté, puis la ceinture et la roulade.
+  'simple-roulade': prise('simple-jambe', 1.9, { ausol: (e, t) => (t > 1.8 ? { qui: 0 } : null) }),
+  'double-roulade': prise('double-jambe', 1.45, { ausol: (e, t) => (t > 1.8 ? { qui: 0 } : null) }),
+  'double-releve': prise('double-jambe', 1.45, { ausol: (e, t) => (t > 1.8 ? { qui: 1 } : null) }),
+  'ceinture-roulade': prise('ceinture-arriere', 1.3, { depart: (e) => { e.l[1].ouvert = 3; e.l[1].dos = true; e.l[1].ouvertPar = 'tirade'; }, ausol: (e, t) => (t > 1.5 ? { qui: 0 } : null) }),
+  // La sortie du tapis : la prise arrêtée au bord (1 point), la projection qui finit dehors, la roulade qui sort (rien, retour au centre).
+  'bord-jambe': prise('double-jambe', 1.45, { depart: (e) => auBord(e, 0.12) }),
+  'bord-hanche': prise('tour-de-hanche', 1.3, { depart: (e) => auBord(e, 0.25) }),
+  'bord-roulade': prise('simple-jambe', 1.9, { depart: (e) => auBord(e, 1.1), ausol: (e, t) => (t > 1.8 ? { qui: 0 } : null) }),
+  // Réflexe sans sol : on se relève tout de suite.
+  'reflexe-simple': prise('simple-jambe', 1.9, { mode: 'reflexe', sol: false }),
+  'reflexe-double': prise('double-jambe', 1.45, { mode: 'reflexe', sol: false }),
+  'folk-danger': prise('tour-de-hanche', 1.3, { mode: 'folk', ausol: (e, t) => (t > 3 ? { qui: 1 } : null) }),
+  'folk-bascule': prise('double-jambe', 1.45, { mode: 'folk', ausol: (e, t) => (t > 1.8 && e.sol!.danger === null ? { qui: 0 } : t > 6 ? { qui: 1 } : null) }),
+  'folk-renversement': prise('double-jambe', 1.45, { mode: 'folk', ausol: (e, t) => (t > 2 ? { qui: 1, coeur: true } : null) }),
+};

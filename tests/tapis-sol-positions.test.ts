@@ -1,0 +1,162 @@
+// Les positions au sol (Corentin, 24/12/2026) : à la fin d'une prise, les deux lutteurs prennent une position qui a du sens au lieu de
+// rester dans la dernière pose. 4 points : sur le dos, plaqué en travers ; 2 points : à plat ventre, tenu sur le côté ; la roulade
+// ceinturée fait vraiment traverser le tapis ; on se relève par étapes ; et la sortie du tapis (debout : 1 point, prise arrêtée ; au
+// sol : rien, on reprend au centre).
+import { describe, it, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { REGLES } from '../src/moteur/config';
+import { dureeFichier, imageFichier, type FichierClip } from '../src/moteur/clip-fichier';
+import { boudins } from '../src/moteur/corps-solides';
+import type { PosePantin } from '../src/moteur/action-monde';
+import type { Hasard } from '../src/moteur/hasard';
+import { avancerMouvement, clipSol, dureePassage, mouvoir, placeDepuis, placesSol, type CorpsSol, type MouvementSol } from '../src/moteur/sol-positions';
+import { avancer, distance, horlogeScene, margeBord, peutLancer, tapisNeuf, TAILLE_M, viseSol, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui } from '../src/moteur/tapis-libre';
+import { etatLisible, miroir } from '../src/moteur/tapis-libre-ligne';
+
+const C = REGLES.combat3d.tapisLibre, P = C.solPositions, PAS = 1 / 60, RIEN: Commande = { x: 0, z: 0 }, toujours = (v: number): Hasard => () => v;
+const clip = (a: string) => JSON.parse(readFileSync(new URL(`../public/clips/${a}.json`, import.meta.url), 'utf8')) as FichierClip;
+const pas = (e: EtatTapis, h: Hasard, c0: Commande = RIEN, c1: Commande = RIEN) => avancer(e, PAS, [c0, c1], h);
+function jusqua(e: EtatTapis, h: Hasard, ok: (e: EtatTapis) => boolean, max = 20): Evenement[] {
+  const ev: Evenement[] = [];
+  for (let t = 0; t < max && !ok(e); t += PAS) ev.push(...pas(e, h));
+  assert.ok(ok(e), `jamais arrivé (${e.phase}, ${JSON.stringify(e.sol?.corps)})`);
+  return ev;
+}
+const face = (d: number, mode: Mode = 'libre', x = 0): EtatTapis => { const e = tapisNeuf({ mode }); e.l[0].pos = { x: x - d / 2, z: 0 }; e.l[1].pos = { x: x + d / 2, z: 0 }; return e; };
+/** Le lutteur 0 réussit `id` : on s'arrête quand le combat au sol commence. */
+function auSolPar(id: string, mode: Mode = 'libre'): { e: EtatTapis; ev: Evenement[] } {
+  const e = face(C.attaques[id].famille === 'jambes' ? 1.45 : 1.2, mode), h = toujours(0), ev = pas(e, h, { ...RIEN, geste: id });
+  ev.push(...jusqua(e, h, (x) => x.phase === 'sol')); return { e, ev };
+}
+/** `j` touche dans son doré (`coeur` : au milieu ; sinon au bord). */
+function toucher(e: EtatTapis, j: Qui, coeur: boolean, h: Hasard = toujours(0.5)): Evenement[] {
+  const ev = jusqua(e, h, (x) => peutLancer(x, j, 'sol') && viseSol(x, j, PAS) === (coeur ? 'coeur' : 'zone'), 8);
+  return [...ev, ...pas(e, h, j === 0 ? { ...RIEN, geste: 'sol' } : RIEN, j === 1 ? { ...RIEN, geste: 'sol' } : RIEN)];
+}
+const textes = (ev: Evenement[]) => ev.filter((x) => x.texte).map((x) => x.texte), points = (ev: Evenement[]) => ev.filter((x) => x.type === 'points').map((x) => `${x.qui}+${x.n} ${x.texte}`);
+
+// ---------- Après la chute ----------
+test('4 points : il tombe sur le dos et y reste, l’autre vient se coucher en travers', () => {
+  for (const id of ['tour-de-hanche', 'bras-roule', 'souleve', 'arrache']) {
+    const { e, ev } = auSolPar(id), c = e.sol!.corps!;
+    assert.deepEqual(points(ev), ['0+4 Projection'], id); assert.equal(c.pos, 'dos', id); assert.equal(clipSol(c), 'sol-plaque');
+    assert.ok(textes(ev).includes('Sur le dos !')); assert.ok(!peutLancer(e, 0, 'sol') && !peutLancer(e, 1, 'sol'), 'personne ne touche la jauge pendant qu’il s’installe');
+  }
+});
+test('2 points : il se tourne en tombant et finit à plat ventre, l’autre le tient sur le côté', () => {
+  for (const id of ['double-jambe', 'simple-jambe', 'ceinture-arriere']) {
+    const { e, ev } = auSolPar(id); assert.deepEqual(points(ev), ['0+2 Amenée au sol'], id);
+    assert.equal(e.sol!.corps!.pos, 'ventre', id); assert.equal(clipSol(e.sol!.corps!), 'sol-cote');
+  }
+  for (const [de, vers] of Object.entries(P.ventre)) {
+    const f = clip(vers), D = imageFichier(f, 'reussie', dureeFichier(f, 'reussie'))!.defenseur;
+    assert.ok(dosVersLeHaut(D) > 0.6, `${vers} finit sur le ventre (${dosVersLeHaut(D).toFixed(2)})`);
+    assert.ok(Math.abs(dureeFichier(f, 'reussie') - dureeFichier(clip(de), 'reussie')) < 1.2, 'à peu près la même durée que la prise');
+  }
+});
+/** 1 : le dos vers le ciel (à plat ventre) ; -1 : le dos au tapis. */
+function dosVersLeHaut(p: PosePantin): number { return Math.sin(p.penche) * Math.cos(p.roule ?? 0); }
+
+test('sur le dos : celui du dessous sort en roulant à plat ventre et ça continue ; au cœur de sa zone, il se relève tout de suite', () => {
+  const { e } = auSolPar('tour-de-hanche'), h = toujours(0.5), ev = toucher(e, 1, false);
+  assert.ok(textes(ev).includes('Sorti !')); assert.equal(e.phase, 'sol'); assert.equal(e.sol!.corps!.mouv!.type, 'sortie');
+  jusqua(e, h, (x) => !x.sol?.corps?.mouv, 3); assert.equal(e.sol!.corps!.pos, 'ventre'); assert.equal(e.sol!.dessus, 0); assert.deepEqual(e.score, [4, 0]);
+  const f = auSolPar('tour-de-hanche').e, ev2 = toucher(f, 1, true); assert.ok(textes(ev2).includes('Debout !')); assert.equal(f.sol!.corps!.mouv!.type, 'lever');
+  assert.ok(Math.abs(f.sol!.corps!.mouv!.duree - P.leverS.dos) < 1e-9); jusqua(f, h, (x) => x.phase === 'debout', 4); assert.ok(distance(f) >= P.ecartLeverM - 0.01, `${distance(f)}`); assert.deepEqual(f.score, [4, 0]);
+});
+test('sur le dos : celui du dessus écrase le pont (2 points) et le garde sur le dos', () => {
+  const { e } = auSolPar('souleve'), ev = toucher(e, 0, false); assert.deepEqual(points(ev), ['0+2 Mise en danger']);
+  const c = e.sol!.corps!; assert.equal(c.mouv!.type, 'ecraser'); jusqua(e, toujours(0.5), () => !c.mouv, 3); assert.equal(c.pos, 'dos', 'puis l’arbitre les relève');
+});
+test('à plat ventre : le retournement est une roulade ceinturée qui fait traverser le tapis, puis il le tient de l’autre côté', () => {
+  const { e } = auSolPar('simple-jambe'), h = toujours(0.5), c = e.sol!.corps!, avant = { ...c.place }, ev = toucher(e, 0, false);
+  assert.deepEqual(points(ev), ['0+2 Retournement']); assert.equal(e.sol!.corps!.mouv!.type, 'ceinture');
+  let loin = 0, pire = 0, p = e.l.map((l) => ({ ...l.pos }));
+  while (c.mouv) { pas(e, h); e.l.forEach((l, i) => { pire = Math.max(pire, Math.hypot(l.pos.x - p[i].x, l.pos.z - p[i].z)); }); p = e.l.map((l) => ({ ...l.pos })); }
+  const apres = c; loin = Math.hypot(apres.place.x - avant.x, apres.place.z - avant.z);
+  assert.ok(loin > 0.9, `ils ont roulé de ${loin.toFixed(2)} m`); assert.ok(pire < 0.06, `sans saut (${(pire * 100).toFixed(1)} cm par image)`); assert.equal(apres.place.cote, -avant.cote); assert.equal(apres.pos, 'ventre');
+});
+test('Folkstyle : la bascule met sur le dos, se dégager le ramène à plat ventre, le renversement échange les places', () => {
+  const { e } = auSolPar('double-jambe', 'folk'), h = toujours(0.5); toucher(e, 0, false); assert.equal(e.sol!.corps!.mouv!.type, 'basculer');
+  jusqua(e, h, (x) => !x.sol!.corps!.mouv, 3); assert.equal(e.sol!.corps!.pos, 'dos'); assert.notEqual(e.sol!.danger, null);
+  assert.ok(textes(toucher(e, 1, false)).includes('Dégagé !')); jusqua(e, h, (x) => !x.sol!.corps!.mouv, 3); assert.equal(e.sol!.corps!.pos, 'ventre');
+  const { e: f } = auSolPar('double-jambe', 'folk'); f.sol!.age = 4; assert.deepEqual(points(toucher(f, 1, true)), ['1+2 Renversement']); assert.equal(f.sol!.corps!.mouv!.type, 'switch'); assert.equal(f.sol!.dessus, 1);
+});
+
+// ---------- La sortie du tapis ----------
+describe('la sortie du tapis (Corentin, 24/12/2026)', () => {
+  /** Une double jambe réussie qui pousse le défenseur dehors : il est à `marge` mètres du bord. */
+  const auBord = (marge: number, id = 'double-jambe') => { const e = face(1.45), R = e.l[1].pos.x + margeBord(e.l[1]); e.l[1].pos = { x: R - marge, z: 0 }; e.l[0].pos = { x: R - marge - 1.45, z: 0 }; const h = toujours(0), ev = pas(e, h, { ...RIEN, geste: id }); return { e, h, ev }; };
+  it('debout : la prise fait sortir l’un des deux, elle s’arrête, 1 point à celui qui est encore dans le cercle, puis retour au centre debout', () => {
+    const { e, h, ev } = auBord(0.1); ev.push(...jusqua(e, h, (x) => x.phase === 'replace'));
+    assert.deepEqual(points(ev), ['0+1 Sortie du tapis'], 'le point de sortie, pas ceux de la prise'); assert.deepEqual(e.score, [1, 0]);
+    jusqua(e, h, (x) => x.phase === 'debout', 12); assert.ok(Math.abs(e.l[0].pos.x + e.l[1].pos.x) < 0.2 && Math.abs(distance(e) - C.depart.ecartM) < 0.1, 'au centre');
+  });
+  it('loin du bord, la même prise donne ses points et continue au sol', () => {
+    const { e, h, ev } = auBord(3); ev.push(...jusqua(e, h, (x) => x.phase !== 'debout' && x.phase !== 'scene')); assert.deepEqual(points(ev), ['0+2 Amenée au sol']); assert.equal(e.phase, 'sol');
+  });
+  it('au sol : une roulade qui sort du cercle ne donne aucun point de sortie, le combat reprend debout au centre', () => {
+    const { e } = auSolPar('simple-jambe'), h = toujours(0.5), c = e.sol!.corps!, R = e.l[1].pos.x + margeBord(e.l[1]);
+    c.place = { x: R - 0.5, z: 0, cap: 0, cote: 1 }; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c });
+    // La roulade va du côté opposé à celui qui tient, ou vers lui : on essaie les deux bords.
+    if (Math.max(...e.l.map((l) => -margeBord(l))) > 0) { c.place.x = R - 0.9; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c }); }
+    const avant = [...e.score]; let ev = toucher(e, 0, false), t = 0;
+    while (e.phase === 'sol' && t < 3) { ev = [...ev, ...pas(e, h)]; t += PAS; }
+    if (e.phase === 'sol') { c.place = { ...c.place, x: -R + 0.9 }; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c }); ev.push(...toucher(e, 0, false)); t = 0; while (e.phase === 'sol' && t < 3) { ev.push(...pas(e, h)); t += PAS; } }
+    assert.equal(e.phase, 'replace', 'ils sont sortis'); assert.ok(!points(ev).some((x) => x.includes('Sortie'))); assert.equal(e.score[1], avant[1]);
+    assert.ok(points(ev).every((x) => x === '0+2 Retournement'));
+  });
+});
+
+// ---------- Se relever ----------
+test('se relever prend du temps, plus long depuis le dos, et l’arbitre relève pareil', () => {
+  assert.ok(P.leverS.dos > P.leverS.ventre && P.leverS.ventre > P.leverS.quatre); assert.ok(C.replacement.leverDosS > C.replacement.leverS);
+  const { e } = auSolPar('tour-de-hanche'), h = toujours(0.5); e.sol!.age = C.sol.maxS - 0.01; jusqua(e, h, (x) => x.phase === 'replace', 3); assert.equal(e.replace!.leve, C.replacement.leverDosS);
+  const ou = e.l.map((l) => ({ ...l.pos })); for (let t = 0; t < C.replacement.leverDosS - 0.1; t += PAS) pas(e, h); assert.deepEqual(e.l.map((l) => l.pos), ou, 'ils ne marchent pas avant d’être debout');
+});
+test('les étapes du relevé : couché, sur les mains, à quatre pattes, à genoux, une jambe, debout ; le bassin monte toujours', () => {
+  const f = clip('sol-lever'), T = P.affichage.etapes, B = REGLES.combat3d.clips.gabarit.pivots.bassin, h = T.map((t) => { const p = imageFichier(f, 'reussie', t)!.attaquant; return p.haut + B * Math.cos(p.penche); });
+  assert.ok(Math.abs(T.at(-1)! - dureeFichier(f, 'reussie')) < 0.02); for (let i = 3; i < h.length; i++) assert.ok(h[i] >= h[i - 1] - 0.03, `étape ${i} : ${h.map((x) => x.toFixed(2))}`); assert.ok(h.at(-1)! > h[0] + 0.25);
+});
+
+// ---------- Les scènes s'enchaînent ----------
+const T = TAILLE_M, GABARIT = REGLES.combat3d.clips.gabarit, BASSIN = GABARIT.pivots.bassin;
+test('chaque passage commence et finit exactement dans une position tenue : rien ne saute', () => {
+  const pose = (a: string, t: number) => { const f = clip(a), x = imageFichier(f, 'reussie', t < 0 ? dureeFichier(f, 'reussie') : t)!; return [x.attaquant, x.defenseur] as const; };
+  const ecart = (p: PosePantin, q: PosePantin) => Math.max(Math.abs(p.haut - q.haut) * T, Math.abs(p.penche - q.penche) * 0.1, ...['jambeGauche', 'jambeDroite', 'tibiaGauche', 'tibiaDroit', 'buste'].map((n) => Math.abs((p.pieces[n] ?? 0) - (q.pieces[n] ?? 0)) * 0.1));
+  for (const [nom, M] of Object.entries(P.mouvements)) {
+    const depart = nom === 'sortie' || nom === 'ecraser' ? 'dos' : 'ventre', [a0, d0] = pose(M.clip, 0), [ba, bd] = pose(P.boucles[depart], 0);
+    assert.ok(ecart(a0, ba) < 0.08 && ecart(d0, bd) < 0.08, `${nom} part de « ${depart} » (${ecart(a0, ba).toFixed(3)}, ${ecart(d0, bd).toFixed(3)})`);
+    const s: CorpsSol = { pos: depart, place: { x: 0, z: 0, cap: 0.4, cote: 1 }, mouv: null }; mouvoir(s, nom as MouvementSol); assert.ok(Math.abs(s.mouv!.duree - dureePassage(nom as MouvementSol, depart)) < 1e-9);
+    const juste = () => placesSol({ dessus: M.echange ? 1 : 0, ...s }); s.mouv!.age = s.mouv!.duree - 1e-6; const fin = juste(); assert.equal(avancerMouvement(s, 1e-3), nom); const apres = placesSol({ dessus: M.echange ? 1 : 0, ...s });
+    for (const i of [0, 1]) assert.ok(Math.hypot(fin[i].x - apres[i].x, fin[i].z - apres[i].z) < 0.09, `${nom}, lutteur ${i} : ${Math.hypot(fin[i].x - apres[i].x, fin[i].z - apres[i].z).toFixed(3)} m`);
+  }
+});
+test('personne ne s’enfonce dans le tapis ni ne flotte, dans toutes les scènes du sol', () => {
+  const noms = [...Object.values(P.boucles), ...Object.values(P.mouvements).map((x) => x.clip), 'sol-lever'];
+  for (const a of new Set(noms)) {
+    const f = clip(a), D = dureeFichier(f, 'reussie');
+    for (let t = 0; t <= D; t += 0.05) for (const k of ['attaquant', 'defenseur'] as const) {
+      if (a === 'sol-lever' && k === 'defenseur') continue;
+      const p = imageFichier(f, 'reussie', t)![k], bas = Math.min(...boudins(p, 0, 0, GABARIT).flatMap((b) => [b.a[1] - b.r, b.b[1] - b.r])) * T;
+      assert.ok(bas > -0.035, `${a}, ${k}, ${t.toFixed(2)} s : ${(bas * 100).toFixed(1)} cm`);
+    }
+  }
+});
+test('le côté : l’autre est mis du côté où il se trouve déjà, et les places sont les bassins des scènes', () => {
+  for (const cap of [0, 1, 2.5, -2]) for (const cote of [1, -1] as const) {
+    const s: CorpsSol = { pos: 'ventre', place: { x: 1, z: -0.5, cap, cote }, mouv: null }, l = placesSol({ dessus: 0, ...s });
+    assert.deepEqual(placeDepuis(l, 0, cap).cote, cote); assert.ok(Math.hypot(l[1].x - 1, l[1].z + 0.5) < 1e-9); const d = Math.hypot(l[0].x - l[1].x, l[0].z - l[1].z); assert.ok(d > 0.2 && d < 1, `${d}`);
+  }
+  assert.ok(BASSIN > 0.3);
+});
+
+// ---------- En ligne ----------
+test('en ligne : la position au sol voyage, se retourne comme le reste du tapis, et un état abîmé est refusé', () => {
+  const { e } = auSolPar('tour-de-hanche'), s = JSON.parse(JSON.stringify(e)) as EtatTapis; assert.ok(etatLisible(s));
+  const m = miroir(s), c = e.sol!.corps!.place, d = m.sol!.corps!.place; assert.ok(Math.abs(d.x + c.x) < 1e-9 && Math.abs(d.z + c.z) < 1e-9 && d.cote === c.cote); assert.equal(m.sol!.dessus, 1);
+  const r = miroir(m).sol!.corps!.place; assert.ok(Math.abs(r.x - c.x) < 1e-9 && Math.abs(Math.sin(r.cap - c.cap)) < 1e-9 && Math.cos(r.cap - c.cap) > 0.99);
+  const [a, b] = placesSol({ dessus: m.sol!.dessus, ...m.sol!.corps! }), v = placesSol({ dessus: e.sol!.dessus, ...e.sol!.corps! }), proche = (p: Point, q: Point) => Math.hypot(p.x + q.x, p.z + q.z) < 1e-6; assert.ok(proche(a, v[1]) && proche(b, v[0]), 'les deux téléphones voient la même scène');
+  assert.ok(!etatLisible({ ...s, sol: { ...s.sol, corps: { pos: 'debout', place: c, mouv: null } } } as unknown as EtatTapis)); assert.ok(horlogeScene('double-jambe', 'reussie', 0, 0, 1, false).tClip >= 0);
+});

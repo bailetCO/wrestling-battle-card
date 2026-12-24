@@ -40,17 +40,21 @@ import * as sumoPoussees from './sumo-poussees';
 import * as laambEntree from './laamb-entree';
 import * as laambDanse from './laamb-danse';
 import * as laambFrappe from './laamb-frappe';
+import { CLIPS_SOL } from './sol';
 import type { Effets, Prise } from './releve';
 
-const PRISES: Record<string, Prise> = { 'double-jambe': doubleJambe, 'simple-jambe': simpleJambe, 'simple-jambe-tourner': TOURNER, 'simple-jambe-renverser': RENVERSER, 'ceinture-arriere': ceintureArriere, 'arrache': arrache, 'tour-de-hanche': tourDeHanche, 'bras-roule': brasRoule, 'sprawl': sprawl, 'poussee-tirer': pousseeTirer, 'poussee-rotation': pousseeRotation, 'poussee-repousser': pousseeRepousser, 'poussee-subir': pousseeSubir, 'poussee-bras': pousseeBras, 'poussee-bas': pousseeBas, 'souleve': souleve, 'garde-base': gardeBase, 'garde-avancer': gardeAvancer, 'garde-tourner': gardeTourner, 'entree-salut': entreeSalut, 'entree-bras': entreeBras, 'entree-doigt': entreeDoigt, 'entree-roue': entreeRoue, 'entree-double-roue': entreeDoubleRoue, 'victoire-bras': victoireBras, 'victoire-sol': victoireSol, 'victoire-poings': victoirePoings, 'victoire-appel': victoireAppel, 'victoire-acrobatie': victoireAcrobatie, 'defaite-dos': defaiteDos, 'defaite-genoux': defaiteGenoux, 'defaite-effondre': defaiteEffondre, 'sumo-shiko': sumoShiko, 'sumo-shiko-haut': sumoShikoHaut, 'sumo-depart': sumoDepart, 'sumo-poussees': sumoPoussees, 'laamb-entree': laambEntree, 'laamb-danse': laambDanse, 'laamb-frappe': laambFrappe };
+const PRISES: Record<string, Prise> = { 'double-jambe': doubleJambe, 'simple-jambe': simpleJambe, 'simple-jambe-tourner': TOURNER, 'simple-jambe-renverser': RENVERSER, 'ceinture-arriere': ceintureArriere, 'arrache': arrache, 'tour-de-hanche': tourDeHanche, 'bras-roule': brasRoule, 'sprawl': sprawl, 'poussee-tirer': pousseeTirer, 'poussee-rotation': pousseeRotation, 'poussee-repousser': pousseeRepousser, 'poussee-subir': pousseeSubir, 'poussee-bras': pousseeBras, 'poussee-bas': pousseeBas, 'souleve': souleve, 'garde-base': gardeBase, 'garde-avancer': gardeAvancer, 'garde-tourner': gardeTourner, 'entree-salut': entreeSalut, 'entree-bras': entreeBras, 'entree-doigt': entreeDoigt, 'entree-roue': entreeRoue, 'entree-double-roue': entreeDoubleRoue, 'victoire-bras': victoireBras, 'victoire-sol': victoireSol, 'victoire-poings': victoirePoings, 'victoire-appel': victoireAppel, 'victoire-acrobatie': victoireAcrobatie, 'defaite-dos': defaiteDos, 'defaite-genoux': defaiteGenoux, 'defaite-effondre': defaiteEffondre, 'sumo-shiko': sumoShiko, 'sumo-shiko-haut': sumoShikoHaut, 'sumo-depart': sumoDepart, 'sumo-poussees': sumoPoussees, 'laamb-entree': laambEntree, 'laamb-danse': laambDanse, 'laamb-frappe': laambFrappe,
+  // Le combat au sol (24/12/2026) : ses positions et ses passages, tous dans sol.ts.
+  ...CLIPS_SOL };
 const js = (o: unknown): string => Array.isArray(o) ? `[${o.map(js).join(', ')}]` : o && typeof o === 'object'
   ? `{ ${Object.entries(o).map(([k, v]) => `${k}: ${js(v)}`).join(', ')} }` : typeof o === 'string' ? `'${o}'` : String(Object.is(o, -0) ? 0 : o);
 const P = '    ', fichier = 'src/moteur/clips-releves.ts', reglages = 'src/moteur/config.ts';
 let s = readFileSync(fichier, 'utf8');
-for (const [prise, { solo, branche, mains, meneur, poses }] of Object.entries(PRISES)) {
-  const texte = [...(solo ? [`${P}solo: true,`] : []), `${P}branche: ${branche},`, `${P}meneur: ${js(meneur)},`, `${P}mains: [`, ...mains.map((m) => `${P}  ${js(m)},`), `${P}],`, `${P}poses: {`,
+for (const [prise, { solo, auSol, branche, mains, meneur, poses }] of Object.entries(PRISES)) {
+  const texte = [...(solo ? [`${P}solo: true,`] : []), ...(auSol ? [`${P}auSol: true,`] : []), `${P}branche: ${branche},`, `${P}meneur: ${js(meneur)},`, `${P}mains: [`, ...mains.map((m) => `${P}  ${js(m)},`), `${P}],`, `${P}poses: {`,
     ...Object.entries(poses).flatMap(([v, cles]) => [`${P}  ${v}: [`, ...cles.map((c) => `${P}    { t: ${c.t}, attaquant: ${js(c.attaquant)}${c.defenseur ? `,\n${P}      defenseur: ${js(c.defenseur)}` : ''} },`), `${P}  ],`]), `${P}},`].join('\n');
-  const debut = `// <${prise} : écrit par outils/clips/ecrire.ts>\n`, fin = `${P}// </${prise}>`, i = s.indexOf(debut), j = s.indexOf(fin);
+  const debut = `// <${prise} : écrit par outils/clips/ecrire.ts>\n`, fin = `${P}// </${prise}>`; let i = s.indexOf(debut), j = s.indexOf(fin);
+  if (i < 0 && prise in CLIPS_SOL) { s = s.replace(/\n\} as Record<string, ActionClip>;/, `\n  '${prise}': {\n${P}${debut}${fin}\n  },\n} as Record<string, ActionClip>;`); i = s.indexOf(debut); j = s.indexOf(fin); }
   if (i < 0 || j < 0) throw new Error(`${prise} : repères introuvables dans ${fichier}`);
   s = s.slice(0, i + debut.length) + texte + '\n' + s.slice(j);
   console.log(`${fichier} : ${prise} écrite`);
