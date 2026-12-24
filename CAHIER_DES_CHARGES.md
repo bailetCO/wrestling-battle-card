@@ -3298,7 +3298,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     zones selon la division** de chacun (Bronze et Argent : Tranquille ; Or et Platine : Sérieux ; Diamant et Maître : Redoutable), même
     contre un joueur d'une autre division. Chaque toucher est jugé sur le téléphone de celui qui touche, l'hôte vérifie et tranche.
     Déconnexion, abandon, revanche : comme le combat au chrono à deux. En ligne, chaque zone de défense dure 30 % de plus (Corentin,
-    17/12/2026). Chaque toucher compté donne un retour : vibration (Android ; petit « tic » sur iPhone avec iOS 18), éclair vert (validé),
+    17/12/2026), et l'hôte attend encore **0,5 seconde** un toucher parti à temps de l'autre téléphone (Corentin, 23/12/2026 ; 0,35
+    avant : trop court pour l'aller-retour par le relais). Chaque téléphone envoie 9 messages par seconde au plus. Chaque toucher compté donne un retour : vibration (Android ; petit « tic » sur iPhone avec iOS 18), éclair vert (validé),
     or (parfait) ou rouge (raté) sur la zone, et un petit son. Écran : `ouvrirDuelEclair()` (créer une salle de 5 lettres ou entrer le code
     d'un ami, choisir son style ; ✕ pour quitter : l'autre gagne ; revanche quand les deux la demandent).
 - **Tapis Libre, la lutte libre en déplacement libre** (lot 5, version 2 du 17/12/2026, d'après les retours de Corentin après son essai

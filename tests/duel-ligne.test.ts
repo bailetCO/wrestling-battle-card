@@ -52,7 +52,7 @@ test('se défendre de loin : une zone touchée à temps chez lui, arrivée penda
   while (e.phase === 'signe') e = avancer(e, e.signe!.duree + G.graceS - e.signe!.age + 0.01, toujours(0.5));
   assert.equal(e.phase, 'defense'); assert.equal(e.echange!.qui, 0);
   const d = e.defense!, vu = { k: `d${e.echanges.length}-0`, a: d.duree * D.pic };
-  const tard = { ...e, defense: { ...d, age: d.duree + G.graceS * 0.8 } };
+  const tard = { ...e, defense: { ...d, age: d.duree + G.graceDefenseS * 0.8 } };
   assert.equal(jouerGeste(tard, 1, { g: 't', c: d.cibles[0] }, vu, toujours(0.5)).defense!.notes[0], 'brillant');
   const rate = jouerGeste(tard, 1, { g: 't', c: d.cibles[0] }, { ...vu, a: d.duree + 0.05 }, toujours(0.5));
   assert.equal(rate.echange!.issue, 'passe', 'touché après la fin de la zone : ratée, la défense s\'arrête et la prise passe');
@@ -166,6 +166,13 @@ test('le retard ne pénalise pas l\'invité : ses attaques sont aussi souvent br
 test('l\'hôte n\'a pas d\'avantage : à niveau égal, l\'invité gagne autant, même avec du retard', () => {
   let g = 0; for (let i = 1; i <= 40; i++) if (partie(0.12, 0.05, i).hote.vainqueur() === 1) g++;
   assert.ok(g >= 12 && g <= 28, `l'invité gagne ${g} duels sur 40`);
+});
+
+test('au délai du vrai relais (0,18 s), l\'invité se défend aussi bien que l\'hôte', () => {
+  const arretees = [0, 0], total = [0, 0];
+  for (let g = 1; g <= 60; g++) for (const x of partie(0.18, 0, g).hote.etat!.echanges) if (x.issue !== 'vide') { const d = x.qui === 0 ? 1 : 0; total[d]++; if (x.issue !== 'passe') arretees[d]++; }
+  const p = arretees.map((a, q) => a / total[q]);
+  assert.ok(total[0] > 60 && total[1] > 60 && Math.abs(p[0] - p[1]) < 0.12, `prises arrêtées : hôte ${Math.round(p[0] * 100)} %, invité ${Math.round(p[1] * 100)} %`);
 });
 
 test('les deux attaquent presque ensemble : l\'invité qui a touché le premier garde la main', () => {

@@ -2,6 +2,8 @@
 // (HoteDuel/InviteDuel, HoteTapis/InviteTapis), deux connexions par salle comme deux téléphones, des joueurs simulés, 60 images par seconde.
 // Noms neutres, rien n'est gardé sur le relais. « avant » : les réglages d'avant le 23/12/2026 ; « apres » : ceux de src/moteur/config.ts.
 //   npx tsx outils/mesure-relais/duel-et-chrono.ts avant 60
+// Pour la défense au duel : 5 salles de duel sans chrono, et l'attente à essayer (secondes ; sinon celle du jeu).
+//   npx tsx outils/mesure-relais/duel-et-chrono.ts apres 360 5 0.35
 import mqtt from 'mqtt';
 import { REGLES } from '../../src/moteur/config';
 import { creerHasard } from '../../src/moteur/hasard';
@@ -12,10 +14,11 @@ import { HoteDuel, InviteDuel, PROFIL_MOYEN, encoderMessageDuel, lireMessageHote
 import { HoteTapis, InviteTapis, cleDeChoix, encoderMessage, lireMessageHote, lireMessageInvite } from '../../src/moteur/tapis-ligne';
 import type { Joueur } from '../../src/moteur/types';
 
-const [reglage = 'apres', duree = '60'] = process.argv.slice(2), S = Number(duree), RELAIS = 'wss://broker.emqx.io:8084/mqtt';
+const [reglage = 'apres', duree = '60', duels = '', attente = ''] = process.argv.slice(2), S = Number(duree), RELAIS = 'wss://broker.emqx.io:8084/mqtt';
 type Chiffres = { envoiHoteHz: number; envoiInviteHz: number };
 const D = REGLES.combat3d.duel, LD = D.deux.ligne as Chiffres, LC = REGLES.combatChrono.ligne as Chiffres;
 if (reglage === 'avant') { LD.envoiHoteHz = 15; LD.envoiInviteHz = 20; LC.envoiInviteHz = 15; }
+if (attente) (D.deux as { graceDefenseS: number }).graceDefenseS = Number(attente);
 
 const heure = () => performance.now() / 1000;
 const attendre = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
@@ -99,11 +102,13 @@ async function salleChrono(k: number) {
   return { nom: 'Combat au chrono', image, etats, gestes, bilan: null, fermer: () => { ch.end(true); ci.end(true); } };
 }
 
-const salles = [await salleDuel(10), await salleDuel(20), await salleDuel(30), await salleChrono(40)];
+const salles: { nom: string; image: () => void; etats: Sens; gestes: Sens; bilan: { duels: number; defenses: number[]; arretees: number[]; gagnes: number[] } | null; fermer: () => void }[] = [];
+for (let k = 1; k <= Number(duels || 3); k++) salles.push(await salleDuel(10 * k));
+if (!duels) salles.push(await salleChrono(40));
 const debut = heure() + 1; let images = 0, prochaine = heure();
 while (heure() < debut + S) { for (const s of salles) s.image(); if (heure() > debut) images++; prochaine = Math.max(heure(), prochaine + 1 / 60); await attendre(Math.max(0, prochaine - heure())); }
 const fin = heure(); await attendre(1.5);
-console.log(`Réglage « ${reglage} » · duel hôte ${LD.envoiHoteHz}, invité ${LD.envoiInviteHz} · chrono hôte ${LC.envoiHoteHz}, invité ${LC.envoiInviteHz} · ${S} s · ${Math.round(images / S)} images/s`);
+console.log(`Réglage « ${reglage} » · duel hôte ${LD.envoiHoteHz}, invité ${LD.envoiInviteHz} · chrono hôte ${LC.envoiHoteHz}, invité ${LC.envoiInviteHz} · défense attendue ${D.deux.graceDefenseS} s · ${S} s · ${Math.round(images / S)} images/s`);
 for (const s of salles) {
   console.log(`${s.nom}\n  ${s.etats.resume('hôte → invité', debut, fin)}\n  ${s.gestes.resume('invité → hôte', debut, fin)}`);
   if (s.bilan) console.log(`  BILAN duels finis ${s.bilan.duels} ; gagnés hôte/invité ${s.bilan.gagnes.join('/')} ; prises arrêtées : hôte ${s.bilan.arretees[0]}/${s.bilan.defenses[0]}, invité ${s.bilan.arretees[1]}/${s.bilan.defenses[1]}`);

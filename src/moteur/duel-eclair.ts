@@ -423,7 +423,7 @@ export const dureeDefense = (d: Defense): number => D.defenses.entreeS + d.cible
 const defenseurDe = (e: EtatDuel): Cote => (e.echange ? autre(e.echange.qui) : JOUEUR);
 function avancerDefense(e: EtatDuel, dt: number, hasard: Hasard): EtatDuel {
   const d = e.defense!, age = d.age + dt;
-  return age < d.duree + (e.deux ? L2.graceS : 0) ? { ...e, defense: { ...d, age } } : noter(e, 'ratee', hasard);
+  return age < d.duree + (e.deux ? L2.graceDefenseS : 0) ? { ...e, defense: { ...d, age } } : noter(e, 'ratee', hasard);
 }
 /** Une zone de défense touchée : la bonne zone, pas trop tôt, elle est validée. Une autre zone ne compte pas (Corentin, 17/12/2026). */
 function valider(e: EtatDuel, cible: Cible, hasard: Hasard): EtatDuel {

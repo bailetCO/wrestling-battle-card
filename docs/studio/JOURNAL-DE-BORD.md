@@ -691,5 +691,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   (invité) avant, 0 après (`docs/studio/mesures/relais-duel-chrono-2026-12-23/`). Un test par mode ; outil : `outils/mesure-relais/`.
 - Appris : le chrono en ligne n'a plus d'entrée dans le jeu depuis la 0.136.1. Vérifier qu'un mode s'ouvre avant d'en parler comme d'un
   mode joué : je l'avais annoncé à Corentin comme un mode en ligne ordinaire.
-- À décider : au duel, l'invité a trop peu de temps pour se défendre de loin (`graceS` 0,35 s) ; en simulation, 0,5 s remet les deux à égalité.
+- Vu aussi : au duel, l'invité avait trop peu de temps pour se défendre de loin. Décidé et corrigé en 0.137.25 (entrée suivante).
 - À vérifier : sur deux iPhone.
+
+### 23/12/2026 — Duel éclair en ligne : 0,5 seconde pour la défense de l'invité (claude/duel-defense-invite, 0.137.25)
+- Fait (« Oui, 0,5 seconde ») : l'attente d'une défense venue de l'autre téléphone passe de 0,35 à 0,5 s (`graceDefenseS`). Sur le vrai
+  relais, l'invité arrête 38 % des prises au lieu de 12 % (hôte : 47 et 41 %) : `docs/studio/mesures/duel-defense-2026-12-23/`.
+- Appris : un délai réglé sans réseau se vérifie au délai mesuré ; un test joue maintenant 60 duels à 0,18 s et compare les deux côtés.
+- À savoir : avec un trajet de 0,25 s, l'invité reste désavantagé (simulation). À vérifier : sur deux iPhone, en 4G.

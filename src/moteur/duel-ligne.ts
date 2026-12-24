@@ -49,7 +49,7 @@ export function extrapoler(e: EtatDuel, dt: number): EtatDuel {
   const G = D.deux.graceS, temps = e.enOr ? e.temps : Math.max(0, e.temps - dt);
   let x: EtatDuel = { ...e, temps };
   if (e.phase === 'signe' && e.signe) { const c = e.signe.combo; x = { ...x, signe: { ...e.signe, age: Math.min(e.signe.age + dt, e.signe.duree + G), combo: c && !c.fin ? { ...c, age: Math.min(c.age + dt, c.duree) } : c } }; }
-  if (e.phase === 'defense' && e.defense) x = { ...x, defense: { ...e.defense, age: Math.min(e.defense.age + dt, e.defense.duree + G) } };
+  if (e.phase === 'defense' && e.defense) x = { ...x, defense: { ...e.defense, age: Math.min(e.defense.age + dt, e.defense.duree + D.deux.graceDefenseS) } };
   if (e.phase === 'garde' && e.deux) {
     const vieillir = (o: Ouverture | null) => o && { ...o, age: Math.min(o.age + dt, o.duree) };
     x = { ...x, deux: e.deux.map((c) => ({ ...c, ouverture: vieillir(c.ouverture) })) as EtatDuel['deux'] };
