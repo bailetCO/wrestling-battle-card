@@ -4681,7 +4681,20 @@ export const REGLES = {
     fondu: { entreeMs: 1500, sortieMs: 1000 },
     boucle: { recouvrementMs: 50, seuilSilence: 0.0005 },
     // La musique qui monte avec le combat (essai n° 4, Corentin, 23/12/2026 ; src/moteur/musique-combat.ts).
-    musiqueCombat: {},
+    // La tension (0 à 1) monte avec le temps écoulé sur la durée du combat, jusqu'à `avantLaFin` à égalité ; un combat à sens
+    // unique n'en garde que la part `sensUnique`. Dans la période qui peut finir le combat, de `finDebutS` à `finPleinS`
+    // secondes de la fin, elle monte à 1 si le score est serré (1 = égalité, 0 = l'écart qui donne la victoire : rien sous
+    // `serreMin`, tout à partir de `serrePlein`). Point en or : 1. Ce qu'on entend va de `filtreBasHz` et `volumeBas` (tension
+    // 0) à la musique d'origine (tension 1 ; le filtre s'ouvre jusqu'à `filtreHautHz` puis disparaît), par paliers de
+    // `palier` ; la tension entendue bouge de `vitesseParS` par seconde au plus (0 à 1 en une quinzaine de secondes).
+    // `calculMs` : elle est recalculée à ce rythme ; `retardMaxS` : un jeu gelé ne la fait pas bondir.
+    musiqueCombat: {
+      avantLaFin: 0.75, sensUnique: 0.3,
+      finDebutS: 30, finPleinS: 10, serreMin: 0.5, serrePlein: 0.8,
+      vitesseParS: 0.07, palier: 0.05,
+      filtreBasHz: 700, filtreHautHz: 16000, volumeBas: 0.6,
+      calculMs: 100, retardMaxS: 1,
+    },
     veilleMs: 700,
   },
   // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :

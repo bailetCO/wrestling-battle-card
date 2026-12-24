@@ -4,11 +4,13 @@
 //   s'éteint en fondu quand on quitte le monde (combat, autre écran) et se croise avec le suivant quand on change de lieu.
 // - 12B, la musique : le thème du combat pendant un combat, rien sur l'écran de fin (la fanfare de victoire y joue,
 //   src/page/son.ts, sonFin), le thème du monde partout ailleurs (monde ouvert, Hall, menus). Réglage « Musique ».
+//   Pendant un Tapis Libre, la musique du combat monte avec le combat (src/page/musique-combat.ts).
 // Rien ne joue avant le premier toucher (règle des iPhone) ; le jeu en arrière-plan, tout se tait (src/page/son.ts).
 
 import { LIEUX } from '../monde/lieux';
 import { fondDuLieu, musiqueVoulue, pisteMusique, type EcranSonore } from '../moteur/ambiance-sonore';
 import { REGLES } from '../moteur/config';
+import { tensionMusique } from './musique-combat';
 import { chargerSon, prechargerBoucle, quandDebloque, reglages, reglerCanal } from './son';
 
 // Les écrans de combat (combat de cartes, arbitre, combat BD, combat sur le tapis, Tapis Libre pendant un combat) et l'écran de fin.
@@ -33,7 +35,7 @@ export function demarrerOrchestre(lieu: () => string | null) {
     const nuit = document.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit';
     reglerCanal('fond', dansMonde ? fondDuLieu(lieu(), LIEUX, nuit, volume) : null);
     const musique = musiqueVoulue(ecranSonore());
-    reglerCanal('musique', pisteMusique(musique, r.musique ? volume : 0));
+    reglerCanal('musique', pisteMusique(musique, r.musique ? volume : 0, tensionMusique()));
     // Pendant le thème du monde, la musique du combat et la fanfare se téléchargent (prêtes pour le prochain combat).
     if (!precharge && musique === 'monde' && r.musique && volume > 0) {
       precharge = true;
