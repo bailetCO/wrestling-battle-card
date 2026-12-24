@@ -3377,7 +3377,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       et l'écran d'attente le dit.
     - Mesuré entre ordinateurs (500 combats par case, avant puis après) : mêmes scores à 2 points près, combats plus longs de 12 à 27
       secondes, et **moins de tombés** : lutte libre de 10 à 4 % (niveau 1) et de 19 à 12 % (niveau 3), Folkstyle de 9 à 3 % et de 51 à
-      33 %. **À décider par Corentin** : garder, ou monter la chance du tombé (`sol.tombe`, `folk.danger.tombe`).
+      33 %. **Décision de Corentin (24/12/2026)** : garder ainsi, la chance du tombé ne change pas (`sol.tombe`, `folk.danger.tombe`) ;
+      à revoir s'il le demande après son essai sur iPhone.
   - **Endurance** : trois zones de couleur ; chaque geste coûte, bouger aussi ; elle revient en garde. Fatigué, on va moins vite et on
     rate plus.
   - **Grande Prise** : la jauge monte avec les réussites (autour du bouton Projection) ; pleine, la projection (l'arraché) passe à coup
