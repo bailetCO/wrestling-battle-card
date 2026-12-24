@@ -60,15 +60,17 @@ const plaque = prise([cle(0, PLAQUE, DOS), cle(0.7, PLAQUE_PESE, DOS_PONT), cle(
 
 // ---------- La ceinture : les deux roulent ensemble sur le côté, un tour complet, et avancent ----------
 export const ROULE_X = 0.69;
-/** Les deux corps collés (la poitrine de l'un sur le dos de l'autre), roulés de `tour` degrés vers +x ; `k` : la part du trajet. */
-const paire = (t: number, tour: number, k: number, colle = 0.2): PoseEcrite => {
-  const s = Math.sin(tour * RAD), c = Math.cos(tour * RAD), R = 0.1, x = rond(ROULE_X * k), hD = R + Math.max(0, -c) * colle, hA = R + Math.max(0, c) * colle, sous = Math.max(0, -c);
+/** Les deux corps collés (la poitrine de l'un sur le dos de l'autre), roulés de `tour` degrés vers +x ; `k` : la part du trajet ; `bras` : le bras gauche de
+ *  celui du dessous, qui passe au-dessus de sa tête à la fin du tour au lieu de rester coincé. */
+const paire = (t: number, tour: number, k: number, bras: [number, number, number] = [54, 88, 26], colle = 0.2): PoseEcrite => {
+  const s = Math.sin(tour * RAD), c = Math.cos(tour * RAD), R = 0.1, x = rond(ROULE_X * k), hD = R + Math.max(0, -c) * colle, hA = R + Math.max(0, c) * colle, sous = Math.max(0, -c), haut = Math.max(0, c);
+  // Celui qui passe au-dessus cherche le tapis : l'attaquant du genou et du pied, le défenseur (sur le dos) des deux pieds.
   return cle(t,
-    corps(rond(x + colle * s * 0.75), 1.05, { y: rond(hA), dos: 90, roule: tour, tourne: -180, buste: 8, tete: 14, local: true, G: [28 + 40 * sous, 50 + 48 * sous, 0, 24], D: [22 + 40 * sous, 44 + 52 * sous, 0, 22], bG: [62, 74, -2], bD: [62, 74, -2] }),
-    corps(rond(x - colle * s * 0.25), 1, { y: rond(hD), dos: 90, roule: tour, buste: 6, tete: 10, local: true, G: [16 + 26 * sous, 26 + 20 * sous, 0, 16], D: [24 + 22 * sous, 34 + 20 * sous, 0, 18], bG: [54, 88, 26], bD: [54, 88, 26] }));
+    corps(rond(x + colle * s * 0.75), 1.05, { y: rond(hA), dos: 90, roule: tour, tourne: -180, buste: 8, tete: 14, local: true, G: [28 + 17 * haut + 40 * sous, 50 - 30 * haut + 48 * sous, 0, 24], D: [22 + 23 * haut + 40 * sous, 44 - 24 * haut + 52 * sous, 0, 22], bG: [62, 74, -2], bD: [62, 74, -2] }),
+    corps(rond(x - colle * s * 0.25), 1, { y: rond(hD), dos: 90, roule: tour, buste: 6, tete: 10, local: true, G: [16 - 12 * sous, 26 + 52 * sous, 0, 16 + 6 * sous], D: [24 - 18 * sous, 34 + 44 * sous, 0, 18 + 6 * sous], bG: bras, bD: [54, 88, 26] }));
 };
 const ceinture = prise([
-  cle(0, COTE, VENTRE), paire(0.26, 24, 0.04), paire(0.46, 78, 0.2), paire(0.62, 135, 0.36), paire(0.76, 192, 0.52), paire(0.92, 248, 0.69), paire(1.09, 304, 0.86), paire(1.27, 344, 0.97),
+  cle(0, COTE, VENTRE), paire(0.26, 24, 0.04), paire(0.46, 78, 0.2), paire(0.62, 135, 0.36), paire(0.76, 192, 0.52), paire(0.92, 248, 0.69, [80, 80, 20]), paire(1.09, 304, 0.86, [100, 70, 16]), paire(1.27, 344, 0.97, [70, 90, 24]),
   cle(1.5, decale(tours(reflet(COTE), 360, -360), ROULE_X), decale(tours(reflet(VENTRE), 360), ROULE_X)),
 ], [{ qui: 'attaquant', main: 'Gauche', cible: 'bassin', part: 0.7, leve: 0.03, de: 0.16, a: 1.26 }, { qui: 'attaquant', main: 'Droit', cible: 'bassin', part: 0.9, leve: 0.03, de: 0.16, a: 1.26 }]);
 
