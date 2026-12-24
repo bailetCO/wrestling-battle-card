@@ -3703,14 +3703,17 @@ export const REGLES = {
       // son joystick et ses boutons. Règles : src/moteur/tapis-libre-ligne.ts.
       ligne: {
         envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
-        envoiInviteHz: 15, // messages de l'invité par seconde (son joystick, ses boutons)
+        // Messages de l'invité par seconde (son joystick, ses boutons). 15 jusqu'au 23/12/2026 : broker.emqx.io, le premier relais du
+        // jeu, jette ce qui dépasse 10 messages par seconde et par téléphone. Une commande sur quatre se perdait, par paquets, et le
+        // lutteur de l'invité s'arrêtait 43 à 57 fois par minute (mesuré). Ne jamais dépasser 9 (tests/tapis-libre-ligne.test.ts).
+        envoiInviteHz: 9,
         pasS: 1 / 60, // le combat avance par pas de cette durée (comme contre l'ordinateur)
         retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
         alerteS: 1.5, // sans nouvelles de l'autre depuis ce temps : l'écran le dit (« ne répond plus »)
         silenceS: 3, // sans nouvelles de l'invité depuis ce temps : il n'est plus compté là (compte à rebours, revanche)
         // F3 (lot F, 22/12/2026) : le joystick de l'invité ne vaut que ce temps après son arrivée ; au-delà, son lutteur s'arrête
         // (appli suspendue sans prévenir, réseau coupé). Avant : 3 s, et son lutteur sortait du tapis tout seul (1,9 m/s).
-        // ≈ 4 envois : deux messages perdus de suite ne coupent pas une marche voulue ; comparé à l'enquête : 0,15 à 0,5 s.
+        // ≈ 2 à 3 envois : un message perdu ne coupe pas une marche voulue ; comparé à l'enquête : 0,15 à 0,5 s.
         commandeMaxS: 0.3,
         absenceS: 10, // … depuis ce temps : il a quitté le combat, l'autre gagne
         // F3 bis (Corentin, QCM J7 du 22/12/2026) : l'invité quitte l'appli (il l'a dit en partant) ou ne répond plus depuis
