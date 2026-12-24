@@ -85,9 +85,9 @@ Les règles complètes sont dans CAHIER_DES_CHARGES.md : c'est la référence.
 - `docs/studio/JOURNAL-DE-BORD.md` : l'identité du studio (Studio Cocoach = marque ; « WBC Studio » = crédit des
   illustrations), nos façons de travailler, compétences, erreurs et réparations, points fragiles, améliorations et idées. À
   lire en arrivant dans une discussion, après ce fichier.
-- La discussion qui apprend quelque chose, se trompe ou termine une grosse étape importante y ajoute une entrée datée (on n'efface pas, on
-  corrige en ajoutant) : 8 lignes au plus (modèle de la partie 1), leçon remontée en une ligne dans les parties 4 à 7. La
-  Direction du Studio relit le soir ; rangement lundi et jeudi (22/12/2026).
+- Le détail va dans la page de la semaine, `docs/studio/journal/AAAA-SNN.md` (24/12/2026) : la discussion qui apprend, se trompe
+  ou finit une grosse étape y ajoute une entrée datée de 5 lignes au plus (modèle : partie 1 ; on n'efface pas), et sa leçon
+  en une ligne dans les parties 4 à 7. La Direction relit le soir ; résumé le lundi.
 - À la fin de chaque gros lot : préparer pour Corentin une « séance iPhone » de 10 minutes (liste courte à essayer sur un
   vrai téléphone).
 
