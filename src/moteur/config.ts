@@ -3837,6 +3837,8 @@ export const REGLES = {
         arretS: [0, 0, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
+      // La sensation de vitesse d'une prise (essai n° 3, Corentin, 23/12/2026 ; src/monde/vitesse-geste.ts). Affichage seulement.
+      vitesseGeste: {},
       // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout ; boutons et rôles revus par Corentin le même jour après
       // essai sur iPhone). Un troisième style à côté de la lutte libre et du Folkstyle : mêmes points que la lutte libre, d'autres
       // commandes. Huit boutons toujours là : Impact 2 jambes, Sprawl, Matraquage, Feinte, Single leg, Contrôle jambe, Hanché,
@@ -4006,6 +4008,8 @@ export const REGLES = {
       // après une correction (WBC-04). Neuf tranches (`tranches`), notées chacune de 1 à 5 par le directeur créatif. Les instants
       // ci-dessous sont comptés depuis le début de leur tranche. `hasard` : le tirage rendu à chaque fois (0 : tout ce qui est tenté
       // réussit, comme dans le premier combat guidé). `gain` : le joystick pousse de `gain` par mètre d'écart avec le point visé.
+      // Les gardes personnelles (essai n° 2, Corentin, 23/12/2026 ; src/monde/gardes-perso.ts) : par modèle 3D. Affichage seulement.
+      gardesPerso: {},
       // WBC-ANIM, étape 1 (prototype à juger, 23/12/2026 ; src/moteur/anim-couches.ts et src/monde/anim-couches.ts) : debout, en
       // garde, une animation calculée par-dessus les clips relevés (inchangés). Affichage seulement : aucune règle ne la lit.
       // Éteinte par défaut, réservée à l'administrateur (src/page/anim-option.ts). Longueurs en mètres du tapis, angles en
@@ -4629,6 +4633,8 @@ export const REGLES = {
     musique: { volume: 0.22, victoire: 0.4, prechargerApresMs: 8000, fanfareApres: { tombe: 0.9, points: 0.45 }, fanfareTropTardMs: 2500 },
     fondu: { entreeMs: 1500, sortieMs: 1000 },
     boucle: { recouvrementMs: 50, seuilSilence: 0.0005 },
+    // La musique qui monte avec le combat (essai n° 4, Corentin, 23/12/2026 ; src/moteur/musique-combat.ts).
+    musiqueCombat: {},
     veilleMs: 700,
   },
   // Le Hall d'accueil, l'aéroport WBC (Corentin, 10/12/2026 ; règles : src/moteur/hall.ts ; écran :

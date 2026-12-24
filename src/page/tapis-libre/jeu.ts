@@ -5,6 +5,7 @@
 // stand du Nexus) : l'écran (./gabarit.ts) est posé dans `page`, la scène 3D est donnée par l'appelant (`scene` : dans le jeu, elle vient
 // du module 3D chargé à part). Clavier (ordinateur) : flèches pour bouger ; K jambes, L projection, J pré-action ; U sprawl et I bloquer
 // (défense à la main) ; au sol : K ou Espace.
+import { suivreTension } from '../musique-combat';
 import { REGLES } from '../../moteur/config';
 import { creerHasard } from '../../moteur/hasard';
 import {
@@ -542,6 +543,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const tRegles = perf ? performance.now() : 0;
     if (!(reperes & 1) && page.dataset.etape === 'combat') { reperes |= 1; performance.mark('wbc:tapis-garde'); }
     scene.montrer(e, enPause ? 0 : dt);
+    suivreTension(page.dataset.etape === 'combat' ? e : null);
     const tScene = perf ? performance.now() : 0;
     afficher();
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
@@ -776,7 +778,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       cancelAnimationFrame(boucle);
       for (const [cible, type, f] of ecoutes) cible.removeEventListener(type, f);
       document.documentElement.classList.remove('couche');
-      scene.arreter(); veiller(false);
+      suivreTension(null); scene.arreter(); veiller(false);
     },
   };
 }

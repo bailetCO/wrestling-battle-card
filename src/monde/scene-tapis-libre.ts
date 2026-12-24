@@ -11,6 +11,8 @@ import { animateurDe, type Animateur } from './animations';
 import { creerCouches, creerSondePieds } from './anim-couches';
 import { clipsDesFinitions, creerFinitions } from '../moteur/finitions';
 import { HAUTEUR_PERSONNAGE } from './modeles';
+import { creerGardesPerso } from './gardes-perso';
+import { creerVitesseGeste, type EffetVitesse } from './vitesse-geste';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, gardeDans, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 import type { BilanPrises } from '../moteur/clip-fichier';
 
@@ -125,6 +127,7 @@ function creerSalle(scene: THREE.Scene, R: number, m: number) {
 export interface OptionsScene {
   joueur?: string; adversaire?: string; calme?: boolean; couches?: boolean; sondePieds?: boolean;
   /** WBC-ANIM, étape 2 (avec `couches`) : la première finition montrée (0 par défaut), pour les films. */ finition?: number;
+  /** La sensation de vitesse d'une prise (en essai, éteinte par défaut) : traînée ou étirement (src/monde/vitesse-geste.ts). */ vitesse?: EffetVitesse;
   /** L'entraîneur du bord (D1 : un autre que Cocoach quand c'est lui l'adversaire). */
   coach?: string;
 }
@@ -173,6 +176,10 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   // des postures gardées ; si leur fichier manque, par le chemin ordinaire.
   const couches = o.couches ? creerCouches(lutteurs, m, (clip, t, j, pos, cap, dans) => (gardeDans(clip, 'reussie', t, j, pos.x * m, pos.z * m, cap, dans) ? dans : corps(clip, 'reussie', t, j, pos, cap))) : null;
   const sonde = o.sondePieds ? creerSondePieds(lutteurs, m) : null, actifs = [false, false], dureesGardes: [number, number] = [0, 0];
+
+  // Les gardes personnelles et la sensation de vitesse : chacune dans son fichier.
+  const gardesPerso = creerGardesPerso([o.joueur ?? 'aventurier-sport', o.adversaire ?? 'rival'], lutteurs, m), vitesse = creerVitesseGeste(scene, lutteurs, m, o.vitesse);
+  const perso = (j: Qui, p: Posture | null, clip: string, t: number): Posture | null => (p && gardesPerso ? gardesPerso.appliquer(j, p, clip, t) : p);
 
   // Ce que chaque lutteur montre : sa posture voulue et une clé ; quand la clé change, on passe de l'une à l'autre en fondu.
   let heure = 0;
@@ -409,17 +416,18 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
         const l = e.l[j], g = poseGeste(e, j);
         if (g) { poser(j, g.p, g.cle, g.fondu); continue; }
         const p = couches?.garde(j, e, dt, dureesGardes);
-        if (p) { poser(j, p, 'garde-couches', cle[j].startsWith('garde') ? 0.3 : 0.5); actifs[j] = true; continue; }
+        if (p) { poser(j, perso(j, p, 'garde-couches', heure), 'garde-couches', cle[j].startsWith('garde') ? 0.3 : 0.5); actifs[j] = true; continue; }
         // Il se déplace : la garde qui avance ; en reculant, elle est jouée à l'envers (les pieds reculent) ; sa cadence suit sa vitesse.
         // Un petit seuil d'arrêt différent du seuil de départ : la garde ne clignote pas entre deux clips.
         bougeait[j] = l.allure > (bougeait[j] ? 0.08 : 0.18);
         const clip = GARDES[bougeait[j] ? 1 : 0], long = dureeDe(clip, 'reussie'), sens = bougeait[j] && l.vers < -0.25 * l.allure ? -1 : 1;
         gardeT[j] = THREE.MathUtils.euclideanModulo(gardeT[j] + dt * sens * (bougeait[j] ? 0.55 + l.allure * 1.05 : 1), long);
-        poser(j, corps(clip, 'reussie', gardeT[j], j, l.pos, capVers(e, j)), clip, cle[j].startsWith('garde') ? 0.3 : 0.5);
+        poser(j, perso(j, corps(clip, 'reussie', gardeT[j], j, l.pos, capVers(e, j)), clip, gardeT[j]), clip, cle[j].startsWith('garde') ? 0.3 : 0.5);
       }
     }
     if (couches) { couches.apres(0, e, dt, actifs[0]); couches.apres(1, e, dt, actifs[1]); }
     sonde?.(e, dt);
+    vitesse?.image(e, dt);
     for (const j of [0, 1]) { placeAvant[j] = { ...e.l[j].pos }; if (marche[j]) marcher(j, C.replacement.vitesseMS, dt); else marcheurs[j]?.arreter(); }
     lutteurs.forEach((l) => { l.g.visible = true; });
     decor(dt, milieu);
@@ -454,7 +462,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     signal: () => { signalDepuis = heure; },
     celebrer: (qui, clip) => { if (VICTOIRES.includes(clip)) provocs[qui] = clip; },
     finir: (g, choisie) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
-    recommencer: () => { couches?.remettre(); finitions?.recommencer(); solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
+    recommencer: () => { couches?.remettre(); vitesse?.recommencer(); finitions?.recommencer(); solVu = null; coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; derniere = null; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },
