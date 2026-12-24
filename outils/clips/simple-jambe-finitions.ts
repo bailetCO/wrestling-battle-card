@@ -7,7 +7,7 @@
 // Les poses s'écrivent dans le repère des deux corps (l'attaquant regarde l'autre), puis `ensemble` tourne et place le tout.
 import type { PoseVideo } from '../../src/moteur/clips-releves';
 import { cle, corps, rond, type Effets, type Main, type Meneur, type Vu } from './releve';
-import { poses as SJ, mains as mainsSJ, branche as brancheSJ } from './simple-jambe';
+import { poses as SJ, mains as mainsSJ, branche as brancheSJ, troncVivant } from './simple-jambe';
 
 /** Un corps : à côté (`x`, vers la gauche de l'attaquant) et devant (`z`) le milieu des deux, et comment il se tient. */
 interface Place extends Vu { x: number; z: number }
@@ -25,7 +25,9 @@ const mainsDebut = (t: number): Main[] => mainsSJ.filter((m) => !m.versions || m
 
 // ---------- « Tourner » ----------
 const T0 = 2.38;
-const tourner: PoseVideo[] = [
+// L'épaule mène le tour ; l'autre cherche l'équilibre du buste, puis s'enroule en s'asseyant. (Les deux listes de chiffres, après les
+// poses, s'ajoutent au tronc de l'attaquant puis du défenseur : voir `plus` dans simple-jambe.ts.)
+const tourner = troncVivant([
   ...debut(T0),
   // La cuisse serrée contre la poitrine, la tête dedans ; l'autre recule en sautillant sur un pied.
   ensemble(2.8, [0.02, 1.0], -8, { x: 0.12, z: -0.2, dos: 34, buste: 14, tete: -25, tourne: -6, G: [46, -14, 0, 14], D: [22, -30, 0, 14], bG: [45, 92, 5], bD: [45, 92, 5] },
@@ -50,7 +52,13 @@ const tourner: PoseVideo[] = [
     { x: 0, z: 0.2, dos: -90, buste: 0, tete: 16, local: true, D: [60, 34, -10, 14], G: [38, 66, 0, 16], bG: [55, 80, 30], bD: [55, 80, 30] }),
   ensemble(6.1, [0.01, 1.02], 132, { x: 0.02, z: -0.2, dos: 32, buste: 14, tete: -4, G: [26, -18, 0, 18], D: [30, -14, 0, 16], bG: [44, 70, 8], bD: [44, 70, 8] },
     { x: 0, z: 0.2, dos: -90, buste: 0, tete: 14, local: true, D: [66, 26, -10, 14], G: [40, 66, 0, 20], bG: [48, 90, 30], bD: [48, 90, 30] }),
-];
+], [
+  [2.36, 0, 0, 0, 0, 0, 0, 0], [2.58, 0, 5, 6, 3, -3, 0, 0], [2.8, 0, -2, 10, 5, 0, -4, 3], [3.02, 0, 4, 4, 0, -3, 0, 0], [3.25, -2, -5, 8, 3, 4, -4, 3], [3.45, 0, 2, 6, 2, -2, 0, 3], [3.65, -3, -3, 8, 2, 3, -4, 3], [3.85, -3, -5, 10, 2, 4, -6, 3], [4.05, 0, -3, 10, 2, 2, -6, 0],
+  [4.25, 0, -5, 10, 0, 4, -6, 0], [4.45, 0, -4, 8, 2, 3, -4, 0], [4.8, -2, -5, 5, 2, 4, 0, 0], [5.0, 0, -2, 3, 0, 2, 0, 0], [5.2, 0, 3, 2, 0, 0, 0, 0], [5.35, 0, 7, 0, 0, -4, 0, 0], [5.6, 0, 0, -4, -2, 0, 3, 0], [5.85, 0, 2, 3, 2, 0, 0, 0], [6.1, 0, 0, 0, 0, 0, 0, 0],
+], [
+  [2.36, 0, 0, 0, 0, 0, 0, 0], [2.58, -2, 4, -6, -6, 0, 0, 4], [2.8, 0, 6, 5, -3, -3, 0, 0], [3.02, -3, 0, -8, -8, 0, 0, 5], [3.25, -2, 4, 5, -4, -3, 0, 0], [3.45, -4, -2, -10, -8, 0, 4, 5], [3.65, -2, 4, 4, -3, -3, 0, 0], [3.85, -3, 0, -12, -7, 0, 8, 4], [4.05, 0, 4, -14, -5, 0, 8, 0],
+  [4.25, 0, 7, -10, 0, 2, 6, 0], [4.45, 0, 8, -10, 2, 3, 6, 0], [4.8, 0, 8, -6, 4, 5, 0, 0], [5.0, 0, 7, 0, 4, 6, 0, 0], [5.2, 0, 2, 3, 3, -4, 0, 0], [5.35, 0, 6, 0, 0, 6, 0, 0], [5.6, 0, 0, 6, 3, -3, 5, 0], [5.85, 0, 2, -4, -2, 3, 0, 0], [6.1, 0, 0, 0, 0, 0, 0, 0],
+]);
 const mainsTourner: Main[] = [
   ...mainsDebut(T0),
   pose('attaquant', 'Gauche', 'cuisseDroit', 0.7, T0 - 0.1, 9), pose('attaquant', 'Droit', 'cuisseDroit', 0.55, T0 - 0.1, 9),
@@ -60,7 +68,8 @@ const mainsTourner: Main[] = [
 
 // ---------- « Renverser » ----------
 const R0 = 1.7;
-const renverser: PoseVideo[] = [
+// Il pousse d'une épaule puis de l'autre, la poitrine sort quand il soulève ; l'autre pèse du buste, puis s'enroule dans la chute.
+const renverser = troncVivant([
   ...debut(R0),
   // Il pousse sur ses jambes : l'autre recule à cloche-pied.
   ensemble(2.1, [0.02, 1.02], -6, { x: 0.12, z: -0.19, dos: 40, buste: 14, tete: -25, tourne: -8, G: [58, -24, 0, 14], D: [20, -56, 0, 12], bG: [48, 92, 5], bD: [48, 92, 5] },
@@ -88,7 +97,15 @@ const renverser: PoseVideo[] = [
     { x: 0, z: 0.19, dos: -90, buste: 0, tete: 16, local: true, D: [54, 92, 0, 16], G: [50, 88, 0, 16], bG: [60, 80, 35], bD: [60, 80, 35] }),
   ensemble(6.1, [0.01, 1.02], 132, { x: 0, z: -0.19, dos: 66, buste: 30, tete: -12, G: [45, -60, 40, 14], D: [25, -78, 50, 14], bG: [35, 50, 10], bD: [35, 50, 8] },
     { x: 0, z: 0.19, dos: -90, buste: 0, tete: 14, local: true, D: [55, 95, 0, 14], G: [50, 90, 0, 14], bG: [50, 95, 35], bD: [50, 95, 35] }),
-];
+], [
+  [1.7, 0, 0, 0, 0, 0, 0, 0], [1.9, 0, 0, 5, 2, -2, 0, 0], [2.1, 0, -3, 6, 2, 0, -4, 3], [2.3, 0, 2, 3, 0, -2, 0, 0], [2.5, 0, -2, 10, 4, 0, -4, 3], [2.72, 0, 5, 4, 0, -4, 0, 0], [2.95, -2, -2, 8, 0, 2, 0, 0], [3.18, -6, -8, 8, 0, 5, -4, 0], [3.4, -6, -8, 5, 0, 5, 0, 0],
+  [3.62, -6, -6, 3, 0, 4, 0, 0], [3.85, -6, -10, 0, 0, 5, 0, 0], [4.08, -4, -9, 5, -3, 4, 0, 0], [4.3, 0, -6, 10, -4, 2, -4, 0], [4.52, 0, 2, 10, 0, 0, -4, 0], [4.75, 0, 2, 5, 2, 0, 0, 0], [5.0, 0, 2, 2, 0, 0, 0, 0], [5.2, 0, 4, 0, 0, 0, 0, 0], [5.35, 0, 6, 0, 0, -4, 0, 0],
+  [5.6, 0, 0, -5, -3, 0, 4, 0], [5.85, 0, 2, 4, 2, 0, 0, 0], [6.1, 0, 0, 0, 0, 0, 0, 0],
+], [
+  [1.7, 0, 0, 0, 0, 0, 0, 0], [1.9, 0, 2, 4, 3, -3, 0, 0], [2.1, -2, 0, -4, -4, 0, 0, 3], [2.3, -2, 5, 5, -5, -3, 0, 3], [2.5, 0, 0, -8, -7, 0, 0, 5], [2.72, 0, 6, 5, -4, -4, 0, 0], [2.95, 0, 3, -4, 2, -4, 0, 0], [3.18, -3, 2, 6, 3, -4, 0, 0], [3.4, -4, 0, -5, -4, -2, 4, 0],
+  [3.62, -3, 3, 3, 0, -4, 0, 0], [3.85, -2, 6, -4, 3, -3, 4, 0], [4.08, 0, 6, 7, 6, 4, 0, 0], [4.3, 0, 9, 10, 7, 6, -4, 0], [4.52, 0, 12, 5, 3, 6, 0, 0], [4.75, 0, 11, 0, 0, 6, 0, 0], [5.0, 0, 10, 0, 2, 8, 0, 0], [5.2, 0, 2, 0, 0, -4, 0, 0], [5.35, 0, 5, 0, 0, 6, 0, 0],
+  [5.6, 0, 0, 5, 3, -3, 4, 0], [5.85, 0, 2, -5, -2, 3, 0, 0], [6.1, 0, 0, 0, 0, 0, 0, 0],
+]);
 const mainsRenverser: Main[] = [
   ...mainsDebut(R0 + 0.3),
   pose('attaquant', 'Gauche', 'cuisseDroit', 0.65, R0 + 0.1, 5.05),
