@@ -7,6 +7,7 @@ import '../reglages.css';
 import { REGLES, type IdAction } from '../../moteur';
 import { lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { entreeGlossaire, glossaireCartes, tutoPourAction, type EntreeGlossaire, type GroupeGlossaire } from '../../moteur/glossaire-cartes';
+import { effetSuivant } from '../../moteur/vitesse-geste';
 import { caractereDe } from '../aide';
 import { sauver } from '../collection';
 import { changerInvitations, invitationsActivees } from '../invitations-classe';
@@ -26,7 +27,7 @@ import { fenetreReglagesSon } from './reglages-son';
 import { ouvrirTuto } from './tutos-courts';
 import { adminConnu } from '../admin';
 import { accueilNouveauActif, choisirAccueilNouveau } from '../accueil-option';
-import { animCouchesChoisie, choisirAnimCouches } from '../anim-option';
+import { animCouchesChoisie, choisirAnimCouches, choisirVitesse, vitesseChoisie } from '../anim-option';
 
 const T = REGLES.primeTime.reglagesEcran;
 type Onglet = (typeof T.onglets)[number]['id'];
@@ -51,6 +52,8 @@ function basculer(racine: ParentNode, sel: string, changer: () => boolean) {
 const ligneLien = (attr: string, texte: string, droite = '<i aria-hidden="true">›</i>') =>
   `<button type="button" class="pf-interrupteur" ${attr}><span>${texte}</span>${droite}</button>`;
 const nomAvatar = () => { const a = S.collection.avatar; return a === 'lutteuse' ? T.avatars.lutteuse : a === 'lutteur' ? T.avatars.lutteur : T.avatars.aucun; };
+const VITESSE = REGLES.combat3d.tapisLibre.vitesseGeste.option;
+const nomVitesse = () => { const v = vitesseChoisie(); return v ? VITESSE.noms[v] : VITESSE.normal; };
 
 function vueOnglet(o: Exclude<Onglet, 'prises'>): string {
   const c = S.collection;
@@ -69,7 +72,8 @@ function vueOnglet(o: Exclude<Onglet, 'prises'>): string {
     <a class="pf-interrupteur" href="${REGLES.primeTime.premier.modifier}"><span>${echap(T.experience)}</span><i aria-hidden="true">›</i></a>
     <div class="pf-interrupteur fixe"><span>${echap(T.langue)}</span><span class="pf-langues"><b>${echap(T.francais)}</b><small>${echap(T.anglais)}</small></span></div>
     ${adminConnu() ? bascule('data-rg-accueil', echap(REGLES.primeTime.accueilNouveau.textes.interrupteur), accueilNouveauActif()) : ''}
-    ${adminConnu() ? bascule('data-rg-anim', echap(REGLES.combat3d.tapisLibre.animCouches.option.interrupteur), animCouchesChoisie()) : ''}`;
+    ${adminConnu() ? bascule('data-rg-anim', echap(REGLES.combat3d.tapisLibre.animCouches.option.interrupteur), animCouchesChoisie()) : ''}
+    ${adminConnu() ? ligneLien('data-rg-vitesse', echap(VITESSE.ligne), `<i>${echap(nomVitesse())} ›</i>`) : ''}`;
   return `
     <div class="pf-interrupteur fixe"><span>${echap(T.version)}</span><b>${echap(T.versionTexte.replace('{v}', VERSION))}</b></div>
     <a class="pf-interrupteur" href="#support"><span><img class="pf-ico" src="${IMG}personnages/jarvis/visage-sourire.webp" alt="" width="22" height="22"> ${echap(T.support)}</span><i aria-hidden="true">›</i></a>
@@ -105,6 +109,11 @@ function brancherOnglet(page: HTMLElement): void {
   basculer(page, '[data-rg-accueil]', () => choisirAccueilNouveau(!accueilNouveauActif()));
   // L'animation calculée du Tapis Libre (WBC-ANIM, 23/12/2026) : même porte ; elle prend effet au prochain combat ouvert.
   basculer(page, '[data-rg-anim]', () => choisirAnimCouches(!animCouchesChoisie()));
+  // La vitesse des gestes (essai n° 3, 24/12/2026) : même porte ; chaque appui passe de Normal à Traînée, puis à Étirement.
+  page.querySelector<HTMLElement>('[data-rg-vitesse]')?.addEventListener('click', (ev) => {
+    jouer('clic'); choisirVitesse(effetSuivant(vitesseChoisie()));
+    (ev.currentTarget as HTMLElement).querySelector('i')!.textContent = `${nomVitesse()} ›`;
+  });
   page.querySelector('[data-rg-avis]')?.addEventListener('click', () => { jouer('clic'); fenetreAvis(); });
   page.querySelector('[data-rg-profil]')?.addEventListener('click', () => { jouer('clic'); allerAuCompte(); });
 }

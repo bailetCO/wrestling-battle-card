@@ -3870,8 +3870,28 @@ export const REGLES = {
         arretS: [0, 0, 0.16, 0.26], sombre: [0, 0.3, 0.6, 0.75], sombreS: [0, 0.55, 1.6, 2.2], ondeM: [0, 2.2, 3.4, 4.6], secoussePx: [0, 5, 10, 16], secousseS: [0, 0.25, 0.4, 0.55],
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
-      // La sensation de vitesse d'une prise (essai n° 3, Corentin, 23/12/2026 ; src/monde/vitesse-geste.ts). Affichage seulement.
-      vitesseGeste: {},
+      // La sensation de vitesse d'une prise (essai n° 3, Corentin, 23/12/2026 ; src/moteur/vitesse-geste.ts et src/monde/vitesse-geste.ts) :
+      // geste normal, traînée ou étirement, à comparer. Affichage seulement ; éteint par défaut, réservé à l'administrateur
+      // (src/page/anim-option.ts). Mesuré le 24/12/2026 sur la séquence ?mesure : en garde et en marche, le point le plus rapide du
+      // corps reste sous 1,5 m/s 95 % du temps ; dans la double jambe, le corps entre à 2 à 2,5 m/s et le pied passe à 5,6 m/s.
+      vitesseGeste: {
+        // Le réglage gardé sur l'appareil, et ses textes (Réglages › Jeu).
+        option: { cle: 'wbc-vitesse-geste', ligne: 'Vitesse des gestes (essai)', normal: 'Normal', noms: { trainee: 'Traînée', etirement: 'Étirement' } },
+        // L'effet commence à `seuilMS` (m/s), il est plein à `pleinMS` ; la vitesse est lissée sur `lissageS` ; la force retombe en
+        // `retombeS`. Un point qui saute de plus de `sautM` d'un coup (ou va plus vite que `sautMS`) a été replacé : on repart à zéro.
+        seuilMS: 0.9, pleinMS: 2.4, lissageS: 0.03, retombeS: 0.15, sautM: 0.5, sautMS: 15,
+        // Les os suivis : le tronc d'abord (`etirement.tronc` : combien), puis les membres.
+        points: ['Hips', 'Head', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand', 'LeftShin', 'RightShin', 'LeftFoot', 'RightFoot'] as readonly string[],
+        // La traînée : `echos` copies transparentes du corps entre maintenant et il y a `poseS` secondes, chacune étirée jusqu'à la
+        // suivante. `opacite` : celle de la plus proche. `dos` : la peau tournée vers l'arrière du mouvement file jusqu'à la copie d'après
+        // (de rien à tout). `derriereM` : la traînée compte comme plus loin de la caméra, d'autant
+        // de mètres, pour passer derrière la partie du corps qui la laisse. `images` : poses gardées.
+        trainee: { echos: 3, poseS: 0.08, opacite: 0.5, dos: [-0.1, 0.7] as [number, number], derriereM: 0.15, images: 12 },
+        // L'étirement : le corps s'allonge de `max` au plus (0,08 : 8 %) dans le sens de son mouvement, autour de son bassin, et s'affine
+        // de `affine` × autant ; il suit en `suitS`. Rien sous `piedsM[0]` mètres du tapis (les appuis ne bougent pas), tout au-dessus de
+        // `piedsM[1]`. La tête suit sans se déformer.
+        etirement: { max: 0.08, affine: 0.4, suitS: 0.05, tronc: 2, piedsM: [0.12, 0.5] as [number, number] },
+      },
       // Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout ; boutons et rôles revus par Corentin le même jour après
       // essai sur iPhone). Un troisième style à côté de la lutte libre et du Folkstyle : mêmes points que la lutte libre, d'autres
       // commandes. Huit boutons toujours là : Impact 2 jambes, Sprawl, Matraquage, Feinte, Single leg, Contrôle jambe, Hanché,
