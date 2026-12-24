@@ -20,6 +20,8 @@ const DEBOUT = ['entree-salut', 'entree-bras', 'entree-doigt', 'entree-roue', 'e
   'laamb-entree', 'laamb-danse', 'laamb-frappe'];
 const BAS = ['sumo-shiko', 'sumo-shiko-haut', 'sumo-depart', 'sumo-poussees']; // jambes pliées, buste haut
 const AU_SOL = ['defaite-dos', 'defaite-genoux', 'defaite-effondre'];
+/** Le combat au sol selon la situation (Corentin, 24/12/2026) : ses propres règles et mesures sont dans tapis-sol-positions.test.ts. */
+const SOL = ['sol-cote', 'sol-arbitre', 'sol-plaque', 'sol-ceinture', 'sol-basculer', 'sol-sortie', 'sol-ecraser', 'sol-switch', 'double-jambe-ventre', 'simple-jambe-ventre', 'sol-lever'];
 const SOLOS = [...DEBOUT, ...BAS, ...AU_SOL];
 /** La hauteur du milieu du buste de chacun, et l'écart entre les deux, à la fin d'une version (en tailles). */
 function fin(action: string, version: Version) {
@@ -29,11 +31,11 @@ function fin(action: string, version: Version) {
   return { A: A[1], D: D[1], ecart: Math.hypot(A[0] - D[0], A[2] - D[2]) };
 }
 
-test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée, trois gardes et 20 scènes solo en une', () => {
-  assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...FINITIONS, ...GESTES, ...GARDES, ...TIREES, ...SOLOS].sort());
+test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée, trois gardes, 11 scènes du sol et 20 scènes solo en une', () => {
+  assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...FINITIONS, ...GESTES, ...GARDES, ...TIREES, ...SOL, ...SOLOS].sort());
   for (const p of PRISES) assert.deepEqual([...versionsDe(p)], [...VERSIONS], p);
-  for (const p of [...FINITIONS, ...GESTES, ...GARDES, ...TIREES, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
-  for (const p of Object.keys(ACTIONS)) assert.equal(estSolo(p), SOLOS.includes(p), p);
+  for (const p of [...FINITIONS, ...GESTES, ...GARDES, ...TIREES, ...SOL, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
+  for (const p of Object.keys(ACTIONS)) assert.equal(estSolo(p), SOLOS.includes(p) || p === 'sol-lever', p);
 });
 
 test('réussie : l’attaquant finit plus haut que l’autre, tout contre lui', () => {
@@ -73,7 +75,7 @@ test('scènes solo : courtes, et finies comme sur la vidéo', () => {
 
 test('scènes solo : rien ne saute d’une image à l’autre (60 par seconde), et on ne quitte le tapis que pour un vrai bond', () => {
   const BONDS = ['victoire-bras', 'victoire-sol', 'victoire-acrobatie'], MAX: Record<string, number> = { bassin: 0.07, tete: 0.12, avantBrasGauche: 0.16, avantBrasDroit: 0.16 };
-  for (const p of SOLOS) {
+  for (const p of [...SOLOS, 'sol-lever']) {
     let avant: ReturnType<typeof boudins> | null = null, vol = 0;
     for (let t = 0; t <= dureeClip(p, 'reussie'); t += 1 / 60) {
       const ici = boudins(imageClip(p, 'reussie', t, 1.25)!.attaquant, 0, 0, G);

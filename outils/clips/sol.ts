@@ -68,7 +68,7 @@ const paire = (t: number, tour: number, k: number, colle = 0.2): PoseEcrite => {
     corps(rond(x - colle * s * 0.25), 1, { y: rond(hD), dos: 90, roule: tour, buste: 6, tete: 10, local: true, G: [16 + 26 * sous, 26 + 20 * sous, 0, 16], D: [24 + 22 * sous, 34 + 20 * sous, 0, 18], bG: [54, 88, 26], bD: [54, 88, 26] }));
 };
 const ceinture = prise([
-  cle(0, COTE, VENTRE), paire(0.26, 24, 0.04), paire(0.46, 78, 0.2), paire(0.62, 135, 0.36), paire(0.78, 192, 0.52), paire(0.94, 248, 0.69), paire(1.1, 304, 0.86), paire(1.24, 344, 0.97),
+  cle(0, COTE, VENTRE), paire(0.26, 24, 0.04), paire(0.46, 78, 0.2), paire(0.62, 135, 0.36), paire(0.76, 192, 0.52), paire(0.92, 248, 0.69), paire(1.09, 304, 0.86), paire(1.27, 344, 0.97),
   cle(1.5, decale(tours(reflet(COTE), 360, -360), ROULE_X), decale(tours(reflet(VENTRE), 360), ROULE_X)),
 ], [{ qui: 'attaquant', main: 'Gauche', cible: 'bassin', part: 0.7, leve: 0.03, de: 0.16, a: 1.26 }, { qui: 'attaquant', main: 'Droit', cible: 'bassin', part: 0.9, leve: 0.03, de: 0.16, a: 1.26 }]);
 
@@ -114,7 +114,9 @@ const ecraser = prise([
 const garde = ouvertes([base])[0].attaquant;
 const lever = prise([
   seul(0, corps(0, 0, { dos: 90, roule: 180, buste: 4, tete: 12, local: true, G: [52, 92, 0, 14], D: [44, 80, 0, 18], bG: [46, 60, 44], bD: [40, 70, 34] })),
-  seul(0.3, corps(0.05, 0, { y: 0.13, dos: 90, roule: 95, buste: 8, tete: 6, local: true, G: [50, 84, 0, 10], D: [30, 56, 0, 18], bG: [66, 60, 20], bD: [70, 60, 30] })),
+  seul(0.3, corps(0.05, 0, { y: 0.13, dos: 90, roule: 95, buste: 8, tete: 6, local: true, G: [50, 84, 0, 10], D: [30, 56, 0, 18], bG: [66, 60, 20], bD: [140, 30, 10] })),
+  // Le bras du dessous passe au-dessus de la tête : il ne reste pas coincé sous le corps.
+  seul(0.45, corps(0.08, 0, { y: 0.12, dos: 90, roule: 44, buste: 4, tete: -6, local: true, G: [28, 48, 0, 11], D: [22, 40, 0, 17], bG: [58, 84, 26], bD: [165, 30, 0] })),
   // À plat ventre, les mains sous les épaules.
   seul(0.6, corps(0.1, 0, { dos: 90, buste: 0, tete: -18, local: true, G: [10, 16, 0, 12], D: [16, 26, 0, 16], bG: [24, 130, 34], bD: [24, 130, 34] })),
   // Il pousse sur ses mains.
@@ -170,7 +172,7 @@ function enVentre(source: Prise, o: { lache: number; choc: number; fin: number; 
   const lieu: Lieu = { x: D.bassin[0], z: D.bassin[1], tour: (D.tourne ?? 0) / RAD - 180, cote: o.cote }, sol = poseEn(VENTRE, lieu), dos = (c: CorpsCle, roule: number): CorpsCle => ({ ...c, penche: rond(-90 * RAD), tourne: D.tourne ?? 0, roule: rond(roule * RAD) });
   const A1 = presDe(poseEn(COTE, lieu), A0.tourne ?? 0), genou = corps(0, 0, { dos: 46, buste: 22, tete: 0, G: [52, -40, 10, 18], D: [16, -84, 50, 16], bG: [50, 76, 12], bD: [50, 76, 12] });
   const tombe = chute.map((p) => {
-    const k = (p.t - o.lache) / (o.choc - o.lache), roule = o.tour * 150 * k ** 1.4, pieces = melange(p.defenseur.pieces, CHUTE, Math.min(1, k * 1.15));
+    const k = (p.t - o.lache) / (o.choc - o.lache), roule = o.tour * 150 * k ** 1.3, pieces = melange(p.defenseur.pieces, CHUTE, Math.min(1, k * 1.5));
     // Les épaules et les bras partent les premiers.
     pieces.tourneBuste = rond((pieces.tourneBuste ?? 0) - o.tour * 38 * RAD * Math.sin(Math.PI * Math.min(1, k * 0.9 + 0.1)));
     return cle(p.t, p.attaquant, { ...p.defenseur, roule: rond(((p.defenseur.roule ?? 0)) + roule * RAD), pieces });
@@ -200,9 +202,9 @@ const doubleVentre: Prise = {
     cle(R(5.75), { ...aDJ(5.2), bassin: [0, 0.96], penche: rond(56 * RAD), tourne: rond(-8 * RAD) }, poseEn(VENTRE, LIEU_DJ)),
     cle(R(6.6), poseEn(COTE, LIEU_DJ), poseEn(VENTRE, LIEU_DJ))] },
 };
-const V = { lache: 4.6, choc: 5.2, fin: 6.1 };
+const V = { lache: 4.45, choc: 5.2, fin: 6.1 };
 export const CLIPS_SOL: Record<string, Prise> = {
   'sol-cote': cote, 'sol-arbitre': arbitre, 'sol-plaque': plaque, 'sol-ceinture': ceinture, 'sol-basculer': basculer, 'sol-sortie': sortie, 'sol-ecraser': ecraser, 'sol-switch': switche, 'sol-lever': lever,
-  'simple-jambe-ventre': enVentre(entiere(SJ), { ...V, tour: 1, cote: -1 }), 'simple-jambe-tourner-ventre': enVentre(TOURNER, { ...V, lache: 4.45, tour: 1, cote: -1 }), 'simple-jambe-renverser-ventre': enVentre(RENVERSER, { ...V, lache: 4.45, tour: 1, cote: -1 }),
+  'simple-jambe-ventre': enVentre(entiere(SJ), { ...V, tour: 1, cote: -1 }), 'simple-jambe-tourner-ventre': enVentre(TOURNER, { ...V, tour: 1, cote: -1 }), 'simple-jambe-renverser-ventre': enVentre(RENVERSER, { ...V, tour: 1, cote: -1 }),
   'double-jambe-ventre': doubleVentre,
 };

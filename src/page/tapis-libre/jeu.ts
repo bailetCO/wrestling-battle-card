@@ -15,6 +15,7 @@ import {
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
+import { positionAVenir } from '../../moteur/sol-positions';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
@@ -394,7 +395,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
       jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
       jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
-      const folk = e.mode === 'folk', tenu = danger !== null, surLeDos = e.sol!.corps?.pos === 'dos', coeur = !dessus && (folk ? !tenu : surLeDos);
+      const folk = e.mode === 'folk', tenu = danger !== null, surLeDos = !!e.sol!.corps && positionAVenir(e.sol!.corps) === 'dos', coeur = !dessus && (folk ? !tenu : surLeDos);
       // Dessous, le cœur de la zone (la bande blanche) : en Folkstyle, il renverse ; sur le dos en lutte libre, il se relève d'un coup.
       jauge.classList.toggle('coeur', coeur); if (coeur) { const l = z.largeur * FK.coeur; jaugeCoeur.style.left = `${(z.centre - l / 2) * 100}%`; jaugeCoeur.style.width = `${l * 100}%`; }
       jauge.classList.toggle('renverse', coeur && pret && dansLeCoeur(e, 0));

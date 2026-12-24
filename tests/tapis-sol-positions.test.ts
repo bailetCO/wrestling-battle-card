@@ -10,7 +10,7 @@ import { dureeFichier, imageFichier, type FichierClip } from '../src/moteur/clip
 import { boudins } from '../src/moteur/corps-solides';
 import type { PosePantin } from '../src/moteur/action-monde';
 import type { Hasard } from '../src/moteur/hasard';
-import { avancerMouvement, clipSol, dureePassage, mouvoir, placeDepuis, placesSol, type CorpsSol, type MouvementSol } from '../src/moteur/sol-positions';
+import { avancerMouvement, clipSol, dureePassage, mouvoir, placeDepuis, placesSol, positionAVenir, type CorpsSol, type MouvementSol } from '../src/moteur/sol-positions';
 import { avancer, distance, horlogeScene, margeBord, peutLancer, tapisNeuf, TAILLE_M, viseSol, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui } from '../src/moteur/tapis-libre';
 import { etatLisible, miroir } from '../src/moteur/tapis-libre-ligne';
 
@@ -159,4 +159,12 @@ test('en ligne : la position au sol voyage, se retourne comme le reste du tapis,
   const r = miroir(m).sol!.corps!.place; assert.ok(Math.abs(r.x - c.x) < 1e-9 && Math.abs(Math.sin(r.cap - c.cap)) < 1e-9 && Math.cos(r.cap - c.cap) > 0.99);
   const [a, b] = placesSol({ dessus: m.sol!.dessus, ...m.sol!.corps! }), v = placesSol({ dessus: e.sol!.dessus, ...e.sol!.corps! }), proche = (p: Point, q: Point) => Math.hypot(p.x + q.x, p.z + q.z) < 1e-6; assert.ok(proche(a, v[1]) && proche(b, v[0]), 'les deux téléphones voient la même scène');
   assert.ok(!etatLisible({ ...s, sol: { ...s.sol, corps: { pos: 'debout', place: c, mouv: null } } } as unknown as EtatTapis)); assert.ok(horlogeScene('double-jambe', 'reussie', 0, 0, 1, false).tClip >= 0);
+});
+
+test('l’écran annonce la position qui vient : « Plaquer » seulement s’il va rester sur le dos', () => {
+  const s: CorpsSol = { pos: 'dos', place: { x: 0, z: 0, cap: 0, cote: 1 }, mouv: null };
+  assert.equal(positionAVenir(s), 'dos');
+  mouvoir(s, 'sortie'); assert.deepEqual([s.pos, positionAVenir(s)], ['dos', 'ventre']);
+  while (s.mouv) avancerMouvement(s, 1 / 60);
+  assert.equal(positionAVenir(s), 'ventre'); mouvoir(s, 'basculer'); assert.equal(positionAVenir(s), 'dos');
 });

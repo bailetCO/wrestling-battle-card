@@ -64,6 +64,8 @@ export function placeDepuis(l: readonly [Point, Point], dessus: Qui, cap: number
   return { x: d.x, z: d.z, cap: c, cote: -(a.x - d.x) * Math.cos(c) + (a.z - d.z) * Math.sin(c) >= 0 ? 1 : -1 };
 }
 
+/** La position où il sera quand le passage en cours sera fini (la même s'il n'y en a pas) : ce que l'écran annonce. */
+export const positionAVenir = (s: Pick<CorpsSol, 'pos' | 'mouv'>): PositionSol => ((s.mouv && passage(s.mouv.type)?.fin) || s.pos) as PositionSol;
 /** Lance un passage (s'il y en avait un, il est d'abord mené à sa fin). Rend sa durée. */
 export function mouvoir(s: CorpsSol, type: MouvementSol): number {
   if (s.mouv) finirMouvement(s);
