@@ -194,7 +194,9 @@ administrateur seulement) : éteinte, on ne voit que la première, comme aujourd
 - **Limites** : les deux nouvelles sont composées à la main, pas relevées sur une vidéo de lutte ; elles ne se voient que quand la prise
   réussit ; l'éclair de l'impact cache le moment où le dos touche le tapis (il est le même pour toutes les prises).
 
-## 10. Le sursaut des feintes est retiré (23/12/2026 au soir, 0.137.21)
+## 10. Le sursaut des feintes, retiré par erreur (23/12/2026 au soir, 0.137.21)
+
+> **Corrigé au § 11** : Corentin ne voulait pas le retirer, il voulait l'améliorer. Les mesures ci-dessous restent justes.
 
 **Décision.** Option allumée sur son iPhone, à « Que comprends-tu ? », Corentin a choisi « On dirait une pénalité ou une perte de
 contrôle » et écrit : « le lutteur feinter baisse son corps et tend légèrement ses bras, il recule en arrière la jambe avant puis la
@@ -213,17 +215,45 @@ ne bouge pas (la respiration s'accélère toujours un peu après un geste de l'a
 | Celui **qui est feinté** | bassin, de haut en bas en 0,06 s | 0,3 | **6 à 7** | 0,3 |
 | Celui **qui est feinté** | mains | 1 à 2 | 5 en arrière | 1 |
 
-- **Le recul de la jambe avant et les bras tendus ne viennent pas du sursaut** : le seul vrai recul de la jambe avant est dans le geste
-  de la feinte elle-même, chez celui qui feinte (« feinter » peut se lire « feinteur » ou « feinté » : à lui de dire lequel il
-  regardait). C'est le début de la double jambe, joué en avant puis à l'envers en 0,3 s (`poseGeste`, `scene-tapis-libre.ts`). Il est le
-  même option éteinte, donc aussi dans le jeu des joueurs : **retirer le sursaut ne le change pas**.
-- **Le sursaut avait bien un défaut** : réglé sur 0,4 s, il était coupé net à 0,3 s (la fin de la feinte). Le bassin tombait de 6 à 7 cm en
-  quatre images et le pied avant se levait sur place : cela peut se lire comme une perte de contrôle.
-- **Autre piste, pas vérifiée auprès de lui** : au même instant, les règles font clignoter tout le corps du feinté en rouge et baissent son
-  équilibre (« il a mordu »), option allumée ou non. Ce rouge peut aussi se lire comme une pénalité.
+- **Il regardait celui qui est feinté** (sa réponse du 23/12 au soir, sur une image A/B : « B, il la reçoit »). Le retrait du sursaut porte
+  donc bien sur ce qu'il a vu ; le geste de celui qui feinte ne change pas.
+- **Le sursaut avait un vrai défaut** : réglé sur 0,4 s, il était coupé net à 0,3 s (la fin de la feinte). À la 1re feinte, le corps partait
+  5 cm en arrière, puis le bassin tombait de 7 cm en quatre images, les mains revenaient de 8 cm vers l'avant et le pied avant se levait de
+  8 cm sur place. C'est sans doute ce qu'il décrit (« baisse son corps », « tend légèrement ses bras », la jambe avant), même si le pied
+  avant, mesuré, ne reculait pas.
+- **Le geste de la feinte**, chez celui qui feinte, tend aussi les bras et recule la jambe avant : c'est le début de la double jambe, joué en
+  avant puis à l'envers en 0,3 s (`poseGeste`, `scene-tapis-libre.ts`), le même option éteinte. Ce n'est pas lui qui est en cause.
+- **La piste suivante, si le feinté lui paraît encore pénalisé** : l'éclair rouge. Au bout de la feinte, les règles font clignoter tout le corps
+  du feinté en rouge et baissent son équilibre (« il a mordu », `ouvrir`, `tapis-libre.ts`), option allumée ou non. Il reste tel quel.
 
 **L'autre condition, « aucune baisse mesurable sur iPhone »** : tenue sur la séquence de 90 s (un passage avec, 60 images par seconde ; un
 sans, 59,9 ; l'animation prend 0,34 ms par image) : `docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`. Pas encore essayée dans un
 vrai combat.
 
 **Preuves** : voir la demande de fusion n° 356. Un test vérifie que le corps ne réagit plus à un geste de l'autre (il échoue sur l'ancien code).
+
+## 11. Le sursaut revient, exagéré : on voit qu'il a été feinté (23/12/2026 au soir, 0.137.23)
+
+**Décision.** Corentin, tapé dans Studio · Organisation (registre, n° 66) : « Je ne voulais pas retirer le mouvement du sursaut du
+défenseur, je voulais juste l'améliorer un petit peu. On peut exagérer son mouvement pour qu'on voit qu'il a été feinté. » Le geste de
+celui qui feinte ne change pas, l'éclair rouge non plus ; l'option reste éteinte.
+
+**Ce qu'on voit maintenant** (couche 3, `animCouches.sursaut`) :
+
+| Moment | Avant (0.137.19) | Maintenant |
+|---|---|---|
+| L'autre lance un geste, feinte ou attaque | bassin 4 cm plus bas, buste en arrière | pareil, en souplesse : **l'alerte**, la même dans les deux cas (rien ne trahit la feinte) |
+| La feinte a réussi (il a mordu) | plus rien : le corps retombait d'un coup | **il se jette en défense, comme pour un sprawl** : bassin 20 cm plus bas et 26 cm en arrière, jambe avant qui recule (jusqu'à 42 cm), bras tendus |
+| Ensuite | — | il le tient 0,45 s, puis revient en garde, pas à pas |
+| La feinte est manquée | le corps retombait | l'alerte s'efface doucement |
+
+- **Plus de coupure** : le mouvement suit deux ressorts et non plus la durée du geste de l'autre. Un test vérifie que sa vitesse ne change
+  jamais de plus de 7 % de l'amplitude d'une image à l'autre.
+- **Les bras vont vers la pose du sprawl du jeu** (`membres`) : tendre les bras de la garde faisait une boucle au coude, parce que
+  l'avant-bras y est vrillé.
+- **Seulement après un geste de l'autre** (`delaiS`) : le guide de l'entraînement « ouvre » le partenaire sans feinte, il ne sursaute pas.
+- **Attaque en pleine réaction** : essayée (double jambe 0,4 s après la feinte), la prise s'engage sans saut visible.
+- **Piste gardée** : si le feinté paraît encore pénalisé, l'éclair rouge et la baisse d'équilibre, qui viennent des règles (§ 10).
+
+**Le film avant / après** (vitesse réelle, puis ralenti ×0,25) se refait avec `filmer.mjs` et `assembler-telephone.sh`
+(`outils/anim-cote-a-cote/`). **À juger par Corentin** : le film, puis son iPhone.

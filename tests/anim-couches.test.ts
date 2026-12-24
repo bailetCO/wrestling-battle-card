@@ -5,7 +5,7 @@ import { avancerCouche, coucheNeuve, ecartAngle, entre, ressort, type EntreeCouc
 
 const K = REGLES.combat3d.tapisLibre.animCouches, DT = 1 / 60;
 const entree = (x: number, z = 0, autres: Partial<EntreeCouche> = {}): EntreeCouche => ({
-  pos: { x, z }, cap: Math.PI / 2, adv: { x: x + 2, z }, advVit: { x: 0, z: 0 }, gesteAdverse: null, actif: true, dureeBase: 5, dureeAvance: 5, ...autres,
+  pos: { x, z }, cap: Math.PI / 2, adv: { x: x + 2, z }, advVit: { x: 0, z: 0 }, gesteAdverse: null, mordu: 0, actif: true, dureeBase: 5, dureeAvance: 5, ...autres,
 });
 /** Joue `n` images ; `place(i)` : la place du lutteur à l'image i (il regarde +x, vers l'autre). */
 const jouer = (n: number, place: (i: number) => { x: number; z: number }, autres: (i: number) => Partial<EntreeCouche> = () => ({})) => {
@@ -61,15 +61,59 @@ test('WBC-ANIM : de près, la garde descend et les bras montent ; de loin, rien'
   assert.ok(loin.baisse < 1e-3 && loin.bras === 0);
 });
 
-test('WBC-ANIM : l’autre lance un geste (feinte, attaque), le corps ne réagit pas (plus de sursaut : Corentin, 23/12/2026)', () => {
-  for (const x of [1.1, 2, 3]) { // au contact, à la distance de garde, de loin
-    const sans = coucheNeuve(), avec = coucheNeuve(), adv = { x, z: 0 };
-    for (let i = 0; i < 160; i++) {
-      const a = avancerCouche(sans, entree(0, 0, { adv }), DT), b = avancerCouche(avec, entree(0, 0, { adv, gesteAdverse: i >= 30 && i < 60 ? (i - 30) * DT : null }), DT);
-      assert.deepEqual({ ...b, souffle: 0 }, { ...a, souffle: 0 }, `image ${i}, à ${x} m : la même pose, à la respiration près`);
-      assert.ok(Math.abs(b.souffle) <= K.souffle.amp[1]);
+// Le sursaut (Corentin, 23/12/2026 : « on peut exagérer son mouvement pour qu'on voit qu'il a été feinté »), joué comme dans les règles :
+// l'autre feinte pendant `elanS`, puis, si la feinte réussit, celui qui la reçoit est « ouvert » `ouvertS` secondes.
+const F = REGLES.combat3d.tapisLibre.preparer.feinte, S = K.sursaut;
+const feinter = (mord: boolean, dt = DT, duree = 2.5, dist = 2) => {
+  const c = coucheNeuve(), poses: ReturnType<typeof avancerCouche>[] = [], n0 = Math.round(1 / dt), adv = { x: dist, z: 0 };
+  for (let i = -n0; i * dt < duree; i++) {
+    const t = i * dt, s = avancerCouche(c, entree(0, 0, { adv, gesteAdverse: t >= 0 && t < F.elanS ? t : null, mordu: mord && t >= F.elanS ? Math.max(0, F.ouvertS - (t - F.elanS)) : 0 }), dt);
+    if (i >= 0) poses.push({ ...s, touches: [...s.touches], vit: { ...s.vit } });
+  }
+  return { poses, a: (t: number) => poses[Math.round(t / dt)] };
+};
+
+test('WBC-ANIM : feinté, il se jette en défense (bassin bas et en arrière, bras tendus, jambe avant qui recule), le tient, puis revient en garde', () => {
+  const r = feinter(true), fort = r.a(F.elanS + 0.3), avant = r.poses[0], fin = r.a(2.3);
+  assert.ok(fort.baisse - avant.baisse > 0.1 && fort.recul > 0.12 && fort.jambe > 0.2, `bassin ${fort.baisse - avant.baisse}, recul ${fort.recul}, jambe ${fort.jambe}`);
+  assert.ok(fort.tendus > 0.9 && fort.buste > 0.1, `bras tendus à ${fort.tendus}, buste ${fort.buste}`);
+  assert.ok(r.a(F.elanS + S.mordu.tenuS).recul > 0.9 * S.mordu.recul, 'il le tient : on a le temps de le voir');
+  for (const [n, x] of Object.entries({ recul: fin.recul, jambe: fin.jambe, buste: fin.buste, bras: fin.tendus, baisse: fin.baisse - avant.baisse })) assert.ok(Math.abs(x) < 0.01, `${n} revenu en garde : ${x}`);
+});
+
+test('WBC-ANIM : « ouvert » sans que l’autre ait rien lancé (le guide de l’entraînement), il ne sursaute pas', () => {
+  const c = coucheNeuve(); for (let i = 0; i < 60; i++) avancerCouche(c, entree(0, 0), DT);
+  for (let i = 0; i < 90; i++) assert.equal(avancerCouche(c, entree(0, 0, { mordu: 1.2 }), DT).recul, 0);
+});
+
+test('WBC-ANIM : une feinte manquée ou une attaque ne montrent que l’alerte, la même : rien ne trahit la feinte', () => {
+  const rate = feinter(false), reussie = feinter(true);
+  for (const p of rate.poses) assert.ok(p.recul === 0 && p.jambe === 0 && p.buste === 0 && p.tendus === 0);
+  for (let t = 0; t < F.elanS - DT; t += DT) assert.deepEqual(rate.a(t), reussie.a(t), `avant la fin de la feinte (${t.toFixed(2)} s), les deux se ressemblent`);
+  assert.ok(rate.a(0.25).penche < -0.03 && rate.a(0.25).baisse > rate.poses[0].baisse + 0.01, 'il est en alerte');
+});
+
+test('WBC-ANIM : le sursaut n’est jamais coupé net (l’ancien tombait de 7 cm en quatre images à la fin de la feinte)', () => {
+  for (const mord of [true, false]) {
+    const { poses } = feinter(mord);
+    for (let i = 2; i < poses.length; i++) for (const n of ['baisse', 'penche', 'recul', 'jambe', 'tendus', 'buste'] as const) {
+      const a = poses[i - 1][n] - poses[i - 2][n], b = poses[i][n] - poses[i - 1][n], amplitude = n === 'penche' ? Math.abs(S.alerte.penche) : n === 'tendus' ? 1 : S.mordu[n];
+      assert.ok(Math.abs(b - a) < 0.07 * amplitude, `${n}, image ${i} : sa vitesse change de ${((100 * Math.abs(b - a)) / amplitude).toFixed(1)} % de l'amplitude d'une image à l'autre`);
     }
   }
+});
+
+test('WBC-ANIM : feinté deux fois de suite, il mord deux fois, sans saut ; et le même mouvement à 30 et 120 images par seconde', () => {
+  const c = coucheNeuve(); let m = 0, max2 = 0, avant = 0;
+  for (let i = 0; i < 240; i++) {
+    const t = i * DT; m = i === 0 || i === 60 ? F.ouvertS : Math.max(0, m - DT);
+    const r = avancerCouche(c, entree(0, 0, { mordu: m, gesteAdverse: i === 59 ? 0.28 : i === 0 ? 0.3 : null }), DT).recul;
+    assert.ok(Math.abs(r - avant) < 0.2 * S.mordu.recul, `pas de saut (image ${i})`); avant = r;
+    if (t > 1.1) max2 = Math.max(max2, r);
+  }
+  assert.ok(max2 > 0.9 * S.mordu.recul, 'la deuxième fois aussi');
+  const lent = feinter(true, 1 / 30), vite = feinter(true, 1 / 120);
+  for (const t of [0.2, 0.4, 0.6, 0.8, 1, 1.4]) assert.ok(Math.abs(lent.a(t).recul - vite.a(t).recul) < 0.2 * S.mordu.recul, `à ${t} s : ${lent.a(t).recul} et ${vite.a(t).recul}`);
 });
 
 test('WBC-ANIM : une place qui saute (replacement) ne fait pas de vitesse ; la couche sort en fondu ; elle ne touche pas à ce qu’elle lit', () => {

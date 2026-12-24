@@ -4034,6 +4034,18 @@ export const REGLES = {
         souffle: { hz: [0.3, 0.6] as [number, number], amp: [0.02, 0.045] as [number, number], effortS: 4 },
         // Le combat des mains : de près, les bras montent vers l'autre et les mains cherchent le contact, en petites touches.
         mains: { procheM: [2.0, 1.1] as [number, number], bras: 0.3, avantBras: -0.22, touche: 0.2, hz: [1.3, 1.75] as [number, number] },
+        // La feinte, vue par celui qui la reçoit (Corentin, 23/12/2026 : « on peut exagérer son mouvement pour qu'on voit qu'il a été
+        // feinté »). `alerte` : l'autre lance un geste, n'importe lequel (le même pour une feinte et une attaque : rien n'est trahi) ; il
+        // descend et recule un peu le buste, sans à-coup. `mordu` : la feinte a réussi ; il se jette en défense comme pour un sprawl
+        // (`recul` et `baisse` du bassin, `jambe` avant qui recule, bras tendus : `membres`, la pose de bras du sprawl), le tient `tenuS` secondes, puis revient en garde.
+        // `omega` et `zeta` : à l'aller, au retour. `relanceS` : il mord de nouveau si son temps « ouvert » remonte d'au moins autant ;
+        // `delaiS` : seulement si l'autre vient de lancer un geste (le guide, lui, « ouvre » le partenaire sans feinte : aucun sursaut).
+        sursaut: {
+          alerte: { baisse: 0.04, penche: -0.08, omega: 13, zeta: 1 },
+          mordu: { tenuS: 0.45, relanceS: 0.2, delaiS: 0.6, omega: [16, 8] as [number, number], zeta: [0.75, 1] as [number, number],
+            baisse: 0.2, recul: 0.26, jambe: 0.42, buste: 0.18, tete: -0.2,
+            membres: { bras: 2.5, avantBras: 0.2, ecarteBras: -0.4, vrilleBras: 0, vrilleAvantBras: 0, main: 0, vrilleMain: 0 } as Record<string, number> },
+        },
         // Les pieds : posés, ils accrochent le tapis ; ils font un pas quand le corps s'en éloigne de `seuilM` (un pied à la fois),
         // en `dureeS`, levés de `hautM`, posés là où le corps sera `avanceS` plus tard. Pendant le pas, le bassin glisse de
         // `bassinM` vers le pied posé et creuse de `creuxM`. 1 bis (ChatGPT) : le pas part 10 % plus tôt (`seuilM` 0,17 → 0,153), et dès

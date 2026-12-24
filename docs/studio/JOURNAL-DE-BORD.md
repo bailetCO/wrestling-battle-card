@@ -373,7 +373,7 @@ Séance faite par Corentin le 23/12/2026 (0.137.17) : points 1 à 16, 18 et 19 v
 17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis SUPPRIMER).
 19 bis. **Son** : la musique d'une autre appli n'est pas coupée tant qu'on n'a pas touché le jeu.
 20. **Animation des lutteurs (essai)** : un vrai combat avec l'option (la séquence de mesure est faite le 23/12 au soir, partie 10), et
-regarder les feintes : le sursaut est retiré depuis la 0.137.21.
+regarder les feintes : celui qui se fait feinter se jette en défense, bras tendus, puis revient en garde (0.137.23).
 21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
 
 ---
@@ -676,7 +676,8 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : ce qu'il décrit (bras tendus, jambe avant qui recule) est surtout le geste de celui qui feinte, présent aussi sans l'option :
   avant de retirer un effet sur un retour, mesurer d'où vient chaque mouvement décrit.
 - Erreur et réparation : le sursaut durait 0,4 s, la feinte 0,3 s ; il était coupé net (bassin : 7 cm en 4 images). Retiré avec lui.
-- À vérifier : lequel des deux Corentin regardait ; l'éclair rouge du feinté peut aussi se lire comme une pénalité.
+- Corrigé (le soir même) : il regardait le feinté (« B, il la reçoit ») et ne voulait pas retirer le sursaut mais l'améliorer : il revient
+  exagéré en 0.137.23 (§ 11). Leçon : « on dirait un défaut » n'est pas « enlève-le » ; demander retirer ou améliorer, film à l'appui.
 
 ### 23/12/2026 — Tapis à deux : l'invité ne perd plus ses commandes (claude/relais-invite-9, 0.137.22)
 - Fait : `envoiInviteHz` 15 → 9. Le relais broker.emqx.io jette ce qui dépasse 10 messages par seconde et par téléphone : 18 à 27 % des
