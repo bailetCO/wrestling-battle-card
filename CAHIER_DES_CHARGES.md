@@ -3537,6 +3537,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       combat (ton ami gagne) ». **Carte de fin** : Victoire, Défaite ou Connexion perdue, « Sur abandon » si l'un a quitté, et le
       bouton « Revanche » (« Revanche demandée… », « Ton ami veut sa revanche ! ») ; elle part quand les deux l'ont touché. Les
       messages passent par les relais publics déjà utilisés par le combat entre amis (rien sur notre serveur).
+      Débit (23/12/2026) : le premier relais jette ce qui dépasse 10 messages par seconde et par téléphone. L'invité en envoie 9 au
+      plus (avant : 15, une commande sur quatre perdue) ; l'hôte, 10 au plus (`REGLES.combat3d.tapisLibre.ligne`).
       Reste à faire : le branchement des autres entrées « en ligne » (étape 3, discussion Prime Time).
     - **Ce qui compte (étape 3a, Corentin, QCM du 19/12/2026 : « quêtes + récompenses »** ; `src/moteur/tapis-deux-compte.ts`,
       `REGLES.combat3d.tapisLibre.ligne.compte`). Chaque partie (revanches comprises) compte une fois. Victoire : les médailles et
