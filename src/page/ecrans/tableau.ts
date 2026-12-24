@@ -337,7 +337,8 @@ function fichePhoto(p: PhotoAVerifier, i: number): string {
   const telecharger = p.images.map((_, k) => `<button class="secondaire" data-telecharger="${k}">⬇ Télécharger la photo ${k + 1}</button>`).join('');
   return `<li class="tb-photo" data-i="${i}">
     <div class="tb-photo-images">${p.images.map((b, k) => `<img src="${adresseImage(p.format, b)}" alt="Photo ${k + 1}"${k ? ' class="petite"' : ''}>`).join('')}</div>
-    <p><b>${echap(p.pseudo || 'Sans pseudo')}</b> · envoyée ${dateCourte(p.envoye)} · ${p.age15 ? '15 ans ou plus' : '<span class="alerte-douce">moins de 15 ans, accord d\'un parent coché</span>'}</p>
+    <p><b>${echap(p.pseudo || 'Sans pseudo')}</b> · envoyée ${dateCourte(p.envoye)} · ${p.majeur ? '18 ans ou plus' : p.age15 ? '15 ans ou plus' : '<span class="alerte-douce">moins de 15 ans, accord d\'un parent coché</span>'}</p>
+    ${p.majeur ? '' : `<p class="alerte">${p.age15 ? 'Envoyée avant la règle des 18 ans : ce joueur est peut-être mineur.' : 'Ce joueur est mineur.'} Ne passe pas cette photo dans ChatGPT${p.age15 ? ' sans être sûr de son âge' : ''}.</p>`}
     ${p.originales ? '' : '<p class="note">Ancienne photo : déjà filtrée et recadrée à l\'envoi (l\'originale n\'a pas été gardée).</p>'}
     ${attente ? '' : `<p class="note">${p.stylisee ? `✓ Image stylisée déposée le ${dateCourte(p.stylisee)}.` : 'Pas encore d\'image stylisée : la carte montre l\'ancienne photo.'}</p>`}
     ${!attente && !p.age15 ? `<div class="fin-boutons tb-collectionnable"><button class="secondaire" data-autoriser-carte="1">Autoriser sa carte collectionnable (accord des parents)</button><button class="lien" data-autoriser-carte="0">Retirer l'autorisation</button></div>` : ''}

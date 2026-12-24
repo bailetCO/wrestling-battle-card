@@ -59,7 +59,7 @@ test('bilan par marque', () => {
 test('mention « Publicité » : tous les fonds Nemea, et la page de confidentialité ne promet plus « ni publicité »', () => {
   assert.ok(FONDS_NEMEA.every(fondPublicitaire));
   assert.ok(!FONDS.some(fondPublicitaire));
-  const t = readFileSync(new URL('../src/page/ecrans/stats.ts', import.meta.url), 'utf8');
+  const t = readFileSync(new URL('../src/page/confidentialite.ts', import.meta.url), 'utf8'); // textes déplacés le 24/12/2026
   assert.ok(!/ni publicité,/.test(t) && t.includes('ni publicité ciblée'));
   for (const e of ['marque_stand', 'marque_achat', 'marque_combat']) assert.ok(e.length <= 30);
 });

@@ -3,6 +3,7 @@
 
 import { deposerLot, supprimerMesDonnees } from '../firebase';
 import { accord, accordDemande, choisirAccord, choisirMarques, marquesADemander, marquesPermises, enAttente, enregistrer, envoiPermis, envoyerLot, ficheCombat, ficheParcours, type InfosCombat } from '../stats';
+import { CONTACT, ESSENTIEL, MISE_A_JOUR, PARTIES } from '../confidentialite';
 import { ouvrirFenetre } from './combat';
 import { S } from './commun';
 import { niveauCompte } from '../collection';
@@ -11,7 +12,7 @@ import { estAdmin } from '../dev';
 import { versionApercu } from '../canal';
 import { marquesPortees, nouvelleVisite, type MarquePartenaire } from '../stats-marques';
 
-export const CONTACT = 'WrestlingBatleCard@gmail.com';
+export { CONTACT };
 
 // ---------- Envoi ----------
 
@@ -142,7 +143,7 @@ function fenetreAccord(apres?: () => void) {
     <button class="principal" data-oui ${a.age15 ? '' : 'disabled'}>Oui, j'aide</button>
     <button class="secondaire" data-non>Non merci</button>
     <button class="lien" data-confidentialite>En savoir plus</button>
-    <p class="note">Tu peux changer d'avis à tout moment : « Confidentialité », sous « Plus » en bas du menu.</p>`);
+    <p class="note">Tu peux changer d'avis à tout moment : « Confidentialité », onglet « Plus » de ton Profil.</p>`);
   const age = f.querySelector<HTMLInputElement>('[data-age]')!;
   const oui = f.querySelector<HTMLButtonElement>('[data-oui]')!;
   age.addEventListener('change', () => { oui.disabled = !age.checked; });
@@ -159,25 +160,9 @@ export function fenetreConfidentialite(depuisAccord = false) {
   const f = ouvrirFenetre(`
     <h2>Confidentialité</h2>
     <div class="conf-texte">
-      <p><b>Ce que le jeu garde sur ton téléphone</b> : ta collection, ta progression et tes réglages. Rien ne quitte le téléphone sans ton action.</p>
-      <p><b>Ce qui est envoyé, et quand</b></p>
-      <ul class="nv-liste">
-        <li><b>Statistiques anonymes</b> (si tu as dit oui et que tu as 15 ans ou plus) : pour chaque combat, le mode, les lutteurs et leur rareté, le résultat, le score, le nombre de tours, la durée et les actions jouées ; et quelques étapes de ton parcours (tutoriel terminé, quête d'histoire validée ou passée, premier booster, et une fois par jour : depuis combien de jours tu joues, ta quête en cours et ton niveau ; quand tu quittes le jeu : l'écran affiché et la durée de jeu). Elles servent à équilibrer le jeu et à voir où les joueurs bloquent.</li>
-        <li><b>Stands des marques partenaires</b> (si tu as dit oui aux statistiques, puis oui à cette question) : les stands que tu ouvres, les objets que tu y prends et les combats où ta carte porte un objet de la marque. Les marques reçoivent seulement des totaux, jamais les données d'un joueur.</li>
-        <li><b>Mesure d'audience</b> (tout le monde, sans compte) : une fois par jour, ton navigateur dit seulement « un appareil a ouvert le jeu aujourd'hui », avec un numéro tiré au hasard qui ne dit rien de toi (ni pseudo, ni compte, ni combat). Tant que le jeu est ouvert, le même numéro signale aussi toutes les 2 minutes que le jeu est actif (et s'il s'agit d'un combat en ligne), pour compter les joueurs en ligne. Elle sert à compter les visiteurs ; ces fiches sont gardées 13 mois au plus.</li>
-        <li><b>Compteur de la bêta 2.0</b> (quand tu entres dans la bêta) : une fiche à ton identifiant note seulement l'heure et si tu as un compte, pour compter une seule fois chaque joueur qui a testé. Ni pseudo, ni e-mail.</li>
-        <li><b>Tes avis et signalements de bug</b>, seulement quand tu les envoies : tes réponses, ton pseudo de coach et ton adresse e-mail (15 ans et plus) pour qu'on puisse te répondre. Un signalement joint aussi le type de téléphone et ton dernier combat contre l'ordinateur.</li>
-        <li><b>Les combats entre amis</b> : ton pseudo de coach, ton lutteur et les choix de chaque tour passent par le serveur du jeu, le temps du combat. Si ce serveur ne répond pas, ils passent en secours par des relais publics gratuits (HiveMQ, EMQX) : là, quelqu'un qui connaîtrait le code de ta salle pourrait les voir. Rien d'autre n'y passe (ni e-mail, ni collection).</li>
-        <li><b>Ta carte Personnage collectionnable</b> (seulement si tu coches « Rendre ma carte collectionnable », une fois ton image stylisée acceptée) : ton pseudo de coach, ton image stylisée et ta carte (nation, actions, rareté) sont visibles par tes amis du jeu, dans leur Collection, et suivent tes progrès. Moins de 15 ans : seulement avec l'accord de tes parents, donné à l'équipe du jeu. Décoche la case ou retire ton image : la carte disparaît chez tes amis.</li>
-        <li><b>La discussion avec JARVIS</b> (seulement si tu discutes avec lui, avec un compte) : tes messages, l'écran du jeu où tu étais et la version du jeu sont envoyés à Anthropic (Claude), l'intelligence artificielle qui fait parler JARVIS, le temps de te répondre. Le jeu ne garde pas la conversation : seul le résumé de JARVIS est joint au signalement, si tu choisis de l'envoyer. N'y écris rien de personnel.</li>
-        <li><b>Le chat général</b> (seulement si tu y écris, avec un compte) : ton pseudo de coach et tes messages sont visibles par les joueurs connectés ; seuls les 100 derniers messages sont gardés. Un message signalé par 3 joueurs est masqué, et son texte n'est lu que par l'équipe du jeu.</li>
-        <li><b>Ton compte</b> (seulement si tu en crées un) : ton adresse e-mail (ou ton compte Google) pour te connecter, et la sauvegarde de ta collection, pour la retrouver sur tes appareils. Ton e-mail n'est jamais montré aux autres joueurs. Pour supprimer ton compte, écris-nous à l'adresse ci-dessous.</li>
-      </ul>
-      <p>Sans compte, tu n'es connu que par un identifiant tiré au hasard. Dans tous les cas : ni position, ni pisteur, ni publicité ciblée.</p>
-      <p><b>Les marques dans le jeu</b> : certaines marques partenaires ont un stand, des cartes, des objets ou des images dans le jeu. Le mot « Publicité » et le nom de la marque te le signalent. Tout le monde voit les mêmes : elles ne sont pas choisies d'après toi.</p>
-      <p><b>Où</b> : chez Firebase (Google), sur des serveurs en Europe (Belgique). <b>Qui les lit</b> : seulement l'équipe du jeu.</p>
-      <p><b>Combien de temps</b> : jusqu'à 12 mois après la fin de la bêta, puis effacées.</p>
-      <p><b>Responsable</b> : Corentin Bailet (Wrestling Battle Card). Pour toute question, ou pour faire effacer tes données : <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
+      <p class="note">Mise à jour : ${MISE_A_JOUR}. Touche un titre pour lire le détail.</p>
+      <ul class="nv-liste">${ESSENTIEL.map((x) => `<li>${x}</li>`).join('')}</ul>
+      ${PARTIES.map((p) => `<details class="conf-partie"><summary>${p.titre}</summary><ul class="nv-liste">${p.points.map((x) => `<li>${x}</li>`).join('')}</ul></details>`).join('')}
     </div>
     <h3>Statistiques anonymes</h3>
     <p class="conf-etat">${actif ? 'Activées : merci de ton aide !' : a.choix === 'oui' && !a.age15 ? 'Désactivées (moins de 15 ans).' : 'Désactivées.'}</p>
@@ -185,7 +170,7 @@ export function fenetreConfidentialite(depuisAccord = false) {
     ${actif ? `<p class="conf-etat">Stands des marques : ${marquesPermises() ? 'comptés.' : 'pas comptés.'}</p>
     <button class="secondaire" data-basculer-marques>${marquesPermises() ? 'Ne plus compter les stands' : 'Compter les stands'}</button>` : ''}
     <h3>Mes données</h3>
-    <p class="note">Efface tout ce que ce téléphone a envoyé : avis, signalements et statistiques.</p>
+    <p class="note">Efface tes avis et tes statistiques. Pour le reste, lis « Effacer tes données » plus haut.</p>
     <button class="secondaire" data-supprimer>Supprimer mes données</button>
     <div class="conf-resultat" role="status"></div>
     <button class="lien" data-fermer>${depuisAccord ? 'Retour' : 'Fermer'}</button>`, true);

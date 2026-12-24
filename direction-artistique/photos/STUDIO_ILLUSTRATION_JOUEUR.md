@@ -12,6 +12,9 @@ Personnage**, comme les cartes de la série Noël (patron retenu). Les photos ne
 Thème actuel : **Noël** (Winter Collection), jusqu'au 31/12/2026. Plus tard : **style personnage** (remplacer
 seulement le bloc « THÈME » ci-dessous).
 
+> **24/12/2026, Corentin : « Fermer aux mineurs ».** Aucune photo d'un joueur de moins de 18 ans ne passe dans ChatGPT, même avec
+> l'accord d'un parent, jusqu'à la fin de la mission conformité. Le tableau de bord signale les photos envoyées avant cette règle.
+
 ## Choix de Corentin (05/12/2026)
 - **Fidèle à la photo** : on change le style, jamais la scène. Même pose, même visage, même action, même lieu.
 - **Vrai lieu** : le décor de la photo est gardé (tapis de compétition, salle du club, podium, gymnase,
