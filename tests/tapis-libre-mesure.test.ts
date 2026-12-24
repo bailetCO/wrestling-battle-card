@@ -38,9 +38,9 @@ function arbitreRamene(ev: Evenement[]) {
 }
 
 describe('Tapis Libre : la séquence de mesure (lot F2.2)', () => {
-  it('les neuf tranches de la grille, de 10 s chacune, couvrent les 90 s sans trou', () => {
+  it('les neuf tranches de la grille, de 8 à 12 s chacune, couvrent les 90 s sans trou', () => {
     assert.deepEqual(TRANCHES_MESURE.map((x) => x.nom), ['Garde', 'Marche et recul', 'Déplacements circulaires', 'Réactivité et feintes', 'Double jambe', 'Simple jambe', 'Tour de hanche', 'Sprawl et contre', 'Passage au sol']);
-    TRANCHES_MESURE.forEach((x, i) => { assert.equal(x.debutS, i === 0 ? 0 : TRANCHES_MESURE[i - 1].finS); assert.equal(x.finS - x.debutS, 10); });
+    TRANCHES_MESURE.forEach((x, i) => { assert.equal(x.debutS, i === 0 ? 0 : TRANCHES_MESURE[i - 1].finS); assert.ok(x.finS - x.debutS >= 8 && x.finS - x.debutS <= 12); });
     assert.equal(TRANCHES_MESURE.at(-1)!.finS, M.dureeS);
   });
 
@@ -75,13 +75,13 @@ describe('Tapis Libre : la séquence de mesure (lot F2.2)', () => {
     assert.ok(Math.abs(luttez.t - C.replacement.signalS) < 0.05);
   });
 
-  it('0–10 s, garde : face à face, immobiles, rien ne se passe', () => {
+  it('0–8 s, garde : face à face, immobiles, rien ne se passe', () => {
     const { ev, im } = tranche('garde');
     assert.deepEqual(scenes(ev), []); assert.deepEqual(points(ev), []);
     assert.ok(im.every((x) => x.allure[0] === 0 && x.allure[1] === 0 && Math.abs(x.d - C.depart.ecartM) < 1e-9));
   });
 
-  it('10–20 s, marche et recul : le lutteur 0 avance puis recule, le lutteur 1 recule puis avance', () => {
+  it('8–17 s, marche et recul : le lutteur 0 avance puis recule, le lutteur 1 recule puis avance', () => {
     const { ev, im } = tranche('marche');
     assert.deepEqual(scenes(ev), []); assert.deepEqual(points(ev), []); assert.deepEqual(annonces(ev), []);
     const avance0 = im.findIndex((x) => x.vers[0] > 0.3), recule0 = im.findIndex((x) => x.vers[0] < -0.3);
@@ -94,39 +94,39 @@ describe('Tapis Libre : la séquence de mesure (lot F2.2)', () => {
     assert.ok(Math.abs(im.at(-1)!.x[0] - im[0].x[0]) < 0.05, 'revenu à sa place');
   });
 
-  it('20–30 s, déplacements circulaires : les deux tournent autour du centre à ~2 m', () => {
-    const { ev, im } = tranche('cercle');
+  it('17–27 s, déplacements circulaires : les deux tournent autour du centre à ~2 m', () => {
+    const { T, ev, im } = tranche('cercle');
     assert.deepEqual(scenes(ev), []); assert.deepEqual(points(ev), []); assert.deepEqual(annonces(ev), []);
     let tour = 0;
     for (let i = 1; i < im.length; i++) { let da = Math.atan2(im[i].z[0], im[i].x[0]) - Math.atan2(im[i - 1].z[0], im[i - 1].x[0]); da -= 2 * Math.PI * Math.round(da / (2 * Math.PI)); tour += da; }
     assert.ok(Math.abs(tour) >= 2 * Math.PI * M.cercle.tours * 0.95, `un tour autour du centre (${(tour / Math.PI).toFixed(2)} π)`);
-    const pendant = im.filter((x) => x.t - 20 > M.cercle.debutS + 0.5 && x.t - 20 < M.cercle.finS);
+    const pendant = im.filter((x) => x.t - T.debutS > M.cercle.debutS + 0.5 && x.t - T.debutS < M.cercle.finS);
     assert.ok(pendant.every((x) => Math.abs(x.d - 2 * M.cercle.rayonM) < 0.05 && Math.hypot(x.x[0] + x.x[1], x.z[0] + x.z[1]) < 0.1), 'face à face, à 2 m, de part et d’autre du centre');
     assert.ok(pendant.every((x) => x.allure[0] > 0.2 && x.allure[1] > 0.2), 'ils marchent tout le long');
   });
 
-  it('30–40 s, réactivité et feintes : chacun réussit une feinte, aucune attaque', () => {
+  it('27–36 s, réactivité et feintes : chacun réussit une feinte, aucune attaque', () => {
     const { ev } = tranche('feintes');
     assert.deepEqual(scenes(ev), []); assert.deepEqual(points(ev), []);
     const feintes = ev.filter((x) => x.type === 'annonce' && x.texte === 'Feinte !').map((x) => x.qui);
     assert.deepEqual(feintes, [0, 1]);
   });
 
-  it('40–50 s, double jambe : le lutteur 0 l’amène au sol, l’arbitre relève, retour au centre', () => {
+  it('36–46 s, double jambe : le lutteur 0 l’amène au sol, l’arbitre relève, retour au centre', () => {
     const { ev } = tranche('double-jambe');
     assert.deepEqual(scenes(ev), ['Double jambe reussie 0']);
     assert.deepEqual(points(ev), ['0+2 Amenée au sol']);
     arbitreRamene(ev);
   });
 
-  it('50–60 s, simple jambe : le lutteur 1 l’amène au sol, l’arbitre relève, retour au centre', () => {
+  it('46–57 s, simple jambe : le lutteur 1 l’amène au sol, l’arbitre relève, retour au centre', () => {
     const { ev } = tranche('simple-jambe');
     assert.deepEqual(scenes(ev), ['Simple jambe reussie 1']);
     assert.deepEqual(points(ev), ['1+2 Amenée au sol']);
     arbitreRamene(ev);
   });
 
-  it('60–70 s, tour de hanche : le lutteur 0 le projette, 4 points, au ralenti', () => {
+  it('57–69 s, tour de hanche : le lutteur 0 le projette, 4 points, au ralenti', () => {
     const { ev, im } = tranche('tour-de-hanche');
     assert.deepEqual(scenes(ev), ['Tour de hanche reussie 0']);
     assert.deepEqual(points(ev), ['0+4 Projection']);
@@ -134,7 +134,7 @@ describe('Tapis Libre : la séquence de mesure (lot F2.2)', () => {
     arbitreRamene(ev);
   });
 
-  it('70–80 s, sprawl et contre : le lutteur 1 attaque aux jambes, le lutteur 0 sprawle au bon moment et contre', () => {
+  it('69–78 s, sprawl et contre : le lutteur 1 attaque aux jambes, le lutteur 0 sprawle au bon moment et contre', () => {
     const { ev, im } = tranche('sprawl-contre');
     assert.ok(C.contres.includes(M.attaques['sprawl-contre'].prise), 'une attaque qui se contre');
     assert.deepEqual(scenes(ev), ['Simple jambe contree 1']);
@@ -143,7 +143,7 @@ describe('Tapis Libre : la séquence de mesure (lot F2.2)', () => {
     assert.ok(sprawl >= 0 && sprawl < scene, 'le sprawl part pendant l’élan de l’attaque');
   });
 
-  it('80–90 s, passage au sol : le lutteur 0, dessus, réussit un retournement ; l’arbitre relève', () => {
+  it('78–90 s, passage au sol : le lutteur 0, dessus, réussit un retournement ; l’arbitre relève', () => {
     const { ev } = tranche('sol');
     assert.deepEqual(points(ev), ['0+2 Retournement']);
     const a = annonces(ev);

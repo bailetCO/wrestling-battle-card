@@ -3309,7 +3309,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     à égalité, la plus grosse prise, puis le dernier point ; à 0-0, **point en or**. Un **tombé** : victoire.
   - **Se déplacer** : un joystick (à gauche). Les deux lutteurs se font toujours face ; on ne se traverse pas, et l'on ne pousse pas
     l'autre en marchant sur lui. Le tapis : 9 m, zone rouge de 1 m, cercle d'or au centre.
-  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre**.
+  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre**. **Pendant une prise** (Corentin, 24/12/2026) : si elle fait
+    sortir quelqu'un avant d'avoir marqué, elle est arrêtée et ses points ne comptent pas ; 1 point pour celui qui est encore dans le
+    cercle (les deux dehors en même temps : personne) ; un corps déjà porté finit sa chute. **Au sol**, sortir ne donne aucun point : on
+    reprend debout, au centre. En Folkstyle, la fuite du tapis garde sa règle (avertissement, puis 1 point).
   - **Le replacement** (sortie, arbitre qui relève les lutteurs, nouvelle période, scène finie trop près du bord) : **le chrono s'arrête**,
     les deux **reviennent au centre en marchant** (jamais de téléportation ; du sol, ils se relèvent d'abord), **l'arbitre fait signe de
     lutter**, puis le chrono et les boutons repartent ensemble. Le coup d'envoi se fait de la même façon.
@@ -3354,6 +3357,27 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     tombé. Dessus, retourne un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c'est le tombé. Garde ton souffle pour
     ne pas te faire plaquer. ») ; au bunker, Cocoach le redit après une défaite par tombé (« Tu étais à bout de souffle : garde-en pour
     le sol. », `REGLES.traces.combat.perduTombe`).
+    **Les lutteurs se replacent selon la situation** (Corentin, 24/12/2026 ; règles : `src/moteur/sol-positions.ts`, scènes :
+    `outils/clips/sol.ts`, affichage : `src/monde/sol-positions.ts`, chiffres : `REGLES.combat3d.tapisLibre.solPositions`, tests :
+    `tests/tapis-sol-positions.test.ts`). Avant, ils restaient dans la dernière pose de la prise.
+    - **Prise à 4 points** : il tombe sur le dos et y reste ; l'attaquant vient se coucher en travers, un bras sur la tête, l'autre sur le
+      bassin. Dessus, toucher dans le doré l'écrase : 2 points (« Mise en danger », comme un retournement). Dessous, le doré le fait
+      rouler à plat ventre et le combat continue au sol ; le cœur du doré (la bande blanche) le relève directement.
+    - **Prise à 2 points** : l'attaquant le lâche, il se tourne en tombant (épaules et bras d'abord, le bassin ensuite) et finit à plat
+      ventre, tenu sur le côté.
+    - **Le retournement** : l'attaquant le ceinture et ils roulent ensemble d'un tour, en avançant d'environ 1,2 m sur le tapis.
+    - **Se relever** se fait par étapes, à partir de l'état du corps : à plat ventre, sur les mains, à quatre pattes, à genoux, une jambe,
+      debout. Il faut 1,7 s depuis le ventre, 2,1 s depuis le dos ; quand l'arbitre relève : 1,9 et 2,3 s.
+    - Folkstyle : la bascule met sur le dos, se dégager ramène à plat ventre, le renversement échange les places. Réflexe sans le sol :
+      les deux se relèvent vite, sans attendre.
+    - **Le tombé se voit** : à plat ventre, il est d'abord basculé sur le dos ; l'autre l'y tient 1,6 s, le temps que l'arbitre compte
+      (chrono arrêté, plus personne ne peut rien faire), puis le combat est fini (`solPositions.tombeS`). La caméra se rapproche, puis
+      l'image coupe franchement vers le centre, où l'arbitre lève le bras du gagnant.
+    - **À deux, en ligne** : les deux téléphones doivent avoir la même version (`tapisLibre.ligne.protocole`). Sinon, le combat ne part pas
+      et l'écran d'attente le dit.
+    - Mesuré entre ordinateurs (500 combats par case, avant puis après) : mêmes scores à 2 points près, combats plus longs de 12 à 27
+      secondes, et **moins de tombés** : lutte libre de 10 à 4 % (niveau 1) et de 19 à 12 % (niveau 3), Folkstyle de 9 à 3 % et de 51 à
+      33 %. **À décider par Corentin** : garder, ou monter la chance du tombé (`sol.tombe`, `folk.danger.tombe`).
   - **Endurance** : trois zones de couleur ; chaque geste coûte, bouger aussi ; elle revient en garde. Fatigué, on va moins vite et on
     rate plus.
   - **Grande Prise** : la jauge monte avec les réussites (autour du bouton Projection) ; pleine, la projection (l'arraché) passe à coup
@@ -3458,7 +3482,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
         arrête. Dégagé ou arrêté : les lutteurs sont relevés et reviennent au centre.
       - Une action arrêtée se paie (1,6 s sans attaquer). Sans rien tenter pendant 12 secondes, l'arbitre relève les lutteurs.
       - L'ordinateur joue le sol avec les mêmes boutons et suit sa flèche plus ou moins bien selon son niveau.
-      - Les gestes au sol n'ont pas d'animation : les corps restent où la prise les a laissés (vidéos n° 1 à 7 et 16 à 20).
+      - Les gestes au sol ont leurs scènes écrites à la main depuis le 24/12/2026 (voir « Les lutteurs se replacent selon la situation ») ;
+        les vidéos n° 1 à 7 et 16 à 20 pourront les remplacer.
     - **Dans le Nexus** (Corentin, 18/12) : le style Réflexe est le troisième mode du stand du Tapis Libre (fiche du stand et phrase
       de Darius mises à jour). **Règle des fiches de stand** : jusqu'à trois modes, ils tiennent côte à côte ; au-delà, ils passent
       en **menu glissant** (sur une seule ligne, on ne voit que deux modes entiers à la fois, rien ne dépasse ; on fait défiler sur le côté pour les autres (Corentin, 18/12/2026)).
@@ -3479,10 +3504,18 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     **Sans à-coup au premier usage d'une prise** (WBC-06, 22/12/2026) : les places des deux lutteurs au début et à la fin de chaque
     scène (57 instants) sont calculées à l'avance (`src/moteur/bassins-cuits.ts`, `npx tsx outils/clips/cuire.ts --bassins`) au lieu
     de l'être pendant le combat ; les secondes des scènes des pré-actions sont dans `preparer.<id>.scene`. Le combat ne change pas.
-    **Les 19 prises avant le combat** (J11, Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend les deux
-    gardes puis aussi les 19 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 3 victoires, 2 défaites ; ≈ 300 Ko),
+    **Les 30 prises avant le combat** (19 à l'origine ; J11, Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend les deux
+    gardes puis aussi les 30 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 3 victoires, 2 défaites et, depuis le
+    24/12/2026, 2 chutes à plat ventre et 9 positions et passages au sol ; ≈ 350 Ko),
     pour qu'aucune n'arrive en plein combat, **au plus 4 s de plus** (`REGLES.combat3d.tapisLibre.chargement.prisesMaxS`) ; au-delà,
     le combat s'ouvre et les prises manquantes continuent d'arriver en fond. Dans tous les modes (seul, à deux, mesure).
+    **Une garde à eux** (essai n° 2 des « Vidéos Vision IA », Corentin, 24/12/2026 ; affichage seulement ; `src/moteur/gardes-perso.ts`,
+    `src/monde/gardes-perso.ts`, `REGLES.combat3d.tapisLibre.gardesPerso`) : trois lutteurs se tiennent chacun à leur façon, **Cocoach
+    haute** (droit, patient, les mains hautes), **Pedro basse** (genoux fléchis, prêt à bondir), **le Rival mobile** (sur la pointe des
+    pieds). Les pieds restent posés sur le tapis. Les autres gardent la garde commune ; mêmes règles, mêmes distances.
+    **La vitesse d'un geste** (essai n° 3, 24/12/2026 ; éteint pour les joueurs ; `src/moteur/vitesse-geste.ts`,
+    `REGLES.combat3d.tapisLibre.vitesseGeste`) : Réglages › Jeu, ligne « Vitesse des gestes (essai) », pour l'administrateur : Normal,
+    Traînée (un flou suit le corps pendant un geste rapide) ou Étirement (8 % au plus). Corentin choisit ; rien ne change en garde.
     **Jamais sans sortie** (WBC-05, Corentin, 22/12/2026 ; `REGLES.combat3d.tapisLibre.chargement`, `src/page/tapis-libre/garde-chargement.ts`) :
     au bout de **10 s** encore en chargement (`sortieS`), un bouton « Retour » apparaît sous « Le tapis se déroule… » (le
     chargement continue). Si la 3D ne démarre pas (téléphone qui refuse WebGL, scène en erreur), le texte devient « Le tapis ne
@@ -3587,7 +3620,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     fin. **Les impacts et les chutes** : une prise qui part, une prise arrêtée, une prise ratée ; mes points sonnent clair, ceux que
     j'encaisse sonnent lourd ; le tombé et la Grande Prise ont le gros bruit de chute. **Le public** réagit aux belles prises (4 points,
     contre, Grande Prise, mise en danger, tombé), un instant après l'impact. **La musique** du combat joue pendant le combat et se tait
-    à la fin (le public puis la fanfare pour une victoire) : elle suit le réglage « Musique » du joueur, actif par défaut. Le sifflet et
+    à la fin (le public puis la fanfare pour une victoire) : elle suit le réglage « Musique » du joueur, actif par défaut. **Elle monte
+    avec le combat** (essai n° 4, Corentin, 24/12/2026 ; `src/moteur/musique-combat.ts`, `REGLES.son.musiqueCombat`) : étouffée au coup
+    d'envoi, elle s'ouvre avec le temps, surtout si le score est serré ; elle monte encore dans les 30 dernières secondes d'un
+    combat serré, pleine dans les 10 dernières et au point en or ; un combat à sens unique reste en retrait. Le sifflet et
     le public sont pour l'instant fabriqués par le navigateur, en attendant de vrais enregistrements. Les points font vibrer le téléphone.
   - **Décisions du 17/12/2026 (Corentin)** : **l'arraché reste à 4 points**, même si le dos du lanceur touche le tapis en premier ; **le
     Folkstyle n'est pas réglé pour l'instant** (scores hauts, autour de 20 à 18 dans un combat serré : Corentin veut d'abord y jouer) ; **les
@@ -3604,17 +3640,17 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - Celui du **dessous** touche dans le doré : il **s'échappe**, **1 point**, on reprend debout sur place. Au **cœur** du doré (une
       bande blanche, un tiers de la zone) : il **renverse** l'autre, **2 points**, et passe dessus. **En danger**, toucher dans le doré
       le **dégage** : l'autre ne marque que ce qu'il a déjà tenu. Sa zone part petite et grandit avec le temps passé dessous.
-    - **Le temps de contrôle** : le temps passé dessus est compté (affiché sous le chrono). **30 secondes de plus que l'autre : 1 point**
+    - **Le temps de contrôle** : le temps passé dessus est compté (affiché sous le chrono), sauf pendant que l'autre, échappé, se relève. **30 secondes de plus que l'autre : 1 point**
       à la fin du combat.
     - **La position** : avant la 2e période, un **tirage au sort** dit qui choisit : **debout, dessus ou dessous** ; l'autre choisit
       avant la 3e. Le chrono attend. Dessus ou dessous : les deux se rejoignent au centre en marchant, et la période commence au sol.
     - **Passivité au sol** : dessus sans rien tenter 10 secondes : avertissement ; 6 de plus : 1 point pour l'autre.
     - **Sortir du tapis** ne donne pas de point : un avertissement la première fois, puis **1 point** à chaque fois (fuite du tapis).
     - Une mise en danger en cours à la fin d'une période compte pour ce qui a été tenu.
-    - Provisoire : la position de l'arbitre (un lutteur à quatre pattes, l'autre derrière) n'a pas de vidéo ; la fin de la ceinture
-      arrière en tient lieu. Chiffres : `REGLES.combat3d.tapisLibre.folk`.
+    - Provisoire : la position de l'arbitre (un lutteur à quatre pattes, l'autre derrière) a sa scène écrite à la main (`sol-arbitre`), en
+      attendant une vidéo. Chiffres : `REGLES.combat3d.tapisLibre.folk`.
   - À venir : l'arrivée dans le monde, puis en ligne.
-  - Provisoire : le retournement et le relevé au sol n'ont pas encore leurs mouvements filmés (les corps roulent ensemble).
+  - Provisoire : le retournement et le relevé au sol sont écrits à la main (24/12/2026), en attendant des mouvements filmés.
   - Règles : `src/moteur/tapis-libre.ts` (les deux côtés suivent les mêmes règles), ordinateur : `tapis-libre-ia.ts`, joueurs simulés :
     `tapis-libre-robots.ts` (`npx tsx scripts/tapis-libre.ts`), chiffres : `REGLES.combat3d.tapisLibre`.
 

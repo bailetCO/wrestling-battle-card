@@ -12,11 +12,11 @@ export const ETAPES: readonly EtapeGuide[] = [
   { id: 'bouger', texte: 'Glisse ton pouce gauche sur l’écran pour te déplacer. Approche-toi de ton partenaire.', bouton: 'joystick', court: 'Pouce gauche : approche-toi.' },
   { id: 'preparer', texte: 'On n’attaque pas sans préparer. Touche Pré-action : de loin, c’est une feinte.', bouton: 'preparer', court: 'Pré-action : feinte de loin.' },
   { id: 'jambes', texte: 'Il a mordu : il brille, il est ouvert. Touche Jambes tout de suite !', bouton: 'jambes', court: 'Il brille : Jambes !' },
-  { id: 'sol', texte: 'Au sol, tu es dessus. Touche Retourner quand le curseur passe dans le doré : 2 points.', bouton: 'sol', court: 'Retourner dans le doré : 2 points.' },
+  { id: 'sol', texte: 'Au sol, tu es dessus. Touche le gros bouton quand le curseur passe dans le doré : 2 points.', bouton: 'sol', court: 'Le gros bouton dans le doré : 2 points.' },
   { id: 'retour', texte: 'L’arbitre relève les lutteurs. Le chrono s’arrête, on revient au centre, il fait signe, et on repart.', bouton: null, court: 'L’arbitre vous relève, on repart du centre.' },
   { id: 'pres', texte: 'De près, la Pré-action change : tirade de bras, puis tête claquée au contact. Approche-toi et touche-la.', bouton: 'preparer', court: 'De près : la Pré-action devient tirade de bras.' },
   { id: 'projection', texte: 'Tu peux passer dans son dos : touche Projection ! Une projection ne passe presque jamais sans pré-action.', bouton: 'projection', court: 'Dans son dos : Projection !' },
-  { id: 'sol2', texte: 'Encore au sol. Retourne-le si tu peux ; sinon l’arbitre vous relève. Dessous, le même bouton te relève.', bouton: 'sol', court: 'Au sol : retourne-le, ou relève-toi dessous.' },
+  { id: 'sol2', texte: 'Encore au sol. Le gros bouton dans le doré : 2 points ; sinon l’arbitre vous relève. Dessous, le même bouton te relève.', bouton: 'sol', court: 'Dessus : 2 points dans le doré. Dessous : il te relève.' },
   { id: 'defense', texte: 'À lui d’attaquer. Ta défense est automatique : elle tient si ta barre d’équilibre est haute. Tu peux aussi t’écarter.', bouton: 'joystick', court: 'Défense automatique : garde ton équilibre.' },
   { id: 'fin', texte: 'Dernière chose : un pied hors du cercle rouge donne 1 point à l’autre. Tu es prêt. Bon combat !', bouton: null, court: 'Pied hors du cercle : 1 point pour lui. Bon combat !' },
 ];
@@ -46,13 +46,13 @@ export function avancerGuide(g: Guide, e: EtatTapis, ev: readonly Evenement[], d
   g.depuis += dt; g.attaqueDans -= dt;
   e.temps = C.periodeS; e.orPoint = false; moi.calme = lui.calme = 0; moi.endurance = Math.max(moi.endurance, C.endurance.max * 0.7); lui.endurance = C.endurance.max;
   if (Math.abs(e.score[0] - e.score[1]) >= 9) e.score = [0, 0]; // un entraînement ne se gagne pas
-  const marque = ev.some((x) => x.type === 'points' && x.qui === 0), ouvrir = (dos: boolean) => { if (e.phase === 'debout') { lui.ouvert = Math.max(lui.ouvert, 1.2); lui.ouvertPar ??= 'feinte'; lui.dos = dos; lui.equilibre = Math.min(lui.equilibre, 60); } };
+  const marque = ev.some((x) => x.type === 'points' && x.qui === 0 && x.texte !== 'Sortie du tapis'), ouvrir = (dos: boolean) => { if (e.phase === 'debout') { lui.ouvert = Math.max(lui.ouvert, 1.2); lui.ouvertPar ??= 'feinte'; lui.dos = dos; lui.equilibre = Math.min(lui.equilibre, 60); } };
   if (etape === 'bouger') { if (distance(e) <= 2.6) aller(g, 'preparer'); }
   else if (etape === 'preparer' || etape === 'pres') { if (lui.ouvert > 0) aller(g, etape === 'preparer' ? 'jambes' : 'projection'); }
   else if (etape === 'jambes' || etape === 'projection') { ouvrir(etape === 'projection'); if (marque) aller(g, etape === 'jambes' ? 'sol' : 'sol2'); }
   else if (etape === 'sol' || etape === 'sol2') {
     if (e.phase === 'sol') { g.vu = true; lui.equilibre = Math.min(lui.equilibre, 15); } // la zone dorée est large : on apprend
-    if (etape === 'sol' && ev.some((x) => x.type === 'points' && x.qui === 0 && x.texte === 'Retournement')) aller(g, 'retour');
+    if (etape === 'sol' && ev.some((x) => x.type === 'points' && x.qui === 0 && (x.texte === 'Retournement' || x.texte === 'Mise en danger'))) aller(g, 'retour');
     // Le sol s'est fini sans retournement : on reprend l'attaque (étape 1), ou l'on passe à la suite (étape 2).
     else if (g.vu && e.phase !== 'sol' && e.phase !== 'scene') aller(g, etape === 'sol' ? 'jambes' : 'defense');
   } else if (etape === 'retour') { if (e.phase === 'debout') aller(g, 'pres'); }

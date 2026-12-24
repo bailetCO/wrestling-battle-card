@@ -302,7 +302,28 @@ export function imageClip(action: string, version: Version, t: number, ecartDepa
     for (const cote of ['Gauche', 'Droit']) for (const n of ['bras' + cote, 'avantBras' + cote, 'ecarteBras' + cote]) pieces[n] = autres.reduce((x, [p, w]) => x + w * (p[qui].pieces[n] ?? 0), 0) / total;
     return { ...ici[qui], pieces };
   };
-  return { ...ici, attaquant: lisser('attaquant'), defenseur: lisser('defenseur') };
+  const lisse = { ...ici, attaquant: lisser('attaquant'), defenseur: lisser('defenseur') };
+  return c.auSol ? { ...lisse, attaquant: leverBras(lisse, 'attaquant'), defenseur: leverBras(lisse, 'defenseur') } : lisse;
+}
+/** Combat au sol : un bras qui passerait sous le tapis (épaule à part : coude ou main) est relevé, du plus petit changement qui suffit. */
+export function leverBras(pose: PoseAction, qui: Qui): PosePantin {
+  const I = C.ik, pieces = { ...pose[qui].pieces };
+  for (const cote of ['Gauche', 'Droit'] as const) {
+    const sous = () => { const b = bout(corps(pose, qui, { ...pose[qui], pieces }), 'avantBras' + cote)!; return Math.max(0, b.r - b.a[1]) + Math.max(0, b.r - b.b[1]); };
+    const noms: [string, readonly number[]][] = [['bras' + cote, I.bornes.bras], ['ecarteBras' + cote, I.bornes.ecarteBras], ['avantBras' + cote, I.bornes.avantBras]];
+    let d = sous();
+    for (let tour = 0; tour < I.tours * 2 && d > 1e-4; tour++) {
+      let mieux: [string, number, number] | null = null;
+      for (const [n, [mini, maxi]] of noms) for (const s of [0.03, -0.03]) {
+        const avant = pieces[n] ?? 0, essai = Math.min(maxi, Math.max(mini, avant + s)); if (essai === avant) continue;
+        pieces[n] = essai; const e = sous(); pieces[n] = avant;
+        if (e < d - 1e-6 && (!mieux || e < mieux[2])) mieux = [n, essai, e];
+      }
+      if (!mieux) break;
+      pieces[mieux[0]] = mieux[1]; d = mieux[2];
+    }
+  }
+  return { ...pose[qui], pieces };
 }
 function imageBrute(action: string, version: Version, t: number, ecartDepart: number): PoseAction | null {
   return ACTIONS[action] ? garder(action, `image ${version} ${ecartDepart} ${t.toFixed(5)}`, () => calculerImage(action, version, Number(t.toFixed(5)), ecartDepart)) : null;

@@ -215,10 +215,10 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
     const t = maintenant();
     if (hote) hote.avancer(t, { x: 0, z: 0, touches: [] });
     envoyer(0, 0);
-    const vu = hote ? !!hote.profilInvite : !!invite!.reglage;
+    const autre = (hote ?? invite!).autreVersion, vu = !autre && (hote ? !!hote.profilInvite : !!invite!.reglage);
     if (vu) { clearInterval(battement); return ouvrirTapis(); }
     // F5 (22/12/2026) : le texte et le délai de l'invité sont ceux des cartes (connexion-salle.ts, config.ts).
-    const texte = hote ? (fil.connecte() ? 'En attente de ton ami…' : 'Connexion…') : texteRechercheSalle(fil.connecte(), t - depuis, classe);
+    const texte = autre ? L.autreVersion : hote ? (fil.connecte() ? 'En attente de ton ami…' : 'Connexion…') : texteRechercheSalle(fil.connecte(), t - depuis, classe);
     if (etat.textContent !== texte) etat.textContent = texte;
   }, 60);
 

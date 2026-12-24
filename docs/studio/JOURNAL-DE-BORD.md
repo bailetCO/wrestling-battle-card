@@ -375,6 +375,10 @@ Séance faite par Corentin le 23/12/2026 (0.137.17) : points 1 à 16, 18 et 19 v
 20. **Animation des lutteurs (essai)** : un vrai combat avec l'option (la séquence de mesure est faite le 23/12 au soir, partie 10), et
 regarder les feintes : celui qui se fait feinter se jette en défense, bras tendus, puis revient en garde (0.137.23).
 21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
+22. **Combat au sol (0.138.0)** : après une projection, il reste sur le dos et l'autre vient en travers ; « Plaquer » et « Sortir » ; après une
+amenée, il finit à plat ventre ; la roulade avance sur le tapis ; on se relève par étapes. Et une prise tout près du bord : 1 point, retour au centre.
+23. **Les trois gardes** : un combat contre Cocoach, Pedro, le Rival. **La musique** : un combat serré jusqu'au bout, avec le son.
+24. **Vitesse des gestes** : Réglages › Jeu, essayer Normal, Traînée, Étirement (un combat chacun), et dire lequel garder.
 
 ---
 
@@ -699,3 +703,12 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   relais, l'invité arrête 38 % des prises au lieu de 12 % (hôte : 47 et 41 %) : `docs/studio/mesures/duel-defense-2026-12-23/`.
 - Appris : un délai réglé sans réseau se vérifie au délai mesuré ; un test joue maintenant 60 duels à 0,18 s et compare les deux côtés.
 - À savoir : avec un trajet de 0,25 s, l'invité reste désavantagé (simulation). À vérifier : sur deux iPhone, en 4G.
+
+### 24/12/2026 — Combat 3D : le sol selon la situation et quatre essais réunis (claude/dev-local, 0.138.0)
+- Fait : au sol, les corps suivent la règle (dos, ventre, roulade, relevé, tombé tenu), sortie pendant une prise ; trois gardes, musique qui
+  monte, vitesse d'un geste (éteinte), simple jambe. Détail : cahier des charges, « Les lutteurs se replacent selon la situation ».
+- Règle de Corentin : « l'action est arrêter et le point est donner à celui encore entièrement dans le cercle, sauf au sol ».
+- Appris : cinq essais en parallèle se réunissent sans conflit si une base commune donne d'abord à chacun son fichier et son bloc de réglages.
+- Erreur et réparation : un corps se retournait d'un coup quand son but tournait pendant un fondu (l'angle le plus court change de côté au
+  demi-tour) ; l'écart se suit d'une image à l'autre (`tests/tapis-sol-affichage.test.ts`). Bras : toujours `REGLES.combat3d.clips.gabarit`.
+- Outil : `outils/atelier-sol/` filme une situation du sol sans jouer un combat. À vérifier : tout sur un vrai iPhone (partie 7, points 22 à 24).

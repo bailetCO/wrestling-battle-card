@@ -15,7 +15,7 @@ function auSol(attaque = 1, mode: Mode = 'libre'): EtatTapis {
   const e = tapisNeuf({ mode, atouts: [{ attaque: 1, defense: 1 }, { attaque, defense: 1 }] });
   e.l[0].pos = { x: -0.3, z: 0 }; e.l[1].pos = { x: 0.3, z: 0 };
   e.phase = 'sol';
-  e.sol = { dessus: 1, age: 0, centres: [0.1, 0.5], retournements: 0, roule: 0, depuis: 0, danger: null, dangers: 0, calme: 0, averti: false, inverse: false, depart: false };
+  e.sol = { dessus: 1, age: 0, centres: [0.1, 0.5], retournements: 0, roule: 0, depuis: 0, danger: null, dangers: 0, calme: 0, averti: false, depart: false };
   return e;
 }
 /** Le curseur avance image par image : l'âge où il entre dans la zone de l'ordinateur, et celui où l'ordinateur appuie. */

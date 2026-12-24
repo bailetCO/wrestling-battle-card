@@ -6,7 +6,7 @@ import { REGLES } from '../src/moteur/config';
 import { creerHasard, type Hasard } from '../src/moteur/hasard';
 import { distance, peutLancer, signalDefense, viseSol, type EtatTapis, type Evenement, type Mode } from '../src/moteur/tapis-libre';
 import {
-  CLE_REVANCHE, cleValide, commandeDeCle, encoderLigne, faitInvite, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, miroir, textePropre,
+  CLE_REVANCHE, cleValide, commandeDeCle, encoderLigne, etatLisible, faitInvite, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, miroir, textePropre,
   type Profil,
 } from '../src/moteur/tapis-libre-ligne';
 
@@ -206,6 +206,38 @@ test('coupure côté hôte : l’invité le voit (« ne répond plus »), puis l
   assert.ok(p.invite.hotePerdu(p.s.t));
 });
 
+test('entre deux messages, l’invité voit avancer les passages au sol et les relevés ; pendant le tombé, son chrono est arrêté', () => {
+  const p = salle('libre'); p.jusqua(() => p.invite.phase === 'combat', 10);
+  const voir = (change: (e: EtatTapis) => void) => { const e = structuredClone(p.hote.etat!); change(e); (p.invite as unknown as { recu: EtatTapis }).recu = e; const t = (p.invite as unknown as { recuA: number }).recuA; return [p.invite.etat(t + 0.02)!, p.invite.etat(t + 0.05)!] as const; };
+  const sol = (tombe?: number) => (e: EtatTapis) => { e.phase = 'sol'; e.scene = null; e.sol = { dessus: 0, age: 0, centres: [0.5, 0.5], retournements: 0, roule: 1, danger: null, corps: { pos: 'ventre', place: { x: 0, z: 0, cap: 0, cote: 1 }, mouv: { type: 'ceinture', age: 0.3, duree: 1.5 } }, ...(tombe === undefined ? {} : { tombe }) } as unknown as EtatTapis['sol']; };
+  const ecart = (x: number, y: number) => Math.abs(y - x - 0.03) < 1e-6;
+  let [a, b] = voir(sol()); assert.ok(ecart(a.sol!.corps!.mouv!.age, b.sol!.corps!.mouv!.age)); assert.ok(ecart(b.temps, a.temps));
+  [a, b] = voir(sol(1)); assert.ok(ecart(a.sol!.corps!.mouv!.age, b.sol!.corps!.mouv!.age)); assert.equal(a.temps, b.temps);
+  [a, b] = voir((e) => { e.phase = 'replace'; e.scene = null; e.sol = null; e.replace = { cibles: [{ x: -1, z: 0 }, { x: 1, z: 0 }], attente: 0.9, leve: 1.3, signal: 1, arrives: false, sol: null } as EtatTapis['replace']; });
+  assert.ok(ecart(b.replace!.attente, a.replace!.attente));
+});
+test('deux versions du jeu : le combat ne part pas, chacun le sait ; il part quand le bon jeu arrive', () => {
+  const sans = (texte: string) => { const { p: _p, ...o } = JSON.parse(texte) as Record<string, unknown>; return JSON.stringify(o); };
+  const hote = new HoteLibre(profil('Hôte'), creerHasard(1), { mode: 'libre' }), invite = new InviteLibre(profil('Invité')); hote.pret(); invite.pret = true;
+  // Un invité d'avant (sans numéro) : pas de départ, pas de réponse (il lit « salle introuvable »).
+  hote.recevoir(lireMessageInviteLibre(sans(encoderLigne(invite.message(0, 0, 0, true)!)))!, 0); hote.avancer(0.1, { x: 0, z: 0, touches: [] });
+  assert.ok(hote.autreVersion); assert.equal(hote.phase, 'attente'); assert.equal(hote.message(0.1, true), null);
+  // Une version d'après : pas de départ non plus, mais elle reçoit une réponse, donc elle le sait aussi.
+  hote.recevoir({ ...invite.message(0.2, 0, 0, true)!, p: L.protocole + 1 }, 0.2); hote.avancer(0.3, { x: 0, z: 0, touches: [] });
+  assert.ok(hote.autreVersion); assert.equal(hote.phase, 'attente'); const rep = hote.message(0.3, true); assert.ok(rep);
+  // L'invité à jour devant un hôte d'avant.
+  invite.recevoir(lireMessageHoteLibre(sans(encoderLigne(rep)))!, 0.4); assert.ok(invite.autreVersion); assert.equal(invite.reglage, null);
+  // Le bon jeu : tout repart.
+  hote.recevoir(lireMessageInviteLibre(encoderLigne(invite.message(0.5, 0, 0, true)!))!, 0.5); hote.avancer(0.6, { x: 0, z: 0, touches: [] }); assert.ok(!hote.autreVersion); assert.equal(hote.phase, 'depart');
+  invite.recevoir(lireMessageHoteLibre(encoderLigne(hote.message(0.7, true)!))!, 0.7); assert.ok(!invite.autreVersion); assert.ok(invite.reglage);
+});
+test('un relevé ou un tombé abîmé en route : l’état est refusé (l’affichage ne saurait pas le lire)', () => {
+  const p = salle('libre'); p.jusqua(() => p.invite.phase === 'combat', 10); const e = structuredClone(p.hote.etat!) as unknown as Record<string, unknown>;
+  e.scene = null; e.sol = null; e.phase = 'replace'; const replace = { cibles: [{ x: -1, z: 0 }, { x: 1, z: 0 }], attente: 0.9, signal: 1, arrives: false, sol: null };
+  for (const [leve, ok] of [[undefined, true], [1.9, true], ['x', false], [{}, false], [-1, false]] as const) { e.replace = { ...replace, ...(leve === undefined ? {} : { leve }) }; assert.equal(etatLisible(e), ok, String(leve)); }
+  e.replace = null; e.phase = 'sol'; const sol = { dessus: 0, age: 0, centres: [0.5, 0.5], retournements: 0, roule: 0, danger: null };
+  for (const [tombe, ok] of [[1.2, true], ['x', false], [null, false]] as const) { e.sol = { ...sol, tombe }; assert.equal(etatLisible(e), ok, String(tombe)); }
+});
 test('quitter : celui qui quitte pendant le combat perd, dans la vue de chacun', () => {
   const a = salle('libre'); a.jusqua(() => a.invite.phase === 'combat', 10);
   a.invite.quitter(); assert.equal(a.invite.vainqueur(), 1);

@@ -5,6 +5,7 @@
 // stand du Nexus) : l'écran (./gabarit.ts) est posé dans `page`, la scène 3D est donnée par l'appelant (`scene` : dans le jeu, elle vient
 // du module 3D chargé à part). Clavier (ordinateur) : flèches pour bouger ; K jambes, L projection, J pré-action ; U sprawl et I bloquer
 // (défense à la main) ; au sol : K ou Espace.
+import { suivreTension } from '../musique-combat';
 import { REGLES } from '../../moteur/config';
 import { creerHasard } from '../../moteur/hasard';
 import {
@@ -14,6 +15,7 @@ import {
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
+import { positionAVenir } from '../../moteur/sol-positions';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
 import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
@@ -168,7 +170,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
-  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'], 'Provocation': ['Provocation !', 'or'] };
+  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Sorti !': ['Sorti !', 'or'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'], 'Provocation': ['Provocation !', 'or'] };
   // ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
   const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), claque = id('claque');
   const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -203,11 +205,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
     for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
     for (const x of ev) if (x.type === 'points') vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
+    let dit = false; // une annonce est à l'écran : « Au centre », qui arrive en même temps, ne la cache pas
     for (const x of ev) {
       if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
       else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
-      else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); }
-      else if (x.type === 'centre') dire('Au centre', '', '', 1400);
+      else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else { dit = true; dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); } }
+      else if (x.type === 'centre') { if (!dit) dire('Au centre', '', '', 1400); }
       else if (x.type === 'erreur') { if (x.qui === 0) dire(x.texte ?? '', x.sous ?? '', 'rouge', 1300); }
       else if (x.type === 'effet') scene.effet(x.qui!, x.ton ?? '');
       else if (x.type === 'signal') scene.signal();
@@ -389,17 +392,17 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
     if (e.phase === 'sol' && !reflexe) {
       // La jauge : la zone dorée du joueur, le curseur qui va et vient ; le bouton s'illumine quand c'est le moment.
-      const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0;
+      const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0 || e.sol!.tombe !== undefined;
       jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
       jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
       jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
-      const folk = e.mode === 'folk', tenu = danger !== null, coeur = folk && !dessus && !tenu;
-      // Folkstyle, dessous : le cœur de la zone (la bande blanche) donne le renversement.
+      const folk = e.mode === 'folk', tenu = danger !== null, surLeDos = !!e.sol!.corps && positionAVenir(e.sol!.corps) === 'dos', coeur = !dessus && (folk ? !tenu : surLeDos);
+      // Dessous, le cœur de la zone (la bande blanche) : en Folkstyle, il renverse ; sur le dos en lutte libre, il se relève d'un coup.
       jauge.classList.toggle('coeur', coeur); if (coeur) { const l = z.largeur * FK.coeur; jaugeCoeur.style.left = `${(z.centre - l / 2) * 100}%`; jaugeCoeur.style.width = `${l * 100}%`; }
       jauge.classList.toggle('renverse', coeur && pret && dansLeCoeur(e, 0));
-      ecrire(bSol.querySelector('span')!, !folk ? (dessus ? 'Retourner' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : 'Basculer') : tenu ? 'Se dégager' : 'S’échapper');
-      const attente = roule || (!pret && e.sol!.age < 0.8) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
-      ecrire(aide, attente ?? (!folk ? (dessus ? 'Tu es dessus : touche dans le doré pour le retourner' : 'Tu es dessous : touche dans le doré pour te relever')
+      ecrire(bSol.querySelector('span')!, !folk ? (dessus ? (surLeDos ? 'Plaquer' : 'Retourner') : surLeDos ? 'Sortir' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : 'Basculer') : tenu ? 'Se dégager' : 'S’échapper');
+      const attente = roule || (!pret && e.sol!.age < C.solPositions.installeS) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
+      ecrire(aide, attente ?? (!folk ? (dessus ? (surLeDos ? 'Il est sur le dos : touche dans le doré pour le plaquer' : 'Tu es dessus : touche dans le doré pour le retourner') : surLeDos ? 'Sur le dos : le doré te retourne, le blanc te relève' : 'Tu es dessous : touche dans le doré pour te relever')
         : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : touche dans le doré pour le basculer') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
     } else ecrire(aide, guide ? '' : debout || solR ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : '');
     if (guide && e.phase === 'sol') ecrire(aide, '');
@@ -535,6 +538,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
         else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
       }
     }
+    if (fini) return; // l'écran vient de se fermer (fin de l'entraînement) : plus rien à montrer, et la musique garde son réglage normal
     // Fluidité (18/12/2026) : les règles avancent par pas de 1/60 s ; entre deux pas, on montre les lutteurs à la place qu'ils
     // auraient à cet instant (entre celle d'avant le dernier pas et la nouvelle), puis on remet la vraie.
     const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
@@ -542,6 +546,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const tRegles = perf ? performance.now() : 0;
     if (!(reperes & 1) && page.dataset.etape === 'combat') { reperes |= 1; performance.mark('wbc:tapis-garde'); }
     scene.montrer(e, enPause ? 0 : dt);
+    suivreTension(page.dataset.etape === 'combat' && !guide && !ficheEssai ? e : null); // sans chrono (entraînement, essai d'une prise), la musique est la normale
     const tScene = perf ? performance.now() : 0;
     afficher();
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];
@@ -761,7 +766,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
-  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 19 prises (aucune n'arrive en plein combat), au plus
+  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 30 prises (aucune n'arrive en plein combat), au plus
   // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.
   const prisesMax = REGLES.combat3d.tapisLibre.chargement.prisesMaxS * 1000;
   void scene.prets().then(() => auPlus(scene.toutCharge?.() ?? Promise.resolve(), prisesMax)).then(ouvrir, ouvrir);
@@ -776,7 +781,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       cancelAnimationFrame(boucle);
       for (const [cible, type, f] of ecoutes) cible.removeEventListener(type, f);
       document.documentElement.classList.remove('couche');
-      scene.arreter(); veiller(false);
+      suivreTension(null); scene.arreter(); veiller(false);
     },
   };
 }

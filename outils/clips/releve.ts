@@ -54,7 +54,7 @@ export type Meneur = ParVersion<'attaquant' | 'defenseur'>;
 /** En secondes de clip : les impacts, les ralentis [début, fin, vitesse], les vues élargies [début, fin, largeur]. */
 export interface Effets { instants: ParVersion<number[]>; ralentis?: ParVersion<[number, number, number][]>; vues?: ParVersion<[number, number, number][]> }
 /** Une prise relevée (outils/clips/<prise>.ts). */
-export interface Prise { solo?: boolean; branche: number; mains: Main[]; meneur: Meneur; effets: Effets; poses: { reussie: PoseEcrite[] } & ParVersion<PoseEcrite[]> }
+export interface Prise { solo?: boolean; auSol?: boolean; branche: number; mains: Main[]; meneur: Meneur; effets: Effets; poses: { reussie: PoseEcrite[] } & ParVersion<PoseEcrite[]> }
 
 // ---------- Aides pour écrire les poses ----------
 /** Les pièces d'un corps vu dans un miroir : gauche et droite échangées. */
