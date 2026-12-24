@@ -2838,8 +2838,8 @@ faits. Le combat de cartes ne change pas.
     et un éclair (doré pour moi, rouge contre moi) ; un son quand je marque, quand je bloque, quand j'encaisse, quand
     je lance, et une alerte quand la technique adverse part.
 - **À deux, en ligne (étape 6).** Le téléphone qui crée la salle
-  arbitre : lui seul fait tourner les règles et tire le hasard. L'invité envoie où il va et ses actions (15 fois par
-  seconde), et reçoit l'état complet du combat (10 fois par seconde). Une action de l'invité est numérotée et répétée
+  arbitre : lui seul fait tourner les règles et tire le hasard. L'invité envoie où il va et ses actions (9 fois par
+  seconde au plus : le relais jette ce qui dépasse 10), et reçoit l'état complet du combat (10 fois par seconde). Une action de l'invité est numérotée et répétée
   jusqu'à ce que l'hôte l'ait reçue ; elle n'est jouée qu'une fois. Compte à rebours de 3 secondes quand les deux
   joueurs sont là. Un invité muet depuis 3 secondes ne bouge plus ; depuis 10 secondes, il a quitté le combat et
   l'autre gagne (de même si l'hôte ne répond plus pendant 10 secondes, côté invité). Un message illisible, trop long

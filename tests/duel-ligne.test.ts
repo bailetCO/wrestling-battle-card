@@ -210,3 +210,21 @@ test('abandon, silence et revanche, comme le combat au chrono', () => {
   assert.equal(h.phase, 'depart'); assert.equal(h.partie, 2); assert.equal(h.etat!.score.points.join(), '0,0');
   i.recevoir(h.message(t + 1.1, true)!, t + 1.1); assert.equal(i.phase, 'depart'); assert.equal(i.partie, 2);
 });
+
+// Le relais public (23/12/2026) : broker.emqx.io laisse passer 10 messages par seconde et par téléphone, et jette le reste.
+test('aucun téléphone n\'envoie plus que ce que le relais laisse passer, gestes compris', () => {
+  for (const ips of [30, 60, 120]) {
+    const hote = new HoteDuel(PROFIL, creerHasard(1)), invite = new InviteDuel(PROFIL), partis: [number[], number[]] = [[], []];
+    for (let k = 0; k < 20 * ips; k++) {
+      const t = k / ips;
+      if (k % (ips / 2) === 0) invite.jouer({ g: 'b' }, t);
+      const mi = invite.message(t); if (mi) { partis[1].push(t); hote.recevoir(mi, t); }
+      hote.avancer(t);
+      const mh = hote.message(t); if (mh) { partis[0].push(t); invite.recevoir(mh, t); }
+    }
+    for (const [q, liste] of partis.entries()) {
+      assert.ok(liste.length > 20 * 5, `${liste.length} envois en 20 s`);
+      for (const t of liste) { const n = liste.filter((u) => u >= t && u < t + 1 - 1e-6).length; assert.ok(n <= 9, `côté ${q}, ${ips} images/s : ${n} envois en une seconde`); }
+    }
+  }
+});
