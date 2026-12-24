@@ -205,11 +205,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
     for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
     for (const x of ev) if (x.type === 'points') vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
+    let dit = false; // une annonce est à l'écran : « Au centre », qui arrive en même temps, ne la cache pas
     for (const x of ev) {
       if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
       else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
-      else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); }
-      else if (x.type === 'centre') dire('Au centre', '', '', 1400);
+      else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else { dit = true; dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); } }
+      else if (x.type === 'centre') { if (!dit) dire('Au centre', '', '', 1400); }
       else if (x.type === 'erreur') { if (x.qui === 0) dire(x.texte ?? '', x.sous ?? '', 'rouge', 1300); }
       else if (x.type === 'effet') scene.effet(x.qui!, x.ton ?? '');
       else if (x.type === 'signal') scene.signal();
@@ -537,6 +538,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
         else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
       }
     }
+    if (fini) return; // l'écran vient de se fermer (fin de l'entraînement) : plus rien à montrer, et la musique garde son réglage normal
     // Fluidité (18/12/2026) : les règles avancent par pas de 1/60 s ; entre deux pas, on montre les lutteurs à la place qu'ils
     // auraient à cet instant (entre celle d'avant le dernier pas et la nouvelle), puis on remet la vraie.
     const vraies = [e.l[0].pos, e.l[1].pos], k = Math.min(1, reste / PAS);
@@ -544,7 +546,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     const tRegles = perf ? performance.now() : 0;
     if (!(reperes & 1) && page.dataset.etape === 'combat') { reperes |= 1; performance.mark('wbc:tapis-garde'); }
     scene.montrer(e, enPause ? 0 : dt);
-    suivreTension(page.dataset.etape === 'combat' ? e : null);
+    suivreTension(page.dataset.etape === 'combat' && !guide && !ficheEssai ? e : null); // sans chrono (entraînement, essai d'une prise), la musique est la normale
     const tScene = perf ? performance.now() : 0;
     afficher();
     e.l[0].pos = vraies[0]; e.l[1].pos = vraies[1];

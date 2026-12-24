@@ -3373,6 +3373,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **Le tombé se voit** : à plat ventre, il est d'abord basculé sur le dos ; l'autre l'y tient 1,6 s, le temps que l'arbitre compte
       (chrono arrêté, plus personne ne peut rien faire), puis le combat est fini (`solPositions.tombeS`). La caméra se rapproche, puis
       l'image coupe franchement vers le centre, où l'arbitre lève le bras du gagnant.
+    - **À deux, en ligne** : les deux téléphones doivent avoir la même version (`tapisLibre.ligne.protocole`). Sinon, le combat ne part pas
+      et l'écran d'attente le dit.
     - Mesuré entre ordinateurs (500 combats par case, avant puis après) : mêmes scores à 2 points près, combats plus longs de 12 à 27
       secondes, et **moins de tombés** : lutte libre de 10 à 4 % (niveau 1) et de 19 à 12 % (niveau 3), Folkstyle de 9 à 3 % et de 51 à
       33 %. **À décider par Corentin** : garder, ou monter la chance du tombé (`sol.tombe`, `folk.danger.tombe`).
@@ -3620,8 +3622,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     contre, Grande Prise, mise en danger, tombé), un instant après l'impact. **La musique** du combat joue pendant le combat et se tait
     à la fin (le public puis la fanfare pour une victoire) : elle suit le réglage « Musique » du joueur, actif par défaut. **Elle monte
     avec le combat** (essai n° 4, Corentin, 24/12/2026 ; `src/moteur/musique-combat.ts`, `REGLES.son.musiqueCombat`) : étouffée au coup
-    d'envoi, elle s'ouvre avec le temps, surtout si le score est serré ; elle est pleine dans les 30 dernières secondes d'un combat
-    serré et au point en or ; un combat à sens unique reste en retrait. Le sifflet et
+    d'envoi, elle s'ouvre avec le temps, surtout si le score est serré ; elle monte encore dans les 30 dernières secondes d'un
+    combat serré, pleine dans les 10 dernières et au point en or ; un combat à sens unique reste en retrait. Le sifflet et
     le public sont pour l'instant fabriqués par le navigateur, en attendant de vrais enregistrements. Les points font vibrer le téléphone.
   - **Décisions du 17/12/2026 (Corentin)** : **l'arraché reste à 4 points**, même si le dos du lanceur touche le tapis en premier ; **le
     Folkstyle n'est pas réglé pour l'instant** (scores hauts, autour de 20 à 18 dans un combat serré : Corentin veut d'abord y jouer) ; **les
@@ -3645,8 +3647,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **Passivité au sol** : dessus sans rien tenter 10 secondes : avertissement ; 6 de plus : 1 point pour l'autre.
     - **Sortir du tapis** ne donne pas de point : un avertissement la première fois, puis **1 point** à chaque fois (fuite du tapis).
     - Une mise en danger en cours à la fin d'une période compte pour ce qui a été tenu.
-    - Provisoire : la position de l'arbitre (un lutteur à quatre pattes, l'autre derrière) n'a pas de vidéo ; la fin de la ceinture
-      arrière en tient lieu. Chiffres : `REGLES.combat3d.tapisLibre.folk`.
+    - Provisoire : la position de l'arbitre (un lutteur à quatre pattes, l'autre derrière) a sa scène écrite à la main (`sol-arbitre`), en
+      attendant une vidéo. Chiffres : `REGLES.combat3d.tapisLibre.folk`.
   - À venir : l'arrivée dans le monde, puis en ligne.
   - Provisoire : le retournement et le relevé au sol sont écrits à la main (24/12/2026), en attendant des mouvements filmés.
   - Règles : `src/moteur/tapis-libre.ts` (les deux côtés suivent les mêmes règles), ordinateur : `tapis-libre-ia.ts`, joueurs simulés :

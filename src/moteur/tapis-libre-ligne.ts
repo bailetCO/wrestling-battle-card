@@ -95,7 +95,7 @@ export interface ActeLibre { id: number; cle: string }
 /** Invité → hôte. `x`, `z` : son joystick, dans SA vue. `vu`, `depuis` : le dernier état reçu et depuis combien de secondes
  *  (l'hôte en déduit le retard du réseau). */
 export interface MessageInviteLibre {
-  t: 'i'; n: number; moi: Profil; x: number; z: number; actes: ActeLibre[]; vu: number; depuis: number; quitte: boolean; /** Son écran est prêt (la scène 3D est chargée). */ pret: boolean;
+  t: 'i'; /** Le numéro du dialogue (REGLES…ligne.protocole ; 1 : une version sans numéro). */ p: number; n: number; moi: Profil; x: number; z: number; actes: ActeLibre[]; vu: number; depuis: number; quitte: boolean; /** Son écran est prêt (la scène 3D est chargée). */ pret: boolean;
   /** F3 bis (J7, J9) : il vient de quitter l'appli (autre appli, écran verrouillé) ; faux dès son retour. */ cache: boolean;
 }
 export type PhaseLigne = 'attente' | 'depart' | 'combat' | 'fin';
@@ -108,7 +108,7 @@ const FINS_LIGNE: readonly FinLigne[] = ['combat', 'quitte', 'depart', 'coupure'
 /** Hôte → invité : l'état complet du combat. `partie` : le numéro du combat dans la salle (une revanche en ouvre un nouveau) ;
  *  `fn` : le numéro du dernier événement, `f` : les derniers événements ; `revanche` : qui la demande (hôte, invité). */
 export interface MessageHoteLibre {
-  t: 'h'; n: number; ack: number; partie: number; phase: PhaseLigne; dans: number; profils: [Profil, Profil]; reglage: ReglageLigne;
+  t: 'h'; /** Le numéro du dialogue, comme pour l'invité. */ p: number; n: number; ack: number; partie: number; phase: PhaseLigne; dans: number; profils: [Profil, Profil]; reglage: ReglageLigne;
   e: EtatTapis | null; fn: number; f: Evenement[]; abandon: Qui | null; revanche: [boolean, boolean];
   /** F3 bis (J9) : l'hôte vient de quitter l'appli ; faux dès son retour. */ cache: boolean;
   /** F3 bis : comment le combat a fini (null : pas fini). */ finPar: FinLigne | null;
@@ -131,6 +131,8 @@ const objet = (texte: string): Record<string, unknown> | null => {
   try { const o = JSON.parse(texte) as unknown; return o && typeof o === 'object' && !Array.isArray(o) ? (o as Record<string, unknown>) : null; } catch { return null; }
 };
 
+const protocoleDe = (x: unknown): number => (nombre(x) ? x : 1); // avant la 0.138.0, les messages ne le disaient pas
+
 /** Lit un message de l'invité (texte venu du réseau) : champ par champ, rien n'est cru sur parole. null : illisible. */
 export function lireMessageInviteLibre(texte: string): MessageInviteLibre | null {
   const o = objet(texte);
@@ -142,7 +144,7 @@ export function lireMessageInviteLibre(texte: string): MessageInviteLibre | null
   }
   // Le joystick : jamais plus fort que « à fond ».
   const force = Math.hypot(o.x, o.z), k = force > 1 ? 1 / force : 1;
-  return { t: 'i', n: o.n, moi: profilPropre(o.moi), x: o.x * k, z: o.z * k, actes, vu: o.vu, depuis: Math.max(0, o.depuis), quitte: o.quitte === true, pret: o.pret === true, cache: o.cache === true };
+  return { t: 'i', p: protocoleDe(o.p), n: o.n, moi: profilPropre(o.moi), x: o.x * k, z: o.z * k, actes, vu: o.vu, depuis: Math.max(0, o.depuis), quitte: o.quitte === true, pret: o.pret === true, cache: o.cache === true };
 }
 
 /** Les positions du sol : une position et un passage connus, sinon l'affichage ne saurait pas quelle scène jouer. */
@@ -160,7 +162,7 @@ export function etatLisible(x: unknown): x is EtatTapis {
   if (e.sol?.corps !== undefined && !corpsLisible(e.sol.corps)) return false;
   if (e.sol?.tombe !== undefined && !nombre(e.sol.tombe)) return false;
   if (e.sol !== null && !(e.sol && (e.sol.dessus === 0 || e.sol.dessus === 1) && nombre(e.sol.age) && paire(e.sol.centres, nombre) && (e.sol.fleches === undefined || paire(e.sol.fleches, point)))) return false;
-  if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente))) return false;
+  if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente) && (e.replace.leve === undefined || (nombre(e.replace.leve) && e.replace.leve >= 0)))) return false;
   if (e.choix !== null && !(e.choix && (e.choix.qui === 0 || e.choix.qui === 1) && nombre(e.choix.age))) return false;
   return (e.gagnant === null || e.gagnant === 0 || e.gagnant === 1) && (e.fenetrePlus === undefined || paire(e.fenetrePlus, nombre)) && (e.periodesS === undefined || (Array.isArray(e.periodesS) && e.periodesS.every(nombre)));
 }
@@ -186,7 +188,7 @@ export function lireMessageHoteLibre(texte: string): MessageHoteLibre | null {
   if (o.e !== null && !etatLisible(o.e)) return null;
   const r = o.reglage as Partial<ReglageLigne> | undefined;
   if (!r || !MODES.includes(r.mode as Mode)) return null;
-  return { t: 'h', n: o.n, ack: o.ack, partie: o.partie, phase: o.phase!, dans: o.dans, profils: [profilPropre(o.profils[0]), profilPropre(o.profils[1])], reglage: { mode: r.mode!, sol: r.sol === true }, e: o.e ?? null, fn: o.fn, f, abandon: o.abandon ?? null, revanche: o.revanche as [boolean, boolean], cache: o.cache === true, finPar: FINS_LIGNE.includes(o.finPar as FinLigne) ? o.finPar! : null };
+  return { t: 'h', p: protocoleDe(o.p), n: o.n, ack: o.ack, partie: o.partie, phase: o.phase!, dans: o.dans, profils: [profilPropre(o.profils[0]), profilPropre(o.profils[1])], reglage: { mode: r.mode!, sol: r.sol === true }, e: o.e ?? null, fn: o.fn, f, abandon: o.abandon ?? null, revanche: o.revanche as [boolean, boolean], cache: o.cache === true, finPar: FINS_LIGNE.includes(o.finPar as FinLigne) ? o.finPar! : null };
 }
 
 // ---------- L'hôte ----------
@@ -206,6 +208,7 @@ export class HoteLibre {
   profilInvite: Profil | null = null;
   revanche: [boolean, boolean] = [false, false];
   /** L'invité a quitté la salle. */ inviteParti = false;
+  /** L'invité a un jeu d'une autre version : le combat ne part pas, l'écran le dit. */ autreVersion = false;
   /** F3 bis (J7) : l'ordinateur joue à la place de l'invité (il a quitté l'appli, ou ne répond plus). */ remplace = false;
   /** F3 bis : comment le combat a fini (null : pas fini). */ finPar: FinLigne | null = null;
   /** F3 bis : l'invité a dit quitter l'appli (son dernier message). */ private inviteCache = false;
@@ -245,7 +248,12 @@ export class HoteLibre {
   }
 
   recevoir(m: MessageInviteLibre, maintenant: number) {
-    this.vuInvite = maintenant;
+    if (m.p !== L.protocole) {
+      // Une version d'avant n'a pas de réponse (elle cherche sa salle, puis dit qu'elle est introuvable) ; une version d'après l'apprend.
+      if (this.phase === 'attente') { this.autreVersion = true; if (m.p > 1) this.profilInvite = m.moi; }
+      return;
+    }
+    this.autreVersion = false; this.vuInvite = maintenant;
     if (m.n <= this.dernierN) return; // un vieux message arrivé en retard (il dit « je suis là », mais ne relance pas la commande)
     this.dernierN = m.n; this.commandeA = maintenant; this.inviteCache = m.cache;
     this.v = { x: -m.x || 0, z: -m.z || 0 }; // son joystick est dans sa vue en miroir
@@ -353,7 +361,7 @@ export class HoteLibre {
     if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiHoteHz) return null;
     this.envoiA = maintenant; this.n++;
     this.envois.set(this.n, maintenant); if (this.envois.size > 64) this.envois.delete(this.n - 64);
-    return { t: 'h', n: this.n, ack: this.ack, partie: this.partie, phase: this.phase, dans: this.dans(maintenant), profils: [this.moi, this.profilInvite], reglage: { mode: this.reglage.mode, sol: this.reglage.sol === true }, e: this.etat, fn: this.fn, f: [...this.faits], abandon: this.abandon, revanche: [...this.revanche], cache: this.cache, finPar: this.finPar };
+    return { t: 'h', p: L.protocole, n: this.n, ack: this.ack, partie: this.partie, phase: this.phase, dans: this.dans(maintenant), profils: [this.moi, this.profilInvite], reglage: { mode: this.reglage.mode, sol: this.reglage.sol === true }, e: this.etat, fn: this.fn, f: [...this.faits], abandon: this.abandon, revanche: [...this.revanche], cache: this.cache, finPar: this.finPar };
   }
 
   /** Le vainqueur (null : pas fini). Un abandon donne la victoire à l'autre. */
@@ -376,6 +384,7 @@ export class InviteLibre {
   /** F3 bis (J7) : l'invité a quitté l'appli (dit à l'hôte dans ses messages). */ private cache = false;
   /** Qui demande la revanche : lui d'abord, l'hôte ensuite. */
   revanche: [boolean, boolean] = [false, false];
+  /** L'hôte a un jeu d'une autre version : le combat ne part pas, l'écran le dit. */ autreVersion = false;
   private quitte = false;
   private recu: EtatTapis | null = null;
   private recuA = -1;
@@ -392,6 +401,7 @@ export class InviteLibre {
   constructor(private readonly moi: Profil) { this.profils = [moi, PROFIL_VIDE]; }
 
   recevoir(m: MessageHoteLibre, maintenant: number) {
+    this.autreVersion = m.p !== L.protocole; if (this.autreVersion) return;
     if (m.n <= this.dernierN) return;
     this.dernierN = m.n; this.recuA = maintenant; this.hoteCache = m.cache; this.finPar = m.finPar;
     if (this.quitte) return;
@@ -424,7 +434,7 @@ export class InviteLibre {
   message(maintenant: number, x: number, z: number, force = false): MessageInviteLibre | null {
     if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiInviteHz) return null;
     this.envoiA = maintenant;
-    return { t: 'i', n: ++this.n, moi: this.moi, x, z, actes: [...this.actes], vu: Math.max(0, this.dernierN), depuis: this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA), quitte: this.quitte, pret: this.pret, cache: this.cache };
+    return { t: 'i', p: L.protocole, n: ++this.n, moi: this.moi, x, z, actes: [...this.actes], vu: Math.max(0, this.dernierN), depuis: this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA), quitte: this.quitte, pret: this.pret, cache: this.cache };
   }
 
   /** L'invité quitte le combat : ses prochains messages le disent à l'hôte, qui gagne. */
@@ -442,12 +452,12 @@ export class InviteLibre {
     if (!e) return null;
     const dt = this.phase === 'combat' ? Math.max(0, Math.min(L.avanceMaxS, maintenant - this.recuA)) : 0;
     if (dt === 0 || e.phase === 'fin' || e.phase === 'choix') return e;
-    const geste = (l: EtatTapis['l'][0]) => (l.geste ? { ...l, geste: { ...l.geste, age: Math.min(l.geste.duree, l.geste.age + dt) } } : l);
+    const geste = (l: EtatTapis['l'][0]) => ({ ...l, recharge: Math.max(0, l.recharge - dt), ...(l.geste ? { geste: { ...l.geste, age: Math.min(l.geste.duree, l.geste.age + dt) } } : {}) });
     if (e.phase === 'replace') return { ...e, replace: !e.replace ? null : e.replace.arrives ? { ...e.replace, signal: Math.max(0, e.replace.signal - dt) } : e.replace.attente > 0 ? { ...e.replace, attente: Math.max(1e-3, e.replace.attente - dt) } : e.replace };
     return {
       ...e, temps: e.sol?.tombe !== undefined ? e.temps : Math.max(0, e.temps - dt), l: [geste(e.l[0]), geste(e.l[1])],
       scene: e.scene ? { ...e.scene, age: Math.min(e.scene.duree, e.scene.age + dt) } : null,
-      sol: e.sol ? { ...e.sol, age: e.sol.age + dt, ...(e.sol.corps?.mouv ? { corps: { ...e.sol.corps, mouv: { ...e.sol.corps.mouv, age: Math.min(e.sol.corps.mouv.duree, e.sol.corps.mouv.age + dt) } } } : {}) } : null,
+      sol: e.sol ? { ...e.sol, age: e.sol.age + dt, roule: Math.max(0, e.sol.roule - dt), ...(e.sol.corps?.mouv ? { corps: { ...e.sol.corps, mouv: { ...e.sol.corps.mouv, age: Math.min(e.sol.corps.mouv.duree, e.sol.corps.mouv.age + dt) } } } : {}) } : null,
     };
   }
 

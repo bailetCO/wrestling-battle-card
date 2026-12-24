@@ -988,6 +988,11 @@ test('Sol aux boutons : la Bascule met sur le dos, 2 points ; le Verrou au signa
   const v = solR(0, { manuel: [false, true] }), ev2 = echangeSol(v, 0, 'sol-bascule', h, 'sol-verrou');
   assert.deepEqual(points(ev2), []); assert.equal(v.sol!.danger, null); assert.ok(annonces(ev2).includes('Verrou'));
 });
+test('Sol aux boutons : pendant qu’ils se relèvent, aucun bouton n’est allumé et aucun conseil n’est donné', () => {
+  const e = solR(0), h = toujours(0.99); for (const j of [0, 1] as Qui[]) assert.ok(['sol-bascule', 'sol-pression', 'sol-echapper', 'sol-switch', 'sol-feinte'].some((id) => peutLancer(e, j, id)));
+  e.sol!.roule = 1; for (const j of [0, 1] as Qui[]) { assert.ok(!['sol-bascule', 'sol-pression', 'sol-echapper', 'sol-switch', 'sol-feinte'].some((id) => peutLancer(e, j, id))); assert.deepEqual(conseilReflexe(e, j), { bouton: null, phrase: '' }); }
+  void h;
+});
 test('Sol aux boutons, sur le dos : celui du dessus suit sa flèche 2,6 secondes, c’est le tombé, qui gagne le combat ; celui du dessous suit la sienne 0,8 seconde, il est dégagé', () => {
   const h = toujours(0.99), vers = (e: EtatTapis, j: Qui): Commande => ({ x: e.sol!.fleches![j].x, z: e.sol!.fleches![j].z });
   const e = solR(0); echangeSol(e, 0, 'sol-bascule', h); let t = 0;

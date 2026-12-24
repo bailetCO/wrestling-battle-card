@@ -181,7 +181,7 @@ export function peutLancer(e: EtatTapis, j: Qui, id: string | null): boolean {
   if (e.sol?.tombe !== undefined) return false; // le tombé est donné
   if (e.phase === 'choix') return e.choix!.qui === j && POSITIONS.some((x) => id === `choix-${x}`);
   // Au sol : toucher la jauge. Folkstyle : celui du dessus ne fait rien pendant qu'il tient l'autre en danger.
-  if (e.phase === 'sol' && e.mode === 'reflexe') return roleSol(id) !== null && (roleSol(id) === 'dessus') === (e.sol!.dessus === j) && e.sol!.danger === null && libre(l) && (l.repli <= 0 || DEFENSES_SOL.includes(id));
+  if (e.phase === 'sol' && e.mode === 'reflexe') return e.sol!.roule <= 0 && roleSol(id) !== null && (roleSol(id) === 'dessus') === (e.sol!.dessus === j) && e.sol!.danger === null && libre(l) && (l.repli <= 0 || DEFENSES_SOL.includes(id));
   if (e.phase === 'sol') return id === 'sol' && e.sol!.roule <= 0 && l.recharge <= 0 && !(e.sol!.danger !== null && e.sol!.dessus === j);
   if (e.phase !== 'debout' || !libre(l)) return false;
   const A = ATT[id], d = distance(e);
@@ -257,6 +257,7 @@ export function conseilReflexe(e: EtatTapis, j: Qui): { bouton: BoutonReflexe | 
   const l = e.l[j], lui = e.l[autre(j)], d = distance(e), rien = (phrase: string) => ({ bouton: null, phrase });
   if (e.phase === 'sol' && e.mode === 'reflexe') {
     const sol = e.sol!, dessus = sol.dessus === j, sg = signalDefense(e, j);
+    if (sol.roule > 0 || sol.tombe !== undefined) return rien(''); // ils se relèvent, ou le tombé est donné
     if (sol.danger !== null) return rien(dessus ? 'Tiens-le : joystick dans le sens de la flèche' : 'Le pont : joystick dans le sens de la flèche');
     if (sg) return { bouton: sg.bouton, phrase: `Il bouge : ${SB.noms[PARADES_SOL[lui.geste!.id]?.id ?? 'sol-retenir']} au signal` };
     if (l.fige > 0 || l.geste) return rien('');

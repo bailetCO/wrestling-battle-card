@@ -3707,6 +3707,11 @@ export const REGLES = {
       // À deux, en ligne (Corentin, 19/12/2026) : le téléphone qui crée la salle (l'hôte) fait tourner les règles, l'invité envoie
       // son joystick et ses boutons. Règles : src/moteur/tapis-libre-ligne.ts.
       ligne: {
+        // Le numéro du dialogue entre les deux téléphones. À augmenter dès que l'état du combat change de forme ou qu'une prise change de
+        // nom : deux jeux de versions différentes ne lancent pas le combat, ils le disent. 1 : jusqu'à la 0.137.25 (sans numéro) ;
+        // 2 (0.138.0, 24/12/2026) : les positions au sol, les prises qui finissent à plat ventre, le tombé tenu.
+        protocole: 2,
+        autreVersion: 'Vos deux jeux n’ont pas la même version. Fermez-les et rouvrez-les tous les deux, puis recommencez.',
         envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
         // Messages de l'invité par seconde (son joystick, ses boutons). 15 jusqu'au 23/12/2026 : broker.emqx.io, le premier relais du
         // jeu, jette ce qui dépasse 10 messages par seconde et par téléphone. Une commande sur quatre se perdait, par paquets, et le

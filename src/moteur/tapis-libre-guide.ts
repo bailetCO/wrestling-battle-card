@@ -12,11 +12,11 @@ export const ETAPES: readonly EtapeGuide[] = [
   { id: 'bouger', texte: 'Glisse ton pouce gauche sur l’écran pour te déplacer. Approche-toi de ton partenaire.', bouton: 'joystick', court: 'Pouce gauche : approche-toi.' },
   { id: 'preparer', texte: 'On n’attaque pas sans préparer. Touche Pré-action : de loin, c’est une feinte.', bouton: 'preparer', court: 'Pré-action : feinte de loin.' },
   { id: 'jambes', texte: 'Il a mordu : il brille, il est ouvert. Touche Jambes tout de suite !', bouton: 'jambes', court: 'Il brille : Jambes !' },
-  { id: 'sol', texte: 'Au sol, tu es dessus. Touche Retourner quand le curseur passe dans le doré : 2 points.', bouton: 'sol', court: 'Retourner dans le doré : 2 points.' },
+  { id: 'sol', texte: 'Au sol, tu es dessus. Touche le gros bouton quand le curseur passe dans le doré : 2 points.', bouton: 'sol', court: 'Le gros bouton dans le doré : 2 points.' },
   { id: 'retour', texte: 'L’arbitre relève les lutteurs. Le chrono s’arrête, on revient au centre, il fait signe, et on repart.', bouton: null, court: 'L’arbitre vous relève, on repart du centre.' },
   { id: 'pres', texte: 'De près, la Pré-action change : tirade de bras, puis tête claquée au contact. Approche-toi et touche-la.', bouton: 'preparer', court: 'De près : la Pré-action devient tirade de bras.' },
   { id: 'projection', texte: 'Tu peux passer dans son dos : touche Projection ! Une projection ne passe presque jamais sans pré-action.', bouton: 'projection', court: 'Dans son dos : Projection !' },
-  { id: 'sol2', texte: 'Encore au sol. Retourne-le si tu peux ; sinon l’arbitre vous relève. Dessous, le même bouton te relève.', bouton: 'sol', court: 'Au sol : retourne-le, ou relève-toi dessous.' },
+  { id: 'sol2', texte: 'Encore au sol. Le gros bouton dans le doré : 2 points ; sinon l’arbitre vous relève. Dessous, le même bouton te relève.', bouton: 'sol', court: 'Dessus : 2 points dans le doré. Dessous : il te relève.' },
   { id: 'defense', texte: 'À lui d’attaquer. Ta défense est automatique : elle tient si ta barre d’équilibre est haute. Tu peux aussi t’écarter.', bouton: 'joystick', court: 'Défense automatique : garde ton équilibre.' },
   { id: 'fin', texte: 'Dernière chose : un pied hors du cercle rouge donne 1 point à l’autre. Tu es prêt. Bon combat !', bouton: null, court: 'Pied hors du cercle : 1 point pour lui. Bon combat !' },
 ];

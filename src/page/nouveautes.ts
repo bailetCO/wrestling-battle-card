@@ -15,7 +15,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Le tombé se voit enfin : l\'adversaire est tenu sur le dos le temps que l\'arbitre compte, puis c\'est gagné.',
       'Le retournement devient une vraie roulade : l\'attaquant ceinture l\'autre et ils traversent le tapis ensemble.',
       'Sortie du cercle : la prise s\'arrête, 1 point pour celui qui est encore dedans. Au sol, sortir ne coûte rien : on reprend debout, au centre.',
-      'Cocoach, Pedro et le Rival ont chacun leur garde, la simple jambe est plus vivante, et la musique monte quand le score est serré.',
+      'Au Tapis Libre, Cocoach, Pedro et le Rival ont chacun leur garde, la simple jambe est plus vivante, et la musique monte quand le score est serré.',
     ],
   },
   {
