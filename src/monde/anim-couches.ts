@@ -110,9 +110,11 @@ function copierDans(a: Posture, sortie: Posture): void {
   sortie.pos.copy(a.pos); sortie.quat.copy(a.quat);
   for (let i = 0; i < 2; i++) for (let n = 0; n < 2; n++) sortie.doigts[i][n] = a.doigts[i][n];
 }
+/** Les bras d'un lutteur qui se jette en défense (config, `sursaut.mordu.membres`) : la pièce gauche, la droite, l'angle visé. */
+const BRAS_TENDUS = Object.entries(K.sursaut.mordu.membres).map(([n, vise]) => [`${n}Gauche`, `${n}${/ain$/.test(n) ? 'Droite' : 'Droit'}`, vise] as const);
 const postureNeuve = (): Posture => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion(), pieces: {}, doigts: [[0, 0], [0, 0]] });
 const plus = (pieces: Record<string, number>, n: string, x: number) => { pieces[n] = (pieces[n] ?? 0) + x; };
-const entreeNeuve = (): EntreeCouche => ({ pos: { x: 0, z: 0 }, cap: 0, adv: { x: 0, z: 0 }, advVit: { x: 0, z: 0 }, gesteAdverse: null, actif: false, dureeBase: 1, dureeAvance: 1 });
+const entreeNeuve = (): EntreeCouche => ({ pos: { x: 0, z: 0 }, cap: 0, adv: { x: 0, z: 0 }, advVit: { x: 0, z: 0 }, gesteAdverse: null, mordu: 0, actif: false, dureeBase: 1, dureeAvance: 1 });
 
 /** La réponse d'un lutteur que la couche ne pose pas : calculée (ses nombres suivent le combat), jamais lue. */
 const muette = sortieNeuve();
@@ -127,7 +129,7 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number, lireGarde: LireGa
   const entrees = [entreeNeuve(), entreeNeuve()], lueA = postureNeuve(), lueB = postureNeuve(), poses: (Posture | null)[] = [null, null];
   const entrer = (j: Qui, e: EtatTapis, actif: boolean, geste: number | null, base: number, avance: number): EntreeCouche => {
     const x = entrees[j];
-    x.pos = e.l[j].pos; x.cap = capVers(e, j); x.adv = e.l[autre(j)].pos; x.advVit = etats[autre(j)].vit; x.gesteAdverse = geste; x.actif = actif; x.dureeBase = base; x.dureeAvance = avance;
+    x.pos = e.l[j].pos; x.cap = capVers(e, j); x.adv = e.l[autre(j)].pos; x.advVit = etats[autre(j)].vit; x.gesteAdverse = geste; x.mordu = e.l[j].ouvertPar === 'feinte' ? e.l[j].ouvert : 0; x.actif = actif; x.dureeBase = base; x.dureeAvance = avance;
     return x;
   };
   const lacher = (o: Os) => { for (let n = 0; n < 2; n++) o.jambes[n].pose = o.jambes[n].enPas = false; };
@@ -145,11 +147,17 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number, lireGarde: LireGa
       plus(pieces, 'tourneBuste', s.torsion * w); plus(pieces, 'tourneTete', s.tete * w);
       plus(pieces, 'brasGauche', (s.bras + s.touches[0]) * w); plus(pieces, 'brasDroit', (s.bras + s.touches[1]) * w);
       plus(pieces, 'avantBrasGauche', (s.avantBras - s.touches[0] * 0.8) * w); plus(pieces, 'avantBrasDroit', (s.avantBras - s.touches[1] * 0.8) * w);
+      // Il a mordu à une feinte : le buste plonge, la tête reste levée vers l'autre, les bras vont vers leur pose de sprawl.
+      if (s.tendus !== 0) {
+        plus(pieces, 'buste', s.buste * w); plus(pieces, 'tete', s.hoche * w);
+        for (const [g, d, vise] of BRAS_TENDUS) { plus(pieces, g, (vise - (pieces[g] ?? 0)) * s.tendus * w); plus(pieces, d, (vise - (pieces[d] ?? 0)) * s.tendus * w); }
+      }
       // Le corps penché (autour des pieds, comme un vrai appui), dans le repère de son bassin.
       qa.setFromAxisAngle(AXE_Y, s.cap); qb.setFromAxisAngle(AXE_X, s.penche * w).multiply(q0.setFromAxisAngle(AXE_Z, s.roule * w));
       qCap.copy(qa).multiply(qb).multiply(qa.invert()); p.quat.premultiply(qCap);
       // Le bassin : il descend ; pendant un pas, il glisse vers le pied posé et creuse.
       const pos = p.pos; pos.y -= s.baisse * m * w; chute[j] = s.baisse * m * w;
+      pos.x -= Math.sin(s.cap) * s.recul * m * w; pos.z -= Math.cos(s.cap) * s.recul * m * w;
       const o = lire(j);
       if (o) for (let n = 0; n < 2; n++) {
         const jb = o.jambes[n]; if (!jb.enPas) continue;
@@ -187,6 +195,11 @@ export function creerCouches(lutteurs: Lutteur3D[], m: number, lireGarde: LireGa
         const orteil = jb.orteil ? jb.orteil.getWorldPosition(w1).y : jb.anime.y, voulu = orteil + chute[j];
         jb.bas = jb.bas === null || !actif || posee[j] < P.solEntreeS ? voulu : jb.bas + (voulu - jb.bas) * (1 - Math.exp(-dt / (voulu < jb.bas ? P.solBasS : P.solS)));
         jb.sol = jb.bas + (jb.anime.y - orteil);
+      }
+      // Il a mordu à une feinte : son pied avant (celui du clip le plus près de l'autre) vise plus loin en arrière, puis revient ; il y va d'un pas.
+      if (Math.abs(s.jambe) > 1e-3) {
+        const g = o.jambes[0].anime, d = o.jambes[1].anime, n = (g.x - d.x) * devant.x + (g.z - d.z) * devant.z > 0 ? 0 : 1;
+        o.jambes[n].anime.addScaledVector(devant, -s.jambe * m * w);
       }
       // Les pieds : posés, ils accrochent le tapis ; quand le corps s'éloigne trop d'un pied, il fait un pas (un pied à la fois).
       for (let n = 0; n < 2; n++) {

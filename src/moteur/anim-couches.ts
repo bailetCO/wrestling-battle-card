@@ -3,8 +3,9 @@
 //   1. l'animation enregistrée : la garde et la garde qui avance, MÉLANGÉES selon la vitesse (au lieu de passer de l'une à l'autre) ;
 //   2. l'animation calculée : le corps penché dans l'accélération, en arrière au freinage ; le pivot (bassin un peu en retard sur le
 //      cap, buste et tête d'abord) ; le bassin qui descend ; la respiration (plus rapide après l'effort) ;
-//   3. l'interaction : la garde suit l'adversaire (plus basse quand il est près ou fonce, mains qui cherchent le contact).
-//      Le corps ne réagit pas quand il lance un geste (Corentin, 23/12/2026 : ce sursaut ressemblait à une perte de contrôle).
+//   3. l'interaction : la garde suit l'adversaire (plus basse quand il est près ou fonce, mains qui cherchent le contact) ;
+//      quand l'autre lance un geste, il se met en alerte ; quand une feinte l'a trompé, il se jette en défense et on le voit (le
+//      sursaut, repris plus lisible à la demande de Corentin, 23/12/2026).
 // Ici, seulement des nombres (aucun affichage, aucune règle : on LIT l'état du combat, on n'y écrit jamais). Les pieds (cinématique
 // inverse) et les os : src/monde/anim-couches.ts. Les chiffres : REGLES.combat3d.tapisLibre.animCouches.
 import { REGLES } from './config';
@@ -38,16 +39,20 @@ export interface CoucheLutteur {
   /** La respiration : sa phase (tours) et l'effort récent (0 à 1). */ souffle: number; effort: number;
   /** Le poids de la couche (0 : les clips seuls ; 1 : tout). */ poids: number;
   /** L'horloge de la couche (secondes). */ heure: number;
+  /** Le sursaut : l'alerte (0 à 1), la défense pour rien quand il a mordu à une feinte (0 à 1), depuis quand, son temps « ouvert » d'avant, et depuis quand l'autre n'a plus lancé de geste. */
+  alerte: Ressort; mordu: Ressort; depuisMordu: number; morduAvant: number; depuisGeste: number;
 }
 export const coucheNeuve = (tBase = 0): CoucheLutteur => ({
   prec: null, vit: { x: 0, z: 0 }, acc: { x: 0, z: 0 }, cap: null, hanches: { x: 0, v: 0 }, penche: { x: 0, v: 0 }, roule: { x: 0, v: 0 }, baisse: { x: 0, v: 0 },
   mouvement: 0, tBase, tAvance: 0, souffle: tBase * 0.37, effort: 0, poids: 0, heure: 0,
+  alerte: { x: 0, v: 0 }, mordu: { x: 0, v: 0 }, depuisMordu: Infinity, morduAvant: 0, depuisGeste: Infinity,
 });
 
 /** Ce que la couche lit du combat, pour un lutteur, à une image. */
 export interface EntreeCouche {
   pos: Vec2; /** Vers l'autre (capVers). */ cap: number; adv: Vec2; advVit: Vec2;
-  /** L'âge du geste que l'autre vient de lancer (secondes), ou null : la respiration seule le lit. */ gesteAdverse: number | null;
+  /** L'âge du geste que l'autre vient de lancer (secondes), ou null. */ gesteAdverse: number | null;
+  /** Le temps qu'il lui reste « ouvert » après avoir mordu à une feinte (secondes, donné par les règles) ; 0 : il n'a pas mordu. */ mordu: number;
   /** La couche pose ce lutteur à cette image (debout, en garde, sans geste). Sinon elle s'efface. */ actif: boolean;
   dureeBase: number; dureeAvance: number;
 }
@@ -59,11 +64,14 @@ export interface SortieCouche {
   mouvement: number; tBase: number; tAvance: number; /** En reculant, la garde qui avance est jouée à l'envers. */ recule: boolean;
   /** Les bras vers l'avant (radians) et l'ouverture des coudes ; chaque main en plus (gauche, droite). */ bras: number; avantBras: number; touches: [number, number];
   /** L'angle de respiration du buste (radians). */ souffle: number;
+  /** Il a mordu à une feinte : le bassin et le pied avant reculent (mètres du tapis), le buste et la tête suivent (radians), les bras se tendent (0 à 1). */
+  recul: number; jambe: number; buste: number; hoche: number; tendus: number;
   /** Sa vitesse (m/s) dans le repère du tapis : les pieds se posent là où il va. */ vit: Vec2;
 }
 
 export const sortieNeuve = (): SortieCouche => ({
-  poids: 0, cap: 0, torsion: 0, tete: 0, penche: 0, roule: 0, baisse: 0, mouvement: 0, tBase: 0, tAvance: 0, recule: false, bras: 0, avantBras: 0, touches: [0, 0], souffle: 0, vit: { x: 0, z: 0 },
+  poids: 0, cap: 0, torsion: 0, tete: 0, penche: 0, roule: 0, baisse: 0, mouvement: 0, tBase: 0, tAvance: 0, recule: false, bras: 0, avantBras: 0, touches: [0, 0], souffle: 0,
+  recul: 0, jambe: 0, buste: 0, hoche: 0, tendus: 0, vit: { x: 0, z: 0 },
 });
 /** Une main qui cherche le contact : un petit geste vers l'avant, à son rythme. */
 const touche = (mains: number, hz: number, heure: number, d: number): number => mains * K.mains.touche * Math.max(0, Math.sin(2 * Math.PI * hz * heure + d)) ** 3;
@@ -96,7 +104,14 @@ export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number, s: 
   // Le penché : dans l'accélération ; au freinage (accélération contre la vitesse), en arrière ; un léger rebond à l'arrêt.
   ressort(c.penche, borne(aAvant * K.penche.parMS2, -K.penche.arriereMax, K.penche.avantMax), K.penche.omega, K.penche.zeta, dt);
   ressort(c.roule, borne(aCote * K.roule.parMS2, -K.roule.max, K.roule.max), K.roule.omega, K.roule.zeta, dt);
-  // 3. L'interaction : l'autre est près, il fonce sur moi.
+  // 3. L'interaction : l'autre est près, il fonce sur moi, il lance un geste (alerte), il m'a feinté (mordu).
+  // Deux ressorts : jamais de coupure quand le geste finit (l'ancien sursaut tombait net à la fin de la feinte), même s'il est feinté deux fois.
+  const S = K.sursaut.mordu;
+  c.depuisGeste = x.gesteAdverse !== null ? 0 : c.depuisGeste + dt;
+  c.depuisMordu = x.mordu > c.morduAvant + S.relanceS && c.depuisGeste < S.delaiS ? 0 : c.depuisMordu + dt; c.morduAvant = x.mordu;
+  ressort(c.alerte, x.gesteAdverse !== null ? 1 : 0, K.sursaut.alerte.omega, K.sursaut.alerte.zeta, dt);
+  const tient = c.depuisMordu < S.tenuS ? 0 : 1; ressort(c.mordu, 1 - tient, S.omega[tient], S.zeta[tient], dt);
+  const alerte = c.alerte.x, mordu = c.mordu.x;
   const proche = entre(K.baisse.procheM[0], K.baisse.procheM[1], dist);
   const versMoi = dist > 1e-6 ? (x.advVit.x * (x.pos.x - x.adv.x) + x.advVit.z * (x.pos.z - x.adv.z)) / dist : 0; // m/s : l'autre se rapproche
   const frein = vitesse > 0.05 ? Math.max(0, -(c.acc.x * c.vit.x + c.acc.z * c.vit.z) / vitesse) : 0;
@@ -115,11 +130,12 @@ export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number, s: 
   c.souffle = (c.souffle + dt * (K.souffle.hz[0] + (K.souffle.hz[1] - K.souffle.hz[0]) * c.effort)) % 1;
   const souffle = (K.souffle.amp[0] + (K.souffle.amp[1] - K.souffle.amp[0]) * c.effort) * Math.sin(2 * Math.PI * c.souffle);
   // Les mains : de près, les bras montent vers l'autre ; chaque main touche à son rythme (jamais les deux ensemble).
-  const mains = entre(K.mains.procheM[0], K.mains.procheM[1], dist);
+  const mains = entre(K.mains.procheM[0], K.mains.procheM[1], dist) * borne(1 - Math.max(alerte, mordu), 0, 1);
   s.poids = c.poids; s.cap = capBassin; s.torsion = torsion; s.tete = borne(torsion * K.teteDuBuste, -K.teteMax, K.teteMax);
-  s.penche = c.penche.x; s.roule = c.roule.x; s.baisse = c.baisse.x;
+  s.penche = c.penche.x + alerte * K.sursaut.alerte.penche; s.roule = c.roule.x; s.baisse = c.baisse.x + alerte * K.sursaut.alerte.baisse + mordu * S.baisse;
   s.mouvement = c.mouvement; s.tBase = c.tBase; s.tAvance = c.tAvance; s.recule = recule;
-  s.bras = mains * K.mains.bras; s.avantBras = mains * K.mains.avantBras;
+  s.bras = mains * K.mains.bras; s.avantBras = mains * K.mains.avantBras; s.tendus = mordu;
+  s.recul = mordu * S.recul; s.jambe = mordu * S.jambe; s.buste = mordu * S.buste; s.hoche = mordu * S.tete;
   s.touches[0] = touche(mains, K.mains.hz[0], c.heure, 0); s.touches[1] = touche(mains, K.mains.hz[1], c.heure, 2.1);
   s.souffle = souffle; s.vit.x = c.vit.x; s.vit.z = c.vit.z;
   return s;
