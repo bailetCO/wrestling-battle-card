@@ -174,4 +174,5 @@ Merci d'indiquer pour chaque idée : ce qu'on voit aujourd'hui, ce que vous prop
 ## Journal de bord du studio (10/12/2026)
 - `docs/studio/JOURNAL-DE-BORD.md` : identité du studio, façons de travailler, compétences, erreurs et réparations,
   points fragiles, voies d'amélioration, idées. À lire en arrivant, à compléter (entrée datée, on n'efface pas) quand on
-  apprend quelque chose ou qu'une erreur est réparée.
+  apprend quelque chose ou qu'une erreur est réparée. Depuis le 24/12/2026, l'entrée datée va dans la page de la
+  semaine, `docs/studio/journal/`.

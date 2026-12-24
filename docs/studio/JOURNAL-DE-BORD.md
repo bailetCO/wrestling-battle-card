@@ -45,14 +45,18 @@ seulement dans la demande de fusion, sinon aucune discussion ne la retrouve.
 - Séparer ce qui est **constaté** de ce qui est **proposé** (le mot « proposition » est écrit).
 - Français simple, pas de jargon sans explication. Chaque ajout se note aussi dans la partie 10.
 
-Ajout du 22/12/2026 (Corentin, QCM) : **pour que le journal grossisse moins vite**
-- **Entrée courte** : 8 lignes au plus (environ 1 Ko). Le détail (ce qui a été fait, chiffres, fichiers touchés) va dans la
-  demande de fusion ou la passation de studio-commun ; l'entrée donne le lien.
-- **Modèle fixe** (on saute les rubriques vides) : `### JJ/MM/AAAA — <discussion> (<branche>)`, puis `- Fait :` une ligne et
-  son lien · `- Appris :` · `- Erreur et réparation :` · `- Règle de Corentin :` (ses mots, entre guillemets) · `- À vérifier :`.
-- **Leçon remontée** : une leçon importante s'écrit aussi tout de suite, en une ligne datée, dans la bonne partie
-  (4 façons de travailler, 5 compétences, 6 erreurs, 7 points fragiles, 9 idées).
-- **Rangement le lundi et le jeudi** : voir la partie 10.
+**Le journal par semaine (Corentin, 24/12/2026)** : ce fichier reste court, le détail va dans la page de la semaine.
+- **Où écrire** : une entrée par sujet terminé, à la fin de `docs/studio/journal/AAAA-SNN.md` (NN = numéro de la semaine, `date +%G-S%V`).
+  La page n'existe pas encore ? La créer sur le modèle de la précédente. Deux entrées en conflit : garder les deux.
+- **Modèle** (5 lignes au plus, on saute les lignes vides, sauf la dernière) :
+  `### JJ/MM · <le sujet en français simple> (<version>, <lien de la demande>)`, puis `- Pour le joueur :` (ou `- Pour le studio :`) ·
+  `- Décision :` (les mots de Corentin, entre guillemets) · `- Erreur réparée :` · `- Leçon :` · `- Reste à vérifier :` (« rien » si c'est le cas).
+- **Ce qu'on n'écrit pas** : les essais ratés sans leçon, les détails de code, les noms de branches, les mesures déjà notées ailleurs, le
+  récit des échanges. Un lien mène au détail technique (demande de fusion, `docs/studio/mesures/`).
+- **Page publique** (dépôt du jeu) : rien de personnel, aucun secret.
+- **Ici** : une leçon importante s'écrit aussi en une ligne dans la bonne partie (4 à 7, 9) ; un point à essayer sur iPhone, dans la partie 7.
+- **Chaque lundi**, la tâche du Mac « ranger-journal-de-bord » écrit le résumé de la semaine finie (partie 10) et ouvre la page suivante.
+- « Partie 10 », dans un texte d'avant le 24/12/2026, veut dire ces entrées détaillées. L'ancienne règle est dans l'archive de décembre.
 
 ---
 
@@ -224,6 +228,15 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   fusion ; sinon elle prend du retard sur main (l. 217-218).
 - **Reels publiés par vidIQ** : vidéo dans la bibliothèque, puis brouillon, puis publication avec l'accord de Corentin sur le
   brouillon le jour même ; une publication programmée prévoit donc un « oui » le jour J (l. 44-46).
+
+Ajout du 24/12/2026 (passage au journal par semaine ; « l. N » = ligne de `docs/studio/archives/journal-de-bord-2026-12.md`) :
+- **Prouver que deux versions dessinent la même chose** : figer le hasard, l'horloge et l'ordre des téléchargements (`FIXE=1`,
+  `outils/anim-cote-a-cote/`), et faire un passage témoin, la même version deux fois (l. 415).
+- **Essayer un contrôle avec un défaut posé exprès** : un rapport tout vert ne prouve rien tant qu'on ne l'a pas vu se déclencher (l. 405).
+- **Plusieurs essais en parallèle** : une base commune donne d'abord à chacun son fichier et son bloc de réglages (l. 486).
+- **Une séance iPhone = une page à cocher**, avec un bouton pour copier les réponses (l. 433).
+- **Avant de retirer un effet sur un retour de Corentin**, demander « retirer ou améliorer ? », film à l'appui (l. 459).
+
 ---
 
 ## 5. Compétences acquises
@@ -270,6 +283,13 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   (WBC-11, 22/12 ; `docs/studio/mesures/wbc11-2026-12-22/`).
 - **Placer un gel inévitable** (23/12/2026) : pendant une barre réglée sur l'horloge, jamais pendant un écran qui attend un minuteur
   (le logo) : sinon tout ce qui suit est retardé (son au premier toucher, `docs/studio/mesures/son-premier-toucher-2026-12-23/`).
+
+Ajout du 24/12/2026 (passage au journal par semaine ; « l. N » = ligne de `docs/studio/archives/journal-de-bord-2026-12.md`) :
+- **Jeu en ligne** : un seul téléphone (l'hôte) décide comment le combat a fini (l. 289) ; le relais public jette ce qui dépasse
+  10 messages par seconde et par téléphone, compter les messages partis et arrivés (l. 465) ; un délai se règle au délai mesuré (l. 479).
+- **Horloge de Playwright** : elle suit le vrai temps tant qu'on ne l'arrête pas (`pauseAt`) (l. 411).
+- **Nouvelle finition d'une prise** : garder le début et la fin déjà relevés, inventer seulement le milieu (l. 421).
+- **Filmer le sol sans jouer un combat** : `outils/atelier-sol/` (l. 489).
 
 ---
 
@@ -321,6 +341,15 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   seul texte, ses copies se comparent par empreinte (l. 138-140).
 - Même leçon que le n° 11 (22-23/12) : les à-coups au premier usage d'une prise venaient des règles, pas de la 3D (l. 171-175).
 - **29** (22/12, D1 étape 1) Les scènes du robot (`allerScene`) ne s'appliquaient plus (le jeu remplace l'adresse avant le rechargement) : les missions de `GUIDAGE=1` n'étaient plus essayées. Réparé (page neuve avec la scène dans l'adresse), et la scène du champion suit D2.
+
+Ajout du 24/12/2026 (passage au journal par semaine ; « l. N » = ligne de `docs/studio/archives/journal-de-bord-2026-12.md`) :
+- **30** (23/12) 21 photos sur 23 de /captures montraient « Créer mon lutteur », et chaque passage demandait un compte anonyme au vrai
+  serveur. Réparé : le rapport signale deux photos identiques, plus aucun appel au serveur (l. 403).
+- **31** (23/12) La carte gagnée à New York était dans la sauvegarde, jamais montrée. Règle : une récompense se vérifie à l'écran (l. 446).
+- **32** (23/12) « 57 % » annoncé à Corentin sur 40 combats seulement ; remesuré, 40 %. Règle : dire sur combien de combats (l. 438).
+- **33** (23/12) Le combat au chrono en ligne présenté comme jouable alors qu'il n'a plus d'entrée depuis la 0.136.1. Règle : ouvrir un mode
+  avant d'en parler (l. 471).
+
 ---
 
 ## 7. Points fragiles connus / non vérifié
@@ -465,250 +494,19 @@ Corentin le veut (l. 86-87).
 
 ---
 
-## 10. Mises à jour du journal
+## 10. Semaine par semaine
 
-**Historique rangé (22/12/2026, Studio · Organisation ; décision n° 29 de Corentin, question 10 « Ranger les deux »).** Le
-tableau de cette partie et les entrées datées jusqu'au 19/12/2026 (lignes 367 à 2174 d'avant le rangement, 200 Ko) sont
-dans `docs/studio/archives/journal-de-bord-jusqu-au-2026-12-22.md`, mot pour mot : ne pas l'ouvrir en entier, y chercher un
-mot avec `grep -n`. **Règle de roulement** : quand ce journal dépasse 60 Ko, les entrées les plus anciennes partent dans une
-nouvelle archive datée (on coupe par position, on copie sans retaper, on prouve) ; une archive n'est jamais modifiée après
-coup. Les nouvelles entrées s'ajoutent à la fin, comme avant.
+Les grosses tâches seulement, 10 lignes au plus par semaine ; le détail est derrière le lien. La plus récente en haut.
 
-**Corrigé le 22/12/2026 au soir (Corentin, QCM : rangement « chaque Lundi et Jeudi »).** On n'attend plus les 60 Ko. Chaque lundi
-et chaque jeudi, la tâche du Mac « ranger-journal-de-bord » prépare le rangement : les entrées du haut de cette partie qui ont
-plus de 3 jours partent mot pour mot dans `docs/studio/archives/journal-de-bord-AAAA-MM.md` (un fichier par mois ; chaque
-rangement s'ajoute à la fin, rien de déjà écrit n'y change), après que leurs leçons ont été remontées en une ligne dans les
-parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide par sa carte. Premier rangement de ce genre, fait
-à la main parce que le journal dépassait 60 Ko : les entrées du 16 au 22/12 (lignes 388 à 612) sont dans
-`journal-de-bord-2026-12.md` ; seule l'entrée du lot F (discussion en cours) reste ici.
+### Semaine 52, du 21 au 27/12/2026 (en cours) : [le détail](journal/2026-S52.md)
+- **Tapis Libre** : fluide, plus de gel au départ ni de blocage au chargement (0.137.5 à 0.137.9).
+- **Monde ouvert** : les grands combats de Saint-Barth et de New York se jouent sur le Tapis Libre (0.137.8 à 0.137.20).
+- **Combat au sol** : les lutteurs se placent selon la situation, trois gardes, musique qui monte (0.138.0).
+- **En ligne** : plus de messages perdus, l'invité peut se défendre au duel éclair (0.137.22 à 0.137.25).
+- **En essai, éteints pour les joueurs** : nouvel accueil du menu (0.137.14), animation des lutteurs (0.137.16 à 0.137.23).
+- **Studio** : Studio WBC lancé avec sa bibliothèque privée ; fusion directe quand tout est au vert ; journal par semaine.
+- **Chez les joueurs** : 0.138.0 depuis le 24/12.
 
-### 22/12/2026 — Règles du lot F : abandon en classé, Tapis à deux, chargement, défauts WBC-05 à 10 (branche claude/lot-f-regles-9146fe)
-- Discussion lancée par la discussion « Récupération » à partir de `claude/lot-f-vers-test` (0.137.5), sans jamais y pousser.
-  Choix de Corentin : studio-commun, `decisions/2026-12-22.md` n° 24 à 27 ; une étape à la fois, avec son accord.
-- Étape 1 (F4 bis, J3 à J6) : « Reprendre » un classé aux cartes pendant 10 min (`REGLES.classement.repriseClasseMin`),
-  puis −7 au lancement suivant, au retour dans l'appli (Corentin a choisi (a) : l'arrière-plan compte comme une appli fermée)
-  ou en touchant « Reprendre » trop tard ; la victoire par abandon après 5 tours VRAIMENT joués (le moteur compte aussi le tour
-  en cours : avant, c'était dès 4) ; classé contre l'ordinateur : −10 au bouton retour (fenêtre annoncée) et au lancement
-  suivant si l'appli a été fermée. Trouvé en vérifiant J4 : l'adversaire parti avant de choisir sa carte laissait celui qui
-  abandonne bloqué sur « Abandon envoyé », sans −7 ; corrigé (40 s, puis abandon compté et menu). Aussi : lancer un autre
-  classé effaçait l'ancien combat jamais repris sans rien compter.
-- Appris : en développement, le jeu met environ 15 s à démarrer dans le navigateur intégré (des centaines de fichiers chargés
-  un par un) : attendre la fin du chargement avant de juger un essai au lancement. L'anti-triche du classement (60 s entre
-  deux combats en ligne comptés) fait ignorer un second abandon compté dans la même minute : à savoir pour les essais.
-- Relecture adverse (un assistant, lecture seule) : 6 défauts réels corrigés avant le commit. Le plus sournois : l'anti-triche
-  de 60 s du classement ignorait un second abandon compté dans la même minute, alors que le message l'annonçait (les pertes
-  par abandon passent désormais toujours). Aussi : le minuteur de J4 n'était pas lié à la manche (une revanche aurait été
-  éjectée), une sortie de la salle avant 40 s oubliait l'abandon, « Quitter le combat ? » pouvait compter −10 après une fin
-  normale, et la fenêtre restée ouverte bloquait ensuite le bouton retour.
-- Point fragile : un classé contre l'ordinateur laissé entre 5 et 10 min en arrière-plan est annulé par « Rafraîchir »
-  (règle de l'étape 7 : ni gagné ni perdu) ; question posée à Corentin.
-- Point fragile : sur Android ou un ordinateur, la page peut continuer de tourner en arrière-plan ; un combat peut alors finir
-  avant le retour du joueur, et c'est son résultat normal qui compte au lieu de l'abandon. Sur iPhone, la page s'arrête.
-- Étape 2 (F3 bis, J7 à J9, et le choix (b) pour le classé contre l'ordinateur) : au Tapis à deux, l'ordinateur joue à la place de
-  l'invité qui quitte l'appli (il le dit en partant) ou ne répond plus depuis 1,5 s, défense automatique en Réflexe, jusqu'à son
-  retour ; celui qui revient après plus de 10 s lit le texte de Corentin (« combat interrompu, il ne compte pas ») ; en classé,
-  c'est un abandon (−7), et l'autre gagne par abandon seulement s'il a reçu le signal du départ. Classé aux cartes contre
-  l'ordinateur : 5 min d'absence (assez pour « Rafraîchir ») = −10. Réponses de Corentin notées dans studio-commun (n° 30).
-- Appris (relecture adverse, 4 défauts réels) : déduire « tu es parti » de sa seule durée d'absence donnait de faux abandons (le
-  combat avait pu finir normalement, ou l'autre abandonner, pendant l'absence) et des résultats différents sur les deux
-  téléphones. Réparation de fond : celui qui fait tourner les règles (l'hôte) décide COMMENT le combat a fini et l'envoie
-  (`finPar`), une seule règle sans affichage en tire le résultat des deux côtés. À retenir pour tout jeu en ligne : un seul
-  arbitre pour le motif de fin, jamais deux devinettes.
-- Étape 3 (J11) : « Le tapis se déroule… » attend aussi les 19 prises, au plus 4 s de plus (`chargement.prisesMaxS`). En
-  développement, les prises viennent des sources : l'attente réelle ne se voit que sur la version construite (passage de fin de lot).
-- Étape 4 (WBC-05) : la 3D refusée (WebGL) laissait « Le tapis se déroule… » sans aucun bouton (erreur rattrapée par personne).
-  Désormais : message « Le tapis ne s'ouvre pas », « Réessayer » et « Retour », et « Retour » après 10 s de chargement, dans tous
-  les modes. Trouvé en chemin : à deux, partir avant le coup d'envoi pouvait donner une victoire par abandon à l'autre ; rien ne
-  compte plus avant le coup d'envoi. Le Tapis Libre garde ses boutons Or & Émail (guide, § 9), pas Prime Time.
-- Étape 5a (WBC-07, choix (a)) : « Combat entre amis » montre d'abord le tapis à deux, « Rejoindre », les cartes, puis le classé
-  en bas (seul accès au classé sur le tapis : rien supprimé). Le formulaire est visé par sa classe, plus par « le premier form ».
-- Étape 5b (WBC-08, choix (a)) : « Inviter ▸ » dans les salles entre amis (tapis et cartes) : menu de partage avec le lien
-  `?salle=CODE`, sinon copié ; l'ami qui le touche entre directement dans la salle (après la création de son compte s'il est
-  nouveau). Pas essayé jusqu'au bout avec un nouveau joueur : ça créait un compte sur le vrai serveur depuis le Mac (séance iPhone).
-- Point fragile : sur iPhone, un lien s'ouvre dans Safari, pas dans le jeu posé sur l'écran d'accueil (rangements séparés) : un
-  ami qui joue par l'icône verra l'accueil d'un nouveau joueur dans Safari. Le code affiché reste l'autre chemin.
-- Étape 5c (WBC-09, choix (a)) : sans carte Personnage, presque tout écran hors menu renvoyait à sa création (les écrans Prime
-  Time ajoutés après le 17/12 étaient rangés après cette porte). Désormais Mon lutteur, le compte, Tapis Libre, Luttes du monde
-  et l'invitation au tapis s'ouvrent sans elle ; le jeu de cartes la demande toujours. Une règle sans affichage, testée.
-- Étape 5d (WBC-10, choix (a)) : la fenêtre « Rafraîchir » (classe blocage-appareil) n'était pas vue comme une fenêtre : l'annonce
-  de la bêta s'ouvrait dessous et comptait comme lue. Une seule règle « écran libre » et une seule fenêtre d'accueil par ouverture
-  (src/page/accueil-unique.ts) ; les bulles de l'ouverture en file. Appris : quand plusieurs messages vérifient « rien à l'écran »
-  chacun à sa façon, l'un finit par oublier une sorte de fenêtre : une seule liste pour tous.
-- Étape 6 : fiche `missions/WBC-11.md` écrite dans studio-commun (gel de départ : trace Chrome à ajouter à l'outil de mesure,
-  repères dans le jeu, critères de ChatGPT) ; rien de corrigé. À mesurer sur la version qui contient J11.
-- Fin de lot : tous les tests (3031/3034 sous un Mac saturé, charge ~300 : le test de vitesse du cerveau passe au calme ; un vrai
-  défaut trouvé et corrigé, une fonction nommée « $ » que le test de la monnaie prenait pour un prix). Version construite, Mac au
-  calme : 60 i/s, 19/19 prises, pire image 28-36 ms hors départ (80-90 ms hier : J11 charge les prises avant), gel de départ
-  645-656 ms (WBC-11). Mesures : docs/studio/mesures/lot-f-regles-2026-12-22/.
-- Publication : #329 fusionnée sur la carte de Corentin (« Je lance (fusion) »), version de test contrôlée (0.137.6, 8e7c1fcb) ;
-  Corentin a validé la 0.137.6 lui-même (le navigateur intégré n'est pas connecté au compte administrateur : jamais de mot de
-  passe tapé par Claude), puis la session a lancé le workflow de publication (règle ci-dessous). Appris : la publication
-  programmée « de 20 h » part avec des heures de retard chez GitHub (21/12 : vers 1 h et 2 h 15 à Paris) ; ne pas annoncer
-  « demain 20 h » sans regarder si celle du soir est déjà passée.
-
-### 22/12/2026 — Règle de Corentin : après sa validation de la version de test, la session lance la publication
-
-- Corentin, 22/12/2026 au soir : « dès que je valide la version test, la conversation qui travaille dessus me propose le lien
-  pour faire fonctionner le workflow ou le fait d'elle-même. Je ne peux pas faire publier directement sur le jeu. »
-- Concrètement : après sa validation dans le tableau de bord (vérifiable sans compte : document Firestore `publication/etat`,
-  champ `versionValide`), soit lui donner le lien https://github.com/bailetCO/wrestling-battle-card/actions/workflows/pages.yml
-  (« Run workflow », publier = oui), soit lancer `gh workflow run pages.yml --repo bailetCO/wrestling-battle-card --ref main
-  -f publier=oui` ; puis contrôler le `version.json` des joueurs et lui en rendre compte, en français.
-- Première application : la 0.137.6, le 22/12 à 22 h 24 (heure de Paris).
-- Ajout du 23/12 : 0.137.7 chez les joueurs le 23/12 à 0 h 24 UTC, « Publier le jeu » lancé à la main (exécution 51207680683).
-- À reporter dans la skill /publier (étape 10b) et sa copie de studio-commun (`competences/publier`) : les deux ensemble.
-- Reporté le 22/12/2026 au soir par Studio · Organisation (#332) : /publier étape 10b et sa copie de studio-commun, identiques.
-
-### 22/12/2026 — D1, étape 1 : Cocoach au bunker sur le Tapis Libre (claude/d1-tapis-libre-609e09)
-- Fait : missions 19 et 20, le combat de Cocoach se joue sur le Tapis Libre (lutte libre, force imposée, gains inchangés),
-  l'avantage plafonné du niveau de Mon lutteur (config.ts, `tests/tapis-monde.test.ts`) ; version de test 0.137.8.
-- Règle de Corentin : QCM du soir, « Combats du monde », « +0,5 % par niveau », Cocoach « Imposée par la mission ».
-- Appris : le Tapis Libre se règle déjà par `AdversaireTapis` (coachs du Nexus) ; deux options suffisent (atouts, imposé).
-- Erreur et réparation : scènes du robot non appliquées (partie 6, n° 29) ; nouveau mode `BUNKER=1` (victoire forcée).
-- À vérifier : la séance iPhone de Corentin (gel de départ WBC-11, sensation de l'avantage), avant les étapes 2 et 3.
-- Ajout du 23/12 : les textes du bunker parlent du tapis (QCM, choix recommandés) ; corrige le point « niveau Légendaire » de la partie 7.
-
-### 22/12/2026 — Séance iPhone du lot F rangée dans la partie 7 (claude/seance-iphone-journal)
-- Fait : les 7 points de la séance iPhone du lot F (description de #329) et celui de D1 recopiés dans la partie 7,
-  liste « Séance iPhone en attente » ; précision ajoutée à la règle de la séance iPhone (partie 1).
-- Appris : une séance iPhone écrite seulement dans une demande de fusion n'est relue par aucune discussion.
-- Règle de Corentin : « la séance iphone sera récupérer par les autres discussion ? (existante et future) », puis « Oui, ajoute-les ».
-
-### 22/12/2026 — WBC-11 : le gel de départ du Tapis Libre venait du son (claude/wbc11-gel-depart)
-- Fait : trace Chrome et sonde du dessin dans l'outil de mesure (`TRACE=1`), repères `wbc:` dans le jeu ; le haut-parleur
-  s'ouvre pendant « Le tapis se déroule… » (`preparerSon`) ; version 0.137.9. Mesures : `docs/studio/mesures/wbc11-2026-12-22/`.
-- Appris : le gel (615-668 ms) était l'ouverture du haut-parleur au premier son (coup d'envoi), 593 ms d'un bloc ; chez un
-  joueur qui a touché les menus, il s'ouvre avant. Après : pire image du départ 18 à 44 ms, chargement pas plus long, 10-2.
-- Règle de Corentin : « Oui, lance-la » (correction de WBC-11, le 22/12 au soir).
-- Appris aussi : mesurer avant de croire. Les hypothèses de la fiche (dessin, ombres, textures) étaient fausses.
-- À vérifier : la séance iPhone (point 9 de la partie 7).
-
-### 23/12/2026 — D1, séance iPhone de l'étape 1 : le sol du Tapis Libre (claude/d1-sol-humain)
-- Fait : l'ordinateur au sol réagit en temps humain (0,2 s, appui au bord de sa zone), lutte libre et Folkstyle, partout ; le tombé
-  expliqué dans les Règles et par Cocoach après un tombé au bunker (`tests/tapis-sol-ia.test.ts`).
-- Règle de Corentin : « test tout marche » ; QCM « Temps humain, partout », « Au bord, libre + Folkstyle », « Accepter plus facile ».
-- Appris : un QCM de réglage montre les chiffres de chaque niveau touché, pas seulement du niveau en cause (le niveau 2 a bougé le plus).
-- À vérifier : Cocoach champion sur iPhone après ce réglage ; le Folkstyle (niveaux 2 et 3 plus faciles) à juger à l'étape 2 (USA).
-
-### 23/12/2026 — Nuit, documents périmés et méthodes (claude/nuit-docs-ba5fd4)
-- Fait : corrections datées : plan Prime Time (compte fait en 0.135.20), partie 7 (tenue du casier dans main, point 8 fait,
-  séance du 19/12 en points 10 à 18), publication de la 0.137.7 ; registre de studio-commun à jour (commit `1503c59`).
-- À vérifier : le journal dépasse 60 000 octets ; le rangement du jeudi 24/12 s'en charge.
-- Ajout : STUDIO-07, les textes périmés des méthodes corrigés (T4 à T10 : /fin-etape, /publier, /captures, /promptcheck,
-  /nouveau-lutteur, /verifier-cahier, /avant-lancement ; T21 : CLAUDE.md) ; état dans `competences/textes-perimes.md` (studio-commun).
-- Ajout : le son se prépare pendant la barre de chargement (0.137.12) : premier toucher 17 à 67 ms au lieu de 0,9 à 1,5 s (Mac chargé) ;
-  appris : préparé pendant le logo, il retardait tout le chargement. Étude WBC-RELAIS : `missions/WBC-RELAIS.md` (studio-commun).
-
-### 23/12/2026 — Rangement de decisions-suite.md (claude/rangement-decisions-suite-23-12)
-- Fait : `docs/monde-ouvert/decisions-suite.md` 40 415 → 25 301 octets : les décisions du 7 au 10/12 et la liste « En attente » du
-  10/12 sont mot pour mot dans `docs/monde-ouvert/archives/decisions-suite-resume-du-2026-12-07-au-2026-12-10.md` (trois preuves, n° 339).
-- À vérifier : ces décisions ne se lisent plus ligne à ligne dans le résumé : les chercher dans l'archive (`grep -n`).
-
-### 23/12/2026 — Nuit, menu lot A : le nouvel accueil derrière une option éteinte (claude/nuit-accueil-46188c, 0.137.14)
-- Fait : trois panneaux, barre du bas, quatre rubriques vers les écrans actuels ; option `?accueil=nouveau` (admin : Réglages › Jeu).
-  Tableau et preuves : `docs/studio/MENU-LOT-A.md` ; recette `outils/menu-lot-a/recette.mjs` (14/14, 11 tailles, hors ligne).
-- Appris : la version construite lancée en local parle au vrai serveur (compteur « 1 joueur en ligne ») ; la recette coupe
-  maintenant tout réseau extérieur (`contexte.route`). Preuve « option éteinte = rien ne change » : photos main et branche à 0 pixel près.
-
-### 23/12/2026 (nuit) — D1, étape 2 : les grands adversaires sur le Tapis Libre (claude/d1-etape2)
-- Fait : gardiens, Rival, Toto, Île des Lutteurs, arènes de New York et duels des USA (Folkstyle) sur le tapis, socle commun
-  `src/page/ecrans/monde-tapis.ts`, gains copiés branche par branche de fin.ts ; robot `MONDE_TAPIS=1` ; demande de fusion ouverte.
-- Règle de Corentin : accords de nuit « D1 étape 2 » (à juger, rien fusionné), « Vert et invisible ».
-- Erreur et réparation : à l'étape 1, Cocoach avait sur le tapis le modèle 3D du Rival (« rival » n'est pas Cocoach) ; corrigé, et
-  un autre coach au bord du tapis quand l'adversaire est Cocoach.
-- Appris : sous très forte charge du Mac (127), l'appui tactile de Playwright attend la page plus de 30 s : attente de 3 min dans le robot.
-- À vérifier : la séance iPhone de Corentin sur les six combats (niveaux, modèles génériques, Folkstyle à New York).
-- Ajout : contrôles de ChatGPT (réunion 6) dans le robot, tout vert : défaite puis revanche, pas de gain en double, Île sans revanche.
-- Ajout (matin) : Corentin « fusionne Saint-Barth d'abord, garde New York sur la branche » : Saint-Barth fusionné seul (0.137.15),
-  New York reste sur #343 ; le robot n'essaie Enzo que si les duels sont allumés dans la configuration.
-
-### 23/12/2026 — /captures réparé, CLAUDE.md rangé (claude/dev-local)
-- Fait : `scripts/captures.mjs` crée son lutteur, photographie couché (844 × 390) 32 écrans, le nouvel accueil et un combat entier ;
-  plus aucun appel au vrai serveur. `CLAUDE.md` 8 363 → 7 989 octets, version d'avant mot pour mot dans `docs/studio/archives/CLAUDE-2026-12-23.md`.
-- Erreur et réparation : on croyait seule l'étape « combat » cassée ; en fait 21 photos sur 23 montraient « Créer mon lutteur », et
-  chaque passage demandait un compte anonyme au serveur. Le rapport signale maintenant deux photos identiques.
-- Appris : un rapport tout vert ne prouve rien tant qu'on n'a pas vu le contrôle se déclencher : celui des bords ne voyait plus aucun
-  défaut (relecture). Essayer un contrôle avec un défaut posé exprès, et regarder la planche entière au moins une fois.
-- Règle de Corentin : « je valide toute tes question et prend le choix de tes recommendation » (choix 19 et 20 de la nuit).
-
-### 23/12/2026 — Nuit, WBC-ANIM étape 1 : prototype d'animation à juger (claude/nuit-anim-9804fc, rien fusionné)
-- Fait : trois couches en garde derrière `?anim=couches` ; audit `docs/studio/WBC-ANIM-AUDIT.md` ; combat identique (5 400 pas), 60 i/s ; ChatGPT 5,7 → 7,7 sur 10.
-- Appris : l'horloge de Playwright suit le vrai temps tant qu'on ne l'arrête pas (`pauseAt`) ; les gardes sont sur la pointe des pieds
-  (une cinématique inverse garde la hauteur de contact du clip) ; le gabarit est à plat : `retargetClip` y déforme (39°), inutile chez nous.
-- Ajout (matin) : Corentin garde le prototype ; il entre dans la version de test (0.137.16) derrière Réglages › Jeu › « Animation des
-  lutteurs (essai) », administrateur seulement, éteinte. À vérifier par lui : la fluidité sur iPhone (Diagnostic de la Pause, sans puis avec).
-- Appris : pour prouver que deux versions dessinent la même chose, figer le hasard, l'horloge et l'ordre des téléchargements (`FIXE=1`,
-  `outils/anim-cote-a-cote/`) et comparer ce qui part à la carte graphique ; un passage témoin (la même version deux fois) est indispensable.
-
-### 23/12/2026 — Matin, WBC-ANIM étape 2 : la simple jambe à trois finitions (claude/anim-simple-jambe)
-- Fait : « Tourner » et « Renverser » s'ajoutent à la prise d'aujourd'hui (« Faucher »), chacune à son tour, sous la même option éteinte.
-  Affichage seulement : combat identique sur 3 600 relevés.
-- Appris : composer une finition prend moins de temps quand elle garde le début et la fin de prises déjà relevées (même durée, mêmes
-  instants forts) : seul le milieu est à inventer, et les règles n'ont rien à savoir.
-- Ajout (séance iPhone) : Corentin garde les trois ; elles entrent dans la version de test (0.137.18), option éteinte.
-- Appris : un diagnostic qui se tait quand une option est éteinte prête à confusion : il écrit maintenant « allumée » ou « éteinte ».
-- Erreur et réparation (relecture) : le test des places de fin oubliait le corps couché (0,64 m d'écart) ; il passe par `bassinsCalcules`.
-
-### 23/12/2026 — Séance iPhone de la 0.137.17, puis publication (claude/dev-local)
-- Fait : Corentin a rempli la page « Séance iPhone du 23/12 » : 26 points répondus sur 27, aucun « Problème ». Il a validé la 0.137.17 dans
-  le tableau de bord ; publication lancée par la discussion (sa règle du 22/12).
-- Mesuré (un passage) : 59,9 images/s, garde « pire » 34 ms (but : 100), 0 ms de ralenti : WBC-11 est réglé sur un vrai iPhone
-  (`docs/studio/mesures/iphone-0.137.17-2026-12-23/`).
-- Ses choix : nouvel accueil « Pareil » (ni plus clair ni moins clair) ; simple jambe « Garder les trois » ; Tokyo « Ça me plaît ».
-- Appris : une page à cocher (boutons, notes, « Copier mes réponses ») rend toute la séance en un seul message.
-- À vérifier : l'animation des lutteurs, pas encore essayée ; son « Je n'ai rien remarqué » sur les feintes est donc à redemander.
-
-### 23/12/2026 — D1, New York sur le Tapis Libre, en Folkstyle (claude/d1-etape2, 0.137.19)
-- Fait : arènes de quartier et duels des missions 28 à 30 sur le tapis, après le « Oui » de Corentin ; aucun chiffre changé.
-- Erreur et réparation : le « 57 % » du Folkstyle niveau 3, annoncé et écrit au cahier des charges, venait de 40 combats seulement ;
-  remesuré (40 %) et corrigé.
-- Outil : robot `MONDE_TAPIS=ny` (Tyrell, Enzo, Cocoach, Brody ; `SEUL=` pour un seul), scènes d'aperçu `usa-arene`, `usa-cocoach`, `usa-brody`.
-- À vérifier : New York sur l'iPhone de Corentin ; les quatre autres arènes et la seule revanche, pas jouées par le robot.
-
-### 23/12/2026 — Soir, séance iPhone de la 0.137.19 : la carte de New York ne se montrait pas (claude/dev-local, 0.137.20)
-- Trouvé par Corentin : après sa victoire à New York, il voit l'expérience de son lutteur mais pas la carte Épique. Le code l'ajoutait bien ;
-  rien ne la montrait au retour (oubli présent depuis les arènes du 11/12). Réparé : la fenêtre « Carte gagnée » des gardiens de pont.
-- Appris : le robot comptait la carte dans la sauvegarde sans regarder si le joueur la voit. Une récompense se vérifie à l'écran.
-- Erreur et réparation : ma première version passait les contrôles du robot, mais la photo montrait la carte mélangée à la fête de la mission.
-  Le retour montre maintenant une fenêtre à la fois : fête, carte, expérience, appel de Darius ; le robot contrôle cet ordre.
-- Mesuré (un passage), animation allumée : 60 images/s, pire 37 ms, 0,34 ms par image (`docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`).
-- Ses choix : Folkstyle clair, difficulté juste, Tokyo fluide, les trois finitions gardées ; la feinte ressemble à une pénalité : sursaut à retirer.
-
-### 23/12/2026 — Soir, WBC-ANIM : le sursaut des feintes est retiré (claude/anim-simple-jambe, 0.137.21)
-- Fait : Corentin, option allumée, lit une feinte comme « une pénalité ou une perte de contrôle » : le feinté ne sursaute plus (condition
-  de la réunion n° 3). Option éteinte : jeu identique. Mesures et tableau : `docs/studio/WBC-ANIM-AUDIT.md`, § 10.
-- Appris : ce qu'il décrit (bras tendus, jambe avant qui recule) est surtout le geste de celui qui feinte, présent aussi sans l'option :
-  avant de retirer un effet sur un retour, mesurer d'où vient chaque mouvement décrit.
-- Erreur et réparation : le sursaut durait 0,4 s, la feinte 0,3 s ; il était coupé net (bassin : 7 cm en 4 images). Retiré avec lui.
-- Corrigé (le soir même) : il regardait le feinté (« B, il la reçoit ») et ne voulait pas retirer le sursaut mais l'améliorer : il revient
-  exagéré en 0.137.23 (§ 11). Leçon : « on dirait un défaut » n'est pas « enlève-le » ; demander retirer ou améliorer, film à l'appui.
-
-### 23/12/2026 — Tapis à deux : l'invité ne perd plus ses commandes (claude/relais-invite-9, 0.137.22)
-- Fait : `envoiInviteHz` 15 → 9. Le relais broker.emqx.io jette ce qui dépasse 10 messages par seconde et par téléphone : 18 à 27 % des
-  commandes perdues avant, 0 après (`docs/studio/mesures/relais-invite-9-2026-12-23/`). Deux tests simulent cette limite.
-- Règle de Corentin : « Corrige le relais ».
-- Appris : un relais public a une limite de débit ; compter les messages partis et arrivés, pas seulement le délai.
-- À vérifier : sur deux iPhone. Même limite dépassée au duel éclair et au combat au chrono : corrigée en 0.137.24 (entrée suivante).
-
-### 23/12/2026 — Duel éclair et chrono en ligne : sous la limite du relais (claude/relais-duel-chrono, 0.137.24)
-- Fait (« Oui, corrige-les ») : duel, hôte 15 → 9 et invité 20 → 9 ; chrono, invité 15 → 9. Messages perdus au duel : 28 % (hôte) et 43 %
-  (invité) avant, 0 après (`docs/studio/mesures/relais-duel-chrono-2026-12-23/`). Un test par mode ; outil : `outils/mesure-relais/`.
-- Appris : le chrono en ligne n'a plus d'entrée dans le jeu depuis la 0.136.1. Vérifier qu'un mode s'ouvre avant d'en parler comme d'un
-  mode joué : je l'avais annoncé à Corentin comme un mode en ligne ordinaire.
-- Vu aussi : au duel, l'invité avait trop peu de temps pour se défendre de loin. Décidé et corrigé en 0.137.25 (entrée suivante).
-- À vérifier : sur deux iPhone.
-
-### 23/12/2026 — Duel éclair en ligne : 0,5 seconde pour la défense de l'invité (claude/duel-defense-invite, 0.137.25)
-- Fait (« Oui, 0,5 seconde ») : l'attente d'une défense venue de l'autre téléphone passe de 0,35 à 0,5 s (`graceDefenseS`). Sur le vrai
-  relais, l'invité arrête 38 % des prises au lieu de 12 % (hôte : 47 et 41 %) : `docs/studio/mesures/duel-defense-2026-12-23/`.
-- Appris : un délai réglé sans réseau se vérifie au délai mesuré ; un test joue maintenant 60 duels à 0,18 s et compare les deux côtés.
-- À savoir : avec un trajet de 0,25 s, l'invité reste désavantagé (simulation). À vérifier : sur deux iPhone, en 4G.
-
-### 24/12/2026 — Combat 3D : le sol selon la situation et quatre essais réunis (claude/dev-local, 0.138.0)
-- Fait : au sol, les corps suivent la règle (dos, ventre, roulade, relevé, tombé tenu), sortie pendant une prise ; trois gardes, musique qui
-  monte, vitesse d'un geste (éteinte), simple jambe. Détail : cahier des charges, « Les lutteurs se replacent selon la situation ».
-- Règle de Corentin : « l'action est arrêter et le point est donner à celui encore entièrement dans le cercle, sauf au sol ».
-- Appris : cinq essais en parallèle se réunissent sans conflit si une base commune donne d'abord à chacun son fichier et son bloc de réglages.
-- Erreur et réparation : un corps se retournait d'un coup quand son but tournait pendant un fondu (l'angle le plus court change de côté au
-  demi-tour) ; l'écart se suit d'une image à l'autre (`tests/tapis-sol-affichage.test.ts`). Bras : toujours `REGLES.combat3d.clips.gabarit`.
-- Outil : `outils/atelier-sol/` filme une situation du sol sans jouer un combat. À vérifier : tout sur un vrai iPhone (partie 7, points 22 à 24).
+### Avant la semaine 52
+- Du 16 au 24/12/2026, entrées d'origine mot pour mot : [archive de décembre](archives/journal-de-bord-2026-12.md).
+- Jusqu'au 19/12/2026 : [archive d'avant](archives/journal-de-bord-jusqu-au-2026-12-22.md) (200 Ko : y chercher un mot, ne pas l'ouvrir en entier).
