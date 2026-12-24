@@ -46,7 +46,7 @@ export function avancerGuide(g: Guide, e: EtatTapis, ev: readonly Evenement[], d
   g.depuis += dt; g.attaqueDans -= dt;
   e.temps = C.periodeS; e.orPoint = false; moi.calme = lui.calme = 0; moi.endurance = Math.max(moi.endurance, C.endurance.max * 0.7); lui.endurance = C.endurance.max;
   if (Math.abs(e.score[0] - e.score[1]) >= 9) e.score = [0, 0]; // un entraînement ne se gagne pas
-  const marque = ev.some((x) => x.type === 'points' && x.qui === 0), ouvrir = (dos: boolean) => { if (e.phase === 'debout') { lui.ouvert = Math.max(lui.ouvert, 1.2); lui.ouvertPar ??= 'feinte'; lui.dos = dos; lui.equilibre = Math.min(lui.equilibre, 60); } };
+  const marque = ev.some((x) => x.type === 'points' && x.qui === 0 && x.texte !== 'Sortie du tapis'), ouvrir = (dos: boolean) => { if (e.phase === 'debout') { lui.ouvert = Math.max(lui.ouvert, 1.2); lui.ouvertPar ??= 'feinte'; lui.dos = dos; lui.equilibre = Math.min(lui.equilibre, 60); } };
   if (etape === 'bouger') { if (distance(e) <= 2.6) aller(g, 'preparer'); }
   else if (etape === 'preparer' || etape === 'pres') { if (lui.ouvert > 0) aller(g, etape === 'preparer' ? 'jambes' : 'projection'); }
   else if (etape === 'jambes' || etape === 'projection') { ouvrir(etape === 'projection'); if (marque) aller(g, etape === 'jambes' ? 'sol' : 'sol2'); }

@@ -17,7 +17,7 @@ import { creerSolPositions } from './sol-positions';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, gardeDans, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 import type { BilanPrises } from '../moteur/clip-fichier';
 
-const C = REGLES.combat3d.tapisLibre, FIN = REGLES.combatBD.hologramme.fin;
+const C = REGLES.combat3d.tapisLibre, POS = C.solPositions, FIN = REGLES.combatBD.hologramme.fin;
 /** Un point à l'écran (pixels, depuis le coin du conteneur). */
 export interface PointEcran { x: number; y: number }
 export interface TapisLance {
@@ -67,7 +67,7 @@ const VICTOIRES = ['victoire-poings', 'victoire-bras', 'victoire-appel'], DEFAIT
 const GARDES = ['garde-base', 'garde-avancer'];
 /** Les prises attendues avant d'ouvrir (`prets`) : les gardes, et la garde qui tourne du décor (les deux lutteurs du fond, montrés
  *  à chaque image dès la carte d'accueil). Sans elle, sur un réseau lent, sa pose serait calculée en direct à chaque image (WBC-06). */
-const PREMIERES = [...GARDES, 'garde-tourner'];
+const PREMIERES = [...GARDES, 'garde-tourner', 'sol-lever'];
 const doux = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };
 function toile(l: number, h: number, peindre: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
   const t = document.createElement('canvas'); t.width = l; t.height = h; peindre(t.getContext('2d')!);
@@ -185,6 +185,8 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   // Ce que chaque lutteur montre : sa posture voulue et une clé ; quand la clé change, on passe de l'une à l'autre en fondu.
   let heure = 0;
   const gardeT = [0, 1.3], montre: (Posture | null)[] = [null, null], avant: (Posture | null)[] = [null, null], cle = ['', ''], fonduDe = [0, 0], fonduS = [0.3, 0.3];
+  /** Le but du fondu, suivi sans saut de signe d'une image à l'autre, et de quel côté on tourne pour le rejoindre. */
+  const sensBut = [new THREE.Quaternion(), new THREE.Quaternion()], cote = [1, 1];
   const sol = creerSolPositions(m);
   // Les finitions d'une prise (WBC-ANIM, étape 2, même option) : la scène montrée est celle des règles, avec le clip de la finition.
   const chargees = new Set<string>(), finitions = o.couches ? creerFinitions(o.finition ?? 0, (x) => chargees.has(x)) : null;
@@ -194,7 +196,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     montree.action = finitions.clip(s); montree.version = s.version; montree.meneur = s.meneur; montree.milieu = s.milieu; montree.cap = s.cap; montree.de = s.de;
     return montree;
   };
-  let finDepuis = -1, finAzimut = 0, gagnant: Qui = 0, danses = ['', ''];
+  let finDepuis = -1, finAzimut = 0, finCoupe = false, gagnant: Qui = 0, danses = ['', ''];
   // La marche (retour au centre, arbitre) : le mouvement « marche » commun aux modèles à squelette, quand il est là.
   const marcheurs: (Animateur | null)[] = [null, null, null], MARCHE = REGLES.monde.animations.marche;
   [...lutteurs, arbitre].forEach((L, k) => void L.charge.then(() => animateurDe(L.g)).then((a) => { if (!fini) marcheurs[k] = a; }, () => undefined));
@@ -219,7 +221,12 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   };
   const poser = (j: number, p: Posture | null, c: string, fondu: number) => {
     if (!p) return;
+    // Le but tourne pendant le fondu : arrivé à un demi-tour d'écart, le corps se serait retourné d'un coup (le chemin le plus court change
+    // de côté). Le fondu repart alors de ce que l'on voit, pour le temps qui lui reste.
+    const but = sensBut[j], signe = but.dot(p.quat) < 0 ? -1 : 1; but.set(p.quat.x * signe, p.quat.y * signe, p.quat.z * signe, p.quat.w * signe);
     if (c !== cle[j]) { cle[j] = c; avant[j] = montre[j]; fonduDe[j] = heure; fonduS[j] = fondu; }
+    else if (avant[j] && but.dot(avant[j]!.quat) * cote[j] < 0) { avant[j] = montre[j]; fonduS[j] -= heure - fonduDe[j]; fonduDe[j] = heure; }
+    if (avant[j]) cote[j] = Math.sign(but.dot(avant[j]!.quat)) || 1;
     const k = avant[j] && fonduS[j] > 0 ? doux((heure - fonduDe[j]) / fonduS[j]) : 1;
     if (k >= 1) avant[j] = null;
     montre[j] = avant[j] ? fondre(avant[j]!, p, k) : p;
@@ -357,7 +364,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     let but = { azimut: ecart > 0.3 * m && Math.abs(dAz) > ZONE_MORTE ? voulu - Math.sign(dAz) * ZONE_MORTE : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
     const marche = [false, false];
     if (finitions && e.phase !== 'scene') finitions.hors();
-    if (e.phase !== 'sol' && e.phase !== 'replace' && e.phase !== 'debout') sol.hors();
+    if (e.phase === 'scene' || e.phase === 'fin') sol.hors();
     if (couches) { actifs[0] = actifs[1] = false; dureesGardes[0] = dureeDe(GARDES[0], 'reussie'); dureesGardes[1] = dureeDe(GARDES[1], 'reussie'); }
     if (finDepuis >= 0) {
       // La fin : au centre, face à la caméra ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.
@@ -365,7 +372,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       const bras = (c: string) => ({ [`bras${c}`]: FIN.brasLeve, [`ecarteBras${c}`]: FIN.brasEcarte }), baisses = { ecarteBrasGauche: FIN.brasBaisse, ecarteBrasDroit: FIN.brasBaisse };
       const dedans = (j: Qui) => (j === 0 ? 'Gauche' : 'Droit'); // son bras du côté de l'arbitre
       for (const j of [0, 1] as Qui[]) {
-        if (t < 3.4) poser(j, droit(cote(j), face, j === gagnant ? { ...baisses, ...FIN.gagnant, ...(t > 1 ? bras(dedans(j)) : {}) } : { ...baisses, ...(t > 1 ? FIN.perdant : {}) }), t > 1 ? `fin-leve-${j}` : `fin-${j}`, 0.6);
+        if (t < 3.4) poser(j, droit(cote(j), face, j === gagnant ? { ...baisses, ...FIN.gagnant, ...(t > 1 ? bras(dedans(j)) : {}) } : { ...baisses, ...(t > 1 ? FIN.perdant : {}) }), t > 1 ? `fin-leve-${j}` : `fin-${j}`, finCoupe && t < 1 ? 0 : 0.6);
         else { const clip = danses[j], d = dureeDe(clip, 'reussie'), tc = t - 3.4; poser(j, corps(clip, 'reussie', tc < d ? tc : d - 0.35 + 0.35 * Math.cos((tc - d) * 1.7), 0, cote(j), face, 0), `danse-${j}`, 0.5); }
       }
       arbitre.g.visible = t < 4.2;
@@ -385,14 +392,20 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       // Au sol : la position tenue ou le passage en cours, et l'attaquant qui vient à sa place (src/monde/sol-positions.ts).
       const deux = sol.sol(e, montre, heure); if (deux) for (const j of [0, 1]) poser(j, deux[j], 'sol', 0);
       but = { azimut: deCote(e.sol.corps && e.sol.corps.mouv?.type !== 'lever' ? e.sol.corps.place.cap : cap0), hauteur: 0.5, loin: 4.5 * m * large(), x: milieu.x, z: milieu.z, y: 0.35 * m, zoom: 1 };
+      // Le tombé : la caméra se rapproche tant que l'autre est tenu sur le dos, au ras du tapis (plus haut si elle est derrière celui du dessus).
+      if (e.sol.tombe !== undefined) {
+        const V = POS.affichage.tombeCamera, dessus = e.l[e.sol.dessus].pos, derriere = (dessus.x - milieu.x / m) * Math.sin(but.azimut) + (dessus.z - milieu.z / m) * Math.cos(but.azimut) > 0;
+        but = { ...but, hauteur: V.hauteur[derriere ? 1 : 0], loin: V.loin * m * large(), y: V.y * m };
+      }
     } else if ((e.phase === 'replace' && e.replace) || e.phase === 'choix') {
       // Le replacement : ils se relèvent s'il le faut, puis marchent vers leur marque (jamais de saut), et se font face en garde.
-      // Folkstyle, le choix de la position : ils attendent debout.
+      // Folkstyle, le choix de la position : ils se relèvent et attendent debout.
       const R = e.replace ?? { attente: 1 }, leves = sol.replacer(e, montre, heure);
       for (const j of [0, 1] as Qui[]) {
         const l = e.l[j], pa = placeAvant[j], dx = pa ? l.pos.x - pa.x : 0, dz = pa ? l.pos.z - pa.z : 0, bouge = l.allure > 0 && Math.hypot(dx, dz) > 1e-5;
         // Il se relève par étapes, selon son état (sur le dos, à plat ventre, à genoux…).
-        if (leves) { capMarche[j] = capVers(e, j); poser(j, leves[j], 'sol', 0); continue; }
+        const releve = leves ? leves[j] : e.phase === 'choix' ? sol.debout(e, j, montre, heure, C.replacement.leverS) : null;
+        if (releve) { capMarche[j] = capVers(e, j); poser(j, releve, 'sol', 0); continue; }
         if (R.attente > 0) { capMarche[j] = capVers(e, j); gardeT[j] = (gardeT[j] + dt) % dureeDe('garde-base', 'reussie'); poser(j, corps('garde-base', 'reussie', gardeT[j], j, l.pos, capMarche[j]), 'leve', 0.8); continue; }
         if (bouge) { capMarche[j] = versAngle(capMarche[j], Math.atan2(dx, dz), 1 - Math.exp(-9 * dt)); marche[j] = true; poser(j, droit(l.pos, capMarche[j], { ecarteBrasGauche: -0.45, ecarteBrasDroit: -0.45 }), 'marche', 0.5); continue; }
         capMarche[j] = versAngle(capMarche[j], capVers(e, j), 1 - Math.exp(-9 * dt));
@@ -452,8 +465,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     lieuImpact: () => { p3.set(coup.x, 0.45 * m, coup.z).project(camera); return { x: ((p3.x + 1) / 2) * conteneur.clientWidth, y: ((1 - p3.y) / 2) * conteneur.clientHeight }; },
     signal: () => { signalDepuis = heure; },
     celebrer: (qui, clip) => { if (VICTOIRES.includes(clip)) provocs[qui] = clip; },
-    finir: (g, choisie) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
-    recommencer: () => { couches?.remettre(); vitesse?.recommencer(); finitions?.recommencer(); sol.hors(); coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = null; placeAvant[0] = placeAvant[1] = null; },
+    // Encore au tapis : une coupe franche vers le centre, comme à la télévision (sinon ils y volent couchés).
+    finir: (g, choisie) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; finCoupe = montre.some((p) => !!p && bassinDe(p).y < POS.affichage.coucheT * T); if (finCoupe) collee = true; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
+    recommencer: () => { couches?.remettre(); vitesse?.recommencer(); finitions?.recommencer(); sol.hors(); coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; avant[0] = avant[1] = montre[0] = montre[1] = null; placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),
     arreter: () => { fini = true; taille.disconnect(); viderScene(scene); r.domElement.remove(); },

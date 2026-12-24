@@ -705,9 +705,10 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - À savoir : avec un trajet de 0,25 s, l'invité reste désavantagé (simulation). À vérifier : sur deux iPhone, en 4G.
 
 ### 24/12/2026 — Combat 3D : le sol selon la situation et quatre essais réunis (claude/dev-local, 0.138.0)
-- Fait : au sol, les corps suivent la règle (dos, ventre, roulade, relevé par étapes), sortie pendant une prise ; trois gardes, musique qui
+- Fait : au sol, les corps suivent la règle (dos, ventre, roulade, relevé, tombé tenu), sortie pendant une prise ; trois gardes, musique qui
   monte, vitesse d'un geste (éteinte), simple jambe. Détail : cahier des charges, « Les lutteurs se replacent selon la situation ».
 - Règle de Corentin : « l'action est arrêter et le point est donner à celui encore entièrement dans le cercle, sauf au sol ».
 - Appris : cinq essais en parallèle se réunissent sans conflit si une base commune donne d'abord à chacun son fichier et son bloc de réglages.
-- Erreur et réparation : bras mesurés avec le mauvais gabarit de corps, donc fausse alerte ; toujours `REGLES.combat3d.clips.gabarit`.
+- Erreur et réparation : un corps se retournait d'un coup quand son but tournait pendant un fondu (l'angle le plus court change de côté au
+  demi-tour) ; l'écart se suit d'une image à l'autre (`tests/tapis-sol-affichage.test.ts`). Bras : toujours `REGLES.combat3d.clips.gabarit`.
 - Outil : `outils/atelier-sol/` filme une situation du sol sans jouer un combat. À vérifier : tout sur un vrai iPhone (partie 7, points 22 à 24).

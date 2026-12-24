@@ -158,6 +158,7 @@ export function etatLisible(x: unknown): x is EtatTapis {
   if (!paire(e.l, (l) => { const v = l as EtatTapis['l'][0] | null; return !!v && point(v.pos) && [v.equilibre, v.endurance, v.grande, v.fige, v.recharge, v.ouvert, v.allure, v.vers, v.repli, v.provoc].every(nombre) && (v.geste === null || (typeof v.geste?.id === 'string' && nombre(v.geste.age) && nombre(v.geste.duree))); })) return false;
   if (e.scene !== null && !(e.scene && typeof e.scene.action === 'string' && typeof e.scene.version === 'string' && point(e.scene.milieu) && [e.scene.cap, e.scene.de, e.scene.jusqua, e.scene.age, e.scene.duree].every(nombre) && e.scene.suite && (e.scene.meneur === 0 || e.scene.meneur === 1))) return false;
   if (e.sol?.corps !== undefined && !corpsLisible(e.sol.corps)) return false;
+  if (e.sol?.tombe !== undefined && !nombre(e.sol.tombe)) return false;
   if (e.sol !== null && !(e.sol && (e.sol.dessus === 0 || e.sol.dessus === 1) && nombre(e.sol.age) && paire(e.sol.centres, nombre) && (e.sol.fleches === undefined || paire(e.sol.fleches, point)))) return false;
   if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente))) return false;
   if (e.choix !== null && !(e.choix && (e.choix.qui === 0 || e.choix.qui === 1) && nombre(e.choix.age))) return false;
@@ -442,11 +443,11 @@ export class InviteLibre {
     const dt = this.phase === 'combat' ? Math.max(0, Math.min(L.avanceMaxS, maintenant - this.recuA)) : 0;
     if (dt === 0 || e.phase === 'fin' || e.phase === 'choix') return e;
     const geste = (l: EtatTapis['l'][0]) => (l.geste ? { ...l, geste: { ...l.geste, age: Math.min(l.geste.duree, l.geste.age + dt) } } : l);
-    if (e.phase === 'replace') return { ...e, replace: e.replace && e.replace.arrives ? { ...e.replace, signal: Math.max(0, e.replace.signal - dt) } : e.replace };
+    if (e.phase === 'replace') return { ...e, replace: !e.replace ? null : e.replace.arrives ? { ...e.replace, signal: Math.max(0, e.replace.signal - dt) } : e.replace.attente > 0 ? { ...e.replace, attente: Math.max(1e-3, e.replace.attente - dt) } : e.replace };
     return {
-      ...e, temps: Math.max(0, e.temps - dt), l: [geste(e.l[0]), geste(e.l[1])],
+      ...e, temps: e.sol?.tombe !== undefined ? e.temps : Math.max(0, e.temps - dt), l: [geste(e.l[0]), geste(e.l[1])],
       scene: e.scene ? { ...e.scene, age: Math.min(e.scene.duree, e.scene.age + dt) } : null,
-      sol: e.sol ? { ...e.sol, age: e.sol.age + dt } : null,
+      sol: e.sol ? { ...e.sol, age: e.sol.age + dt, ...(e.sol.corps?.mouv ? { corps: { ...e.sol.corps, mouv: { ...e.sol.corps.mouv, age: Math.min(e.sol.corps.mouv.duree, e.sol.corps.mouv.age + dt) } } } : {}) } : null,
     };
   }
 

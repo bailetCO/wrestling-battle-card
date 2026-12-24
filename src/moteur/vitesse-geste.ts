@@ -24,7 +24,8 @@ export function partDeVitesse(ms: number): number {
  *  au sol : jamais en garde, en marchant, ni quand il se relève ou va à sa marque. */
 export function enGesteRapide(e: EtatTapis, j: Qui): boolean {
   if (e.phase === 'debout') return e.l[j].geste !== null;
-  return e.phase === 'scene' || (e.phase === 'sol' && !!e.sol && e.sol.roule > 0);
+  const mouv = e.sol?.corps?.mouv;
+  return e.phase === 'scene' || (e.phase === 'sol' && !!mouv && mouv.type !== 'lever');
 }
 
 /** Ce qu'on garde des points suivis d'un lutteur (mains, pieds, tête, bassin…) d'une image à l'autre. */

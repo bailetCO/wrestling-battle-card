@@ -45,8 +45,8 @@ export function miroirPosture(p: Posture): Posture {
 }
 
 /** Un déplacement en cours : la posture d'où il part, et son heure. */
-interface Trajet { de: Posture; angles: Angles; bas: number; depuis: number; duree: number; tour: boolean; par: { angles: Angles; pieces: Record<string, number> } | null }
-interface Lever { t0: number; vers: number; bassin: THREE.Vector3; depuis: number }
+interface Trajet { de: Posture; angles: Angles; bas: number; depuis: number; duree: number; tour: boolean; /** De combien il tourne et roule jusqu'au but, suivis d'une image à l'autre (le but peut bouger). */ cap: number; roule: number; par: { angles: Angles; pieces: Record<string, number> } | null }
+interface Lever { t0: number; vers: number; bassin: THREE.Vector3; depuis: number; /** Les bassins de la scène, au départ et à la fin. */ b0: THREE.Vector3; bF: THREE.Vector3 }
 
 export function creerSolPositions(m: number) {
   let signe = '', debutBoucle = 0, deboutDepuis = 0;
@@ -58,13 +58,15 @@ export function creerSolPositions(m: number) {
     // Un grand déplacement se fait à quatre pattes, pas en se relevant.
     const I = tour && loin + angle > A.parDe ? instantDe(LEVER, 'reussie', A.parT) : null, q = I?.postures[0], x = q && anglesDe(q.quat);
     const duree = borne(A.fonduS + loin * A.fonduParM + angle * A.fonduParRad, I ? A.parS : A.fonduS, A.fonduMaxS);
-    trajets[j] = { de: montre, angles, bas: plusBas(montre, angles), depuis: heure, duree, tour, par: q && x ? { angles: { ...x, a: angles.a + court(angles.a, b.a) / 2 }, pieces: q.pieces } : null };
+    trajets[j] = { de: montre, angles, bas: plusBas(montre, angles), depuis: heure, duree, tour, cap: court(angles.a, b.a), roule: court(angles.r, b.r), par: q && x ? { angles: { ...x, a: angles.a + court(angles.a, b.a) / 2 }, pieces: q.pieces } : null };
   };
   /** La posture voulue `but`, rejointe depuis celle du trajet. `autour` : le bassin de l'autre, qu'il contourne. */
   const rejoindre = (j: Qui, but: Posture, heure: number, autour: THREE.Vector3 | null): Posture => {
     const t = trajets[j]; if (!t) return but;
     const x = (heure - t.depuis) / t.duree; if (x >= 1) { trajets[j] = null; return but; }
-    const k = doux(x), b = anglesDe(but.quat), cap = court(t.angles.a, b.a), roule = court(t.angles.r, b.r), pieces: Record<string, number> = {};
+    const k = doux(x), b = anglesDe(but.quat), pieces: Record<string, number> = {};
+    // Le but tourne pendant qu'on le rejoint : l'écart le suit par petits pas (recalculé à neuf, il changeait de sens au demi-tour).
+    const cap = (t.cap += court(t.angles.a + t.cap, b.a)), roule = (t.roule += court(t.angles.r + t.roule, b.r));
     // Une courbe qui passe près de la pose de passage (`par`), s'il y en a une.
     const par = t.par, courbe3 = (u: number, v: number | null | undefined, w: number) => (v == null ? mele(u, w, k) : mele(mele(u, v, k), mele(v, w, k), k));
     const vers = (u: number, v: number) => u + court(u, v), r1 = t.angles.r + roule;
@@ -115,14 +117,17 @@ export function creerSolPositions(m: number) {
   const lever = (j: Qui, montre: Posture, x: number, dureeS: number, pos: Point, cap: number, heure: number): Posture | null => {
     const fin = dureeDe(LEVER, 'reussie');
     const neuf = !levers[j];
-    if (!levers[j]) { levers[j] = { t0: etapeDe(montre), vers: versOu(anglesDe(montre.quat)), bassin: bassinDe(montre), depuis: x }; trajets[j] = null; }
+    if (!levers[j]) {
+      const t0 = etapeDe(montre), D = instantDe(LEVER, 'reussie', t0), F = instantDe(LEVER, 'reussie', fin); if (!D || !F) return null;
+      levers[j] = { t0, vers: versOu(anglesDe(montre.quat)), bassin: bassinDe(montre), depuis: x, b0: bassinDe(D.postures[0]), bF: bassinDe(F.postures[0]) }; trajets[j] = null;
+    }
     const L = levers[j]!, reste = fin - L.t0;
     // Celui qui part de plus loin prend tout son temps ; l'autre est debout avant lui.
     const part = reste <= 0 ? 1 : borne(((x - L.depuis) * dureeS) / Math.max(0.35, Math.min(dureeS * (1 - L.depuis), reste * A.leverRythme))), t = L.t0 + reste * part;
-    const I = instantDe(LEVER, 'reussie', t), D = instantDe(LEVER, 'reussie', L.t0); if (!I || !D) return null;
+    const I = instantDe(LEVER, 'reussie', t); if (!I) return null;
     // Il se tourne et rejoint sa place surtout en se relevant (à partir des quatre pattes).
     const k = reste <= 0 ? doux((x * dureeS) / 0.4) : doux((part - A.tourneDe) / (1 - A.tourneDe)), vers = L.vers + court(L.vers, cap) * k, q = new THREE.Quaternion().setFromAxisAngle(Y, vers);
-    const p0 = I.postures[0], b = bassinDe(p0), b0 = bassinDe(D.postures[0]), bF = bassinDe(instantDe(LEVER, 'reussie', fin)!.postures[0]);
+    const p0 = I.postures[0], b = bassinDe(p0), { b0, bF } = L;
     // Le clip avance un peu en se relevant (les pieds restent en place) ; l'écart avec sa place finale est rattrapé en route.
     const avance = new THREE.Vector3(b.x - b0.x, 0, b.z - b0.z).applyQuaternion(q), total = new THREE.Vector3(bF.x - b0.x, 0, bF.z - b0.z).applyQuaternion(new THREE.Quaternion().setFromAxisAngle(Y, cap));
     const but = new THREE.Vector3(L.bassin.x, 0, L.bassin.z).add(avance).add(new THREE.Vector3(pos.x * m - L.bassin.x - total.x, 0, pos.z * m - L.bassin.z - total.z).multiplyScalar(k));
@@ -152,17 +157,18 @@ export function creerSolPositions(m: number) {
     /** Ils se relèvent pendant le replacement (chrono arrêté) : null si l'attente n'est pas un relevé. */
     replacer(e: EtatTapis, montre: readonly (Posture | null)[], heure: number): [Posture, Posture] | null {
       const r = e.replace; if (!r?.leve || r.attente <= 0 || !montre[0] || !montre[1]) return null;
-      signe = 'lever';
+      // Il était peut-être déjà en train de se relever (le temps vient de finir) : il continue depuis ce que l'on voit.
+      if (signe !== 'replace') { signe = 'replace'; levers[0] = levers[1] = null; }
       const x = 1 - r.attente / r.leve, deux = ([0, 1] as const).map((j) => lever(j, montre[j]!, x, r.leve!, e.l[j].pos, capVers(e, j), heure));
       return deux[0] && deux[1] ? (deux as [Posture, Posture]) : null;
     },
     /** Le combat reprend debout alors qu'un corps est encore au tapis (une attaque écrasée, par exemple) : il se relève vite, par les
      *  mêmes étapes, sans rien changer aux règles. Null : il est déjà debout, ou il lance un geste. */
-    debout(e: EtatTapis, j: Qui, montre: readonly (Posture | null)[], heure: number): Posture | null {
-      if (signe !== 'debout') { const leve = signe === 'lever'; this.hors(); signe = 'debout'; deboutDepuis = heure; for (const i of [0, 1]) enBas[i] = !leve && !!montre[i] && etapeDe(montre[i]!) < A.deboutDe; }
-      const x = (heure - deboutDepuis) / A.deboutS;
+    debout(e: EtatTapis, j: Qui, montre: readonly (Posture | null)[], heure: number, dureeS: number = A.deboutS): Posture | null {
+      if (signe !== 'debout') { const leve = signe === 'lever' || signe === 'replace'; this.hors(); signe = 'debout'; deboutDepuis = heure; for (const i of [0, 1]) enBas[i] = !leve && !!montre[i] && etapeDe(montre[i]!) < A.deboutDe; }
+      const x = (heure - deboutDepuis) / dureeS;
       if (!enBas[j] || x >= 1 || e.l[j].geste || !montre[j]) { enBas[j] = false; return null; }
-      return lever(j, montre[j]!, x, A.deboutS, e.l[j].pos, capVers(e, j), heure);
+      return lever(j, montre[j]!, x, dureeS, e.l[j].pos, capVers(e, j), heure);
     },
     /** Ni au sol ni en train de se relever : on oublie tout. */
     hors() { if (signe) { signe = ''; levers[0] = levers[1] = null; trajets[0] = trajets[1] = null; } },

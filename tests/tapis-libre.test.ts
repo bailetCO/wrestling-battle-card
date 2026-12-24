@@ -325,7 +325,7 @@ test('au sol, sans action, l’arbitre remet les lutteurs debout : ils reviennen
 });
 test('le tombé : un retournement sur un lutteur dans le rouge peut finir le combat', () => {
   const e = auSol(), h = toujours(0); e.l[1].endurance = 5;
-  viser(e, 0); geste(e, 0, 'sol', h); assert.equal(e.phase, 'fin'); assert.equal(e.gagnant, 0); assert.equal(e.fin, 'tombe');
+  viser(e, 0); geste(e, 0, 'sol', h); assert.ok(e.sol!.tombe !== undefined); jusqua(e, h, (x) => x.phase === 'fin', 4); assert.equal(e.gagnant, 0); assert.equal(e.fin, 'tombe');
   const f = auSol(); viser(f, 0); geste(f, 0, 'sol', h); assert.equal(f.phase, 'sol', 'pas de tombé sur un lutteur frais');
 });
 
@@ -476,6 +476,11 @@ test('l’entraînement : un joueur qui suit la bulle va au bout, dans l’ordre
   assert.ok(g.fini, `arrêté à « ${ETAPES[g.rang].id} »`); assert.deepEqual(vues, ETAPES.map((x) => x.id)); assert.ok(t < 120, `${t} s`);
   assert.equal(e.temps, 180); assert.ok(e.score[0] >= 4 && e.score[1] === 0);
 });
+test('l’entraînement : un point de sortie du tapis ne fait pas passer au sol, seule une prise le fait', () => {
+  const e = tapisNeuf(), g = guideNeuf(e), i = ETAPES.findIndex((x) => x.id === 'jambes'); e.phase = 'debout'; g.rang = i;
+  const pts = (texte: string): Evenement => ({ type: 'points', qui: 0, n: 1, texte });
+  avancerGuide(g, e, [pts('Sortie du tapis')], PAS); assert.equal(g.rang, i); avancerGuide(g, e, [pts('Amenée au sol')], PAS); assert.equal(ETAPES[g.rang].id, 'sol');
+});
 test('l’entraînement : le partenaire attend ; ses gestes ne passent pas, ceux du joueur passent', () => {
   const e = tapisNeuf(), g = guideNeuf(e);
   for (const id of ['bouger', 'preparer', 'jambes', 'pres', 'projection']) { g.rang = ETAPES.findIndex((x) => x.id === id); assert.deepEqual(commandePartenaire(g, e), { x: 0, z: 0 }, id); assert.equal(hasardGuide(g)(), 0, id); }
@@ -544,7 +549,7 @@ test('Folkstyle, au sol : on ne relève pas les lutteurs ; le temps passé dessu
 });
 test('Folkstyle : le tombé, une mise en danger tenue jusqu’au bout sur un lutteur dans le rouge', () => {
   const e = folkAuSol(0, 3.9), h = toujours(0); e.l[1].endurance = 5;
-  const ev = jusqua(e, h, (x) => x.phase === 'fin', 2); assert.equal(e.fin, 'tombe'); assert.equal(e.gagnant, 0); assert.deepEqual(points(ev), ['0+4 Mise en danger']);
+  const ev = jusqua(e, h, (x) => x.phase === 'fin', 4); assert.equal(e.fin, 'tombe'); assert.equal(e.gagnant, 0); assert.deepEqual(points(ev), ['0+4 Mise en danger']);
 });
 test('Folkstyle : sortir du tapis ne donne pas de point la première fois (avertissement), puis 1 point', () => {
   const e = tapisNeuf({ mode: 'folk' }), h = toujours(0.5), ev: Evenement[] = [];
@@ -986,8 +991,8 @@ test('Sol aux boutons : la Bascule met sur le dos, 2 points ; le Verrou au signa
 test('Sol aux boutons, sur le dos : celui du dessus suit sa flèche 2,6 secondes, c’est le tombé, qui gagne le combat ; celui du dessous suit la sienne 0,8 seconde, il est dégagé', () => {
   const h = toujours(0.99), vers = (e: EtatTapis, j: Qui): Commande => ({ x: e.sol!.fleches![j].x, z: e.sol!.fleches![j].z });
   const e = solR(0); echangeSol(e, 0, 'sol-bascule', h); let t = 0;
-  while (e.phase === 'sol' && t < 10) { pas(e, h, vers(e, 0)); t += PAS; }
-  assert.equal(e.phase, 'fin'); assert.equal(e.fin, 'tombe'); assert.equal(e.gagnant, 0); assert.ok(Math.abs(t - SB.tombeS) < 0.1, `tombé en ${t} s`);
+  while (e.phase === 'sol' && e.sol!.tombe === undefined && t < 10) { pas(e, h, vers(e, 0)); t += PAS; }
+  jusqua(e, h, (x) => x.phase === 'fin', 4); assert.equal(e.fin, 'tombe'); assert.equal(e.gagnant, 0); assert.ok(Math.abs(t - SB.tombeS) < 0.1, `tombé en ${t} s`);
   // Le pont : dégagé avant le tombé, l'arbitre relève les lutteurs, le score garde les 2 points de la Bascule.
   const p = solR(0); echangeSol(p, 0, 'sol-bascule', h); const ev: Evenement[] = []; t = 0;
   while (p.phase === 'sol' && t < 10) { ev.push(...pas(p, h, vers(p, 0), vers(p, 1))); t += PAS; }

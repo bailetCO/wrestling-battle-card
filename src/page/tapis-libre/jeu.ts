@@ -391,7 +391,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
     if (e.phase === 'sol' && !reflexe) {
       // La jauge : la zone dorée du joueur, le curseur qui va et vient ; le bouton s'illumine quand c'est le moment.
-      const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0;
+      const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0 || e.sol!.tombe !== undefined;
       jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
       jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
       jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';

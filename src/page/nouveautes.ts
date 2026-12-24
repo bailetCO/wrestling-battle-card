@@ -12,10 +12,10 @@ export const NOUVEAUTES: Nouveautes[] = [
     date: '2026-12-24',
     lignes: [
       'Tapis Libre, au sol : les lutteurs se placent selon la situation. Sur le dos, on te plaque ; à plat ventre, on te tient sur le côté ; et on se relève étape par étape.',
+      'Le tombé se voit enfin : l\'adversaire est tenu sur le dos le temps que l\'arbitre compte, puis c\'est gagné.',
       'Le retournement devient une vraie roulade : l\'attaquant ceinture l\'autre et ils traversent le tapis ensemble.',
       'Sortie du cercle : la prise s\'arrête, 1 point pour celui qui est encore dedans. Au sol, sortir ne coûte rien : on reprend debout, au centre.',
-      'Cocoach, Pedro et le Rival ont chacun leur garde, et la simple jambe est plus vivante.',
-      'La musique monte avec le combat, surtout quand le score est serré.',
+      'Cocoach, Pedro et le Rival ont chacun leur garde, la simple jambe est plus vivante, et la musique monte quand le score est serré.',
     ],
   },
   {

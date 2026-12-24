@@ -28,7 +28,8 @@ test('jamais en garde, en marche ni au replacement ; seulement pendant un geste,
   e.l[0].geste = geste; assert.equal(enGesteRapide(e, 0), true); assert.equal(enGesteRapide(e, 1), false, 'l’autre est toujours en garde');
   e.l[0].geste = null; e.phase = 'scene'; e.scene = {} as Scene; assert.equal(enGesteRapide(e, 0), true); assert.equal(enGesteRapide(e, 1), true);
   e.scene = null; for (const p of ['replace', 'choix', 'fin'] as const) { e.phase = p; assert.equal(enGesteRapide(e, 0), false, p); }
-  e.phase = 'sol'; e.sol = { roule: 0 } as Sol; assert.equal(enGesteRapide(e, 0), false, 'au sol, sans bouger'); e.sol.roule = 0.5; assert.equal(enGesteRapide(e, 0), true);
+  e.phase = 'sol'; e.sol = { roule: 0 } as Sol; assert.equal(enGesteRapide(e, 0), false, 'au sol, sans bouger'); const passage = (type: 'ceinture' | 'basculer' | 'lever') => { e.sol!.corps = { pos: 'ventre', place: { x: 0, z: 0, cap: 0, cote: 1 }, mouv: { type, age: 0, duree: 1 } }; return enGesteRapide(e, 0); };
+  assert.ok(passage('ceinture') && passage('basculer')); assert.equal(passage('lever'), false, 'il se relève');
 });
 
 test('la vitesse mesurée est la vraie, à 30, 60 ou 120 images par seconde', () => {

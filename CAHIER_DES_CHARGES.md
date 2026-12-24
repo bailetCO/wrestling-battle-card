@@ -3369,8 +3369,13 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **Se relever** se fait par étapes, à partir de l'état du corps : à plat ventre, sur les mains, à quatre pattes, à genoux, une jambe,
       debout. Il faut 1,7 s depuis le ventre, 2,1 s depuis le dos ; quand l'arbitre relève : 1,9 et 2,3 s.
     - Folkstyle : la bascule met sur le dos, se dégager ramène à plat ventre, le renversement échange les places. Réflexe sans le sol :
-      les deux se relèvent vite, sans attendre. Mesuré entre ordinateurs (60 combats par case) : mêmes scores à 1 ou 2 points près, des
-      combats plus longs de 0 à 26 secondes, un peu moins de tombés.
+      les deux se relèvent vite, sans attendre.
+    - **Le tombé se voit** : à plat ventre, il est d'abord basculé sur le dos ; l'autre l'y tient 1,6 s, le temps que l'arbitre compte
+      (chrono arrêté, plus personne ne peut rien faire), puis le combat est fini (`solPositions.tombeS`). La caméra se rapproche, puis
+      l'image coupe franchement vers le centre, où l'arbitre lève le bras du gagnant.
+    - Mesuré entre ordinateurs (500 combats par case, avant puis après) : mêmes scores à 2 points près, combats plus longs de 12 à 27
+      secondes, et **moins de tombés** : lutte libre de 10 à 4 % (niveau 1) et de 19 à 12 % (niveau 3), Folkstyle de 9 à 3 % et de 51 à
+      33 %. **À décider par Corentin** : garder, ou monter la chance du tombé (`sol.tombe`, `folk.danger.tombe`).
   - **Endurance** : trois zones de couleur ; chaque geste coûte, bouger aussi ; elle revient en garde. Fatigué, on va moins vite et on
     rate plus.
   - **Grande Prise** : la jauge monte avec les réussites (autour du bouton Projection) ; pleine, la projection (l'arraché) passe à coup
@@ -3633,7 +3638,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - Celui du **dessous** touche dans le doré : il **s'échappe**, **1 point**, on reprend debout sur place. Au **cœur** du doré (une
       bande blanche, un tiers de la zone) : il **renverse** l'autre, **2 points**, et passe dessus. **En danger**, toucher dans le doré
       le **dégage** : l'autre ne marque que ce qu'il a déjà tenu. Sa zone part petite et grandit avec le temps passé dessous.
-    - **Le temps de contrôle** : le temps passé dessus est compté (affiché sous le chrono). **30 secondes de plus que l'autre : 1 point**
+    - **Le temps de contrôle** : le temps passé dessus est compté (affiché sous le chrono), sauf pendant que l'autre, échappé, se relève. **30 secondes de plus que l'autre : 1 point**
       à la fin du combat.
     - **La position** : avant la 2e période, un **tirage au sort** dit qui choisit : **debout, dessus ou dessous** ; l'autre choisit
       avant la 3e. Le chrono attend. Dessus ou dessous : les deux se rejoignent au centre en marchant, et la période commence au sol.

@@ -31,6 +31,10 @@ export const SCENARIOS: Record<string, Scenario> = {
   'double-roulade': prise('double-jambe', 1.45, { ausol: (e, t) => (t > 1.8 ? { qui: 0 } : null) }),
   'double-releve': prise('double-jambe', 1.45, { ausol: (e, t) => (t > 1.8 ? { qui: 1 } : null) }),
   'ceinture-roulade': prise('ceinture-arriere', 1.3, { depart: (e) => { e.l[1].ouvert = 3; e.l[1].dos = true; e.l[1].ouvertPar = 'tirade'; }, ausol: (e, t) => (t > 1.5 ? { qui: 0 } : null) }),
+  // Le tombé : à bout de souffle, il est basculé et tenu sur le dos (depuis le ventre, depuis le dos, en Folkstyle).
+  'tombe-ventre': prise('simple-jambe', 1.9, { ausol: (e, t) => { e.l[1].endurance = 2; return t > 1.8 ? { qui: 0 } : null; } }),
+  'tombe-dos': prise('tour-de-hanche', 1.3, { ausol: (e, t) => { e.l[1].endurance = 2; return t > 2.4 ? { qui: 0 } : null; } }),
+  'tombe-folk': prise('double-jambe', 1.45, { mode: 'folk', ausol: (e, t) => { e.l[1].endurance = 2; return t > 1.8 && e.sol!.danger === null ? { qui: 0 } : null; } }),
   // La sortie du tapis : la prise arrêtée au bord (1 point), la projection qui finit dehors, la roulade qui sort (rien, retour au centre).
   'bord-jambe': prise('double-jambe', 1.45, { depart: (e) => auBord(e, 0.12) }),
   'bord-hanche': prise('tour-de-hanche', 1.3, { depart: (e) => auBord(e, 0.25) }),

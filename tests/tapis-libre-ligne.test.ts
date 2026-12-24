@@ -206,6 +206,16 @@ test('coupure côté hôte : l’invité le voit (« ne répond plus »), puis l
   assert.ok(p.invite.hotePerdu(p.s.t));
 });
 
+test('entre deux messages, l’invité voit avancer les passages au sol et les relevés ; pendant le tombé, son chrono est arrêté', () => {
+  const p = salle('libre'); p.jusqua(() => p.invite.phase === 'combat', 10);
+  const voir = (change: (e: EtatTapis) => void) => { const e = structuredClone(p.hote.etat!); change(e); (p.invite as unknown as { recu: EtatTapis }).recu = e; const t = (p.invite as unknown as { recuA: number }).recuA; return [p.invite.etat(t + 0.02)!, p.invite.etat(t + 0.05)!] as const; };
+  const sol = (tombe?: number) => (e: EtatTapis) => { e.phase = 'sol'; e.scene = null; e.sol = { dessus: 0, age: 0, centres: [0.5, 0.5], retournements: 0, roule: 1, danger: null, corps: { pos: 'ventre', place: { x: 0, z: 0, cap: 0, cote: 1 }, mouv: { type: 'ceinture', age: 0.3, duree: 1.5 } }, ...(tombe === undefined ? {} : { tombe }) } as unknown as EtatTapis['sol']; };
+  const ecart = (x: number, y: number) => Math.abs(y - x - 0.03) < 1e-6;
+  let [a, b] = voir(sol()); assert.ok(ecart(a.sol!.corps!.mouv!.age, b.sol!.corps!.mouv!.age)); assert.ok(ecart(b.temps, a.temps));
+  [a, b] = voir(sol(1)); assert.ok(ecart(a.sol!.corps!.mouv!.age, b.sol!.corps!.mouv!.age)); assert.equal(a.temps, b.temps);
+  [a, b] = voir((e) => { e.phase = 'replace'; e.scene = null; e.sol = null; e.replace = { cibles: [{ x: -1, z: 0 }, { x: 1, z: 0 }], attente: 0.9, leve: 1.3, signal: 1, arrives: false, sol: null } as EtatTapis['replace']; });
+  assert.ok(ecart(b.replace!.attente, a.replace!.attente));
+});
 test('quitter : celui qui quitte pendant le combat perd, dans la vue de chacun', () => {
   const a = salle('libre'); a.jusqua(() => a.invite.phase === 'combat', 10);
   a.invite.quitter(); assert.equal(a.invite.vainqueur(), 1);

@@ -3780,6 +3780,8 @@ export const REGLES = {
         leverS: { ventre: 1.7, dos: 2.1, quatre: 1.3 }, ecartLeverM: 1.3,
         // L'attaquant s'installe : personne ne touche la jauge avant `installeS` secondes ; `suiteS` : l'attente après un passage.
         installeS: 0.9, suiteS: 0.3,
+        // Le tombé : une fois sur le dos, il y est tenu `tombeS` secondes, le temps que l'arbitre compte ; puis le combat est fini.
+        tombeS: 1.6,
         // Sur le dos (lutte libre) : au cœur de sa zone, celui du dessous sort et se relève d'un coup ; ailleurs dans sa zone, il roule
         // à plat ventre et ça continue au sol.
         sortieDirecte: true,
@@ -3788,8 +3790,9 @@ export const REGLES = {
         // à genoux (l'instant `parT` de la scène sol-lever) si le chemin dépasse `parDe` (mètres + radians), en `parS` secondes au moins, les genoux pliés dès la première part de `genoux`, dépliés après la seconde.
         // Le relevé : ses `etapes` (secondes de la scène sol-lever), d'où l'on part selon son état ; il se tourne vers l'autre à partir de
         // `tourneDe` (part du relevé) ; `leverRythme` : la durée d'une seconde de scène. Quand le combat
-        // reprend tout de suite (une attaque écrasée), un corps encore au tapis (avant l'étape `deboutDe`) se relève en `deboutS` secondes.
-        affichage: { fonduS: 0.16, fonduParM: 0.4, fonduParRad: 0.16, fonduMaxS: 0.85, contourM: 0.25, pasM: 0.45, pasRad: 0.3, parT: 1.65, parDe: 0.9, parS: 0.75, genoux: [0.35, 0.55], etapes: [0, 0.3, 0.6, 0.95, 1.3, 1.65, 2, 2.28, 2.6], tourneDe: 0.35, leverRythme: 0.88, deboutS: 0.8, deboutDe: 2 },
+        // reprend tout de suite (une attaque écrasée), un corps encore au tapis (avant l'étape `deboutDe`) se relève en `deboutS` secondes. `tombeCamera` : la vue pendant le tombé (`hauteur` : devant, derrière) ; `coucheT` : un bassin plus bas que cette
+        // part de la taille, à la fin du combat, est encore au tapis.
+        affichage: { fonduS: 0.16, fonduParM: 0.4, fonduParRad: 0.16, fonduMaxS: 0.85, contourM: 0.25, pasM: 0.45, pasRad: 0.3, parT: 1.65, parDe: 0.9, parS: 0.75, genoux: [0.35, 0.55], etapes: [0, 0.3, 0.6, 0.95, 1.3, 1.65, 2, 2.28, 2.6], tourneDe: 0.35, leverRythme: 0.88, deboutS: 0.8, deboutDe: 2, tombeCamera: { hauteur: [0.28, 0.8] as [number, number], loin: 3.7, y: 0.3 }, coucheT: 0.35 },
       },
       // Le corps : on ne se traverse pas ; on court moins vite fatigué.
       distance: { minM: 0.95, maxM: 7 }, vitesseMS: 1.9, recul: { postM: 0.55 },

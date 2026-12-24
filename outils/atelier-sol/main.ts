@@ -52,7 +52,7 @@ function pas(dt: number): Record<string, unknown> {
   const n = Math.max(1, Math.round(dt / PAS)), dits: string[] = [];
   for (let i = 0; i < n; i++) {
     horloge += PAS; const cmds = scn.commandes(e, horloge) as [Commande, Commande];
-    for (const x of avancer(e, PAS, cmds, () => scn.hasard ?? 0)) if (x.texte) dits.push(`${x.texte}${x.sous ? ` (${x.sous})` : ''}`);
+    for (const x of avancer(e, PAS, cmds, () => scn.hasard ?? 0)) { if (x.texte) dits.push(`${x.texte}${x.sous ? ` (${x.sous})` : ''}`); if (x.type === 'fin') S!.finir(x.qui!); }
   }
   S!.montrer(e, dt);
   return { t: horloge, phase: e.phase, score: e.score, dits, pos: e.l.map((l) => [l.pos.x, l.pos.z]), sol: e.sol };

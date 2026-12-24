@@ -96,6 +96,14 @@ describe('la sortie du tapis (Corentin, 24/12/2026)', () => {
   it('loin du bord, la même prise donne ses points et continue au sol', () => {
     const { e, h, ev } = auBord(3); ev.push(...jusqua(e, h, (x) => x.phase !== 'debout' && x.phase !== 'scene')); assert.deepEqual(points(ev), ['0+2 Amenée au sol']); assert.equal(e.phase, 'sol');
   });
+  it('une sortie sifflée quand le temps est déjà écoulé : la période finit tout de suite, sans « Luttez ! » à 0:00', () => {
+    const { e, h, ev } = auBord(0.1); ev.push(...jusqua(e, h, (x) => x.phase === 'scene')); e.temps = 0.05; ev.push(...jusqua(e, h, (x) => x.phase === 'replace')); assert.deepEqual(points(ev), ['0+1 Sortie du tapis']);
+    assert.equal(e.periode, 2); assert.ok(e.temps > 0); assert.ok(!jusqua(e, h, (x) => x.phase === 'debout', 12).some((x) => /période/.test(x.texte ?? '')), 'une seule annonce');
+  });
+  it('une prise où personne ne tombe (tête claquée) : le bord compte jusqu’à la fin du geste', () => {
+    const e = face(1.1), R = e.l[0].pos.x - margeBord(e.l[0]), h = toujours(0), ev: Evenement[] = []; e.l[0].pos = { x: R + 0.59, z: 0 }; e.l[1].pos = { x: R + 1.69, z: 0 };
+    ev.push(...pas(e, h, { ...RIEN, geste: 'snap' }), ...jusqua(e, h, (x) => x.phase === 'scene', 2), ...jusqua(e, h, (x) => x.phase !== 'scene', 4)); assert.deepEqual(points(ev), ['1+1 Sortie du tapis']);
+  });
   it('au sol : une roulade qui sort du cercle ne donne aucun point de sortie, le combat reprend debout au centre', () => {
     const { e } = auSolPar('simple-jambe'), h = toujours(0.5), c = e.sol!.corps!, R = e.l[1].pos.x + margeBord(e.l[1]);
     c.place = { x: R - 0.5, z: 0, cap: 0, cote: 1 }; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c });
@@ -167,4 +175,30 @@ test('l’écran annonce la position qui vient : « Plaquer » seulement s’il 
   mouvoir(s, 'sortie'); assert.deepEqual([s.pos, positionAVenir(s)], ['dos', 'ventre']);
   while (s.mouv) avancerMouvement(s, 1 / 60);
   assert.equal(positionAVenir(s), 'ventre'); mouvoir(s, 'basculer'); assert.equal(positionAVenir(s), 'dos');
+});
+
+test('le tombé : basculé sur le dos s’il était à plat ventre, tenu le temps que l’arbitre compte, chrono arrêté, puis c’est fini', () => {
+  for (const [prise, mode, points] of [['simple-jambe', 'libre', 4], ['tour-de-hanche', 'libre', 6], ['simple-jambe', 'folk', 7]] as const) {
+    const { e } = auSolPar(prise, mode), h = toujours(0), nom = `${prise}, ${mode}`, ev: Evenement[] = [];
+    for (let t = 0; t < 15 && e.sol?.tombe === undefined; t += PAS) { e.l[1].endurance = 1; ev.push(...pas(e, h, peutLancer(e, 0, 'sol') ? { ...RIEN, geste: 'sol', vise: 'zone' } : RIEN)); }
+    assert.ok(e.sol?.tombe !== undefined, `${nom} : pas de tombé`);
+    assert.equal(e.phase, 'sol'); assert.equal(positionAVenir(e.sol!.corps!), 'dos', nom); assert.ok(ev.some((x) => x.texte === 'Tombé !')); assert.ok(!ev.some((x) => x.type === 'fin'));
+    const temps = e.temps, suite: Evenement[] = []; let dos = 0;
+    for (const j of [0, 1] as Qui[]) assert.ok(!peutLancer(e, j, 'sol'), nom);
+    assert.ok(etatLisible(JSON.parse(JSON.stringify(e)))); assert.equal(miroir(e).sol!.tombe, e.sol!.tombe);
+    while ((e.phase as string) !== 'fin') { suite.push(...pas(e, h, { ...RIEN, geste: 'sol' }, { ...RIEN, geste: 'sol' })); if (e.phase === 'sol' && e.sol!.corps!.pos === 'dos' && !e.sol!.corps!.mouv) dos += PAS; }
+    assert.ok(dos > P.tombeS - 0.05, `${nom} : tenu ${dos.toFixed(2)} s sur le dos`); assert.equal(e.temps, temps, 'le chrono est arrêté');
+    assert.deepEqual([e.gagnant, e.fin, e.score[0]], [0, 'tombe', points], nom); assert.equal(suite.filter((x) => x.type === 'fin').length, 1); assert.ok(!suite.some((x) => x.type === 'points'));
+  }
+});
+test('le tombé donné à la dernière seconde compte : la fin du temps ne le remplace pas', () => {
+  const { e } = auSolPar('tour-de-hanche'), h = toujours(0);
+  while (!peutLancer(e, 0, 'sol')) pas(e, h);
+  e.l[1].endurance = 1; e.temps = PAS / 2; pas(e, h, { ...RIEN, geste: 'sol', vise: 'zone' });
+  assert.ok(e.sol?.tombe !== undefined); jusqua(e, h, (x) => x.phase === 'fin'); assert.equal(e.fin, 'tombe');
+});
+test('Folkstyle : une fois échappé, le temps pour se relever ne compte plus comme du contrôle', () => {
+  const { e } = auSolPar('simple-jambe', 'folk'), h = toujours(0.5); while (!peutLancer(e, 1, 'sol')) pas(e, h);
+  const ev: Evenement[] = []; for (let t = 0; t < 12 && e.sol?.corps?.mouv?.type !== 'lever'; t += PAS) ev.push(...pas(e, h, RIEN, peutLancer(e, 1, 'sol') ? { ...RIEN, geste: 'sol', vise: 'zone' } : RIEN));
+  assert.ok(points(ev).includes('1+1 Échappement')); const avant = [...e.controle]; jusqua(e, h, (x) => x.phase !== 'sol', 5); assert.deepEqual(e.controle, avant);
 });
