@@ -213,14 +213,17 @@ ne bouge pas (la respiration s'accélère toujours un peu après un geste de l'a
 | Celui **qui est feinté** | bassin, de haut en bas en 0,06 s | 0,3 | **6 à 7** | 0,3 |
 | Celui **qui est feinté** | mains | 1 à 2 | 5 en arrière | 1 |
 
-- **Le recul de la jambe avant et les bras tendus ne viennent pas du sursaut** : le seul vrai recul de la jambe avant est dans le geste
-  de la feinte elle-même, chez celui qui feinte (« feinter » peut se lire « feinteur » ou « feinté » : à lui de dire lequel il
-  regardait). C'est le début de la double jambe, joué en avant puis à l'envers en 0,3 s (`poseGeste`, `scene-tapis-libre.ts`). Il est le
-  même option éteinte, donc aussi dans le jeu des joueurs : **retirer le sursaut ne le change pas**.
-- **Le sursaut avait bien un défaut** : réglé sur 0,4 s, il était coupé net à 0,3 s (la fin de la feinte). Le bassin tombait de 6 à 7 cm en
-  quatre images et le pied avant se levait sur place : cela peut se lire comme une perte de contrôle.
-- **Autre piste, pas vérifiée auprès de lui** : au même instant, les règles font clignoter tout le corps du feinté en rouge et baissent son
-  équilibre (« il a mordu »), option allumée ou non. Ce rouge peut aussi se lire comme une pénalité.
+- **Il regardait celui qui est feinté** (sa réponse du 23/12 au soir, sur une image A/B : « B, il la reçoit »). Le retrait du sursaut porte
+  donc bien sur ce qu'il a vu ; le geste de celui qui feinte ne change pas.
+- **Le sursaut avait un vrai défaut** : réglé sur 0,4 s, il était coupé net à 0,3 s (la fin de la feinte). À la 1re feinte, le corps partait
+  5 cm en arrière, puis le bassin tombait de 7 cm en quatre images, les mains revenaient de 8 cm vers l'avant et le pied avant se levait de
+  8 cm sur place. C'est sans doute ce qu'il décrit (« baisse son corps », « tend légèrement ses bras », la jambe avant), même si le pied
+  avant, mesuré, ne reculait pas.
+- **Le geste de la feinte**, chez celui qui feinte, tend aussi les bras et recule la jambe avant : c'est le début de la double jambe, joué en
+  avant puis à l'envers en 0,3 s (`poseGeste`, `scene-tapis-libre.ts`), le même option éteinte. Ce n'est pas lui qui est en cause.
+- **La piste suivante, si le feinté lui paraît encore pénalisé** : l'éclair rouge. Au bout de la feinte, les règles font clignoter tout le corps
+  du feinté en rouge et baissent son équilibre (« il a mordu », `ouvrir`, `tapis-libre.ts`), option allumée ou non. Il reste tel quel.
+- **À juger par lui** : le rendu sans sursaut, sur son iPhone, dans la version de test (0.137.21).
 
 **L'autre condition, « aucune baisse mesurable sur iPhone »** : tenue sur la séquence de 90 s (un passage avec, 60 images par seconde ; un
 sans, 59,9 ; l'animation prend 0,34 ms par image) : `docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`. Pas encore essayée dans un

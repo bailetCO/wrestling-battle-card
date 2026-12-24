@@ -676,4 +676,5 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Appris : ce qu'il décrit (bras tendus, jambe avant qui recule) est surtout le geste de celui qui feinte, présent aussi sans l'option :
   avant de retirer un effet sur un retour, mesurer d'où vient chaque mouvement décrit.
 - Erreur et réparation : le sursaut durait 0,4 s, la feinte 0,3 s ; il était coupé net (bassin : 7 cm en 4 images). Retiré avec lui.
-- À vérifier : lequel des deux Corentin regardait ; l'éclair rouge du feinté peut aussi se lire comme une pénalité.
+- Corrigé (le soir même) : Corentin regardait celui qui est feinté (« B, il la reçoit ») ; le sursaut était donc bien en cause.
+- À vérifier : le rendu sans sursaut sur son iPhone ; s'il paraît encore pénalisé, la piste suivante est l'éclair rouge (règles).
