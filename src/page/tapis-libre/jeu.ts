@@ -763,7 +763,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
-  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 19 prises (aucune n'arrive en plein combat), au plus
+  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 30 prises (aucune n'arrive en plein combat), au plus
   // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.
   const prisesMax = REGLES.combat3d.tapisLibre.chargement.prisesMaxS * 1000;
   void scene.prets().then(() => auPlus(scene.toutCharge?.() ?? Promise.resolve(), prisesMax)).then(ouvrir, ouvrir);

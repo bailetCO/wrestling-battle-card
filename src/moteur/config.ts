@@ -4047,7 +4047,7 @@ export const REGLES = {
           sansAvantage: 'Ton lutteur, niveau {n} : chaque niveau lui donnera +{pas} % en attaque et en défense (jusqu’à +{max} %).',
         },
       },
-      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 19 prises (≈ 300 Ko), pour
+      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 30 prises (≈ 350 Ko), pour
       // qu'aucune n'arrive en plein combat ; au plus `prisesMaxS` secondes de plus (un réseau lent n'empêche jamais de jouer : les
       // prises manquantes continuent d'arriver en fond, comme avant).
       // WBC-05 (Corentin, 22/12/2026) : l'écran de chargement n'est jamais sans sortie. Après `sortieS` secondes, « Retour » apparaît

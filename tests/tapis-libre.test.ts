@@ -97,7 +97,7 @@ test('le replacement : chacun va vers la marque de son côté (ils ne se croisen
   assert.equal(e.phase, 'replace'); jusqua(e, h, (x) => x.phase === 'debout'); assert.ok(e.l[0].pos.x > 0 && e.l[1].pos.x < 0);
 });
 test('après une scène trop près du bord, on revient au centre en marchant, sans point', () => {
-  const e = face(1.6), h = toujours(0.99); e.l[0].pos = { x: 2.3, z: 0 }; e.l[1].pos = { x: 3.9, z: 0 };
+  const e = face(1.6), h = toujours(0.99); e.l[0].pos = { x: 2.15, z: 0 }; e.l[1].pos = { x: 3.75, z: 0 };
   echange(e, 'double-jambe', h); const ev = finScene(e, h); assert.ok(ev.some((x) => x.type === 'centre')); assert.equal(e.phase, 'replace'); assert.deepEqual(e.score, [0, 0]);
 });
 
@@ -530,7 +530,7 @@ test('Folkstyle, au sol : celui du dessous s’échappe (1 point, on reprend deb
   viserFolk(e, 1, 'zone'); assert.deepEqual(points(geste(e, 1, 'sol', h)), ['1+1 Échappement']); jusqua(e, h, (x) => x.phase !== 'sol', 4); assert.equal(e.phase, 'debout'); assert.ok(distance(e) >= C.distance.minM - 1e-6);
   const f = folkAuSol(0), avant = [{ ...f.l[0].pos }, { ...f.l[1].pos }]; f.sol!.age = 4; // sa zone a grandi : le cœur se vise
   viserFolk(f, 1, 'coeur'); assert.deepEqual(points(geste(f, 1, 'sol', h)), ['1+2 Renversement']); assert.equal(f.phase, 'sol'); assert.equal(f.sol!.dessus, 1); assert.ok(f.sol!.corps!.mouv!.type === 'switch' && f.sol!.roule > 0);
-  assert.deepEqual([f.l[0].pos, f.l[1].pos], [avant[1], avant[0]], 'les places s’échangent');
+  jusqua(f, h, (x) => !x.sol!.corps!.mouv, 3); assert.equal(f.sol!.corps!.pos, 'ventre'); assert.ok([0, 1].every((i) => Math.hypot(f.l[i].pos.x - avant[i].x, f.l[i].pos.z - avant[i].z) < 0.7), 'ils tournent sur place, sans téléportation');
   assert.ok(Math.abs(zoneSol(f, 0).largeur - FK.largeur.dessous) < 0.02, 'le nouveau dessous repart d’une petite zone');
   assert.ok(FK.coeur < 0.5 && FK.largeur.dessous < C.sol.largeur.dessous, 'on ne s’échappe pas tout de suite');
 });
