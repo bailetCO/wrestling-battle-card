@@ -12,6 +12,9 @@ import { estAdmin } from '../dev';
 import { versionApercu } from '../canal';
 import { marquesPortees, nouvelleVisite, type MarquePartenaire } from '../stats-marques';
 
+// Un guillemet ou un signe « : » ne se retrouve jamais seul au début d'une ligne.
+const insecable = (t: string) => t.replace(/« /g, '«\u00a0').replace(/ ([»:;?!])/g, '\u00a0$1');
+
 export { CONTACT };
 
 // ---------- Envoi ----------
@@ -161,8 +164,8 @@ export function fenetreConfidentialite(depuisAccord = false) {
     <h2>Confidentialité</h2>
     <div class="conf-texte">
       <p class="note">Mise à jour : ${MISE_A_JOUR}. Touche un titre pour lire le détail.</p>
-      <ul class="nv-liste">${ESSENTIEL.map((x) => `<li>${x}</li>`).join('')}</ul>
-      ${PARTIES.map((p) => `<details class="conf-partie"><summary>${p.titre}</summary><ul class="nv-liste">${p.points.map((x) => `<li>${x}</li>`).join('')}</ul></details>`).join('')}
+      <ul class="nv-liste">${ESSENTIEL.map((x) => `<li>${insecable(x)}</li>`).join('')}</ul>
+      ${PARTIES.map((p) => `<details class="conf-partie"><summary>${p.titre}</summary><ul class="nv-liste">${p.points.map((x) => `<li>${insecable(x)}</li>`).join('')}</ul></details>`).join('')}
     </div>
     <h3>Statistiques anonymes</h3>
     <p class="conf-etat">${actif ? 'Activées : merci de ton aide !' : a.choix === 'oui' && !a.age15 ? 'Désactivées (moins de 15 ans).' : 'Désactivées.'}</p>
