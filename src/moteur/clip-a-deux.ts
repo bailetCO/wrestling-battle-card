@@ -325,6 +325,26 @@ export function leverBras(pose: PoseAction, qui: Qui): PosePantin {
   }
   return { ...pose[qui], pieces };
 }
+/** Combat au sol : celui qui repose sur l'autre est soulevé par lui ; ses jambes descendent d'autant, ses genoux ou ses orteils restent
+ *  au tapis (il pèse au lieu de flotter). `ecrite` : la pose d'avant la poussée. */
+export function garderAppuis(ecrite: PoseAction, pose: PoseAction, qui: Qui): PoseAction {
+  const bas = (p: PoseAction, moi: PosePantin, cote: string) => Math.min(...corps(p, qui, moi).filter((b) => new RegExp(`^(cuisse|tibia|pied)${cote}$`).test(b.nom)).map((b) => Math.min(b.a[1], b.b[1]) - b.r));
+  const moi = pose[qui], pieces = { ...moi.pieces };
+  for (const [cote, J] of [['Gauche', 'jambeGauche'], ['Droit', 'jambeDroite']]) {
+    const but = Math.max(0, bas(ecrite, ecrite[qui], cote)), avec = (d: number) => bas(pose, { ...moi, pieces: { ...pieces, [J]: (pieces[J] ?? 0) + d } }, cote);
+    if (avec(0) <= but + 1e-3) continue;
+    // On descend la jambe petit à petit : au premier angle qui touche, ou, si le tapis est trop loin, à l'angle où elle est le plus bas.
+    const N = 12, pas = C.appuis.descend / N, h = Array.from({ length: N + 1 }, (_, k) => avec(k * pas)), touche = h.findIndex((x) => x <= but);
+    if (touche > 0) {
+      let a = (touche - 1) * pas, b = touche * pas; for (let k = 0; k < 12; k++) { const m = (a + b) / 2; if (avec(m) > but) a = m; else b = m; }
+      pieces[J] = (pieces[J] ?? 0) + b; continue;
+    }
+    const m = h.indexOf(Math.min(...h)); let a = Math.max(0, m - 1) * pas, b = Math.min(N, m + 1) * pas;
+    for (let k = 0; k < 18; k++) { const u = a + (b - a) / 3, v = b - (b - a) / 3; if (avec(u) <= avec(v)) b = v; else a = u; }
+    pieces[J] = (pieces[J] ?? 0) + (a + b) / 2;
+  }
+  return { ...pose, [qui]: { ...moi, pieces } };
+}
 function imageBrute(action: string, version: Version, t: number, ecartDepart: number): PoseAction | null {
   return ACTIONS[action] ? garder(action, `image ${version} ${ecartDepart} ${t.toFixed(5)}`, () => calculerImage(action, version, Number(t.toFixed(5)), ecartDepart)) : null;
 }
@@ -353,6 +373,7 @@ function calculerImage(action: string, version: Version, t: number, ecartDepart:
   };
   // La poussée lissée, puis le petit reste éventuel (les corps ne se traversent jamais).
   let out: PoseAction = seul ? pose : solidifier(pousser(base(ici)!.pose, pousseeLisse(base, ici)), meneur);
+  if (c.appuis) out = garderAppuis(pose, out, meneur === 'attaquant' ? 'defenseur' : 'attaquant');
   const posees = new Set<string>(); // les bras qui tiennent l'autre : ils ne se dégagent pas, ils enlacent
   for (const [m, w] of mainsPosees(action, version, t)) {
     const autre: Qui = m.qui === 'attaquant' ? 'defenseur' : 'attaquant', point = m.cible === 'tapis' ? surTapis(out, m.qui, m.main) : pointPiece(out, autre, m.cible, m.part);

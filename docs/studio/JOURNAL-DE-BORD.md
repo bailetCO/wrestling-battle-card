@@ -406,6 +406,7 @@ regarder les feintes : celui qui se fait feinter se jette en défense, bras tend
 21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
 22. **Combat au sol (0.138.0)** : après une projection, il reste sur le dos et l'autre vient en travers ; « Plaquer » et « Sortir » ; après une
 amenée, il finit à plat ventre ; la roulade avance sur le tapis ; on se relève par étapes. Et une prise tout près du bord : 1 point, retour au centre.
+    **Le poids des corps (0.138.1)** : au sol, touche hors du doré exprès, dessous puis dessus : l'autre est soulevé et rappuie.
 23. **Les trois gardes** : un combat contre Cocoach, Pedro, le Rival. **La musique** : un combat serré jusqu'au bout, avec le son.
 24. **Vitesse des gestes** : Réglages › Jeu, essayer Normal, Traînée, Étirement (un combat chacun), et dire lequel garder.
 

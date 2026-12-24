@@ -17,6 +17,8 @@ const prises = cacheClips((action) => fetch(`${import.meta.env.BASE_URL}${F.doss
 }));
 /** Télécharge une prise à l'avance (sans attendre de la jouer). Un échec n'empêche rien : elle sera calculée. */
 export const prechargerPrise = (action: string): Promise<boolean> => prises.obtenir(action).then(() => true, () => false);
+/** Son fichier est-il là ? (Sinon, chaque image serait calculée pendant le combat : trop lent pour une scène facultative.) */
+export const enFichier = (action: string): boolean => !!prises.deja(action);
 export const dureeDe = (action: string, version: Version): number => { const f = prises.deja(action); return f ? dureeFichier(f, version) : dureeClip(action, version); };
 /** Les calculs de secours (la pose calculée en direct, faute de fichier) : en attendant un téléchargement, après un échec,
  *  et leur temps total en ms (lot F2.1b, diagnostic de l'administrateur). Chronométrés seulement dans cette branche :

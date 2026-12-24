@@ -3780,6 +3780,15 @@ export const REGLES = {
           ecraser: { clip: 'sol-ecraser', fin: 'dos', tour: 0, cote: 1, echange: false, vitesse: 1 },
           switch: { clip: 'sol-switch', fin: 'ventre', tour: 24, cote: -1, echange: true, vitesse: 1 },
         },
+        // Le poids des corps (24/12/2026 ; affichage seulement, ni les règles ni les points ne changent) : la scène d'un essai qui n'a pas
+        // passé, selon la position et celui qui essaie (`gestes` : aux boutons, la scène propre à un geste, à plat ventre) ; `effortRate` : de combien
+        // sa recharge remonte d'un coup quand il vient de rater (`effortGeste` : pareil, juste après un geste du style Réflexe).
+        // `tombe` : la scène du tombé, les épaules clouées.
+        efforts: {
+          ventre: { dessous: 'sol-pousser', dessus: 'sol-tirer' }, dos: { dessous: 'sol-ponter', dessus: 'sol-peser' }, quatre: { dessous: 'sol-redresser', dessus: 'sol-casser' },
+          gestes: { 'sol-pression': 'sol-presser', 'sol-echapper': '', 'sol-switch': '', 'sol-bascule': '' } as Record<string, string>,
+        },
+        effortRate: 0.4, effortGeste: 0.1, tombe: 'sol-tombe',
         // Se relever au milieu du combat (« Debout ! », Échappement) : le temps des étapes, selon d'où il part.
         // Debout, ils sont à `ecartLeverM` mètres au moins l'un de l'autre.
         leverS: { ventre: 1.7, dos: 2.1, quatre: 1.3 }, ecartLeverM: 1.3,
@@ -3794,10 +3803,11 @@ export const REGLES = {
         // à parcourir (au plus `fonduMaxS`) ; l'attaquant contourne l'autre en s'écartant de `contourM`, à petits pas (`pasM`, `pasRad`),
         // à genoux (l'instant `parT` de la scène sol-lever) si le chemin dépasse `parDe` (mètres + radians), en `parS` secondes au moins, les genoux pliés dès la première part de `genoux`, dépliés après la seconde.
         // Le relevé : ses `etapes` (secondes de la scène sol-lever), d'où l'on part selon son état ; il se tourne vers l'autre à partir de
-        // `tourneDe` (part du relevé) ; `leverRythme` : la durée d'une seconde de scène. Quand le combat
+        // `tourneDe` (part du relevé) ; `leverRythme` : la durée d'une seconde de scène ; `leverMS` : jamais plus vite vers sa place (m/s). Quand le combat
         // reprend tout de suite (une attaque écrasée), un corps encore au tapis (avant l'étape `deboutDe`) se relève en `deboutS` secondes. `tombeCamera` : la vue pendant le tombé (`hauteur` : devant, derrière) ; `coucheT` : un bassin plus bas que cette
         // part de la taille, à la fin du combat, est encore au tapis.
-        affichage: { fonduS: 0.16, fonduParM: 0.4, fonduParRad: 0.16, fonduMaxS: 0.85, contourM: 0.25, pasM: 0.45, pasRad: 0.3, parT: 1.65, parDe: 0.9, parS: 0.75, genoux: [0.35, 0.55], etapes: [0, 0.3, 0.6, 0.95, 1.3, 1.65, 2, 2.28, 2.6], tourneDe: 0.35, leverRythme: 0.88, deboutS: 0.8, deboutDe: 2, tombeCamera: { hauteur: [0.28, 0.8] as [number, number], loin: 3.7, y: 0.3 }, coucheT: 0.35 },
+        // `force` : de combien un lutteur épuisé, puis un lutteur frais, pousse (part du mouvement de la scène).
+        affichage: { force: [0.55, 1], fonduS: 0.16, fonduParM: 0.4, fonduParRad: 0.16, fonduMaxS: 0.85, contourM: 0.25, pasM: 0.45, pasRad: 0.3, parT: 1.65, parDe: 0.9, parS: 0.75, genoux: [0.35, 0.55], etapes: [0, 0.3, 0.6, 0.95, 1.3, 1.65, 2, 2.28, 2.6], tourneDe: 0.35, leverRythme: 0.88, leverMS: 2, deboutS: 0.8, deboutDe: 2, tombeCamera: { hauteur: [0.28, 0.8] as [number, number], loin: 3.7, y: 0.3 }, coucheT: 0.35 },
       },
       // Le corps : on ne se traverse pas ; on court moins vite fatigué.
       distance: { minM: 0.95, maxM: 7 }, vitesseMS: 1.9, recul: { postM: 0.55 },
@@ -4055,7 +4065,7 @@ export const REGLES = {
           sansAvantage: 'Ton lutteur, niveau {n} : chaque niveau lui donnera +{pas} % en attaque et en défense (jusqu’à +{max} %).',
         },
       },
-      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 30 prises (≈ 350 Ko), pour
+      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 38 prises (≈ 390 Ko), pour
       // qu'aucune n'arrive en plein combat ; au plus `prisesMaxS` secondes de plus (un réseau lent n'empêche jamais de jouer : les
       // prises manquantes continuent d'arriver en fond, comme avant).
       // WBC-05 (Corentin, 22/12/2026) : l'écran de chargement n'est jamais sans sortie. Après `sortieS` secondes, « Retour » apparaît
@@ -4279,6 +4289,14 @@ export const REGLES = {
         'sol-ecraser': { reussie: [] },
         'sol-switch': { reussie: [] },
         'sol-lever': { reussie: [] },
+        'sol-tombe': { reussie: [] },
+        'sol-pousser': { reussie: [] },
+        'sol-tirer': { reussie: [] },
+        'sol-presser': { reussie: [] },
+        'sol-ponter': { reussie: [] },
+        'sol-peser': { reussie: [] },
+        'sol-redresser': { reussie: [] },
+        'sol-casser': { reussie: [] },
         'simple-jambe-ventre': { reussie: [1.3, 5.2] },
         'simple-jambe-tourner-ventre': { reussie: [1.3, 5.2] },
         'simple-jambe-renverser-ventre': { reussie: [1.3, 5.2] },
@@ -4364,7 +4382,7 @@ export const REGLES = {
       // que l'autre porte se lève de `pasHaut` au plus, le talon `pasTalon` radians par taille de levée : un pas, pas une glissade.
       // `pointeMax` : la cheville ne s'allonge pas plus (la jambe loin devant, il pose d'abord le talon) ;
       // `piedCouche` : plus allongé que ça, un pied au tapis repose sur le cou-de-pied ; `lisse` : jambes moyennées sur ± tant de 60es de seconde.
-      appuis: { talon: 0.07, talonMax: 0.8, chevillePlie: 0.5, talonPart: 0.5, jambeMax: 0.16, jambeTendue: 0.985, tibiaDroit: 0.45, tibiaCouche: 0.2, jeuPlein: 0.09, jeuNul: 0.17, cotes: 0.6, piedCouche: -0.6, pointeMax: 1.15, lisse: 4, pasHaut: 0.045, pasTalon: 5, pasVite: [0.35, 0.95] },
+      appuis: { talon: 0.07, talonMax: 0.8, chevillePlie: 0.5, talonPart: 0.5, jambeMax: 0.16, /* au sol : de combien (radians) une jambe descend au plus pour garder le tapis */ descend: 0.75, jambeTendue: 0.985, tibiaDroit: 0.45, tibiaCouche: 0.2, jeuPlein: 0.09, jeuNul: 0.17, cotes: 0.6, piedCouche: -0.6, pointeMax: 1.15, lisse: 4, pasHaut: 0.045, pasTalon: 5, pasVite: [0.35, 0.95] },
       // Porté et lâché (Corentin, 15/12/2026 : « un joueur porté suit le mouvement et subit la chute »). `retardS` : la tête et les
       // membres d'un corps porté suivent avec ce retard ; `chuteMin` : au-dessus de cette hauteur (tailles), un corps lâché tombe en
       // accélérant ; `rebond` (part de la hauteur, `rebondMax` au plus, `rebondS` secondes) ; `secousse` : le ballottement des

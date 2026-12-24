@@ -14,6 +14,7 @@ import { HAUTEUR_PERSONNAGE } from './modeles';
 import { creerGardesPerso } from './gardes-perso';
 import { creerVitesseGeste, type EffetVitesse } from './vitesse-geste';
 import { creerSolPositions } from './sol-positions';
+import { clipsEfforts } from '../moteur/sol-positions';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, gardeDans, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 import type { BilanPrises } from '../moteur/clip-fichier';
 
@@ -452,7 +453,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
    *  tous les joueurs ; assumé, relecture du 22/12/2026), rien d'autre. */
   const dessin = { ms: 0, n: 0 };
 
-  const charger = [...GARDES, 'garde-tourner', ...Object.keys(C.attaques), ...Object.values(C.solPositions.ventre), 'sol-lever', ...Object.values(C.solPositions.boucles), ...Object.values(C.solPositions.mouvements).map((x) => x.clip), 'sprawl', 'poussee-bas', 'poussee-bras', 'poussee-repousser', ...VICTOIRES, ...DEFAITES];
+  const charger = [...GARDES, 'garde-tourner', ...Object.keys(C.attaques), ...Object.values(C.solPositions.ventre), 'sol-lever', ...Object.values(C.solPositions.boucles), ...Object.values(C.solPositions.mouvements).map((x) => x.clip), ...clipsEfforts(), 'sprawl', 'poussee-bas', 'poussee-bras', 'poussee-repousser', ...VICTOIRES, ...DEFAITES];
   // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
   let tout: Promise<unknown> = new Promise(() => undefined);
   return {

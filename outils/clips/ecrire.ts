@@ -50,8 +50,8 @@ const js = (o: unknown): string => Array.isArray(o) ? `[${o.map(js).join(', ')}]
   ? `{ ${Object.entries(o).map(([k, v]) => `${k}: ${js(v)}`).join(', ')} }` : typeof o === 'string' ? `'${o}'` : String(Object.is(o, -0) ? 0 : o);
 const P = '    ', fichier = 'src/moteur/clips-releves.ts', reglages = 'src/moteur/config.ts';
 let s = readFileSync(fichier, 'utf8');
-for (const [prise, { solo, auSol, branche, mains, meneur, poses }] of Object.entries(PRISES)) {
-  const texte = [...(solo ? [`${P}solo: true,`] : []), ...(auSol ? [`${P}auSol: true,`] : []), `${P}branche: ${branche},`, `${P}meneur: ${js(meneur)},`, `${P}mains: [`, ...mains.map((m) => `${P}  ${js(m)},`), `${P}],`, `${P}poses: {`,
+for (const [prise, { solo, auSol, appuis, branche, mains, meneur, poses }] of Object.entries(PRISES)) {
+  const texte = [...(solo ? [`${P}solo: true,`] : []), ...(auSol ? [`${P}auSol: true,`] : []), ...(appuis ? [`${P}appuis: true,`] : []), `${P}branche: ${branche},`, `${P}meneur: ${js(meneur)},`, `${P}mains: [`, ...mains.map((m) => `${P}  ${js(m)},`), `${P}],`, `${P}poses: {`,
     ...Object.entries(poses).flatMap(([v, cles]) => [`${P}  ${v}: [`, ...cles.map((c) => `${P}    { t: ${c.t}, attaquant: ${js(c.attaquant)}${c.defenseur ? `,\n${P}      defenseur: ${js(c.defenseur)}` : ''} },`), `${P}  ],`]), `${P}},`].join('\n');
   const debut = `// <${prise} : écrit par outils/clips/ecrire.ts>\n`, fin = `${P}// </${prise}>`; let i = s.indexOf(debut), j = s.indexOf(fin);
   if (i < 0 && prise in CLIPS_SOL) { s = s.replace(/\n\} as Record<string, ActionClip>;/, `\n  '${prise}': {\n${P}${debut}${fin}\n  },\n} as Record<string, ActionClip>;`); i = s.indexOf(debut); j = s.indexOf(fin); }

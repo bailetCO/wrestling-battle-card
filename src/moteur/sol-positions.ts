@@ -5,7 +5,7 @@
 // c'est le même clip en miroir. Affichage : src/monde/sol-positions.ts. Chiffres : REGLES.combat3d.tapisLibre.solPositions.
 import { clesVideo, courbe, dureeClip, type Version } from './clip-a-deux';
 import { REGLES } from './config';
-import { autre, bassinsClip, horlogeScene, TAILLE_M, type Point, type Qui, type Scene, type Sol } from './tapis-libre';
+import { autre, bassinsClip, horlogeScene, TAILLE_M, type EtatTapis, type Point, type Qui, type Scene, type Sol } from './tapis-libre';
 
 const K = REGLES.combat3d.tapisLibre.solPositions, RAD = Math.PI / 180;
 export type PositionSol = keyof typeof K.boucles;
@@ -66,6 +66,21 @@ export function placeDepuis(l: readonly [Point, Point], dessus: Qui, cap: number
 
 /** La position où il sera quand le passage en cours sera fini (la même s'il n'y en a pas) : ce que l'écran annonce. */
 export const positionAVenir = (s: Pick<CorpsSol, 'pos' | 'mouv'>): PositionSol => ((s.mouv && passage(s.mouv.type)?.fin) || s.pos) as PositionSol;
+/** Ce qu'on se rappelle de chacun d'une image à l'autre, pour voir qu'il vient d'essayer. */
+export interface MemoireEffort { recharge: number; geste: string | null }
+export const memoireEffort = (e: Pick<EtatTapis, 'l'>): MemoireEffort[] => e.l.map((l) => ({ recharge: l.recharge, geste: l.geste?.id ?? null }));
+/** Un essai au sol vient d'échouer : la scène à montrer (affichage seulement) et celui qui a poussé. Lu dans l'état, sans rien y changer :
+ *  l'invité d'un combat en ligne la voit donc aussi. Null : personne n'a rien raté. */
+export function effortRate(avant: readonly MemoireEffort[], e: Pick<EtatTapis, 'l' | 'mode'>, s: Pick<Sol, 'dessus' | 'tombe'> & CorpsSol): { qui: Qui; clip: string } | null {
+  if (s.mouv || s.tombe !== undefined) return null;
+  for (const qui of [autre(s.dessus), s.dessus]) {
+    const g = avant[qui].geste, monte = e.l[qui].recharge - avant[qui].recharge, cote = qui === s.dessus ? 'dessus' : 'dessous';
+    if (e.mode === 'reflexe' ? g !== null && g in K.efforts.gestes && !e.l[qui].geste && monte > K.effortGeste : monte > K.effortRate) return { qui, clip: (s.pos === 'ventre' && g && K.efforts.gestes[g]) || K.efforts[s.pos][cote] };
+  }
+  return null;
+}
+/** Toutes les scènes du poids des corps, à charger avec les autres. */
+export const clipsEfforts = (): string[] => [...new Set([K.tombe, ...(['ventre', 'dos', 'quatre'] as const).flatMap((p) => Object.values(K.efforts[p])), ...Object.values(K.efforts.gestes).filter(Boolean)])];
 /** Lance un passage (s'il y en avait un, il est d'abord mené à sa fin). Rend sa durée. */
 export function mouvoir(s: CorpsSol, type: MouvementSol): number {
   if (s.mouv) finirMouvement(s);

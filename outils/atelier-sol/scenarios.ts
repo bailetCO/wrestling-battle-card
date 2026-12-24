@@ -4,14 +4,14 @@ import { dansLaZone, dansLeCoeur, margeBord, peutLancer, type Commande, type Eta
 export interface Scenario { mode: Mode; sol?: boolean; hasard?: number; depart?: (e: EtatTapis) => void; commandes: (e: EtatTapis, t: number) => [Commande, Commande] }
 const rien = (): Commande => ({ x: 0, z: 0 });
 /** Le lutteur `j` lance `prise` une fois, à la bonne distance ; puis `ausol` décide de ce qui se passe au sol. */
-const prise = (id: string, ecart: number, o: Partial<Scenario> & { ausol?: (e: EtatTapis, t: number) => { qui: Qui; coeur?: boolean } | null } = {}): Scenario => {
+const prise = (id: string, ecart: number, o: Partial<Scenario> & { ausol?: (e: EtatTapis, t: number) => { qui: Qui; coeur?: boolean; rate?: boolean } | null } = {}): Scenario => {
   let depuis = -1;
   return { mode: 'libre', hasard: 0, ...o,
     depart: (e) => { depuis = -1; e.l[0].pos = { x: -ecart / 2, z: 0 }; e.l[1].pos = { x: ecart / 2, z: 0 }; o.depart?.(e); },
     commandes: (e, t) => {
       const c: [Commande, Commande] = [rien(), rien()];
       if (e.phase === 'debout' && depuis < 0 && t > 0.4 && peutLancer(e, 0, id)) { c[0].geste = id; depuis = t; }
-      if (e.phase === 'sol' && o.ausol) { const q = o.ausol(e, e.sol!.age); if (q && peutLancer(e, q.qui, 'sol') && (q.coeur ? dansLeCoeur(e, q.qui) : dansLaZone(e, q.qui) && !dansLeCoeur(e, q.qui))) c[q.qui].geste = 'sol'; }
+      if (e.phase === 'sol' && o.ausol) { const q = o.ausol(e, e.sol!.age); if (q && peutLancer(e, q.qui, 'sol') && (q.rate ? !dansLaZone(e, q.qui) : q.coeur ? dansLeCoeur(e, q.qui) : dansLaZone(e, q.qui) && !dansLeCoeur(e, q.qui))) c[q.qui].geste = 'sol'; }
       return c;
     } };
 };
@@ -35,6 +35,10 @@ export const SCENARIOS: Record<string, Scenario> = {
   'tombe-ventre': prise('simple-jambe', 1.9, { ausol: (e, t) => { e.l[1].endurance = 2; return t > 1.8 ? { qui: 0 } : null; } }),
   'tombe-dos': prise('tour-de-hanche', 1.3, { ausol: (e, t) => { e.l[1].endurance = 2; return t > 2.4 ? { qui: 0 } : null; } }),
   'tombe-folk': prise('double-jambe', 1.45, { mode: 'folk', ausol: (e, t) => { e.l[1].endurance = 2; return t > 1.8 && e.sol!.danger === null ? { qui: 0 } : null; } }),
+  // Le poids des corps : celui du dessous pousse et rate, puis celui du dessus ; et, à bout de souffle, il pousse moins haut.
+  'poids-dos': prise('tour-de-hanche', 1.3, { ausol: (e, t) => (t > 2 && t < 2.3 ? { qui: 1, rate: true } : t > 4.4 && t < 4.7 ? { qui: 0, rate: true } : null) }),
+  'poids-ventre': prise('double-jambe', 1.45, { ausol: (e, t) => (t > 2 && t < 2.3 ? { qui: 1, rate: true } : t > 4.4 && t < 4.7 ? { qui: 0, rate: true } : null) }),
+  'poids-fatigue': prise('tour-de-hanche', 1.3, { ausol: (e, t) => { if (t < 2.5) e.l[1].endurance = 8; return t > 2 && t < 2.3 ? { qui: 1, rate: true } : null; } }),
   // La sortie du tapis : la prise arrêtée au bord (1 point), la projection qui finit dehors, la roulade qui sort (rien, retour au centre).
   'bord-jambe': prise('double-jambe', 1.45, { depart: (e) => auBord(e, 0.12) }),
   'bord-hanche': prise('tour-de-hanche', 1.3, { depart: (e) => auBord(e, 0.25) }),
