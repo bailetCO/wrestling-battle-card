@@ -11,9 +11,9 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.137.22',
     date: '2026-12-23',
     lignes: [
-      'Tapis Libre à deux, entre amis et en classé : quand tu rejoins l\'autre joueur, ton lutteur ne s\'arrête plus tout seul par petits coups.',
+      'Tapis Libre à deux, entre amis et en classé : quand tu rejoins l\'autre joueur, ton lutteur s\'arrête beaucoup moins souvent tout seul.',
       'Avant, le relais internet perdait une partie de tes commandes. Elles arrivent maintenant.',
-      'Rien ne change pour celui qui crée la salle, ni contre l\'ordinateur.',
+      'Contre l\'ordinateur, rien ne change.',
     ],
   },
   {
