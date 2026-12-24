@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.137.24';
+export const VERSION = '0.137.25';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.137.25',
+    date: '2026-12-23',
+    lignes: [
+      'Duel éclair en ligne : quand tu rejoins la salle d\'un ami, le jeu attend ta défense un peu plus longtemps (une demi-seconde).',
+      'Une défense touchée à temps sur ton écran compte plus souvent, même si ton message met du temps à arriver.',
+      'Contre l\'ordinateur, rien ne change.',
+    ],
+  },
   {
     version: '0.137.24',
     date: '2026-12-23',

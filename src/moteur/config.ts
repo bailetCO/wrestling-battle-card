@@ -3680,7 +3680,10 @@ export const REGLES = {
         signeS: 1, feinteS: 0.6, mordDuree: 1.3,
         defense: 1.3, // en ligne, chaque zone de défense dure 30 % de plus qu'avec l'ordinateur (Corentin, 17/12/2026 : « ça va trop vite »)
         brillant: 0.9, // contre une brillante, chaque zone dure encore moins qu'avec l'ordinateur : presque impossible (Corentin)
-        graceS: 0.35, // le réseau : à deux, un signe ou une zone de défense attend encore ce temps un toucher parti à temps de l'autre téléphone
+        graceS: 0.35, // le réseau : à deux, un signe ou une combinaison attend encore ce temps un toucher parti à temps de l'autre téléphone
+        // … et une zone de défense, ce temps-là (Corentin, 23/12/2026 : 0,5 au lieu de 0,35). L'aller-retour par le relais prend souvent 0,4 à
+        // 0,5 s : en simulation, l'invité arrêtait 13 % des prises, l'hôte 37 % ; avec 0,5, les deux sont à égalité (tests/duel-ligne.test.ts).
+        graceDefenseS: 0.5,
         rythme: 1, // le rythme des zones qui s'ouvrent (index dans `niveaux`) est le même pour les deux : sinon le plus fort ouvre plus vite et attaque le premier
         // Le réseau du duel (src/moteur/duel-ligne.ts ; même principe que combatChrono.ligne) : l'hôte fait tourner les règles et
         // tire seul le hasard ; l'invité envoie ses gestes numérotés, avec ce qu'il voyait (l'âge de la zone touchée), et l'hôte tranche.

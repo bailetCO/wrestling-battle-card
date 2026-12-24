@@ -1,0 +1,57 @@
+Vrai relais, 5 salles de duel par attente, en même temps, 8 minutes
+Réglage « apres » · duel hôte 9, invité 9 · chrono hôte 10, invité 9 · défense attendue 0.35 s · 480 s · 60 images/s
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 249) ; attentes de plus de 0,3 s : 14 (la plus longue 528 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 179 ms (95 % : 248) ; attentes de plus de 0,3 s : 12 (la plus longue 529 ms)
+  BILAN duels finis 11 ; gagnés hôte/invité 7/4 ; prises arrêtées : hôte 14/25, invité 2/20
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 251) ; attentes de plus de 0,3 s : 15 (la plus longue 546 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 182 ms (95 % : 251) ; attentes de plus de 0,3 s : 15 (la plus longue 528 ms)
+  BILAN duels finis 11 ; gagnés hôte/invité 8/3 ; prises arrêtées : hôte 8/20, invité 2/25
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 251) ; attentes de plus de 0,3 s : 15 (la plus longue 530 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 250) ; attentes de plus de 0,3 s : 17 (la plus longue 529 ms)
+  BILAN duels finis 11 ; gagnés hôte/invité 7/4 ; prises arrêtées : hôte 8/18, invité 5/25
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 184 ms (95 % : 254) ; attentes de plus de 0,3 s : 18 (la plus longue 704 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 182 ms (95 % : 251) ; attentes de plus de 0,3 s : 17 (la plus longue 529 ms)
+  BILAN duels finis 10 ; gagnés hôte/invité 4/6 ; prises arrêtées : hôte 4/23, invité 2/19
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 183 ms (95 % : 253) ; attentes de plus de 0,3 s : 17 (la plus longue 530 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 247) ; attentes de plus de 0,3 s : 15 (la plus longue 530 ms)
+  BILAN duels finis 12 ; gagnés hôte/invité 8/4 ; prises arrêtées : hôte 9/18, invité 3/26
+Réglage « apres » · duel hôte 9, invité 9 · chrono hôte 10, invité 9 · défense attendue 0.5 s · 480 s · 60 images/s
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 177 ms (95 % : 247) ; attentes de plus de 0,3 s : 12 (la plus longue 569 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 178 ms (95 % : 248) ; attentes de plus de 0,3 s : 16 (la plus longue 531 ms)
+  BILAN duels finis 9 ; gagnés hôte/invité 4/5 ; prises arrêtées : hôte 15/24, invité 6/15
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 251) ; attentes de plus de 0,3 s : 11 (la plus longue 531 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 251) ; attentes de plus de 0,3 s : 11 (la plus longue 528 ms)
+  BILAN duels finis 10 ; gagnés hôte/invité 6/4 ; prises arrêtées : hôte 4/20, invité 6/21
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 252) ; attentes de plus de 0,3 s : 16 (la plus longue 539 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 182 ms (95 % : 251) ; attentes de plus de 0,3 s : 11 (la plus longue 661 ms)
+  BILAN duels finis 9 ; gagnés hôte/invité 5/4 ; prises arrêtées : hôte 13/20, invité 8/17
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 182 ms (95 % : 253) ; attentes de plus de 0,3 s : 13 (la plus longue 529 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 183 ms (95 % : 253) ; attentes de plus de 0,3 s : 14 (la plus longue 657 ms)
+  BILAN duels finis 10 ; gagnés hôte/invité 4/6 ; prises arrêtées : hôte 11/27, invité 3/14
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 185 ms (95 % : 254) ; attentes de plus de 0,3 s : 17 (la plus longue 531 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 183 ms (95 % : 253) ; attentes de plus de 0,3 s : 17 (la plus longue 532 ms)
+  BILAN duels finis 10 ; gagnés hôte/invité 8/2 ; prises arrêtées : hôte 7/16, invité 13/27
+
+Simulation, 300 duels par ligne
+0,35 partout (aujourd’hui) ; trajet 0.05 s : invité gagne 43 % ; attaques h/i 670,607 ; prises défendues h 41 % i 34 % ; esquives h 0 i 0 ; durée d'un duel 46.6 s
+0,35 partout (aujourd’hui) ; trajet 0.12 s : invité gagne 44 % ; attaques h/i 641,610 ; prises défendues h 40 % i 34 % ; esquives h 0 i 0 ; durée d'un duel 46.6 s
+0,35 partout (aujourd’hui) ; trajet 0.18 s : invité gagne 41 % ; attaques h/i 598,639 ; prises défendues h 37 % i 13 % ; esquives h 0 i 0 ; durée d'un duel 45.3 s
+0,35 partout (aujourd’hui) ; trajet 0.25 s : invité gagne 16 % ; attaques h/i 743,412 ; prises défendues h 37 % i 2 % ; esquives h 0 i 0 ; durée d'un duel 41.2 s
+0,5 en défense seulement ; trajet 0.05 s : invité gagne 43 % ; attaques h/i 670,607 ; prises défendues h 41 % i 34 % ; esquives h 0 i 0 ; durée d'un duel 46.6 s
+0,5 en défense seulement ; trajet 0.12 s : invité gagne 43 % ; attaques h/i 647,601 ; prises défendues h 39 % i 34 % ; esquives h 0 i 0 ; durée d'un duel 46.6 s
+0,5 en défense seulement ; trajet 0.18 s : invité gagne 48 % ; attaques h/i 615,634 ; prises défendues h 36 % i 34 % ; esquives h 0 i 0 ; durée d'un duel 47.2 s
+0,5 en défense seulement ; trajet 0.25 s : invité gagne 18 % ; attaques h/i 770,401 ; prises défendues h 37 % i 15 % ; esquives h 0 i 0 ; durée d'un duel 45.0 s
+0,5 partout ; trajet 0.05 s : invité gagne 44 % ; attaques h/i 649,600 ; prises défendues h 42 % i 35 % ; esquives h 0 i 0 ; durée d'un duel 47.2 s
+0,5 partout ; trajet 0.12 s : invité gagne 47 % ; attaques h/i 610,613 ; prises défendues h 38 % i 32 % ; esquives h 0 i 0 ; durée d'un duel 46.9 s
+0,5 partout ; trajet 0.18 s : invité gagne 49 % ; attaques h/i 599,612 ; prises défendues h 36 % i 35 % ; esquives h 0 i 0 ; durée d'un duel 47.5 s
+0,5 partout ; trajet 0.25 s : invité gagne 22 % ; attaques h/i 738,407 ; prises défendues h 37 % i 14 % ; esquives h 0 i 0 ; durée d'un duel 45.6 s
