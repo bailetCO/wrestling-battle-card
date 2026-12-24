@@ -3759,6 +3759,9 @@ export const REGLES = {
       // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre. Un pied hors du
       // cercle rouge (le bassin à moins de `piedM` du bord) : 1 point pour l'autre.
       tapis: { rayonM: 4.5, zoneRougeM: 1, centreM: 0.5, piedM: 0.2 },
+      // Le bord pendant une prise (Corentin, 24/12/2026) : si celui qui la subit a déjà les pieds en l'air, elle va au bout et compte. Ses deux
+      // pieds sont montés d'au moins `airM` (m) ; un appui de moins de `toucheS` (s de clip) avant la chute ne compte pas. `pasS` : le pas du calcul.
+      porte: { airM: 0.04, toucheS: 0.15, pasS: 0.05 },
       depart: { ecartM: 2.2 },
       // Le replacement (sortie, arbitre qui relève, nouvelle période) : le chrono s'arrête, les deux reviennent au centre en marchant
       // (`leverS` : le temps de se relever du sol d'abord), l'arbitre fait signe (`signalS`), puis le chrono et les boutons repartent.
@@ -3889,12 +3892,11 @@ export const REGLES = {
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
       // La sensation de vitesse d'une prise (essai n° 3, Corentin, 23/12/2026 ; src/moteur/vitesse-geste.ts et src/monde/vitesse-geste.ts) :
-      // geste normal, traînée ou étirement, à comparer. Affichage seulement ; éteint par défaut, réservé à l'administrateur
-      // (src/page/anim-option.ts). Mesuré le 24/12/2026 sur la séquence ?mesure : en garde et en marche, le point le plus rapide du
+      // geste normal, traînée ou étirement. Affichage seulement ; la traînée pour tous (src/page/anim-option.ts). Mesuré le 24/12/2026 sur la séquence ?mesure : en garde et en marche, le point le plus rapide du
       // corps reste sous 1,5 m/s 95 % du temps ; dans la double jambe, le corps entre à 2 à 2,5 m/s et le pied passe à 5,6 m/s.
       vitesseGeste: {
-        // Le réglage gardé sur l'appareil, et ses textes (Réglages › Jeu).
-        option: { cle: 'wbc-vitesse-geste', ligne: 'Vitesse des gestes (essai)', normal: 'Normal', noms: { trainee: 'Traînée', etirement: 'Étirement' } },
+        // L'effet de tous les joueurs (Corentin, 24/12/2026, après essai des trois : « Traînée »).
+        joueurs: 'trainee' as 'trainee' | 'etirement',
         // L'effet commence à `seuilMS` (m/s), il est plein à `pleinMS` ; la vitesse est lissée sur `lissageS` ; la force retombe en
         // `retombeS`. Un point qui saute de plus de `sautM` d'un coup (ou va plus vite que `sautMS`) a été replacé : on repart à zéro.
         seuilMS: 0.9, pleinMS: 2.4, lissageS: 0.03, retombeS: 0.15, sautM: 0.5, sautMS: 15,

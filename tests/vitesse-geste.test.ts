@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
-import { auRepos, effetSuivant, enGesteRapide, forceEtirement, lireEffetVitesse, oublierSuivi, partDeVitesse, poseAvant, suiviNeuf, suivre } from '../src/moteur/vitesse-geste';
+import { EFFET_JOUEURS, auRepos, enGesteRapide, forceEtirement, lireEffetVitesse, oublierSuivi, partDeVitesse, poseAvant, suiviNeuf, suivre } from '../src/moteur/vitesse-geste';
 import { tapisNeuf, type Geste, type Scene, type Sol } from '../src/moteur/tapis-libre';
 
 const V = REGLES.combat3d.tapisLibre.vitesseGeste, N = V.points.length;
@@ -78,8 +78,8 @@ test('la pose d’il y a un instant : entre les deux images gardées autour, que
   poseAvant([0, 0.016, 0], 2, r); assert.deepEqual(r, { jeune: 0, vieille: 1, k: 1 }, 'le geste commence : la plus ancienne gardée');
 });
 
-test('le réglage à trois positions : normal, traînée, étirement, puis normal', () => {
-  assert.equal(effetSuivant(null), 'trainee'); assert.equal(effetSuivant('trainee'), 'etirement'); assert.equal(effetSuivant('etirement'), null);
+test('la traînée est l’effet de tous les joueurs ; un mot inconnu ne donne aucun effet', () => {
+  assert.equal(EFFET_JOUEURS, 'trainee');
   for (const m of [null, undefined, '', 'oui', '1', 'Trainee']) assert.equal(lireEffetVitesse(m), null);
   assert.equal(lireEffetVitesse('trainee'), 'trainee'); assert.equal(lireEffetVitesse('etirement'), 'etirement');
 });

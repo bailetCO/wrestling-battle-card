@@ -121,7 +121,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : tu le retournes (2 points). Dessous : tu te relèves.</li>
       <li><b>Sur le dos.</b> Après une projection, il reste sur le dos. Dessus : tu le plaques (2 points). Dessous : le doré te remet à plat ventre, la bande blanche te relève d’un coup.</li>
       <li><b>Le tombé.</b> Dessus, retourne un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c’est le tombé. Garde ton souffle pour ne pas te faire plaquer.</li>
-      <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre, et la prise en cours s’arrête. Au sol, sortir ne donne rien : on reprend debout, au centre. 30 secondes sans attaquer : passivité.</li>
+      <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre, et la prise en cours s’arrête ; si elle a déjà soulevé son adversaire, elle va au bout et compte. Au sol, sortir ne donne rien : on reprend debout, au centre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
     </ul>
     <ul id="regles-reflexe" hidden>
