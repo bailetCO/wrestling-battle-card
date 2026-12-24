@@ -10,7 +10,7 @@ import { dureeFichier, imageFichier, type FichierClip } from '../src/moteur/clip
 import { boudins } from '../src/moteur/corps-solides';
 import type { PosePantin } from '../src/moteur/action-monde';
 import type { Hasard } from '../src/moteur/hasard';
-import { avancerMouvement, clipSol, dureePassage, mouvoir, placeDepuis, placesSol, positionAVenir, type CorpsSol, type MouvementSol } from '../src/moteur/sol-positions';
+import { avancerMouvement, clipsEfforts, clipSol, dureePassage, mouvoir, placeDepuis, placesSol, positionAVenir, type CorpsSol, type MouvementSol } from '../src/moteur/sol-positions';
 import { avancer, distance, horlogeScene, margeBord, peutLancer, tapisNeuf, TAILLE_M, viseSol, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui } from '../src/moteur/tapis-libre';
 import { etatLisible, miroir } from '../src/moteur/tapis-libre-ligne';
 
@@ -142,7 +142,7 @@ test('chaque passage commence et finit exactement dans une position tenue : rien
   }
 });
 test('personne ne s’enfonce dans le tapis ni ne flotte, dans toutes les scènes du sol', () => {
-  const noms = [...Object.values(P.boucles), ...Object.values(P.mouvements).map((x) => x.clip), 'sol-lever'];
+  const noms = [...Object.values(P.boucles), ...Object.values(P.mouvements).map((x) => x.clip), ...clipsEfforts(), 'sol-lever'];
   for (const a of new Set(noms)) {
     const f = clip(a), D = dureeFichier(f, 'reussie');
     for (let t = 0; t <= D; t += 0.05) for (const k of ['attaquant', 'defenseur'] as const) {

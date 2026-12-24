@@ -377,6 +377,7 @@ regarder les feintes : celui qui se fait feinter se jette en défense, bras tend
 21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
 22. **Combat au sol (0.138.0)** : après une projection, il reste sur le dos et l'autre vient en travers ; « Plaquer » et « Sortir » ; après une
 amenée, il finit à plat ventre ; la roulade avance sur le tapis ; on se relève par étapes. Et une prise tout près du bord : 1 point, retour au centre.
+    **Le poids des corps (0.138.1)** : au sol, touche hors du doré exprès, dessous puis dessus : l'autre est soulevé et rappuie.
 23. **Les trois gardes** : un combat contre Cocoach, Pedro, le Rival. **La musique** : un combat serré jusqu'au bout, avec le son.
 24. **Vitesse des gestes** : Réglages › Jeu, essayer Normal, Traînée, Étirement (un combat chacun), et dire lequel garder.
 
@@ -712,3 +713,12 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Erreur et réparation : un corps se retournait d'un coup quand son but tournait pendant un fondu (l'angle le plus court change de côté au
   demi-tour) ; l'écart se suit d'une image à l'autre (`tests/tapis-sol-affichage.test.ts`). Bras : toujours `REGLES.combat3d.clips.gabarit`.
 - Outil : `outils/atelier-sol/` filme une situation du sol sans jouer un combat. À vérifier : tout sur un vrai iPhone (partie 7, points 22 à 24).
+
+### 24/12/2026 — Le poids des corps au sol (claude/dev-local, 0.138.1)
+- Fait (« Oui, lance », conseil de ChatGPT) : un essai raté au sol se voit. Celui du dessous pousse, l'autre est soulevé juste après lui
+  (épaules : 3 cm avant, 20 à 24 après), rappuie ; frais, on pousse plus haut ; au tombé, le corps lâche. Affichage seulement.
+- Appris : l'affichage peut lire un essai raté dans l'état (la recharge qui remonte d'un coup) sans toucher aux règles ni au message en
+  ligne. Soulever un corps ne suffit pas : ses jambes doivent descendre d'autant (`garderAppuis`), sinon il flotte.
+- Erreur et réparation : mes tests ne suivaient que le bassin ; la relecture a trouvé un pied qui sautait de 32 cm en une image. Le test
+  suit maintenant toutes les pièces du corps, sur les vrais fichiers des scènes, frais et épuisé, des deux côtés.
+- Outil : scénarios `poids-*` de l'atelier du sol. À vérifier : sur un vrai iPhone (partie 7, point 22).

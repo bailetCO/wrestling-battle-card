@@ -3373,6 +3373,11 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **Le tombé se voit** : à plat ventre, il est d'abord basculé sur le dos ; l'autre l'y tient 1,6 s, le temps que l'arbitre compte
       (chrono arrêté, plus personne ne peut rien faire), puis le combat est fini (`solPositions.tombeS`). La caméra se rapproche, puis
       l'image coupe franchement vers le centre, où l'arbitre lève le bras du gagnant.
+    - **Le poids des corps** (Corentin, « Oui, lance », 24/12/2026 ; affichage seulement : ni les règles, ni les points, ni les chances ne
+      changent ; `solPositions.efforts`, tests : `tests/tapis-poids-des-corps.test.ts`). Un essai raté au sol se voit pendant 1,4 s : celui
+      du dessous pousse (sur ses mains, en pont, ou en redressant le buste), tout le corps de l'attaquant est soulevé juste après lui, il
+      écarte ses appuis puis rappuie ; et quand c'est l'attaquant qui rate, l'autre résiste. Frais, on pousse plus haut qu'épuisé
+      (`affichage.force`). Pendant la tenue du tombé, les épaules restent clouées et le corps finit par lâcher (`solPositions.tombe`).
     - **À deux, en ligne** : les deux téléphones doivent avoir la même version (`tapisLibre.ligne.protocole`). Sinon, le combat ne part pas
       et l'écran d'attente le dit.
     - Mesuré entre ordinateurs (500 combats par case, avant puis après) : mêmes scores à 2 points près, combats plus longs de 12 à 27
@@ -3505,9 +3510,9 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     **Sans à-coup au premier usage d'une prise** (WBC-06, 22/12/2026) : les places des deux lutteurs au début et à la fin de chaque
     scène (57 instants) sont calculées à l'avance (`src/moteur/bassins-cuits.ts`, `npx tsx outils/clips/cuire.ts --bassins`) au lieu
     de l'être pendant le combat ; les secondes des scènes des pré-actions sont dans `preparer.<id>.scene`. Le combat ne change pas.
-    **Les 30 prises avant le combat** (19 à l'origine ; J11, Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend les deux
-    gardes puis aussi les 30 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 3 victoires, 2 défaites et, depuis le
-    24/12/2026, 2 chutes à plat ventre et 9 positions et passages au sol ; ≈ 350 Ko),
+    **Les 38 prises avant le combat** (19 à l'origine ; J11, Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend les deux
+    gardes puis aussi les 38 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 3 victoires, 2 défaites et, depuis le
+    24/12/2026, 2 chutes à plat ventre, 9 positions et passages au sol, 7 essais ratés et le tombé ; ≈ 390 Ko),
     pour qu'aucune n'arrive en plein combat, **au plus 4 s de plus** (`REGLES.combat3d.tapisLibre.chargement.prisesMaxS`) ; au-delà,
     le combat s'ouvre et les prises manquantes continuent d'arriver en fond. Dans tous les modes (seul, à deux, mesure).
     **Une garde à eux** (essai n° 2 des « Vidéos Vision IA », Corentin, 24/12/2026 ; affichage seulement ; `src/moteur/gardes-perso.ts`,

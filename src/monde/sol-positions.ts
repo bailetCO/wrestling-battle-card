@@ -5,12 +5,12 @@
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import { boudins } from '../moteur/corps-solides';
-import { clipSol, meneurSol } from '../moteur/sol-positions';
+import { clipSol, effortRate, memoireEffort, meneurSol, type MemoireEffort } from '../moteur/sol-positions';
 import { capVers, type EtatTapis, type Point, type Qui } from '../moteur/tapis-libre';
 import { HAUTEUR_PERSONNAGE } from './modeles';
-import { bassinDe, dureeDe, instantDe, type Posture } from './lutteurs3d';
+import { bassinDe, dureeDe, enFichier, instantDe, type Posture } from './lutteurs3d';
 
-const A = REGLES.combat3d.tapisLibre.solPositions.affichage, T = HAUTEUR_PERSONNAGE, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
+const POS = REGLES.combat3d.tapisLibre.solPositions, A = POS.affichage, T = HAUTEUR_PERSONNAGE, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
 const LEVER = 'sol-lever', borne = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), doux = (x: number) => { const k = borne(x); return k * k * (3 - 2 * k); };
 const court = (de: number, a: number) => THREE.MathUtils.euclideanModulo(a - de + Math.PI, 2 * Math.PI) - Math.PI;
 const mele = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -32,7 +32,7 @@ const versOu = (x: Angles) => (Math.abs(x.p) > 0.7 ? (x.p > 0 ? x.a : x.a + Math
 /** Le point le plus bas du corps (mètres de la scène), pour qu'il ne s'enfonce ni ne flotte pendant un fondu. */
 function plusBas(p: Posture, x: Angles): number {
   let bas = Infinity;
-  for (const b of boudins({ haut: p.pos.y / T, penche: x.p, tourne: x.a, roule: x.r, pieces: p.pieces }, 0)) bas = Math.min(bas, b.a[1] - b.r, b.b[1] - b.r);
+  for (const b of boudins({ haut: p.pos.y / T, penche: x.p, tourne: x.a, roule: x.r, pieces: p.pieces }, 0, 0, REGLES.combat3d.clips.gabarit)) bas = Math.min(bas, b.a[1] - b.r, b.b[1] - b.r);
   return bas * T;
 }
 /** La même posture dans un miroir (x devient -x) : gauche et droite échangées. */
@@ -44,12 +44,24 @@ export function miroirPosture(p: Posture): Posture {
   return { pos: new THREE.Vector3(-p.pos.x, p.pos.y, p.pos.z), quat: new THREE.Quaternion(p.quat.x, -p.quat.y, -p.quat.z, p.quat.w), pieces, doigts: [p.doigts[1], p.doigts[0]] };
 }
 
+/** Entre la pose de départ d'une scène et la pose `p` : `k` (1 : toute la poussée ; moins : un lutteur fatigué pousse moins haut). */
+function attenuer(p0: Posture, p: Posture, k: number): Posture {
+  if (k >= 1) return p;
+  const pieces: Record<string, number> = {}; for (const n of new Set([...Object.keys(p0.pieces), ...Object.keys(p.pieces)])) pieces[n] = mele(p0.pieces[n] ?? 0, p.pieces[n] ?? 0, k);
+  const x: Posture = { pos: p0.pos.clone().lerp(p.pos, k), quat: p0.quat.clone().slerp(p.quat, k), pieces, doigts: p.doigts };
+  x.pos.y += mele(plusBas(p0, anglesDe(p0.quat)), plusBas(p, anglesDe(p.quat)), k) - plusBas(x, anglesDe(x.quat));
+  return x;
+}
+
 /** Un déplacement en cours : la posture d'où il part, et son heure. */
 interface Trajet { de: Posture; angles: Angles; bas: number; depuis: number; duree: number; tour: boolean; /** De combien il tourne et roule jusqu'au but, suivis d'une image à l'autre (le but peut bouger). */ cap: number; roule: number; par: { angles: Angles; pieces: Record<string, number> } | null }
-interface Lever { t0: number; vers: number; bassin: THREE.Vector3; depuis: number; /** Les bassins de la scène, au départ et à la fin. */ b0: THREE.Vector3; bF: THREE.Vector3 }
+interface Lever { t0: number; vers: number; bassin: THREE.Vector3; depuis: number; /** Les bassins de la scène, au départ et à la fin. */ b0: THREE.Vector3; bF: THREE.Vector3; /** Au moins ce temps-là (s) : sa place est loin. */ auMoins: number }
 
 export function creerSolPositions(m: number) {
   let signe = '', debutBoucle = 0, deboutDepuis = 0;
+  // Un essai raté se voit : sa scène, depuis quand, et la force de celui qui pousse.
+  let effort: { clip: string; depuis: number; force: number } | null = null, memoire: MemoireEffort[] | null = null;
+  const forceDe = (e: EtatTapis, j: Qui) => mele(A.force[0], A.force[1], borne(e.l[j].endurance / REGLES.combat3d.tapisLibre.endurance.max));
   const enBas = [false, false];
   const trajets: (Trajet | null)[] = [null, null], levers: (Lever | null)[] = [null, null];
   const partir = (j: Qui, montre: Posture, but: Posture, heure: number, tour: boolean) => {
@@ -95,11 +107,11 @@ export function creerSolPositions(m: number) {
   };
 
   /** Un clip du sol, posé là où sont les corps. Rend [celui qui joue l'attaquant, celui du dessous]. */
-  const deuxCorps = (clip: string, t: number, place: { x: number; z: number; cap: number; cote: 1 | -1 }): [Posture, Posture] | null => {
+  const deuxCorps = (clip: string, t: number, place: { x: number; z: number; cap: number; cote: 1 | -1 }, force = 1): [Posture, Posture] | null => {
     const I = instantDe(clip, 'reussie', t), D = instantDe(clip, 'reussie', 0); if (!I || !D) return null;
     const o = bassinDe(D.postures[1]), q = new THREE.Quaternion().setFromAxisAngle(Y, place.cap - Math.PI);
-    return I.postures.map((x) => {
-      const p = place.cote === 1 ? x : miroirPosture(x);
+    return I.postures.map((x, i) => {
+      const y = attenuer(D.postures[i], x, force), p = place.cote === 1 ? y : miroirPosture(y);
       return { ...p, pos: new THREE.Vector3(p.pos.x - o.x * place.cote, p.pos.y, p.pos.z - o.z).applyQuaternion(q).add(tmpV.set(place.x * m, 0, place.z * m)), quat: q.clone().multiply(p.quat) };
     }) as [Posture, Posture];
   };
@@ -119,11 +131,14 @@ export function creerSolPositions(m: number) {
     const neuf = !levers[j];
     if (!levers[j]) {
       const t0 = etapeDe(montre), D = instantDe(LEVER, 'reussie', t0), F = instantDe(LEVER, 'reussie', fin); if (!D || !F) return null;
-      levers[j] = { t0, vers: versOu(anglesDe(montre.quat)), bassin: bassinDe(montre), depuis: x, b0: bassinDe(D.postures[0]), bF: bassinDe(F.postures[0]) }; trajets[j] = null;
+      levers[j] = { t0, vers: versOu(anglesDe(montre.quat)), bassin: bassinDe(montre), depuis: x, b0: bassinDe(D.postures[0]), bF: bassinDe(F.postures[0]), auMoins: 0.35 }; trajets[j] = null;
+      // Presque debout mais loin de sa place : il prend le temps d'y aller, il ne glisse pas d'un coup.
+      const N = levers[j]!, total = new THREE.Vector3(N.bF.x - N.b0.x, 0, N.bF.z - N.b0.z).applyQuaternion(new THREE.Quaternion().setFromAxisAngle(Y, cap));
+      N.auMoins = Math.max(0.35, (1.5 * Math.hypot(pos.x * m - N.bassin.x - total.x, pos.z * m - N.bassin.z - total.z)) / m / (1 - A.tourneDe) / A.leverMS);
     }
     const L = levers[j]!, reste = fin - L.t0;
     // Celui qui part de plus loin prend tout son temps ; l'autre est debout avant lui.
-    const part = reste <= 0 ? 1 : borne(((x - L.depuis) * dureeS) / Math.max(0.35, Math.min(dureeS * (1 - L.depuis), reste * A.leverRythme))), t = L.t0 + reste * part;
+    const part = reste <= 0 ? 1 : borne(((x - L.depuis) * dureeS) / Math.max(0.35, Math.min(dureeS * (1 - L.depuis), Math.max(L.auMoins, reste * A.leverRythme)))), t = L.t0 + reste * part;
     const I = instantDe(LEVER, 'reussie', t); if (!I) return null;
     // Il se tourne et rejoint sa place surtout en se relevant (à partir des quatre pattes).
     const k = reste <= 0 ? doux((x * dureeS) / 0.4) : doux((part - A.tourneDe) / (1 - A.tourneDe)), vers = L.vers + court(L.vers, cap) * k, q = new THREE.Quaternion().setFromAxisAngle(Y, vers);
@@ -142,15 +157,23 @@ export function creerSolPositions(m: number) {
       const s = e.sol!, c = s.corps; if (!c || !montre[0] || !montre[1]) return null;
       if (c.mouv?.type === 'lever') {
         const x = c.mouv.age / c.mouv.duree, deux = ([0, 1] as const).map((j) => lever(j, montre[j]!, x, c.mouv!.duree, e.l[j].pos, capVers(e, j), heure));
-        signe = 'lever'; return deux[0] && deux[1] ? (deux as [Posture, Posture]) : null;
+        signe = 'lever'; effort = null; memoire = null; return deux[0] && deux[1] ? (deux as [Posture, Posture]) : null;
       }
       levers[0] = levers[1] = null;
-      const cle = `${s.dessus}|${c.pos}|${c.place.cote}|${c.mouv?.type ?? ''}`, nouveau = cle !== signe;
-      if (nouveau) { signe = cle; debutBoucle = heure; }
-      const clip = clipSol(c), D = dureeDe(clip, 'reussie'), t = c.mouv ? (Math.min(1, c.mouv.age / c.mouv.duree) * D) : (heure - debutBoucle) % D;
-      const corps = deuxCorps(clip, t, c.place); if (!corps) return null;
+      // Réseau lent : la scène d'un essai (ou du tombé) dont le fichier n'est pas arrivé n'est pas jouée, la position continue.
+      const pret = (clip: string) => enFichier(clip) || !enFichier(clipSol(c)), tombe = s.tombe !== undefined && !c.mouv && pret(POS.tombe);
+      const cle = `${s.dessus}|${c.pos}|${c.place.cote}|${c.mouv?.type ?? ''}|${tombe}`, nouveau = cle !== signe;
+      if (nouveau) { signe = cle; debutBoucle = heure; effort = null; }
+      // Il a poussé et ça n'est pas passé : on le voit, et l'autre réagit de tout son corps ; puis la position reprend.
+      const rate = !nouveau && memoire ? effortRate(memoire, e, { dessus: s.dessus, tombe: s.tombe, ...c }) : null, essai = !!rate && pret(rate.clip);
+      if (rate && essai) effort = { clip: rate.clip, depuis: heure, force: forceDe(e, rate.qui) };
+      memoire = memoireEffort(e);
+      const fini = !!effort && heure - effort.depuis >= dureeDe(effort.clip, 'reussie'); if (fini) { debutBoucle = effort!.depuis + dureeDe(effort!.clip, 'reussie'); effort = null; }
+      const clip = effort?.clip ?? (tombe ? POS.tombe : clipSol(c)), D = dureeDe(clip, 'reussie');
+      const t = effort ? heure - effort.depuis : c.mouv ? Math.min(1, c.mouv.age / c.mouv.duree) * D : tombe ? Math.min(D, heure - debutBoucle) : (heure - debutBoucle) % D;
+      const corps = deuxCorps(clip, t, c.place, effort ? effort.force : c.mouv || tombe ? 1 : forceDe(e, s.dessus === 0 ? 1 : 0)); if (!corps) return null;
       const meneur = meneurSol({ dessus: s.dessus, mouv: c.mouv }), deux = (meneur === 0 ? corps : [corps[1], corps[0]]) as [Posture, Posture];
-      if (nouveau) for (const j of [0, 1] as Qui[]) partir(j, montre[j]!, deux[j], heure, j === meneur && !c.mouv);
+      if (nouveau || essai || fini) for (const j of [0, 1] as Qui[]) partir(j, montre[j]!, deux[j], heure, nouveau && !tombe && j === meneur && !c.mouv);
       const sous: Qui = meneur === 0 ? 1 : 0, dessous = rejoindre(sous, deux[sous], heure, null), dessus = rejoindre(meneur, deux[meneur], heure, bassinDe(dessous));
       return meneur === 0 ? [dessus, dessous] : [dessous, dessus];
     },
@@ -171,6 +194,6 @@ export function creerSolPositions(m: number) {
       return lever(j, montre[j]!, x, dureeS, e.l[j].pos, capVers(e, j), heure);
     },
     /** Ni au sol ni en train de se relever : on oublie tout. */
-    hors() { if (signe) { signe = ''; levers[0] = levers[1] = null; trajets[0] = trajets[1] = null; } },
+    hors() { if (signe) { signe = ''; effort = null; memoire = null; levers[0] = levers[1] = null; trajets[0] = trajets[1] = null; } },
   };
 }

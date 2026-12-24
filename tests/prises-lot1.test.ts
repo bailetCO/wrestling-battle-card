@@ -21,7 +21,8 @@ const DEBOUT = ['entree-salut', 'entree-bras', 'entree-doigt', 'entree-roue', 'e
 const BAS = ['sumo-shiko', 'sumo-shiko-haut', 'sumo-depart', 'sumo-poussees']; // jambes pliées, buste haut
 const AU_SOL = ['defaite-dos', 'defaite-genoux', 'defaite-effondre'];
 /** Le combat au sol selon la situation (Corentin, 24/12/2026) : ses propres règles et mesures sont dans tapis-sol-positions.test.ts. */
-const SOL = ['sol-cote', 'sol-arbitre', 'sol-plaque', 'sol-ceinture', 'sol-basculer', 'sol-sortie', 'sol-ecraser', 'sol-switch', 'double-jambe-ventre', 'simple-jambe-ventre', 'sol-lever'];
+const SOL = ['sol-cote', 'sol-arbitre', 'sol-plaque', 'sol-ceinture', 'sol-basculer', 'sol-sortie', 'sol-ecraser', 'sol-switch', 'double-jambe-ventre', 'simple-jambe-ventre', 'sol-lever',
+  'sol-tombe', 'sol-pousser', 'sol-tirer', 'sol-presser', 'sol-ponter', 'sol-peser', 'sol-redresser', 'sol-casser']; // le poids des corps : tapis-poids-des-corps.test.ts
 const SOLOS = [...DEBOUT, ...BAS, ...AU_SOL];
 /** La hauteur du milieu du buste de chacun, et l'écart entre les deux, à la fin d'une version (en tailles). */
 function fin(action: string, version: Version) {
@@ -31,7 +32,7 @@ function fin(action: string, version: Version) {
   return { A: A[1], D: D[1], ecart: Math.hypot(A[0] - D[0], A[2] - D[2]) };
 }
 
-test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée, trois gardes, 11 scènes du sol et 20 scènes solo en une', () => {
+test('toutes les scènes du lot 1 sont là : sept prises en 4 versions, six gestes de poussée, trois gardes, 19 scènes du sol et 20 scènes solo en une', () => {
   assert.deepEqual(Object.keys(ACTIONS).sort(), [...PRISES, ...FINITIONS, ...GESTES, ...GARDES, ...TIREES, ...SOL, ...SOLOS].sort());
   for (const p of PRISES) assert.deepEqual([...versionsDe(p)], [...VERSIONS], p);
   for (const p of [...FINITIONS, ...GESTES, ...GARDES, ...TIREES, ...SOL, ...SOLOS]) assert.deepEqual([...versionsDe(p)], ['reussie'], p);
