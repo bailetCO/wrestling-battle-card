@@ -3,6 +3,7 @@
 // src/page/son.ts, le chef d'orchestre (qui regarde l'écran) dans src/page/orchestre.ts ; les chiffres dans REGLES.son.
 
 import { REGLES } from './config';
+import { sonDeLaTension } from './musique-combat';
 
 /** Les bruits du monde : la plage le jour (vagues, mouettes), la nuit (vagues douces, grillons), une salle de lutte
  *  (rumeur, tapis), la ville (rumeur de New York). Fichiers : public/sons/fond-<nom>.mp3. */
@@ -54,10 +55,13 @@ export function musiqueVoulue(e: EcranSonore): Musique | null {
   return 'monde';
 }
 
-/** La piste d'une musique au volume du joueur (`volume` : 0 à 1 ; 0 si le son ou la musique est coupé). */
-export function pisteMusique(m: Musique | null, volume: number): Piste | null {
+/** La piste d'une musique au volume du joueur (`volume` : 0 à 1 ; 0 si le son ou la musique est coupé). `tension` : où en
+ *  est un combat du Tapis Libre (0 à 1, src/moteur/musique-combat.ts) ; elle feutre et baisse la seule musique du combat.
+ *  `null` (les autres combats, le monde, les menus) : le son d'origine. */
+export function pisteMusique(m: Musique | null, volume: number, tension: number | null = null): Piste | null {
   if (!m || volume <= 0) return null;
-  return { cle: `musique-${m}`, volume: arrondi(volume * REGLES.son.musique.volume), etouffe: null };
+  const s = m === 'combat' && tension !== null ? sonDeLaTension(tension) : null;
+  return { cle: `musique-${m}`, volume: arrondi(volume * REGLES.son.musique.volume * (s?.volume ?? 1)), etouffe: s?.etouffe ?? null };
 }
 
 /** Un ordre pour le haut-parleur d'une piste en boucle : en lancer une (fondu d'entrée depuis le silence), régler celle

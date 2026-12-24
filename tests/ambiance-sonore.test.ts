@@ -154,3 +154,16 @@ test('poids : tous les fichiers son ensemble font moins de 2,5 Mo', () => {
   const total = readdirSync(dossier).reduce((t, f) => t + statSync(`${dossier}${f}`).size, 0);
   assert.ok(total <= 2.5e6, `${(total / 1e6).toFixed(2)} Mo`);
 });
+
+test('musique : la tension d’un Tapis Libre ne touche que la musique du combat', () => {
+  const combat = pisteMusique('combat', 1)!;
+  assert.deepEqual(pisteMusique('combat', 1, null), combat);
+  assert.deepEqual(pisteMusique('combat', 1, 1), combat); // tension pleine : la musique d'origine
+  const calme = pisteMusique('combat', 1, 0)!;
+  assert.equal(calme.cle, 'musique-combat');
+  assert.equal(calme.etouffe, REGLES.son.musiqueCombat.filtreBasHz);
+  assert.ok(calme.volume < combat.volume);
+  assert.deepEqual(pisteMusique('monde', 1, 0), pisteMusique('monde', 1));
+  assert.equal(pisteMusique('combat', 0, 0.5), null); // son ou musique coupés
+  assert.deepEqual(transition(calme, combat).map((o) => o.type), ['regler']); // le même morceau, en fondu
+});
