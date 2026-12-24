@@ -3685,7 +3685,9 @@ export const REGLES = {
         // Le réseau du duel (src/moteur/duel-ligne.ts ; même principe que combatChrono.ligne) : l'hôte fait tourner les règles et
         // tire seul le hasard ; l'invité envoie ses gestes numérotés, avec ce qu'il voyait (l'âge de la zone touchée), et l'hôte tranche.
         ligne: {
-          envoiHoteHz: 15, envoiInviteHz: 20, pasS: 1 / 60, retardMax: 0.5,
+          // Messages par seconde. 15 et 20 jusqu'au 23/12/2026 : broker.emqx.io, le premier relais du jeu, jette ce qui dépasse 10 messages
+          // par seconde et par téléphone. Ne jamais dépasser 9 (tests/duel-ligne.test.ts).
+          envoiHoteHz: 9, envoiInviteHz: 9, pasS: 1 / 60, retardMax: 0.5,
           decalageMax: 0.5, // secondes : un toucher vu plus en retard que ça est ramené à ce retard
           rattrapageS: 0.5, // les deux attaquent presque ensemble : l'hôte peut encore céder la main à l'invité qui a touché avant lui
           sceneMaxS: 9, // une prise ne dure jamais plus : l'hôte reprend sans attendre l'écran de l'invité
@@ -4291,7 +4293,9 @@ export const REGLES = {
     // Le combat au chrono à deux, en ligne (src/moteur/tapis-ligne.ts). Le téléphone qui crée la salle arbitre.
     ligne: {
       envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
-      envoiInviteHz: 15, // messages de l'invité par seconde (où il va, ses actions)
+      // Messages de l'invité par seconde (où il va, ses actions). 15 jusqu'au 23/12/2026 : même limite du relais que pour le Tapis Libre
+      // à deux (10 par seconde et par téléphone, le reste est jeté). Ne jamais dépasser 9 (tests/tapis-ligne.test.ts).
+      envoiInviteHz: 9,
       pasS: 0.05, // le combat avance par pas de cette durée
       retardMax: 0.5, // secondes : un téléphone qui a gelé ne rattrape pas plus que ça d'un coup
       alerteS: 1.5, // sans nouvelles de l'autre depuis ce temps : l'écran le dit (« ne répond plus »)

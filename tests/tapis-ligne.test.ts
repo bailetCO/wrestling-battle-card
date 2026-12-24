@@ -54,10 +54,30 @@ function partie(retard: number, perte: number, graine = 7, dureeMax = 400) {
   return { hote, invite, t, envoyes, perdus, plusLong };
 }
 
+// Le relais public (23/12/2026) : broker.emqx.io laisse passer 10 messages par seconde et par téléphone, et jette le reste.
+describe('Combat en ligne sur le tapis : la limite du relais', () => {
+  it('aucun téléphone n\'envoie plus que ce que le relais laisse passer, touches comprises', () => {
+    for (const ips of [30, 60, 120]) {
+      const hote = new HoteTapis(A, creerHasard(1)), invite = new InviteTapis(B), partis: [number[], number[]] = [[], []];
+      for (let k = 0; k < 20 * ips; k++) {
+        const t = k / ips;
+        if (k % (ips / 2) === 0) invite.jouer('souffle');
+        const mi = invite.message(t, { x: 1, z: 0 }); if (mi) { partis[1].push(t); hote.recevoir(mi, t); }
+        hote.avancer(t, { vitesse: IMMOBILE, touches: [] });
+        if (hote.message(t)) partis[0].push(t);
+      }
+      for (const [j, max] of [[0, 10], [1, 9]] as const) {
+        assert.ok(partis[j].length > 20 * 5, `${partis[j].length} envois en 20 s`);
+        for (const t of partis[j]) { const n = partis[j].filter((u) => u >= t && u < t + 1 - 1e-6).length; assert.ok(n <= max, `joueur ${j}, ${ips} images/s : ${n} envois en une seconde`); }
+      }
+    }
+  });
+});
+
 describe('Combat en ligne sur le tapis : les chiffres', () => {
   it('sont dans REGLES.combatChrono.ligne', () => {
     assert.equal(L.envoiHoteHz, 10);
-    assert.equal(L.envoiInviteHz, 15);
+    assert.equal(L.envoiInviteHz, 9);
     assert.equal(L.silenceS, 3);
     assert.equal(L.absenceS, 10);
     assert.equal(L.departS, 3);

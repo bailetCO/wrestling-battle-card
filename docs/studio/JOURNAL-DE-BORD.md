@@ -684,4 +684,12 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   commandes perdues avant, 0 après (`docs/studio/mesures/relais-invite-9-2026-12-23/`). Deux tests simulent cette limite.
 - Règle de Corentin : « Corrige le relais ».
 - Appris : un relais public a une limite de débit ; compter les messages partis et arrivés, pas seulement le délai.
-- À vérifier : sur deux iPhone. Même limite dépassée, non corrigée : le duel éclair (hôte 15, invité 20) et le combat au chrono (invité 15).
+- À vérifier : sur deux iPhone. Même limite dépassée au duel éclair et au combat au chrono : corrigée en 0.137.24 (entrée suivante).
+
+### 23/12/2026 — Duel éclair et chrono en ligne : sous la limite du relais (claude/relais-duel-chrono, 0.137.24)
+- Fait (« Oui, corrige-les ») : duel, hôte 15 → 9 et invité 20 → 9 ; chrono, invité 15 → 9. Messages perdus au duel : 28 % (hôte) et 43 %
+  (invité) avant, 0 après (`docs/studio/mesures/relais-duel-chrono-2026-12-23/`). Un test par mode ; outil : `outils/mesure-relais/`.
+- Appris : le chrono en ligne n'a plus d'entrée dans le jeu depuis la 0.136.1. Vérifier qu'un mode s'ouvre avant d'en parler comme d'un
+  mode joué : je l'avais annoncé à Corentin comme un mode en ligne ordinaire.
+- À décider : au duel, l'invité a trop peu de temps pour se défendre de loin (`graceS` 0,35 s) ; en simulation, 0,5 s remet les deux à égalité.
+- À vérifier : sur deux iPhone.

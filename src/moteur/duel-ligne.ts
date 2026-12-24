@@ -2,7 +2,7 @@
 //
 // Même principe que le combat au chrono à deux (tapis-ligne.ts). Le téléphone qui crée la salle est l'HÔTE : il fait tourner les
 // règles (duel-eclair.ts, `duelADeux`) et il est le seul à tirer le hasard. L'INVITÉ envoie ses gestes numérotés (répétés tant que
-// l'hôte ne les a pas reçus) et reçoit l'état du duel une quinzaine de fois par seconde. L'hôte est le côté 0, l'invité le côté 1.
+// l'hôte ne les a pas reçus) et reçoit l'état du duel 9 fois par seconde au plus. L'hôte est le côté 0, l'invité le côté 1.
 //
 // Chaque toucher est jugé au moment où il a été fait, sur le téléphone de celui qui touche : l'invité joint à son geste ce qu'il
 // voyait (la zone et son âge) ; l'hôte vérifie que c'est possible (jamais plus en retard que `decalageMax`) et tranche. Si les deux

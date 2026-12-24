@@ -1,0 +1,109 @@
+=== avant 1
+Réglage « avant » · duel hôte 15, invité 20 · chrono hôte 10, invité 15 · 120 s · 60 images/s
+Duel éclair
+  hôte → invité : 13.2 envoyés/s, perdus 28 % ; délai 196 ms (95 % : 276) ; attentes de plus de 0,3 s : 106 (la plus longue 782 ms)
+  invité → hôte : 16.8 envoyés/s, perdus 43 % ; délai 206 ms (95 % : 268) ; attentes de plus de 0,3 s : 117 (la plus longue 832 ms)
+  BILAN duels finis 3 ; gagnés hôte/invité 1/2 ; prises arrêtées : hôte 2/7, invité 1/3
+Duel éclair
+  hôte → invité : 13.1 envoyés/s, perdus 27 % ; délai 266 ms (95 % : 446) ; attentes de plus de 0,3 s : 111 (la plus longue 697 ms)
+  invité → hôte : 16.7 envoyés/s, perdus 43 % ; délai 256 ms (95 % : 322) ; attentes de plus de 0,3 s : 120 (la plus longue 703 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 2/0 ; prises arrêtées : hôte 0/2, invité 0/6
+Duel éclair
+  hôte → invité : 13.1 envoyés/s, perdus 27 % ; délai 197 ms (95 % : 275) ; attentes de plus de 0,3 s : 108 (la plus longue 866 ms)
+  invité → hôte : 16.7 envoyés/s, perdus 43 % ; délai 204 ms (95 % : 265) ; attentes de plus de 0,3 s : 116 (la plus longue 685 ms)
+  BILAN duels finis 3 ; gagnés hôte/invité 2/1 ; prises arrêtées : hôte 1/4, invité 0/6
+Combat au chrono
+  hôte → invité : 9.1 envoyés/s, perdus 0 % ; délai 201 ms (95 % : 312) ; attentes de plus de 0,3 s : 9 (la plus longue 1049 ms)
+  invité → hôte : 13.1 envoyés/s, perdus 27 % ; délai 194 ms (95 % : 267) ; attentes de plus de 0,3 s : 107 (la plus longue 1184 ms)
+=== apres 1
+Réglage « apres » · duel hôte 9, invité 9 · chrono hôte 10, invité 9 · 120 s · 60 images/s
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 183 ms (95 % : 303) ; attentes de plus de 0,3 s : 13 (la plus longue 681 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 182 ms (95 % : 273) ; attentes de plus de 0,3 s : 13 (la plus longue 773 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 1/1 ; prises arrêtées : hôte 2/5, invité 1/4
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 183 ms (95 % : 293) ; attentes de plus de 0,3 s : 12 (la plus longue 642 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 182 ms (95 % : 266) ; attentes de plus de 0,3 s : 11 (la plus longue 773 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 1/1 ; prises arrêtées : hôte 0/4, invité 0/3
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 186 ms (95 % : 308) ; attentes de plus de 0,3 s : 14 (la plus longue 633 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 185 ms (95 % : 273) ; attentes de plus de 0,3 s : 13 (la plus longue 635 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 1/1 ; prises arrêtées : hôte 2/5, invité 0/2
+Combat au chrono
+  hôte → invité : 9.0 envoyés/s, perdus 1 % ; délai 187 ms (95 % : 283) ; attentes de plus de 0,3 s : 16 (la plus longue 628 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 1 % ; délai 182 ms (95 % : 274) ; attentes de plus de 0,3 s : 12 (la plus longue 890 ms)
+=== avant 2
+Réglage « avant » · duel hôte 15, invité 20 · chrono hôte 10, invité 15 · 120 s · 60 images/s
+Duel éclair
+  hôte → invité : 13.1 envoyés/s, perdus 28 % ; délai 182 ms (95 % : 251) ; attentes de plus de 0,3 s : 105 (la plus longue 751 ms)
+  invité → hôte : 16.8 envoyés/s, perdus 43 % ; délai 190 ms (95 % : 253) ; attentes de plus de 0,3 s : 115 (la plus longue 748 ms)
+  BILAN duels finis 3 ; gagnés hôte/invité 2/1 ; prises arrêtées : hôte 1/4, invité 3/7
+Duel éclair
+  hôte → invité : 13.1 envoyés/s, perdus 27 % ; délai 178 ms (95 % : 253) ; attentes de plus de 0,3 s : 103 (la plus longue 660 ms)
+  invité → hôte : 16.8 envoyés/s, perdus 43 % ; délai 186 ms (95 % : 250) ; attentes de plus de 0,3 s : 117 (la plus longue 747 ms)
+  BILAN duels finis 3 ; gagnés hôte/invité 2/1 ; prises arrêtées : hôte 1/4, invité 3/7
+Duel éclair
+  hôte → invité : 13.1 envoyés/s, perdus 27 % ; délai 177 ms (95 % : 252) ; attentes de plus de 0,3 s : 99 (la plus longue 661 ms)
+  invité → hôte : 16.7 envoyés/s, perdus 43 % ; délai 189 ms (95 % : 254) ; attentes de plus de 0,3 s : 116 (la plus longue 748 ms)
+  BILAN duels finis 3 ; gagnés hôte/invité 2/1 ; prises arrêtées : hôte 0/4, invité 1/7
+Combat au chrono
+  hôte → invité : 9.1 envoyés/s, perdus 0 % ; délai 183 ms (95 % : 256) ; attentes de plus de 0,3 s : 9 (la plus longue 507 ms)
+  invité → hôte : 13.1 envoyés/s, perdus 27 % ; délai 176 ms (95 % : 251) ; attentes de plus de 0,3 s : 103 (la plus longue 670 ms)
+=== apres 2
+Réglage « apres » · duel hôte 9, invité 9 · chrono hôte 10, invité 9 · 120 s · 60 images/s
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 177 ms (95 % : 250) ; attentes de plus de 0,3 s : 3 (la plus longue 485 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 179 ms (95 % : 252) ; attentes de plus de 0,3 s : 6 (la plus longue 524 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 1/1 ; prises arrêtées : hôte 2/4, invité 2/4
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 179 ms (95 % : 251) ; attentes de plus de 0,3 s : 3 (la plus longue 486 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 252) ; attentes de plus de 0,3 s : 5 (la plus longue 525 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 0/2 ; prises arrêtées : hôte 0/5, invité 1/2
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 253) ; attentes de plus de 0,3 s : 3 (la plus longue 485 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 178 ms (95 % : 252) ; attentes de plus de 0,3 s : 6 (la plus longue 521 ms)
+  BILAN duels finis 1 ; gagnés hôte/invité 0/1 ; prises arrêtées : hôte 1/4, invité 0/2
+Combat au chrono
+  hôte → invité : 9.1 envoyés/s, perdus 0 % ; délai 179 ms (95 % : 251) ; attentes de plus de 0,3 s : 6 (la plus longue 525 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 179 ms (95 % : 250) ; attentes de plus de 0,3 s : 7 (la plus longue 523 ms)
+=== avant 3
+Réglage « avant » · duel hôte 15, invité 20 · chrono hôte 10, invité 15 · 120 s · 60 images/s
+Duel éclair
+  hôte → invité : 13.2 envoyés/s, perdus 28 % ; délai 187 ms (95 % : 250) ; attentes de plus de 0,3 s : 116 (la plus longue 540 ms)
+  invité → hôte : 16.7 envoyés/s, perdus 43 % ; délai 187 ms (95 % : 249) ; attentes de plus de 0,3 s : 117 (la plus longue 761 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 2/0 ; prises arrêtées : hôte 1/3, invité 2/7
+Duel éclair
+  hôte → invité : 13.1 envoyés/s, perdus 27 % ; délai 189 ms (95 % : 253) ; attentes de plus de 0,3 s : 115 (la plus longue 573 ms)
+  invité → hôte : 16.7 envoyés/s, perdus 43 % ; délai 188 ms (95 % : 252) ; attentes de plus de 0,3 s : 117 (la plus longue 645 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 0/2 ; prises arrêtées : hôte 0/6, invité 0/2
+Duel éclair
+  hôte → invité : 13.1 envoyés/s, perdus 27 % ; délai 190 ms (95 % : 255) ; attentes de plus de 0,3 s : 118 (la plus longue 580 ms)
+  invité → hôte : 16.7 envoyés/s, perdus 43 % ; délai 190 ms (95 % : 255) ; attentes de plus de 0,3 s : 117 (la plus longue 758 ms)
+  BILAN duels finis 3 ; gagnés hôte/invité 2/1 ; prises arrêtées : hôte 0/4, invité 1/7
+Combat au chrono
+  hôte → invité : 9.1 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 250) ; attentes de plus de 0,3 s : 8 (la plus longue 530 ms)
+  invité → hôte : 13.1 envoyés/s, perdus 27 % ; délai 178 ms (95 % : 254) ; attentes de plus de 0,3 s : 100 (la plus longue 691 ms)
+=== apres 3
+Réglage « apres » · duel hôte 9, invité 9 · chrono hôte 10, invité 9 · 120 s · 60 images/s
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 257) ; attentes de plus de 0,3 s : 11 (la plus longue 855 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 259) ; attentes de plus de 0,3 s : 10 (la plus longue 663 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 1/1 ; prises arrêtées : hôte 2/5, invité 1/3
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 256) ; attentes de plus de 0,3 s : 8 (la plus longue 817 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 181 ms (95 % : 258) ; attentes de plus de 0,3 s : 10 (la plus longue 662 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 0/2 ; prises arrêtées : hôte 1/7, invité 0/2
+Duel éclair
+  hôte → invité : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 256) ; attentes de plus de 0,3 s : 10 (la plus longue 545 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 179 ms (95 % : 254) ; attentes de plus de 0,3 s : 9 (la plus longue 663 ms)
+  BILAN duels finis 2 ; gagnés hôte/invité 1/1 ; prises arrêtées : hôte 2/4, invité 0/3
+Combat au chrono
+  hôte → invité : 9.1 envoyés/s, perdus 0 % ; délai 184 ms (95 % : 263) ; attentes de plus de 0,3 s : 10 (la plus longue 651 ms)
+  invité → hôte : 8.6 envoyés/s, perdus 0 % ; délai 180 ms (95 % : 255) ; attentes de plus de 0,3 s : 10 (la plus longue 662 ms)
+
+Simulation de la défense de l'invité (300 duels par ligne, trajet de 0,18 s, sans réseau) ; « attente » = REGLES.combat3d.duel.deux.graceS
+AVANT 15/20, attente 0,35 retard 0.18 : invité gagne 23 % ; attaques h/i 738,426 ; brillantes h 100 % i 99 % ; prises arrêtées h 37 % i 14 % ; jetés h 20 % i 37 %
+9/9, attente 0,35 retard 0.18 : invité gagne 41 % ; attaques h/i 598,639 ; brillantes h 100 % i 97 % ; prises arrêtées h 37 % i 13 % ; jetés h 0 % i 0 %
+9/9, attente 0,5 retard 0.18 : invité gagne 49 % ; attaques h/i 599,612 ; brillantes h 100 % i 99 % ; prises arrêtées h 36 % i 35 % ; jetés h 0 % i 0 %
+9/9, attente 0,6 retard 0.18 : invité gagne 48 % ; attaques h/i 598,617 ; brillantes h 100 % i 99 % ; prises arrêtées h 40 % i 35 % ; jetés h 0 % i 0 %
+9/9, attente 0,7 retard 0.18 : invité gagne 49 % ; attaques h/i 595,589 ; brillantes h 100 % i 99 % ; prises arrêtées h 39 % i 35 % ; jetés h 0 % i 0 %
