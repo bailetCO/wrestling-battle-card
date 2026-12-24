@@ -66,7 +66,8 @@ debout, en garde ; les prises, le sol, la fin et le replacement ne changent pas.
    de 7 cm) ; cinématique inverse à deux os (cuisse, tibia), la semelle garde son orientation ; le **bassin** descend, glisse vers le
    pied posé et creuse pendant le pas ; la **respiration** soulève le buste, plus vite et plus fort après l'effort.
 3. **Interaction** : la garde descend quand l'autre est proche ou fonce ; de près, les bras montent vers lui et chaque main touche à
-   son rythme (combat des mains) ; quand l'autre lance un geste (feinte, attaque), **sursaut** : bassin plus bas, buste en arrière.
+   son rythme (combat des mains) ; quand l'autre lance un geste (feinte, attaque), **sursaut** : bassin plus bas, buste en arrière
+   (**retiré le 23/12/2026 au soir**, § 10).
 
 Garanties : la couche ne fait que **lire** l'état du combat (les tests vérifient qu'elle ne touche pas à ce qu'elle lit) ; le combat
 est vérifié identique au bit près dans le navigateur (`outils/anim-cote-a-cote/comparer.mjs`, § 5).
@@ -127,7 +128,8 @@ Méthode :
 ## 8. Étape 1 dans la version de test, derrière une option éteinte (Corentin, 23/12/2026 au matin)
 
 Ses choix : le prototype est gardé (question 7a), il va dans la version de test derrière une option **éteinte** (8a), le dos et les
-épaules feront une étape à part (10a). Le sursaut pendant les feintes (9) reste à −20 % tant qu'il n'a pas répondu.
+épaules feront une étape à part (10a). Le sursaut pendant les feintes (9) reste à −20 % tant qu'il n'a pas répondu
+(il a répondu le soir : retiré, § 10).
 
 - **L'interrupteur** : Réglages › Jeu › « Animation des lutteurs (essai) », visible de l'administrateur seulement (son téléphone ouvre
   le jeu par l'icône, sans barre d'adresse). Le réglage est gardé sur l'appareil (`wbc-anim-couches`), rien dans la sauvegarde. Il
@@ -166,7 +168,8 @@ précision de la mesure) ; option allumée avant ce travail 97,4 Ko, **maintenan
 ## 9. Étape 2 : la simple jambe à trois finitions (23/12/2026)
 
 **Jugée par Corentin le 23/12/2026 (séance iPhone, sur la vidéo) : « Garder les trois ».** Dans la version de test depuis la 0.137.18,
-option toujours éteinte. Il n'a pas encore essayé l'option sur son iPhone : la fluidité et le sursaut des feintes (−20 %) restent à juger.
+option toujours éteinte. Il n'a pas encore essayé l'option sur son iPhone : la fluidité et le sursaut des feintes (−20 %) restent à juger
+(fait le soir même : § 10).
 
 La simple jambe réussie se montre de trois façons, chacune à son tour dans un combat. Même option que l'étape 1 (éteinte par défaut,
 administrateur seulement) : éteinte, on ne voit que la première, comme aujourd'hui.
@@ -190,3 +193,37 @@ administrateur seulement) : éteinte, on ne voit que la première, comme aujourd
   l'orientation du couple sont recalées pendant la chute (22° de plus, poses inchangées) : 0,14 m au plus, mesuré par le calcul des règles.
 - **Limites** : les deux nouvelles sont composées à la main, pas relevées sur une vidéo de lutte ; elles ne se voient que quand la prise
   réussit ; l'éclair de l'impact cache le moment où le dos touche le tapis (il est le même pour toutes les prises).
+
+## 10. Le sursaut des feintes est retiré (23/12/2026 au soir, 0.137.21)
+
+**Décision.** Option allumée sur son iPhone, à « Que comprends-tu ? », Corentin a choisi « On dirait une pénalité ou une perte de
+contrôle » et écrit : « le lutteur feinter baisse son corps et tend légèrement ses bras, il recule en arrière la jambe avant puis la
+ramène avcant de revenir en garde ». C'était la condition de la réunion n° 3 (§ 7) : le sursaut s'enlève. Le reste des trois couches
+ne bouge pas (la respiration s'accélère toujours un peu après un geste de l'autre).
+
+**D'où vient ce qu'il décrit ?** Mesuré sur la séquence officielle (les deux feintes, une image toutes les 16 ms, place des os), option
+éteinte, allumée avec le sursaut, allumée sans. Écarts en centimètres avec l'instant juste avant la feinte :
+
+| Qui | Ce qui bouge | Éteinte | Avec le sursaut | Sans |
+|---|---|---|---|---|
+| Celui **qui feinte** | pied avant : part de 21 à 23 cm vers l'autre, puis recule de 27 cm | oui | oui | oui |
+| Celui **qui feinte** | mains tendues vers l'autre | 37 | 37 | 37 |
+| Celui **qui est feinté** | pied avant : avance ou recule | 0 à 3 | 0 à 0,5 | 0 |
+| Celui **qui est feinté** | pied avant : se lève sur place | 0 | **8** à la 1re feinte, 1 à la 2e | 0 |
+| Celui **qui est feinté** | bassin, de haut en bas en 0,06 s | 0,3 | **6 à 7** | 0,3 |
+| Celui **qui est feinté** | mains | 1 à 2 | 5 en arrière | 1 |
+
+- **Le recul de la jambe avant et les bras tendus ne viennent pas du sursaut** : le seul vrai recul de la jambe avant est dans le geste
+  de la feinte elle-même, chez celui qui feinte (« feinter » peut se lire « feinteur » ou « feinté » : à lui de dire lequel il
+  regardait). C'est le début de la double jambe, joué en avant puis à l'envers en 0,3 s (`poseGeste`, `scene-tapis-libre.ts`). Il est le
+  même option éteinte, donc aussi dans le jeu des joueurs : **retirer le sursaut ne le change pas**.
+- **Le sursaut avait bien un défaut** : réglé sur 0,4 s, il était coupé net à 0,3 s (la fin de la feinte). Le bassin tombait de 6 à 7 cm en
+  quatre images et le pied avant se levait sur place : cela peut se lire comme une perte de contrôle.
+- **Autre piste, pas vérifiée auprès de lui** : au même instant, les règles font clignoter tout le corps du feinté en rouge et baissent son
+  équilibre (« il a mordu »), option allumée ou non. Ce rouge peut aussi se lire comme une pénalité.
+
+**L'autre condition, « aucune baisse mesurable sur iPhone »** : tenue sur la séquence de 90 s (un passage avec, 60 images par seconde ; un
+sans, 59,9 ; l'animation prend 0,34 ms par image) : `docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`. Pas encore essayée dans un
+vrai combat.
+
+**Preuves** : voir la demande de fusion n° 356. Un test vérifie que le corps ne réagit plus à un geste de l'autre (il échoue sur l'ancien code).

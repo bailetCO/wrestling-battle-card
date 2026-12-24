@@ -372,8 +372,8 @@ test, avec un vrai iPhone ; un point vérifié par Corentin sort de cette liste 
 Séance faite par Corentin le 23/12/2026 (0.137.17) : points 1 à 16, 18 et 19 vérifiés et sortis d'ici (partie 10 ; 4G sans chiffre). Restent :
 17. **Compte d'essai seulement** : « Supprimer mon compte » (« Plutôt me déconnecter », puis SUPPRIMER).
 19 bis. **Son** : la musique d'une autre appli n'est pas coupée tant qu'on n'a pas touché le jeu.
-20. **Animation des lutteurs (essai)** : un combat sans l'option, un avec ; à chaque fois Pause › Réglages › Diagnostic (images par
-seconde), et regarder si l'autre « sursaute » quand un lutteur feinte.
+20. **Animation des lutteurs (essai)** : un vrai combat avec l'option (la séquence de mesure est faite le 23/12 au soir, partie 10), et
+regarder les feintes : le sursaut est retiré depuis la 0.137.21.
 21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
 
 ---
@@ -669,3 +669,11 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
   Le retour montre maintenant une fenêtre à la fois : fête, carte, expérience, appel de Darius ; le robot contrôle cet ordre.
 - Mesuré (un passage), animation allumée : 60 images/s, pire 37 ms, 0,34 ms par image (`docs/studio/mesures/iphone-0.137.19-anim-2026-12-23/`).
 - Ses choix : Folkstyle clair, difficulté juste, Tokyo fluide, les trois finitions gardées ; la feinte ressemble à une pénalité : sursaut à retirer.
+
+### 23/12/2026 — Soir, WBC-ANIM : le sursaut des feintes est retiré (claude/anim-simple-jambe, 0.137.21)
+- Fait : Corentin, option allumée, lit une feinte comme « une pénalité ou une perte de contrôle » : le feinté ne sursaute plus (condition
+  de la réunion n° 3). Option éteinte : jeu identique. Mesures et tableau : `docs/studio/WBC-ANIM-AUDIT.md`, § 10.
+- Appris : ce qu'il décrit (bras tendus, jambe avant qui recule) est surtout le geste de celui qui feinte, présent aussi sans l'option :
+  avant de retirer un effet sur un retour, mesurer d'où vient chaque mouvement décrit.
+- Erreur et réparation : le sursaut durait 0,4 s, la feinte 0,3 s ; il était coupé net (bassin : 7 cm en 4 images). Retiré avec lui.
+- À vérifier : lequel des deux Corentin regardait ; l'éclair rouge du feinté peut aussi se lire comme une pénalité.

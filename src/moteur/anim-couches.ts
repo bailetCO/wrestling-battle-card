@@ -3,8 +3,8 @@
 //   1. l'animation enregistrée : la garde et la garde qui avance, MÉLANGÉES selon la vitesse (au lieu de passer de l'une à l'autre) ;
 //   2. l'animation calculée : le corps penché dans l'accélération, en arrière au freinage ; le pivot (bassin un peu en retard sur le
 //      cap, buste et tête d'abord) ; le bassin qui descend ; la respiration (plus rapide après l'effort) ;
-//   3. l'interaction : la garde suit l'adversaire (plus basse quand il est près ou fonce, mains qui cherchent le contact, sursaut quand
-//      il lance un geste).
+//   3. l'interaction : la garde suit l'adversaire (plus basse quand il est près ou fonce, mains qui cherchent le contact).
+//      Le corps ne réagit pas quand il lance un geste (Corentin, 23/12/2026 : ce sursaut ressemblait à une perte de contrôle).
 // Ici, seulement des nombres (aucun affichage, aucune règle : on LIT l'état du combat, on n'y écrit jamais). Les pieds (cinématique
 // inverse) et les os : src/monde/anim-couches.ts. Les chiffres : REGLES.combat3d.tapisLibre.animCouches.
 import { REGLES } from './config';
@@ -47,7 +47,7 @@ export const coucheNeuve = (tBase = 0): CoucheLutteur => ({
 /** Ce que la couche lit du combat, pour un lutteur, à une image. */
 export interface EntreeCouche {
   pos: Vec2; /** Vers l'autre (capVers). */ cap: number; adv: Vec2; advVit: Vec2;
-  /** L'âge du geste que l'autre vient de lancer (secondes), ou null. */ gesteAdverse: number | null;
+  /** L'âge du geste que l'autre vient de lancer (secondes), ou null : la respiration seule le lit. */ gesteAdverse: number | null;
   /** La couche pose ce lutteur à cette image (debout, en garde, sans geste). Sinon elle s'efface. */ actif: boolean;
   dureeBase: number; dureeAvance: number;
 }
@@ -96,12 +96,11 @@ export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number, s: 
   // Le penché : dans l'accélération ; au freinage (accélération contre la vitesse), en arrière ; un léger rebond à l'arrêt.
   ressort(c.penche, borne(aAvant * K.penche.parMS2, -K.penche.arriereMax, K.penche.avantMax), K.penche.omega, K.penche.zeta, dt);
   ressort(c.roule, borne(aCote * K.roule.parMS2, -K.roule.max, K.roule.max), K.roule.omega, K.roule.zeta, dt);
-  // 3. L'interaction : l'autre est près, il fonce sur moi, il lance un geste.
+  // 3. L'interaction : l'autre est près, il fonce sur moi.
   const proche = entre(K.baisse.procheM[0], K.baisse.procheM[1], dist);
   const versMoi = dist > 1e-6 ? (x.advVit.x * (x.pos.x - x.adv.x) + x.advVit.z * (x.pos.z - x.adv.z)) / dist : 0; // m/s : l'autre se rapproche
   const frein = vitesse > 0.05 ? Math.max(0, -(c.acc.x * c.vit.x + c.acc.z * c.vit.z) / vitesse) : 0;
-  const sursaut = x.gesteAdverse !== null ? Math.sin(Math.PI * borne(x.gesteAdverse / K.sursaut.s, 0, 1)) : 0;
-  const baisse = borne(proche * K.baisse.procheMax + frein * K.baisse.freinParMS2 + Math.max(0, versMoi) * K.baisse.approcheParMS + sursaut * K.sursaut.baisse, 0, K.baisse.max);
+  const baisse = borne(proche * K.baisse.procheMax + frein * K.baisse.freinParMS2 + Math.max(0, versMoi) * K.baisse.approcheParMS, 0, K.baisse.max);
   ressort(c.baisse, baisse, K.baisse.omega, K.baisse.zeta, dt);
   // La garde et la garde qui avance, mélangées selon la vitesse ; la garde qui avance, à l'envers en reculant.
   c.mouvement = lisser(c.mouvement, entre(K.mouvement.seuilMS[0], K.mouvement.seuilMS[1], vitesse), K.mouvement.tau, dt);
@@ -116,9 +115,9 @@ export function avancerCouche(c: CoucheLutteur, x: EntreeCouche, dt: number, s: 
   c.souffle = (c.souffle + dt * (K.souffle.hz[0] + (K.souffle.hz[1] - K.souffle.hz[0]) * c.effort)) % 1;
   const souffle = (K.souffle.amp[0] + (K.souffle.amp[1] - K.souffle.amp[0]) * c.effort) * Math.sin(2 * Math.PI * c.souffle);
   // Les mains : de près, les bras montent vers l'autre ; chaque main touche à son rythme (jamais les deux ensemble).
-  const mains = entre(K.mains.procheM[0], K.mains.procheM[1], dist) * (1 - sursaut);
+  const mains = entre(K.mains.procheM[0], K.mains.procheM[1], dist);
   s.poids = c.poids; s.cap = capBassin; s.torsion = torsion; s.tete = borne(torsion * K.teteDuBuste, -K.teteMax, K.teteMax);
-  s.penche = c.penche.x + sursaut * K.sursaut.penche; s.roule = c.roule.x; s.baisse = c.baisse.x;
+  s.penche = c.penche.x; s.roule = c.roule.x; s.baisse = c.baisse.x;
   s.mouvement = c.mouvement; s.tBase = c.tBase; s.tAvance = c.tAvance; s.recule = recule;
   s.bras = mains * K.mains.bras; s.avantBras = mains * K.mains.avantBras;
   s.touches[0] = touche(mains, K.mains.hz[0], c.heure, 0); s.touches[1] = touche(mains, K.mains.hz[1], c.heure, 2.1);
