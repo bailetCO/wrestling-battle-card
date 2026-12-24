@@ -61,7 +61,7 @@ test('WBC-ANIM : de près, la garde descend et les bras montent ; de loin, rien'
   assert.ok(loin.baisse < 1e-3 && loin.bras === 0);
 });
 
-// Le sursaut (Corentin, 23/12/2026 : « on peut exagérer son mouvement pour qu'on voie qu'il a été feinté »), joué comme dans les règles :
+// Le sursaut (Corentin, 23/12/2026 : « on peut exagérer son mouvement pour qu'on voit qu'il a été feinté »), joué comme dans les règles :
 // l'autre feinte pendant `elanS`, puis, si la feinte réussit, celui qui la reçoit est « ouvert » `ouvertS` secondes.
 const F = REGLES.combat3d.tapisLibre.preparer.feinte, S = K.sursaut;
 const feinter = (mord: boolean, dt = DT, duree = 2.5, dist = 2) => {

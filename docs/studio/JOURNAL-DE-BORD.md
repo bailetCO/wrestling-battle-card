@@ -362,7 +362,7 @@ Ajout du 22/12/2026 (rangement ; « l. N » = ligne de `docs/studio/archives/jou
   Corrigé le 23/12/2026 : dans main depuis la 0.137.7 (D4, commit `1c61d281`, `tenueDuCasier`), chez les joueurs depuis le 23/12.
 - **Monde sur iPhone** : chargement jamais mesuré, pieds qui glissent (l. 115-116).
 - **Tapis à deux, vrais iPhone** : classé sur le tapis (file `attenteTapis`) et défi par code de 5 lettres jamais essayés entre
-  vrais joueurs (l. 16-20) ; commande de l'invité valable 0,3 s, à mesurer sur un vrai relais (l. 193-194).
+  vrais joueurs (l. 16-20) ; commande de l'invité valable 0,3 s, à mesurer sur un vrai relais (l. 193-194). Mesuré le 23/12 sur le Mac : voir l'entrée « l'invité ne perd plus ses commandes ».
 - **Mac sans sauvegarde Time Machine** (prévue début janvier) (l. 136-137).
 - **Robot `GUIDAGE=1`** (22/12, D1 étape 1) : défauts déjà là, non corrigés : bouton « Quad » (il voit « Trottinette ») et message « Bêta 2.0 ». L'objectif de la mission 19 parle encore du « niveau Légendaire » (combat BD) alors que le combat se joue sur le tapis : texte à revoir avec Corentin.
   Corrigé le 23/12/2026 : les textes des missions 19 et 20 parlent maintenant du tapis (choix de Corentin, QCM).
@@ -678,3 +678,10 @@ parties 4 à 9 ; trois preuves, puis une demande de fusion que Corentin valide p
 - Erreur et réparation : le sursaut durait 0,4 s, la feinte 0,3 s ; il était coupé net (bassin : 7 cm en 4 images). Retiré avec lui.
 - Corrigé (le soir même) : il regardait le feinté (« B, il la reçoit ») et ne voulait pas retirer le sursaut mais l'améliorer : il revient
   exagéré en 0.137.23 (§ 11). Leçon : « on dirait un défaut » n'est pas « enlève-le » ; demander retirer ou améliorer, film à l'appui.
+
+### 23/12/2026 — Tapis à deux : l'invité ne perd plus ses commandes (claude/relais-invite-9, 0.137.22)
+- Fait : `envoiInviteHz` 15 → 9. Le relais broker.emqx.io jette ce qui dépasse 10 messages par seconde et par téléphone : 18 à 27 % des
+  commandes perdues avant, 0 après (`docs/studio/mesures/relais-invite-9-2026-12-23/`). Deux tests simulent cette limite.
+- Règle de Corentin : « Corrige le relais ».
+- Appris : un relais public a une limite de débit ; compter les messages partis et arrivés, pas seulement le délai.
+- À vérifier : sur deux iPhone. Même limite dépassée, non corrigée : le duel éclair (hôte 15, invité 20) et le combat au chrono (invité 15).

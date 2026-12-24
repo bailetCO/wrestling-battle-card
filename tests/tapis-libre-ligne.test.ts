@@ -314,3 +314,35 @@ test('l’écran à deux : les boutons partent par leur nom, l’invité joint c
   assert.match(salon, /joueur: profil\.modele/); assert.match(salon, /fin: \(_gagne, info\) => \{/); assert.match(salon, /compterFin\(code, partieVue, x\.gagne, x\.raison, maintenant\(\) - debut, nomAdverse, info\)/); // étape 3 : la fin compte (une fois par partie)
   assert.match(salon, /adverse\.nom && adverse\.nom !== 'Toi' \? adverse\.nom : classe \? 'Ton adversaire' : 'Ton ami'/);
 });
+
+// Le relais public (23/12/2026) : broker.emqx.io laisse passer 10 messages par seconde et par téléphone, et jette le reste.
+const LIMITE_RELAIS = 10;
+/** Les heures d'envoi d'un joueur pendant 20 s, `ips` images par seconde, en touchant un bouton de temps en temps. */
+function envois(ips: number, message: (t: number) => object | null, toucher: () => void): number[] {
+  const l: number[] = [];
+  for (let k = 0; k < 20 * ips; k++) { if (k % (ips / 2) === 0) toucher(); if (message(k / ips)) l.push(k / ips); }
+  return l;
+}
+
+test('aucun téléphone n’envoie plus que ce que le relais laisse passer, boutons touchés compris', () => {
+  assert.ok(L.envoiInviteHz <= LIMITE_RELAIS - 1, 'l’invité garde une marge'); assert.ok(L.envoiHoteHz <= LIMITE_RELAIS);
+  for (const ips of [30, 60, 120]) {
+    const p = salle('libre'); p.s.robots = false; assert.ok(p.jusqua(() => p.hote.phase === 'combat', 20)); const t0 = p.s.t;
+    const invite = envois(ips, (t) => p.invite.message(t0 + 1 + t, 1, 0), () => p.invite.jouer('b:jambes')), hote = envois(ips, (t) => p.hote.message(t0 + 1 + t), () => undefined);
+    for (const [nom, l, max] of [['invité', invite, LIMITE_RELAIS - 1], ['hôte', hote, LIMITE_RELAIS]] as const) {
+      assert.ok(l.length > 20 * 5, `${nom} à ${ips} images/s : ${l.length} envois en 20 s`);
+      for (const t of l) { const n = l.filter((u) => u >= t && u < t + 1 - 1e-6).length; assert.ok(n <= max, `${nom} à ${ips} images/s : ${n} envois en une seconde`); }
+    }
+  }
+});
+
+test('à travers le relais et sa limite, une marche de l’invité n’est jamais coupée', () => {
+  const p = salle('libre'); p.s.robots = false; assert.ok(p.jusqua(() => p.hote.phase === 'combat', 20));
+  let seconde = -1, passes = 0, dernier = 0, pire = 0;
+  for (const t of envois(60, (x) => p.invite.message(p.s.t + 1 + x, 1, 0), () => p.invite.jouer('b:jambes'))) {
+    if (Math.floor(t) !== seconde) { seconde = Math.floor(t); passes = 0; }
+    if (++passes > LIMITE_RELAIS) continue; // jeté par le relais
+    pire = Math.max(pire, t - dernier); dernier = t;
+  }
+  assert.ok(pire < L.commandeMaxS, `${pire.toFixed(2)} s sans commande : son lutteur s’arrête`);
+});

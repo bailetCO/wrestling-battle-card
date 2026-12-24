@@ -1,0 +1,87 @@
+Série 1
+=== avant 1
+Fil « relais » · 23/12/2026 20:39:20 · combat mesuré 63 s · charge du Mac 16 / 16 / 15 · images par seconde : hôte 59, invité 58
+États de l’hôte vers l’invité : 214 ms en général, 295 ms à 95 %, 1230 ms au pire ; 9.1 envoyés/s, 9.2 reçus/s ; coupures > 300 ms : 0 (la plus longue 291 ms)
+Commandes de l’invité vers l’hôte : 211 ms en général, 293 ms à 95 %, 1057 ms au pire ; 13.0 envoyés/s, 9.4 reçus/s ; coupures > 300 ms : 56 (la plus longue 813 ms)
+Erreurs de page : aucune
+=== apres 1
+Fil « relais » · 23/12/2026 20:40:36 · combat mesuré 62 s · charge du Mac 9 / 14 / 14 · images par seconde : hôte 60, invité 58
+États de l’hôte vers l’invité : 221 ms en général, 342 ms à 95 %, 1491 ms au pire ; 9.1 envoyés/s, 9.3 reçus/s ; coupures > 300 ms : 7 (la plus longue 529 ms)
+Commandes de l’invité vers l’hôte : 212 ms en général, 291 ms à 95 %, 721 ms au pire ; 8.5 envoyés/s, 8.5 reçus/s ; coupures > 300 ms : 6 (la plus longue 532 ms)
+Erreurs de page : aucune
+=== avant 2
+Fil « relais » · 23/12/2026 20:41:49 · combat mesuré 62 s · charge du Mac 9 / 13 / 14 · images par seconde : hôte 54, invité 57
+États de l’hôte vers l’invité : 211 ms en général, 292 ms à 95 %, 2252 ms au pire ; 9.1 envoyés/s, 9.1 reçus/s ; coupures > 300 ms : 0 (la plus longue 231 ms)
+Commandes de l’invité vers l’hôte : 204 ms en général, 289 ms à 95 %, 2047 ms au pire ; 12.8 envoyés/s, 9.3 reçus/s ; coupures > 300 ms : 56 (la plus longue 1672 ms)
+Erreurs de page : aucune
+=== apres 2
+Fil « relais » · 23/12/2026 20:43:09 · combat mesuré 62 s · charge du Mac 8 / 12 / 13 · images par seconde : hôte 10, invité 10
+États de l’hôte vers l’invité : 208 ms en général, 443 ms à 95 %, 1599 ms au pire ; 8.1 envoyés/s, 8.1 reçus/s ; coupures > 300 ms : 14 (la plus longue 2357 ms)
+Commandes de l’invité vers l’hôte : 196 ms en général, 302 ms à 95 %, 791 ms au pire ; 7.7 envoyés/s, 7.7 reçus/s ; coupures > 300 ms : 14 (la plus longue 1334 ms)
+Erreurs de page : aucune
+=== avant 3
+Fil « relais » · 23/12/2026 20:44:25 · combat mesuré 62 s · charge du Mac 7 / 11 / 13 · images par seconde : hôte 15, invité 13
+États de l’hôte vers l’invité : 203 ms en général, 309 ms à 95 %, 1144 ms au pire ; 7.9 envoyés/s, 7.9 reçus/s ; coupures > 300 ms : 14 (la plus longue 1341 ms)
+Commandes de l’invité vers l’hôte : 197 ms en général, 291 ms à 95 %, 1069 ms au pire ; 11.1 envoyés/s, 8.6 reçus/s ; coupures > 300 ms : 56 (la plus longue 1099 ms)
+Erreurs de page : aucune
+=== apres 3
+Fil « relais » · 23/12/2026 20:45:41 · combat mesuré 63 s · charge du Mac 6 / 9 / 12 · images par seconde : hôte 60, invité 57
+États de l’hôte vers l’invité : 264 ms en général, 331 ms à 95 %, 1099 ms au pire ; 7.6 envoyés/s, 7.7 reçus/s ; coupures > 300 ms : 18 (la plus longue 636 ms)
+Commandes de l’invité vers l’hôte : 260 ms en général, 351 ms à 95 %, 604 ms au pire ; 7.0 envoyés/s, 7.0 reçus/s ; coupures > 300 ms : 26 (la plus longue 840 ms)
+Erreurs de page : aucune
+
+Série 2 (messages comptés un par un : h = hôte, i = invité)
+=== avant 1
+DETAIL h : partis 578, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 0, à l'arrivée 3
+DETAIL i : partis 796, perdus en route 209, trous de plus de 0,3 s déjà au départ du téléphone 1, à l'arrivée 50
+Fil « relais » · 23/12/2026 20:47:16 · combat mesuré 63 s · charge du Mac 5 / 8 / 11 · images par seconde : hôte 60, invité 58
+États de l’hôte vers l’invité : 190 ms en général, 268 ms à 95 %, 1399 ms au pire ; 9.2 envoyés/s, 9.2 reçus/s ; coupures > 300 ms : 3 (la plus longue 501 ms)
+Commandes de l’invité vers l’hôte : 177 ms en général, 259 ms à 95 %, 1054 ms au pire ; 12.6 envoyés/s, 9.3 reçus/s ; coupures > 300 ms : 50 (la plus longue 1440 ms)
+Erreurs de page : aucune
+=== apres 1
+DETAIL h : partis 499, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 10, à l'arrivée 10
+DETAIL i : partis 471, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 13, à l'arrivée 14
+Fil « relais » · 23/12/2026 20:48:34 · combat mesuré 63 s · charge du Mac 6 / 8 / 11 · images par seconde : hôte 48, invité 49
+États de l’hôte vers l’invité : 270 ms en général, 329 ms à 95 %, 1566 ms au pire ; 8.0 envoyés/s, 8.0 reçus/s ; coupures > 300 ms : 10 (la plus longue 2715 ms)
+Commandes de l’invité vers l’hôte : 254 ms en général, 309 ms à 95 %, 999 ms au pire ; 7.5 envoyés/s, 7.5 reçus/s ; coupures > 300 ms : 14 (la plus longue 2099 ms)
+Erreurs de page : aucune
+=== avant 2
+DETAIL h : partis 576, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 0, à l'arrivée 1
+DETAIL i : partis 817, perdus en route 217, trous de plus de 0,3 s déjà au départ du téléphone 0, à l'arrivée 51
+Fil « relais » · 23/12/2026 20:49:49 · combat mesuré 63 s · charge du Mac 7 / 8 / 11 · images par seconde : hôte 60, invité 60
+États de l’hôte vers l’invité : 203 ms en général, 276 ms à 95 %, 1456 ms au pire ; 9.2 envoyés/s, 9.2 reçus/s ; coupures > 300 ms : 1 (la plus longue 469 ms)
+Commandes de l’invité vers l’hôte : 189 ms en général, 259 ms à 95 %, 1098 ms au pire ; 13.0 envoyés/s, 9.5 reçus/s ; coupures > 300 ms : 51 (la plus longue 480 ms)
+Erreurs de page : aucune
+=== apres 2
+DETAIL h : partis 512, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 9, à l'arrivée 10
+DETAIL i : partis 478, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 10, à l'arrivée 12
+Fil « relais » · 23/12/2026 20:51:10 · combat mesuré 63 s · charge du Mac 7 / 8 / 10 · images par seconde : hôte 49, invité 49
+États de l’hôte vers l’invité : 186 ms en général, 258 ms à 95 %, 1119 ms au pire ; 8.2 envoyés/s, 8.2 reçus/s ; coupures > 300 ms : 10 (la plus longue 1084 ms)
+Commandes de l’invité vers l’hôte : 178 ms en général, 253 ms à 95 %, 1051 ms au pire ; 7.6 envoyés/s, 7.7 reçus/s ; coupures > 300 ms : 12 (la plus longue 1065 ms)
+Erreurs de page : aucune
+=== avant 3
+DETAIL h : partis 451, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 19, à l'arrivée 23
+DETAIL i : partis 632, perdus en route 113, trous de plus de 0,3 s déjà au départ du téléphone 15, à l'arrivée 45
+Fil « relais » · 23/12/2026 20:52:25 · combat mesuré 63 s · charge du Mac 9 / 9 / 10 · images par seconde : hôte 35, invité 35
+États de l’hôte vers l’invité : 282 ms en général, 344 ms à 95 %, 857 ms au pire ; 7.2 envoyés/s, 7.3 reçus/s ; coupures > 300 ms : 23 (la plus longue 655 ms)
+Commandes de l’invité vers l’hôte : 262 ms en général, 337 ms à 95 %, 872 ms au pire ; 10.1 envoyés/s, 8.2 reçus/s ; coupures > 300 ms : 45 (la plus longue 877 ms)
+Erreurs de page : aucune
+=== apres 3
+DETAIL h : partis 471, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 17, à l'arrivée 23
+DETAIL i : partis 444, perdus en route 0, trous de plus de 0,3 s déjà au départ du téléphone 12, à l'arrivée 18
+Fil « relais » · 23/12/2026 20:53:41 · combat mesuré 63 s · charge du Mac 9 / 9 / 10 · images par seconde : hôte 36, invité 38
+États de l’hôte vers l’invité : 212 ms en général, 424 ms à 95 %, 1099 ms au pire ; 7.5 envoyés/s, 7.6 reçus/s ; coupures > 300 ms : 23 (la plus longue 690 ms)
+Commandes de l’invité vers l’hôte : 205 ms en général, 284 ms à 95 %, 767 ms au pire ; 7.0 envoyés/s, 7.1 reçus/s ; coupures > 300 ms : 18 (la plus longue 990 ms)
+Erreurs de page : aucune
+
+Contrôle des gels d'affichage : apres
+Fil « relais » · 23/12/2026 20:55:26 · combat mesuré 63 s · charge du Mac 14 / 10 / 11 · images par seconde : hôte 41, invité 49
+États de l’hôte vers l’invité : 213 ms en général, 302 ms à 95 %, 1263 ms au pire ; 8.1 envoyés/s, 8.2 reçus/s ; coupures > 300 ms : 12 (la plus longue 685 ms)
+Commandes de l’invité vers l’hôte : 204 ms en général, 295 ms à 95 %, 853 ms au pire ; 7.8 envoyés/s, 7.8 reçus/s ; coupures > 300 ms : 14 (la plus longue 825 ms)
+Erreurs de page : aucune
+
+Contrôle des gels d'affichage : avant
+Fil « relais » · 23/12/2026 20:56:43 · combat mesuré 62 s · charge du Mac 9 / 9 / 10 · images par seconde : hôte 41, invité 42
+États de l’hôte vers l’invité : 248 ms en général, 2033 ms à 95 %, 2557 ms au pire ; 7.3 envoyés/s, 7.4 reçus/s ; coupures > 300 ms : 37 (la plus longue 2543 ms)
+Commandes de l’invité vers l’hôte : 210 ms en général, 606 ms à 95 %, 2520 ms au pire ; 10.3 envoyés/s, 8.0 reçus/s ; coupures > 300 ms : 50 (la plus longue 2382 ms)
+Erreurs de page : aucune
