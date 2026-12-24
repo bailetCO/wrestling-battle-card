@@ -12,7 +12,8 @@ import type { Lutteur3D, Posture } from './lutteurs3d';
 const C = REGLES.combat3d.tapisLibre.gardesPerso.commun;
 export interface GardesPerso {
   /** La pose de garde du lutteur `j`, à sa façon (`clip` : la garde jouée, `t` : sa seconde). Rend la même pose s'il n'a pas de garde à lui. */
-  appliquer(j: 0 | 1, p: Posture, clip: string, t: number): Posture;
+  /** `part` : la part de cette garde (moins de 1 quand ils s'accrochent : elle s'efface). */
+  appliquer(j: 0 | 1, p: Posture, clip: string, t: number, part?: number): Posture;
 }
 
 /** Les jambes et les semelles d'un modèle à squelette, lues dans sa pose de repos ; null : il n'a pas les os qu'il faut. */
@@ -57,7 +58,7 @@ const postureNeuve = (): Posture => ({ pos: new THREE.Vector3(), quat: new THREE
  *  quand la garde change de clip). `temoin` : une pièce qui n'existe pas dans le corps ; elle dit quel poids de la garde personnelle était
  *  vraiment à l'écran à l'image d'avant (0 : une autre pose, une prise, un replacement… : la garde se réinstalle en douceur). */
 interface Suivi { g: GardePerso; corps: MesuresCorps | null; ecarts: EcartsGarde; poses: [Posture, Posture]; k: 0 | 1; clip: string; t: number; horloge: number; poids: number; temoin: THREE.Object3D }
-const TEMOIN = 'gardePerso';
+export const TEMOIN = 'gardePerso';
 
 /** `modeles` : le modèle 3D de chacun ; `m` : combien de mètres de scène pour un mètre du tapis. `null` : personne n'a de garde à lui. */
 export function creerGardesPerso(modeles: readonly [string, string], lutteurs: readonly Lutteur3D[], m: number): GardesPerso | null {
@@ -71,7 +72,7 @@ export function creerGardesPerso(modeles: readonly [string, string], lutteurs: r
   if (!suivis[0] && !suivis[1]) return null;
   const calcul = mesuresGabarit(TAILLE_M * m), vif = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
   return {
-    appliquer(j, p, clip, t) {
+    appliquer(j, p, clip, t, part = 1) {
       const s = suivis[j]; if (!s?.corps) return p;
       if (s.temoin.rotation.x <= 0) s.poids = 0;
       if (clip !== s.clip) { s.clip = clip; s.k = s.k ? 0 : 1; } else {
@@ -79,7 +80,7 @@ export function creerGardesPerso(modeles: readonly [string, string], lutteurs: r
         const d = Math.abs(t - s.t); if (d <= C.sautS) { s.horloge += d; s.poids = Math.min(1, s.poids + d / C.fonduS); }
       }
       s.t = t; if (s.poids <= 0) s.poids = 1e-3;
-      const d = s.poses[s.k], w = s.poids * s.poids * (3 - 2 * s.poids), surPlace = clip === 'garde-base';
+      const d = s.poses[s.k], w = s.poids * s.poids * (3 - 2 * s.poids) * part, surPlace = clip === 'garde-base';
       poserGarde(p, s.g, ecartsGarde(s.g, s.horloge, s.ecarts, vif, surPlace), w, s.corps, calcul, m, surPlace, d);
       for (let i = 0; i < 2; i++) { d.doigts[i][0] = p.doigts[i][0]; d.doigts[i][1] = p.doigts[i][1]; }
       d.pieces[TEMOIN] = w;

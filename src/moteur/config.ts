@@ -3866,6 +3866,31 @@ export const REGLES = {
       // la scène filmée commence (au plus `vitesseMS`) ; la prise part de là, sans saut. Si l'autre s'est écarté de plus de
       // `margeM` au-delà de cette distance, l'attaque tombe dans le vide.
       entree: { vitesseMS: 5, margeM: 0.7 },
+      // D'un seul tenant (Corentin, 24/12/2026 ; src/moteur/raccords.ts, src/monde/fondus.ts) : affichage seulement. `gardeElanS` : de la garde
+      // à l'élan ; `elanPriseS` : de l'élan à sa prise (c'est la même scène qui continue). Le défenseur entre dans la prise quand l'autre
+      // est à `entreM` mètres au plus de la distance où elle commence, étalé sur la part `part` de l'élan qui reste (`fonduMinS` au moins) ; devant une
+      // feinte, il suit la double jambe jusqu'à sa seconde `feinteS`, comme celui qui la fait. Les contrôles du style Réflexe : le début de la
+      // poussée à la tête jusqu'à `nuqueS`, celui de la simple jambe jusqu'à `jambeS`. `lancee` : la posture que l'on quitte continue sur sa vitesse, freinée (`frein`, par
+      // seconde) ; un membre au plus à `maxRadS` (rad/s) ; plus vite que `sautMS` (m/s) ou `sautRadS`, ou après un trou de `trouS` secondes, c'est un saut : on l'ignore.
+      raccords: { gardeElanS: 0.2, elanPriseS: 0.1, entreM: 1.3, part: 0.9, fonduMinS: 0.12, feinteS: 0.55, nuqueS: 0.4, jambeS: 0.6, lancee: { frein: 8, sautMS: 7, maxRadS: 3, sautRadS: 25, trouS: 0.12 } },
+      // Le contact debout (Corentin, 24/12/2026 ; src/moteur/contact-debout.ts, src/monde/contact-debout.ts) : affichage seulement. De près, en
+      // garde, les deux s'accrochent : une main sur la nuque de l'autre, l'autre main sur son bras, les têtes collées. `prendM` : ils se
+      // prennent à cette distance (m, entre les bassins) tenue `delaiS` secondes, en `prendS` ; ils se lâchent au-delà de `lacheM`, ou dès
+      // que l'un des deux fait un geste, en `lacheS`. Les corps se penchent de `min` à `max` (radians) pour que les têtes se touchent à `jeuM`
+      // près ; `videM` : pareil sans s'accrocher (ils ne se traversent jamais), `videS` : en combien de temps cela s'installe ; `vite` : jamais plus vite que cela (radians par seconde) ; `regard` : la part que la tête
+      // compense. `tendu` : un bras ne se tend jamais plus que cette part. `perso` : la part d'une garde
+      // personnelle qui disparaît ; `bas` : le bassin descend (m). `nuque` : où va la main droite [depuis le cou, en tailles de corps] ; `biceps` : où va la gauche (`part` :
+      // entre l'épaule et le coude) ; `vrille` : le coude ouvert ; `mains` : doigts fermés et poignet plié [gauche, droite]. `lutte` : ils se
+      // poussent (penchés de `penche`, tournés de `tourne`, bassin de `haut` mètres), chacun son tour. `front` : front contre
+      // front, menton rentré (`tete`), la tête un peu sur le côté (radians). `gestes` : les gestes faits sans lâcher (matraquage et contrôles du
+      // Réflexe) : [penche, bassin en mètres, tête] de celui qui tire et de l'autre ; au contrôle jambe, la main gauche va à la `cuisse`.
+      contact: {
+        prendM: 1.22, lacheM: 1.36, delaiS: 0.1, prendS: 0.35, lacheS: 0.3, tendu: 0.97, min: -0.7, max: 0.3, jeuM: 0.01, videM: 0.005, videS: 0.12, regard: 0.5, vite: 3.5, bas: 0.02, perso: 0.7,
+        nuque: { x: 0.075, y: -0.01, z: -0.03, vrille: 0 }, biceps: { part: 0.6, jeu: 0.018, dessous: 0.017, vrille: -0.4 }, mains: { doigts: [0.55, 0.45], poignet: [0.1, 0.35] },
+        lutte: { penche: 0.035, tourne: 0.07, haut: 0.012, hz: [0.45, 0.31] },
+        front: { tete: 0.3, cote: 0.2, tourne: 0.25 }, cuisse: { part: 0.75, jeu: 0.012, vaS: 0.22 },
+        gestes: { vif: 16, nuque: { moi: [-0.1, -0.05, 0], lui: [0.22, -0.04, 0.35] }, jambe: { moi: [0.12, -0.13, -0.15], lui: [0.04, 0, 0.1] } },
+      },
       // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
       elan: { part: 0.7, maxS: 0.9 },
       // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.

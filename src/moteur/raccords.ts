@@ -1,0 +1,39 @@
+// D'un seul tenant (Corentin, 24/12/2026 : « l'enchaînement des prises ») : la garde, l'élan et la prise se suivent sans coupure visible.
+// Ici, les nombres seulement (aucun affichage, aucune règle, aucun hasard), tirés de l'état du combat : l'invité en ligne voit la même chose.
+// - L'attaquant tourne et avance peu à peu pendant son élan, pour finir exactement là où la scène filmée commence (`viserPrise`).
+// - Le défenseur entre dans la prise en même temps que lui (`subirElan`), au lieu d'y être posé d'un coup au contact. Il fait la même
+//   chose quelle que soit l'issue (elle n'est tirée qu'au contact), et devant une feinte comme devant la vraie double jambe.
+// Chiffres : REGLES.combat3d.tapisLibre.raccords. Affichage : src/monde/scene-tapis-libre.ts et src/monde/fondus.ts.
+import { REGLES } from './config';
+import { attaqueDe, autre, bassinsClip, clipPour, distance, distanceEntree, elanClip, type EtatTapis, type Qui } from './tapis-libre';
+
+const C = REGLES.combat3d.tapisLibre, K = C.raccords;
+export const doux = (k: number): number => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x); };
+
+const angles = new Map<string, number>();
+/** De combien la ligne entre les deux bassins est tournée, dans le clip, là où la scène de la prise `id` commence (radians). */
+export function anglePrise(id: string): number {
+  let a = angles.get(id);
+  if (a === undefined) { const [p, q] = bassinsClip(clipPour(id, 'reussie'), 'reussie', elanClip(id)); a = Math.atan2(q.x - p.x, q.z - p.z); angles.set(id, a); }
+  return a;
+}
+
+/** Pendant l'élan (`part`, de 0 à 1), ce qui s'ajoute à l'attaquant : `tourne` (radians) et `avance` (mètres vers l'autre). Les règles
+ *  arrêtent les corps à la distance minimale ; certaines prises commencent plus près : l'image fait le reste du chemin. */
+export function viserPrise(e: EtatTapis, id: string, part: number): { tourne: number; avance: number } {
+  const k = doux(part), entree = distanceEntree(id);
+  return { tourne: -anglePrise(id) * k, avance: k * Math.max(0, Math.min(distance(e), C.distance.minM) - entree) };
+}
+
+/** Le défenseur pendant l'élan de l'autre : le clip qu'il rejoint, sa seconde, de combien il est tourné, et en combien de temps (s). */
+export interface Subi { clip: string; t: number; tourne: number; fondu: number }
+/** `deja` : il est déjà entré dans cette prise. `null` : il reste en garde (il fait un geste, l'attaque est encore loin, ou elle ira dans le vide). */
+export function subirElan(e: EtatTapis, j: Qui, deja: boolean): Subi | null {
+  const g = e.l[autre(j)].geste; if (!g || e.l[j].geste) return null;
+  // Une feinte commence comme une double jambe : il plie pareil, puis revient en garde.
+  if (g.id === 'feinte') return distance(e) - distanceEntree('double-jambe') <= K.entreM ? { clip: 'double-jambe', t: K.feinteS * Math.sin(Math.PI * Math.min(1, g.age / g.duree)), tourne: 0, fondu: K.part * C.attaques['double-jambe'].elanS } : null;
+  if (!attaqueDe(g.id)) return null;
+  const reste = Math.max(0, g.duree - g.age), part = Math.min(1, g.age / g.duree), trop = distance(e) - distanceEntree(g.id);
+  if (!deja && (trop > K.entreM || trop - (g.avance ?? 0) * reste > C.entree.margeM)) return null;
+  return { clip: clipPour(g.id, 'reussie'), t: elanClip(g.id) * part, tourne: -anglePrise(g.id) * doux(part), fondu: Math.max(K.fonduMinS, K.part * reste) };
+}
