@@ -27,7 +27,7 @@ export function ecranLegal() {
         <h2>Mentions légales</h2>
         <p><b>Éditeur</b> : ${I.editeur}. SIRET : ${I.siret}. Adresse : ${I.adresse}. Contact : <a href="mailto:${I.contact}">${I.contact}</a>.</p>
         <p><b>Hébergement</b> : le jeu est hébergé par GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis). Les comptes, sauvegardes et achats sont gérés avec Firebase (Google Ireland Ltd, Gordon House, Barrow Street, Dublin 4, Irlande), serveurs en Europe. Les paiements sont traités par Stripe Payments Europe Ltd (Dublin, Irlande).</p>
-        <p><b>Données personnelles</b> : voir « Confidentialité » (menu « Plus »).</p>
+        <p><b>Données personnelles</b> : voir « Confidentialité » (onglet « Plus » de ton Profil).</p>
       </section>
       <section class="bloc">
         <h2>Conditions générales de vente</h2>

@@ -6,7 +6,7 @@ import { REGLES } from '../src/moteur';
 import { MOTIFS_REFUS, adresseImage, cadrage, decisionAAnnoncer, lireAVerifier, lirePhoto, verifierEnvoi, versBase64, type EnvoiPhoto } from '../src/page/photos';
 
 const img = (n = 1000, format: 'webp' | 'jpeg' = 'webp') => ({ octets: new Uint8Array(n), format });
-const base: EnvoiPhoto = { compte: true, accord: true, age15: true, parent: false, photo1: img() };
+const base: EnvoiPhoto = { compte: true, accord: true, majeur: true, photo1: img() };
 
 test('Photo : un envoi complet est accepté', () => {
   assert.equal(verifierEnvoi(base), null);
@@ -37,10 +37,10 @@ test('Photo envoyée telle quelle : seulement réduite (grand côté 2048), jama
   assert.ok(2 * REGLES.photos.original.poidsMax < 1_000_000);
 });
 
-test('Photo : accord obligatoire, et accord d\'un parent avant 15 ans', () => {
+test('Photo : accord obligatoire, et 18 ans ou plus (Corentin, 24/12/2026)', () => {
   assert.match(verifierEnvoi({ ...base, accord: false })!, /Coche la case/);
-  assert.match(verifierEnvoi({ ...base, age15: false })!, /parent/);
-  assert.equal(verifierEnvoi({ ...base, age15: false, parent: true }), null);
+  assert.match(verifierEnvoi({ ...base, majeur: false })!, /18 ans et plus/);
+  assert.match(verifierEnvoi({ ...base, majeur: false, accord: false })!, /18 ans et plus/, 'un mineur lit d\'abord que c\'est fermé');
 });
 
 test('Photo : recadrage au format 3:2, plutôt le haut d\'une photo en hauteur', () => {
@@ -85,7 +85,7 @@ test('Photo : la décision est annoncée une seule fois au joueur', () => {
 
 test('Photo : fiches du tableau de bord (en attente, acceptées ; originales ou anciennes)', () => {
   const v = lireAVerifier({ uid: { stringValue: 'u1' }, statut: { stringValue: 'attente' }, photo1: { bytesValue: 'AAA' }, photo2: { bytesValue: 'BBB' }, format: { stringValue: 'jpeg' }, pseudo: { stringValue: 'Coach' }, age15: { booleanValue: false }, parent: { booleanValue: true } });
-  assert.deepEqual(v, { uid: 'u1', pseudo: 'Coach', age15: false, parent: true, envoye: 0, verifie: 0, stylisee: 0, format: 'jpeg', statut: 'attente', images: ['AAA', 'BBB'], originales: true });
+  assert.deepEqual(v, { uid: 'u1', pseudo: 'Coach', majeur: false, age15: false, parent: true, envoye: 0, verifie: 0, stylisee: 0, format: 'jpeg', statut: 'attente', images: ['AAA', 'BBB'], originales: true });
   // Ancienne photo acceptée (filtrée et recadrée à l'envoi) : carte puis présentation, à télécharger aussi.
   const ancienne = lireAVerifier({ uid: { stringValue: 'u2' }, statut: { stringValue: 'acceptee' }, carte: { bytesValue: 'CCC' }, presentation: { bytesValue: 'DDD' }, stylisee: { timestampValue: '2026-12-02T10:00:00Z' } })!;
   assert.deepEqual(ancienne.images, ['CCC', 'DDD']);
@@ -100,7 +100,7 @@ test('Photo : nom du fichier téléchargé et ordre des photos acceptées (sans 
   const { nomFichierPhoto, trierPhotosAdmin } = await import('../src/page/photos');
   assert.equal(nomFichierPhoto('Zoé Lutte 974', 1, 'jpeg'), 'zoe-lutte-974-photo-1.jpg');
   assert.equal(nomFichierPhoto('', 2, 'webp'), 'joueur-photo-2.webp');
-  const p = (uid: string, stylisee: number, verifie: number) => ({ uid, pseudo: '', age15: true, parent: false, envoye: 0, verifie, stylisee, format: 'jpeg' as const, statut: 'acceptee' as const, images: ['A'], originales: true });
+  const p = (uid: string, stylisee: number, verifie: number) => ({ uid, pseudo: '', majeur: true, age15: true, parent: false, envoye: 0, verifie, stylisee, format: 'jpeg' as const, statut: 'acceptee' as const, images: ['A'], originales: true });
   assert.deepEqual(trierPhotosAdmin([p('a', 5, 1), p('b', 0, 1), p('c', 0, 9)]).map((x) => x.uid), ['c', 'b', 'a']);
 });
 
@@ -118,6 +118,9 @@ test('règles Firestore : photos originales (450 000 octets), image stylisée d�
   const r = readFileSync(new URL('../firebase/firestore.rules', import.meta.url), 'utf8');
   const photos = r.slice(r.indexOf('match /photos/{joueur}'), r.indexOf('match /photosPubliques/'));
   assert.match(photos, /size\(\) <= 450000/);
+  // 18 ans et plus (24/12/2026) : exigé à l'envoi, et gardé quand l'administrateur accepte ou refuse.
+  assert.match(photos, /d\.majeur == true/);
+  assert.equal((photos.match(/'accord', 'majeur', 'age15'/g) ?? []).length, 3);
   assert.match(photos, /hasAll\(\['uid', 'photo1'/);
   assert.match(photos, /affectedKeys\(\)\.hasOnly\(\['stylisee'\]\)/);
   assert.ok(String(REGLES.photos.original.poidsMax) === '450000');

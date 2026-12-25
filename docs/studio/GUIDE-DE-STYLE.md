@@ -464,6 +464,8 @@ principale orange (texte encre), les autres en panneau clair, les liens gris sou
 focus ; croix en panneau clair. Les fenêtres qui avaient leur cadre (Nouveautés : bord orange arrondi ; Compte : onglets
 colorés) sont ramenées à ce panneau. Les annonces d'événements gardent leur illustration avec le cadre Prime Time. Sur un
 écran couché, la fenêtre tourne avec lui (`html.pt-couche`).
+- **Liste à déplier** (24/12/2026, fenêtre « Confidentialité ») : pour un texte long, l'essentiel en haut puis un titre par partie
+  (`details.conf-partie`) : ligne de 44 px au moins, titre en gras, « + » orange à droite qui devient « – », trait blanc à 14 %.
 
 ### Le menu « Tapis Libre par défaut » et les Luttes du monde (étape D, 18/12/2026, validé par Corentin)
 Maquette : https://claude.ai/artifact/KRcHueoMzuw6zfHZJx9EUc. **Remplace** la grille du menu décrite plus haut (colonnes
@@ -663,3 +665,4 @@ gouttières 12 et 10 px ; les tailles « petit écran » suivent la taille du me
   contour orange quand on écrit, rouge si le code est faux) et le code de la salle en très grand (`.tll-grand`), avec l'état en
   orange dessous. Zones à toucher de 44 px au moins. Styles : fin de `src/page/tapis-libre/tapis-libre.css`.
 - 23/12/2026 (nuit) : le nouvel accueil du lot A, en essai derrière une option éteinte (§ 10, « Le nouvel accueil, lot A »).
+- 24/12/2026 : la liste à déplier des textes longs (§ 10, fenêtres communes), avec la page « Confidentialité » réécrite.

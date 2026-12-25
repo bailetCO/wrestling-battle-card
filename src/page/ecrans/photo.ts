@@ -5,8 +5,7 @@
 
 import { REGLES } from '../../moteur';
 import { compteActuel } from '../compte';
-import { accord } from '../stats';
-import { PROPOSITIONS_RARETE, TEXTE_RENVOI, TEXTE_TYPE_PHOTO, doitRenvoyer, noterRenvoiDemande, renvoiDejaDemande, photoVerrouillee, typePhoto, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
+import { PROPOSITIONS_RARETE, TEXTE_MAJEURS, TEXTE_RENVOI, TEXTE_TYPE_PHOTO, doitRenvoyer, noterRenvoiDemande, renvoiDejaDemande, photoVerrouillee, typePhoto, decisionAAnnoncer, envoyerPhoto, lireMaPhoto, noterDecisionVue, retirerPhoto, verifierEnvoi, type ImagePhoto, type MaPhoto } from '../photos';
 import { fermerFenetre, ouvrirFenetre } from './combat';
 import { chargerMaPhoto, oublierMaPhoto } from '../photos-cartes';
 import { route } from './navigation';
@@ -50,10 +49,10 @@ export function noterGradePhoto(force: boolean) {
 // celle de la carte. Envoyées telles quelles depuis le 02/12/2026 (ni filtre ni recadrage) : Corentin en fait
 // l'illustration de la carte.
 interface Choisie { image: ImagePhoto; apercu: string }
-const etat: { premiere: Choisie | null; deuxieme: Choisie | null; accord: boolean; age15: boolean; parent: boolean; message: string; envoi: boolean } = {
-  premiere: null, deuxieme: null, accord: false, age15: accord().age15, parent: false, message: '', envoi: false,
+const etat: { premiere: Choisie | null; deuxieme: Choisie | null; accord: boolean; majeur: boolean; message: string; envoi: boolean } = {
+  premiere: null, deuxieme: null, accord: false, majeur: false, message: '', envoi: false,
 };
-const envoi = () => ({ compte: true, photo1: etat.premiere?.image ?? null, photo2: etat.deuxieme?.image ?? null, accord: etat.accord, age15: etat.age15, parent: etat.parent });
+const envoi = () => ({ compte: true, photo1: etat.premiere?.image ?? null, photo2: etat.deuxieme?.image ?? null, accord: etat.accord, majeur: etat.majeur });
 
 const STATUTS: Record<MaPhoto['statut'], string> = {
   attente: 'En préparation : elle est vérifiée, puis transformée en illustration de carte avant d\'apparaître.',
@@ -69,17 +68,17 @@ function darius(texte: string): string {
 // Bloc de l'écran « Mon lutteur » : état de la photo et bouton vers cet écran.
 export function blocPhoto(): string {
   return `<section class="bloc marge photo-bloc"><h2>Ma photo</h2>
-    <div class="zone-ma-photo"><p class="note">${compteActuel() ? 'Chargement…' : 'Mets ta propre photo sur ta carte ! Il faut être connecté à ton compte.'}</p></div>
+    <div class="zone-ma-photo"><p class="note">${compteActuel() ? 'Chargement…' : 'Dès 18 ans, mets ta propre photo sur ta carte ! Il faut être connecté à ton compte.'}</p></div>
     ${compteActuel() && verrouillee() ? `<p class="note">${TEXTE_VERROU}</p><a class="lien" href="#photo">Retirer ma photo</a>` : `<button class="secondaire" data-ma-photo>${compteActuel() ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button>`}</section>`;
 }
 // À la création du lutteur (30/11/2026, demande de Corentin) : Darius propose tout de suite la photo.
 export function blocPhotoCreation(): string {
   const compte = !!compteActuel();
   return `${darius(compte
-    ? `Tu veux mettre ta propre photo sur ta carte ? Envoie-moi ${photoDemandee()} : je la vérifie, puis on la transforme en illustration pour ta carte.`
-    : 'Tu pourras aussi mettre ta propre photo sur ta carte ! Il faut juste être connecté à ton compte.')}
+    ? `Tu as 18 ans ou plus et tu veux mettre ta propre photo sur ta carte ? Envoie-moi ${photoDemandee()} : je la vérifie, puis on la transforme en illustration pour ta carte.`
+    : 'Si tu as 18 ans ou plus, tu pourras aussi mettre ta propre photo sur ta carte ! Il faut être connecté à ton compte.')}
     <div class="fin-boutons marge"><button class="secondaire" data-photo-creation>${compte ? 'Mettre ma photo' : 'Me connecter pour mettre ma photo'}</button></div>
-    <p class="note marge">Tu peux aussi le faire plus tard, dans « Mon lutteur ».</p>`;
+    <p class="note marge">${TEXTE_MAJEURS} Tu peux aussi le faire plus tard, dans « Mon lutteur ».</p>`;
 }
 export function brancherBlocPhotoCreation() {
   app.querySelector('[data-photo-creation]')?.addEventListener('click', () => (compteActuel() ? (location.hash = '#photo') : fenetreCompte()));
@@ -93,7 +92,7 @@ export function brancherBlocPhoto() {
     if (!zone.isConnected) return;
     zone.innerHTML = p
       ? `<div class="photo-etat">${p.carte ? `<img src="${p.carte}" alt="Ta photo">` : ''}<p class="photo-statut photo-${p.statut}">${etatPhoto(p)}</p></div>`
-      : '<p class="note">Pas encore de photo : ta carte garde son illustration.</p>';
+      : `<p class="note">Pas encore de photo : ta carte garde son illustration. ${TEXTE_MAJEURS}</p>`;
     const b = app.querySelector('[data-ma-photo]');
     if (b && p) b.textContent = p.statut === 'refusee' ? 'Envoyer une autre photo' : 'Changer de photo';
     // Ancienne photo (avant le 02/12/2026) : le verrou est levé, Darius demande de la renvoyer.
@@ -141,10 +140,11 @@ function contenuEnvoi(erreurEnvoi: string | null): string {
       <section class="bloc marge">
         <h2>3. Ton accord</h2>
         <div class="av-cases photo-cases">
-          <label class="av-case"><input type="checkbox" data-case="accord" ${etat.accord ? 'checked' : ''}> C'est moi sur la photo, et j'accepte qu'elle soit vue par les autres joueurs.</label>
-          <label class="av-case"><input type="checkbox" data-case="age15" ${etat.age15 ? 'checked' : ''}> J'ai 15 ans ou plus.</label>
-          ${etat.age15 ? '' : `<label class="av-case"><input type="checkbox" data-case="parent" ${etat.parent ? 'checked' : ''}> Un de mes parents est d'accord.</label>`}
+          <label class="av-case"><input type="checkbox" data-case="majeur" ${etat.majeur ? 'checked' : ''}> J'ai 18 ans ou plus.</label>
+          <label class="av-case"><input type="checkbox" data-case="accord" ${etat.accord ? 'checked' : ''}> C'est moi sur la photo. J'accepte qu'elle soit transformée avec ChatGPT, et que l'illustration soit vue par les autres joueurs.</label>
         </div>
+        <p class="note">Tu as moins de 18 ans ? L'envoi est fermé pour le moment. Ta carte garde son illustration, et rien d'autre ne change dans le jeu.</p>
+        <p class="note">Ta photo est transformée à la main par l'équipe du jeu, avec ChatGPT, l'intelligence artificielle d'OpenAI (une entreprise américaine). Les autres joueurs voient seulement l'illustration, jamais ta photo.</p>
         <p class="note">Pas de photo d'une autre personne, ni de texte, de logo ou de geste déplacé : elle serait refusée. Tu pourras la retirer quand tu veux.</p>
       </section>
       ${etat.message ? `<p class="message marge" role="alert">${echap(etat.message)}</p>` : ''}
@@ -178,7 +178,7 @@ async function traiterFichier(fichier: File, quoi: 'premiere' | 'deuxieme') {
 
 function brancherSuite() {
   app.querySelectorAll<HTMLInputElement>('[data-case]').forEach((c) => c.addEventListener('change', () => {
-    etat[c.dataset.case as 'accord' | 'age15' | 'parent'] = c.checked;
+    etat[c.dataset.case as 'accord' | 'majeur'] = c.checked;
     ecranPhoto();
   }));
   app.querySelector('[data-sans-deuxieme]')?.addEventListener('click', () => {
@@ -206,7 +206,7 @@ function brancherSuite() {
 // Après un envoi : on repart de zéro la prochaine fois.
 function oublier() {
   for (const k of ['premiere', 'deuxieme'] as const) { if (etat[k]) URL.revokeObjectURL(etat[k]!.apercu); etat[k] = null; }
-  etat.accord = false; etat.parent = false; etat.message = '';
+  etat.accord = false; etat.majeur = false; etat.message = '';
 }
 
 // À l'ouverture du jeu (étape 2) : si Corentin a accepté ou refusé la photo depuis la dernière fois,
@@ -256,6 +256,7 @@ export function proposerPhotoRarete(niveau: NiveauCarte, suite: () => void): boo
       ${enTete(`Niveau ${NOM_RARETE[niveau]} !`, 'Ton lutteur monte de rareté.', '#personnage')}
       ${darius(echap(texte))}
       ${compte ? '' : '<p class="note marge">Pour mettre ta photo sur ta carte, connecte-toi à ton compte.</p>'}
+      <p class="note marge">${TEXTE_MAJEURS}</p>
       <div class="fin-boutons marge">
         <button class="principal gros" data-envoyer-photo>${compte ? 'Envoyer une photo' : 'Me connecter'}</button>
         <button class="lien" data-plus-tard>Plus tard</button>

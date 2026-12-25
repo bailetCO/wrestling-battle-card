@@ -1594,7 +1594,13 @@ b.moi { color: #ff8a95; }
 .av-invitation { border: 2px solid var(--orange); }
 .conf-texte { text-align: left; font-size: 14px; }
 .conf-texte p { margin: 6px 0; }
-.conf-texte a { color: var(--orange); }
+.conf-texte a { color: var(--orange); overflow-wrap: anywhere; }
+.conf-partie { border-top: 1px solid rgba(255, 255, 255, .14); }
+.conf-partie:last-child { border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.conf-partie summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; cursor: pointer; list-style: none; }
+.conf-partie summary::-webkit-details-marker { display: none; }
+.conf-partie summary::after { content: '+'; color: var(--orange); font-size: 20px; line-height: 1; }
+.conf-partie[open] summary::after { content: '–'; }
 .conf-resultat .erreur { color: #ff8a8a; }
 .fenetre .principal:disabled { opacity: .45; cursor: not-allowed; }
 
