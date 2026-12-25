@@ -5,11 +5,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { attaqueDe, avancer, capVers, tapisNeuf, type Commande, type EtatTapis } from '../src/moteur/tapis-libre';
-import { accrocheNeuve, avancerAccroche, brasVers, busteVersScene, hautGabarit, paumeDe } from '../src/moteur/contact-debout';
+import { accrocheNeuve, amenerBras, avancerAccroche, busteVersScene, hautGabarit, sensNeuf } from '../src/moteur/contact-debout';
+import { subirElan } from '../src/moteur/raccords';
 import type { CorpsPose } from '../src/moteur/gardes-perso';
+import type { Posture } from '../src/monde/lutteurs3d';
+import * as THREE from 'three';
 
 const C = REGLES.combat3d.tapisLibre, K = C.contact, PAS = 1 / 60, RIEN: Commande = { x: 0, z: 0 };
 const { S, corps, voulues } = await lancerSansEcran();
+const { creerFondu } = await import('../src/monde/fondus');
 const placer = (e: EtatTapis, d: number) => { e.l[0].pos = { x: -d / 2, z: 0 }; e.l[1].pos = { x: d / 2, z: 0 }; };
 const mediane = (l: number[]) => [...l].sort((a, b) => a - b)[l.length >> 1];
 const bout = (c: Corps, nom: string) => c.b.find((b) => b.nom === nom)!;
@@ -90,13 +94,55 @@ test('l’accroche : de près et tenue un instant ; un geste ou la distance la d
   avance(1.3, 1); assert.equal(a.poids, 1); avance(1.4, K.lacheS + PAS); assert.equal(a.poids, 0); avance(1.1, 1); avance(1.1, K.lacheS + PAS, false); assert.equal(a.poids, 0);
 });
 
-test('les angles d’un bras mettent bien la paume là où on la veut', () => {
-  const T = 1.7, H = hautGabarit(T), n = Math.sin(0.35), p: CorpsPose = { pos: { x: 0.3, y: 0.05, z: -0.2 }, quat: { x: n * 0.6, y: n * 0.8, z: 0, w: Math.cos(0.35) }, pieces: { buste: 0.3, tourneBuste: -0.2, inclineBuste: 0.1 } };
-  const a = { bras: 0, ecarte: 0, vrille: 0, pli: 0 }, vu = { x: 0, y: 0, z: 0 }, but = { x: 0, y: 0, z: 0 };
-  for (const cote of [0, 1] as const) for (const [x, y, z] of [[0.02, -0.1, 0.3], [0.1, 0.05, 0.25], [-0.05, 0.1, 0.35], [0, -0.3, 0.1]]) for (const vrille of [0, -0.4, 0.6]) {
-    const e = H.bras[cote].epaule; busteVersScene(p, H, { x: e.x + x, y: e.y + y, z: e.z + z }, but); brasVers(p, H, cote, but, vrille, a); paumeDe(p, H, cote, a, vu);
-    assert.ok(Math.hypot(vu.x - but.x, vu.y - but.y, vu.z - but.z) < 0.004 * T, `côté ${cote}, ${x} ${y} ${z}, ${vrille}`);
+/** La paume, d'après les pièces du corps (calcul à part, avec Three.js : vrille, écart, puis avant). */
+function paume(p: CorpsPose, H: ReturnType<typeof hautGabarit>, cote: 0 | 1) {
+  const n = cote ? 'Droit' : 'Gauche', sx = cote ? -1 : 1, x = (k: string) => p.pieces[k] ?? 0, M = H.bras[cote], vu = { x: 0, y: 0, z: 0 };
+  const v = new THREE.Vector3(M.main.x, M.main.y, M.main.z).applyEuler(new THREE.Euler(-x(`avantBras${n}`), 0, 0)).add(M.bras as THREE.Vector3);
+  v.applyEuler(new THREE.Euler(-x(`bras${n}`), sx * x(`vrilleBras${n}`), sx * x(`ecarteBras${n}`), 'XZY')).add(M.epaule as THREE.Vector3); busteVersScene(p, H, v, vu); return vu;
+}
+const loin = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+test('un bras met bien la paume là où on la veut', () => {
+  const T = 1.7, H = hautGabarit(T), n = Math.sin(0.35), but = { x: 0, y: 0, z: 0 };
+  for (const cote of [0, 1] as const) for (const [x, y, z] of [[0.02, -0.1, 0.3], [0.1, 0.05, 0.25], [-0.05, 0.1, 0.35], [0, -0.3, 0.1]]) {
+    const p: CorpsPose = { pos: { x: 0.3, y: 0.05, z: -0.2 }, quat: { x: n * 0.6, y: n * 0.8, z: 0, w: Math.cos(0.35) }, pieces: { buste: 0.3, tourneBuste: -0.2, inclineBuste: 0.1 } }, e = H.bras[cote].epaule;
+    busteVersScene(p, H, { x: e.x + x, y: e.y + y, z: e.z + z }, but); amenerBras(p, H, cote, but, 1, sensNeuf(), 0);
+    assert.ok(loin(paume(p, H, cote), but) < 0.004 * T, `côté ${cote}, ${x} ${y} ${z}`);
   }
+});
+
+test('un bras suit une cible qui bouge sans jamais claquer, où qu’elle passe devant lui', () => {
+  const T = 1.7, H = hautGabarit(T), but = { x: 0, y: 0, z: 0 };
+  for (const cote of [0, 1] as const) {
+    const sens = sensNeuf(); let avant: ReturnType<typeof paume> | null = null, pire = 0;
+    for (let i = 0; i < 1200; i++) {
+      const s = i / 60, p: CorpsPose = { pos: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 }, pieces: {} }, e = H.bras[cote].epaule;
+      busteVersScene(p, H, { x: e.x + 0.22 * Math.sin(1.3 * s), y: e.y - 0.05 + 0.25 * Math.sin(0.9 * s), z: e.z + 0.3 + 0.12 * Math.sin(1.7 * s) }, but);
+      amenerBras(p, H, cote, but, 1, sens, 0); sens.neuf = false; const vu = paume(p, H, cote); if (avant) pire = Math.max(pire, loin(vu, avant)); avant = vu;
+    }
+    assert.ok(pire < 0.03, `côté ${cote} : ${(pire * 100).toFixed(1)} cm en une image`);
+  }
+});
+
+test('un défenseur qui recule hors de portée revient en garde ; une feinte le fait plier au même rythme que la vraie attaque', () => {
+  const e = tapisNeuf({ mode: 'reflexe', manuel: [true, true] }); placer(e, 1.8); const pose = () => e.l[0].geste ? subirElan(e, 1, vu) : null; let vu = false, pris = 0, revenu = false;
+  avancer(e, PAS, [{ ...RIEN, geste: 'double-jambe' }, RIEN], () => 0.5);
+  for (let i = 0; i < 80 && e.phase === 'debout'; i++) { avancer(e, PAS, [RIEN, { x: 1, z: 0 }], () => 0.5); const s = pose(); if (s) pris++; else if (vu && e.l[0].geste) revenu = true; vu = !!s; }
+  assert.equal(e.phase, 'debout'); assert.ok(pris > 0 && revenu, `pris ${pris} images, revenu en garde : ${revenu}`);
+  for (const mode of ['libre', 'reflexe'] as const) {
+    const fondu = (id: string) => { const f = tapisNeuf({ mode, manuel: [true, true] }); placer(f, 1.4); avancer(f, PAS, [{ ...RIEN, geste: id }, RIEN], () => 0.5); return subirElan(f, 1, false)!; };
+    const a = fondu('feinte'), b = fondu('double-jambe'); assert.equal(a.clip, b.clip); assert.ok(Math.abs(a.fondu - b.fondu) < 0.04, `${mode} : ${a.fondu} et ${b.fondu}`);
+  }
+});
+
+test('un fondu ne retourne jamais un corps d’un coup, même quand la posture quittée tournait vite', () => {
+  const P = (a: number): Posture => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), pieces: {}, doigts: [[0, 0], [0, 0]] });
+  let pire = 0;
+  for (const w0 of [-3, -1, 0, 1, 3]) for (let a0 = 2; a0 < 4.3; a0 += 0.1) for (const w1 of [-4, 0, 4]) {
+    const f = creerFondu(1); let t = 0, avant: THREE.Quaternion | null = null; for (let i = 0; i < 10; i++) { t += PAS; f.poser(P(w0 * t), 'a', 0.3, t); }
+    const t0 = t; for (let i = 0; i < 30; i++) { t += PAS; const q = f.poser(P(w0 * t0 + a0 + w1 * (t - t0)), 'b', 0.4, t).quat.clone(); if (avant) pire = Math.max(pire, avant.angleTo(q)); avant = q; }
+  }
+  assert.ok(pire < 0.6, `${((pire * 180) / Math.PI).toFixed(0)}° en une image`);
 });
 
 test('montrer le combat ne change rien au combat : le même, avec ou sans image', () => {

@@ -1,11 +1,11 @@
 // Le contact debout du Tapis Libre, à l'écran (Corentin, 24/12/2026 : « les lutteurs s'accrochent vraiment avant d'attaquer » ; les nombres :
 // src/moteur/contact-debout.ts, REGLES.combat3d.tapisLibre.contact). C'est un filtre, posé en dernier sur ce que la scène montre : quoi que
 // jouent les deux corps, il écarte leurs têtes si elles se traversent, puis, quand ils sont près et en garde, il met leurs mains sur l'autre.
-// Son poids monte et descend en douceur : il n'a rien à savoir du geste qui suit. Affichage seulement, rien n'est créé à chaque image.
+// Son poids monte et descend en douceur : il n'a rien à savoir du geste qui suit. Affichage seulement ; les corps et les vecteurs
+// sont des objets gardés, remplis de nouveau à chaque image.
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
-import { accrocheNeuve, accrocher, avancerAccroche, hautGabarit, pencheContact, pointDeCuisse, type MesuresBras, type MesuresHaut } from '../moteur/contact-debout';
-
+import { accrocheNeuve, accrocher, avancerAccroche, hautGabarit, pencheContact, pointDeCuisse, sensNeuf, type MesuresBras, type MesuresHaut } from '../moteur/contact-debout';
 import { ecartsNeufs, mesuresGabarit, poserGarde, type GardePerso, type MesuresCorps } from '../moteur/gardes-perso';
 import { doux } from '../moteur/raccords';
 import { TAILLE_M } from '../moteur/tapis-libre';
@@ -13,6 +13,7 @@ import { mesurerCorps } from './gardes-perso';
 import type { Lutteur3D, Posture } from './lutteurs3d';
 
 const K = REGLES.combat3d.tapisLibre.contact, MAIN = REGLES.combat3d.clips.gabarit.longueurs.main;
+const MAINS = ['mainGauche', 'mainDroite'], VRILLES = [['vrilleAvantBrasGauche', 'vrilleMainGauche'], ['vrilleAvantBrasDroit', 'vrilleMainDroite']];
 /** Ce qu'on fait sans lâcher : tirer la nuque (matraquage, contrôle nuque) ou prendre la jambe. */
 export type GesteTenu = 'nuque' | 'jambe';
 /** Une garde sans écart : les pieds restent où ils sont. */
@@ -38,7 +39,7 @@ export function creerContact(lutteurs: readonly Lutteur3D[], m: number, calme: b
   const T = TAILLE_M * m, neutre = mesuresGabarit(T), jambes: [MesuresCorps, MesuresCorps] = [neutre, neutre], hauts: [MesuresHaut, MesuresHaut] = [hautGabarit(T), hautGabarit(T)];
   // Dès que le modèle est là (au repos) : ses vraies mesures. Un modèle sans ces os garde celles du corps de calcul.
   lutteurs.forEach((L, j) => void L.charge.then(() => { if (!L.pantin) return; jambes[j as 0 | 1] = mesurerCorps(L.g) ?? neutre; hauts[j as 0 | 1] = mesurerHaut(L.g, T) ?? hauts[j as 0 | 1]; }, () => undefined));
-  const etat = accrocheNeuve(), poses: [Posture, Posture] = [postureNeuve(), postureNeuve()], penches = [ecartsNeufs(), ecartsNeufs()], ecarts: [number, number] = [0, 0], duo: [Posture, Posture] = [poses[0], poses[1]];
+  const etat = accrocheNeuve(), sens = sensNeuf(), poses: [Posture, Posture] = [postureNeuve(), postureNeuve()], penches = [ecartsNeufs(), ecartsNeufs()], ecarts: [number, number] = [0, 0], duo: [Posture, Posture] = [poses[0], poses[1]];
   const hoche: [number, number] = [0, 0], cuisse: [number, number] = [0, 0], part = [0, 0], jambe: [0 | 1, 0 | 1] = [1, 1], tire = [[0, 0, 0], [0, 0, 0]], A = new THREE.Vector3(), B = new THREE.Vector3();
   let droits = 0, heure = 0, penche = 0;
   return {
@@ -53,7 +54,9 @@ export function creerContact(lutteurs: readonly Lutteur3D[], m: number, calme: b
     appliquer(p: readonly [Posture, Posture], d: number, debout: boolean, garde: boolean, dt: number, gestes: readonly [GesteTenu | null, GesteTenu | null] = [null, null]): readonly [Posture, Posture] {
       heure += dt; avancerAccroche(etat, d, debout && garde, dt); droits = Math.min(1, Math.max(0, droits + (debout ? dt : -dt) / K.videS));
       const w = doux(etat.poids), v = doux(droits);
-      if (w <= 0 && (v <= 0 || d > K.lacheM + 0.2)) { penche = 0; return p; }
+      if (w <= 0) sens.neuf = true;
+      const loin = v <= 0 || d > K.lacheM + 0.2;
+      if (w <= 0 && loin && Math.abs(penche) < 1e-3) { penche = 0; return p; }
       // Ils se poussent : quand l'un appuie, l'autre plie un peu, et les épaules tournent.
       const L = K.lutte, vie = calme ? 0 : w, a = Math.sin(2 * Math.PI * L.hz[0] * heure) * vie, b = Math.sin(2 * Math.PI * L.hz[1] * heure + 1) * vie;
       const suit = 1 - Math.exp(-K.gestes.vif * dt);
@@ -66,10 +69,10 @@ export function creerContact(lutteurs: readonly Lutteur3D[], m: number, calme: b
         ecarts[j] = (j ? -1 : 1) * L.penche * a + tire[j][0]; hoche[j] = K.front.tete * w + tire[j][2];
       }
       // Sans s'accrocher, on ne fait que se redresser, juste ce qu'il faut ; accrochés, on vient jusqu'au contact.
-      const serre = w > 0 ? pencheContact(p, hauts, T, K.jeuM * m, K.min, K.max, ecarts, hoche, w) : 0, evite = w < 1 && v > 0 ? pencheContact(p, hauts, T, K.videM * m, K.min, 0, ecarts, hoche, w) * v : 0, vise = evite + (serre - evite) * w;
+      const serre = w > 0 ? pencheContact(p, hauts, T, K.jeuM * m, K.min, K.max, ecarts, hoche, w) : 0, evite = w < 1 && !loin ? pencheContact(p, hauts, T, K.videM * m, K.min, 0, ecarts, hoche, w) * v : 0, vise = evite + (serre - evite) * w;
       // Jamais plus vite que `vite` : quand le contact passe d'un front à une épaule, le corps y va, il ne saute pas.
       penche += Math.min(K.vite * dt, Math.max(-K.vite * dt, vise - penche)); const k = penche;
-      if (w <= 0 && k > -1e-3) return p;
+      if (w <= 0 && Math.abs(k) < 1e-3) return p;
       for (let j = 0; j < 2; j++) {
         const s = penches[j], x = k + ecarts[j]; s.penche = x; s.haut = -K.bas * w + (j ? -1 : 1) * L.haut * b + tire[j][1];
         s.pieces.tete = hoche[j] - x * K.regard; s.pieces.tourneBuste = L.tourne * b; s.pieces.inclineTete = K.front.cote * w; s.pieces.tourneTete = K.front.tourne * w;
@@ -79,14 +82,14 @@ export function creerContact(lutteurs: readonly Lutteur3D[], m: number, calme: b
         for (let i = 0; i < 2; i++) { poses[j].doigts[i][0] = p[j].doigts[i][0]; poses[j].doigts[i][1] = p[j].doigts[i][1]; }
       }
       if (w > 0) {
-        accrocher(duo, hauts, T, w, cuisse, jambe);
+        sens.pas = K.brasVite * dt; accrocher(duo, hauts, T, w, cuisse, jambe, sens);
         for (const P of poses) for (let i = 0; i < 2; i++) {
-          const n = i ? 'mainDroite' : 'mainGauche', c = i ? 'Droit' : 'Gauche'; P.pieces[n] = (P.pieces[n] ?? 0) * (1 - w) + K.mains.poignet[i] * w; P.doigts[i][0] += (K.mains.doigts[i] - P.doigts[i][0]) * w; P.doigts[i][1] *= 1 - w;
-          for (const v of [`vrilleAvantBras${c}`, `vrilleMain${i ? 'Droite' : 'Gauche'}`]) if (P.pieces[v]) P.pieces[v] *= 1 - w;
+          const n = MAINS[i]; P.pieces[n] = (P.pieces[n] ?? 0) * (1 - w) + K.mains.poignet[i] * w; P.doigts[i][0] += (K.mains.doigts[i] - P.doigts[i][0]) * w; P.doigts[i][1] *= 1 - w;
+          for (const v of VRILLES[i]) if (P.pieces[v]) P.pieces[v] *= 1 - w;
         }
       }
       return duo;
     },
-    recommencer() { etat.pres = etat.poids = 0; etat.tient = false; droits = 0; part[0] = part[1] = 0; penche = 0; for (const t of tire) t.fill(0); },
+    recommencer() { etat.pres = etat.poids = 0; etat.tient = false; droits = 0; sens.neuf = true; part[0] = part[1] = 0; penche = 0; for (const t of tire) t.fill(0); },
   };
 }

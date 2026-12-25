@@ -3525,6 +3525,16 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     **La vitesse d'un geste** (24/12/2026 ; `src/moteur/vitesse-geste.ts`, `REGLES.combat3d.tapisLibre.vitesseGeste`) : la **Traînée** pour
     tous les joueurs (choix de Corentin après essai) : un flou suit le corps pendant un geste rapide ; rien en garde, ni avec « réduire les
     animations ». Le réglage d'essai à trois positions a disparu.
+    **L'attaque d'un seul tenant** (Corentin, 24/12/2026 : « l'enchaînement des prises » ; affichage seulement ; `src/moteur/raccords.ts`,
+    `src/monde/fondus.ts`, `REGLES.combat3d.tapisLibre.raccords`) : l'élan finit exactement là où la prise commence, et l'adversaire y entre en même
+    temps que l'attaquant (il se figeait, puis sautait d'environ 60 cm). Une feinte le fait réagir comme une vraie attaque, et une attaque
+    trop loin ne le fait pas bouger : rien n'annonce le résultat.
+    **Le contact debout** (même message : « mains au cou, poignets tenus, têtes collées » ; affichage seulement ; `src/moteur/contact-debout.ts`,
+    `src/monde/contact-debout.ts`, `REGLES.combat3d.tapisLibre.contact`) : à **1,22 m** ou moins, tous les deux en garde, ils **s'accrochent** (une main
+    sur la nuque de l'autre, l'autre main sur son bras, front contre front) et se poussent ; ils se lâchent au-delà de **1,36 m** ou dès qu'un geste
+    part. Les têtes ne se traversent plus. L'accroche ne donne aucun avantage : mêmes points, mêmes chances, mêmes distances.
+    Accrochés, le Matraquage et les contrôles du style Réflexe se font **sans lâcher** : la nuque est tirée vers le bas, ou une main descend sur la
+    cuisse. De plus loin, le Contrôle nuque et le Contrôle jambe ont leur geste (on voyait un sprawl à la place).
     **Jamais sans sortie** (WBC-05, Corentin, 22/12/2026 ; `REGLES.combat3d.tapisLibre.chargement`, `src/page/tapis-libre/garde-chargement.ts`) :
     au bout de **10 s** encore en chargement (`sortieS`), un bouton « Retour » apparaît sous « Le tapis se déroule… » (le
     chargement continue). Si la 3D ne démarre pas (téléphone qui refuse WebGL, scène en erreur), le texte devient « Le tapis ne

@@ -45,15 +45,14 @@ export function creerFondu(m: number) {
     return lancee;
   };
   return {
-    montre: () => montre, cle: () => cle,
     /** La posture à montrer à la seconde `heure` : `p` est voulue, `c` dit laquelle (une nouvelle clé : un fondu de `fondu` secondes). */
     poser(p: Posture, c: string, fondu: number, heure: number): Posture {
       // Le but tourne pendant le fondu : arrivé à un demi-tour d'écart, le corps se serait retourné d'un coup (le chemin le plus court change
-      // de côté). Le fondu repart alors de ce que l'on voit, pour le temps qui lui reste.
+      // de côté). Le fondu repart alors de ce que l'on voit, pour le temps qui lui reste. (L'ancienne posture tourne aussi, sur sa lancée.)
       const signe = but.dot(p.quat) < 0 ? -1 : 1; but.set(p.quat.x * signe, p.quat.y * signe, p.quat.z * signe, p.quat.w * signe);
       if (c !== cle) { cle = c; if (montre && fondu > 0) { quitter(heure); duree = fondu; } else part = false; }
-      else if (part && but.dot(avant.quat) * cote < 0) { duree -= hVue - depuis; quitter(heure); }
-      if (part) cote = Math.sign(but.dot(avant.quat)) || 1;
+      else if (part && but.dot(prolonger(heure - depuis).quat) * cote < 0) { duree -= hVue - depuis; quitter(heure); }
+      if (part) cote = Math.sign(but.dot(prolonger(heure - depuis).quat)) || 1;
       const k = part && duree > 0 ? doux((heure - depuis) / duree) : 1; if (k >= 1) part = false;
       montre = part ? fondre(prolonger(heure - depuis), p, k) : p;
       // En pause (l'heure n'avance pas), rien à retenir.
