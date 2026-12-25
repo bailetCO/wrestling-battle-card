@@ -16,7 +16,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <div class="tl-fiche"><span class="tl-photo" aria-hidden="true"></span><p><small>Licence WBC</small><b id="nom-toi">Toi</b><span class="tl-souffle" id="souffle0" role="meter" aria-label="Ton endurance" aria-valuemin="0" aria-valuemax="100"><i></i></span></p></div>
       <b class="tl-points" id="points0" aria-label="Tes points">0</b>
       <p class="tl-action" id="action0" aria-live="polite"></p>
-      <!-- Style Réflexe : la Provocation (la célébration du joueur, en plein combat). -->
+      <!-- La Provocation (la célébration du joueur, en plein combat). -->
       <button type="button" class="tl-provoc" id="provoc" aria-label="Provocation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-6l4-3V6a2 2 0 0 1 4 0v4l4-2a2 2 0 0 1 2 3l-4 4v5z" fill="none" stroke="#f6d27a" stroke-width="2" stroke-linejoin="round"/></svg><span>Provoc</span></button>
     </div>
     <div class="tl-chrono"><button type="button" class="tl-pause" id="pause" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="#f6d27a" stroke-width="4" stroke-linecap="round"/></svg></button><p class="tl-temps"><b id="temps">3:00</b><small id="periode">1re période</small><small class="tl-controle" id="controle"></small></p></div>
@@ -123,6 +123,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Le tombé.</b> Dessus, retourne un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c’est le tombé. Garde ton souffle pour ne pas te faire plaquer.</li>
       <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre, et la prise en cours s’arrête ; si elle a déjà soulevé son adversaire, elle va au bout et compte. Au sol, sortir ne donne rien : on reprend debout, au centre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
+      <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
     </ul>
     <ul id="regles-reflexe" hidden>
       <li><b>Le combat.</b> Le premier à 10 points gagne la période (2 minutes au plus, sinon celui qui mène). Deux périodes gagnées sur trois : victoire.</li>
@@ -148,6 +149,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>La position.</b> Avant la 2e période, un tirage au sort dit qui choisit : debout, dessus ou dessous. L’autre choisit avant la 3e.</li>
       <li><b>On ne relève pas.</b> Au sol, l’arbitre laisse lutter. Dessus sans rien tenter : avertissement, puis 1 point pour l’autre.</li>
       <li><b>Le tapis.</b> Sortir ne donne pas de point : un avertissement, puis 1 point à chaque fois. À égalité à la fin : mort subite.</li>
+      <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
     </ul>
     <button type="button" class="tl-gemme" id="fermer-regles">Compris</button>
   </dialog>

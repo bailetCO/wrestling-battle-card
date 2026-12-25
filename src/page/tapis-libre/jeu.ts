@@ -265,7 +265,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
     if (page.dataset.etape !== 'combat') return;
     if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) appuyer(`g:choix-${p}`); return; }
-    if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') appuyer('g:sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) appuyer(`r:${CLAVIER_R[t]}`); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) appuyer(`g:${CLAVIER_EXPERT[t]}`);
+    if (t === 'g') provoquer(); else if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') appuyer('g:sol'); } else if (e.mode === 'reflexe') { if (CLAVIER_R[t]) appuyer(`r:${CLAVIER_R[t]}`); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) appuyer(`g:${CLAVIER_EXPERT[t]}`);
   });
   ecouter(window, 'keyup', (x: KeyboardEvent) => { touches.delete(x.key.length === 1 ? x.key.toLowerCase() : x.key); });
   const direction = (): { x: number; y: number } => {
@@ -285,7 +285,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const toucher = (b: Bouton) => appuyer(`b:${b}`);
   const gros = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-bouton]')], defenses = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-geste]')], bProjection = id<HTMLButtonElement>('projection');
   const huit = [...page.querySelectorAll<HTMLButtonElement>('#gestes-r [data-r]')], bProjectionR = id<HTMLButtonElement>('projection-r'), maintenantBouton = id('maintenant-bouton');
-  // La Provocation : la célébration choisie du joueur ; dans la maquette, les trois à tour de rôle.
+  // La Provocation (les trois styles) : la célébration choisie du joueur ; sans choix, chacune à son tour.
   const bProvoc = id<HTMLButtonElement>('provoc'), CELEBRATIONS = REGLES.primeTime.lutteur.celebrations.map((c) => c.id); let rangProvoc = 0;
   const provoquer = () => { if (!peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); appuyer('g:provocation'); };
   bProvoc.addEventListener('pointerdown', (x) => { x.preventDefault(); provoquer(); });
@@ -384,7 +384,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       b.classList.toggle('repos', !ok || b.disabled || (pureDefense && !(S && S.bouton === r)));
       if (r === 'hanche' && !solR) ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
     }
-    bProvoc.disabled = !reflexe || !peutLancer(e, 0, 'provocation');
+    bProvoc.disabled = !peutLancer(e, 0, 'provocation');
     bProjectionR.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjectionR.classList.toggle('prete', prete);
     for (const b of defenses) {
       const g = b.dataset.geste!, bon = menace && ((famille === 'jambes' && g === 'sprawl') || (famille === 'projection' && g === 'post'));
@@ -764,7 +764,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
-  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 38 prises (aucune n'arrive en plein combat), au plus
+  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 39 prises (aucune n'arrive en plein combat), au plus
   // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.
   const prisesMax = REGLES.combat3d.tapisLibre.chargement.prisesMaxS * 1000;
   void scene.prets().then(() => auPlus(scene.toutCharge?.() ?? Promise.resolve(), prisesMax)).then(ouvrir, ouvrir);

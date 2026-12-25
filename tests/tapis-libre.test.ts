@@ -839,7 +839,7 @@ test('Réflexe : à la fin du temps, celui qui mène gagne la période ; à éga
 });
 test('Réflexe : la Provocation joue la célébration, sans défense ; menée au bout, la Grande Prise monte ; pas deux de suite', () => {
   const P = RX.provocation, h = toujours(0.5), e = faceR(3);
-  assert.ok(peutLancer(e, 0, 'provocation')); assert.ok(!peutLancer(face(3), 0, 'provocation'), 'pas en lutte libre');
+  assert.ok(peutLancer(e, 0, 'provocation'));
   const ev = geste(e, 0, 'provocation', h);
   assert.equal(e.l[0].geste!.id, 'provocation'); assert.equal(e.l[0].geste!.duree, P.dureeS); assert.ok(annonces(ev).includes('Provocation'));
   const x0 = e.l[0].pos.x; pas(e, h, { x: 1, z: 0 }); assert.equal(e.l[0].pos.x, x0, 'il ne bouge pas'); assert.ok(!peutLancer(e, 0, 'provocation'), 'pas deux à la fois');
@@ -848,6 +848,22 @@ test('Réflexe : la Provocation joue la célébration, sans défense ; menée au
   // Pris pendant sa provocation : l'ordinateur ne défend pas, et la jauge ne monte pas.
   const p = faceR(1.6, { manuel: [false, false] }); geste(p, 1, 'provocation', h); assert.equal(chanceDefenseAuto(p, 1), 0);
   echange(p, 'double-jambe', toujours(0)); assert.equal(p.scene!.version, 'reussie'); finScene(p); assert.equal(p.l[1].grande, 0);
+});
+
+test('La Provocation en Lutte libre et en Folkstyle : même règle qu’en Réflexe (Corentin, 25/12/2026)', () => {
+  const P = RX.provocation, h = toujours(0.5);
+  for (const mode of ['libre', 'folk'] as const) {
+    const neuf = (d: number) => { const e = tapisNeuf({ mode }); e.l[0].pos = { x: -d / 2, z: 0 }; e.l[1].pos = { x: d / 2, z: 0 }; return e; };
+    const e = neuf(3); geste(e, 0, 'provocation', h); assert.equal(e.l[0].geste?.id, 'provocation', mode);
+    jusqua(e, h, (x) => !x.l[0].geste); assert.equal(e.l[0].grande, P.grande); e.l[0].recharge = 0; assert.ok(!peutLancer(e, 0, 'provocation'), 'pas deux de suite');
+    // Pris pendant sa danse : l'attaque passe à coup sûr, même au plus mauvais hasard, et la danse ne rapporte rien.
+    const p = neuf(1.6), pire = toujours(0.999); assert.ok(chanceAttaque(p, 1, 'double-jambe') < 1); geste(p, 0, 'provocation', pire); assert.equal(chanceAttaque(p, 1, 'double-jambe'), 1);
+    geste(p, 1, 'double-jambe', pire); jusqua(p, pire, (x) => x.phase === 'scene'); assert.equal(p.scene!.version, 'reussie'); assert.equal(p.l[0].grande, 0);
+    // Une attaque ou une défense l'interrompt et part aussitôt : il redevient difficile à prendre.
+    for (const id of ['double-jambe', 'sprawl']) { const a = neuf(1.6); geste(a, 0, 'provocation', h); geste(a, 0, id, h); assert.equal(a.l[0].geste?.id, id); assert.ok(chanceAttaque(a, 1, 'double-jambe') < 1); }
+    // Danser ne suffit pas : à chaque niveau, danser sans arrêt gagne moins souvent que lutter.
+    for (const niveau of [1, 2]) assert.ok(serie('danseurLoin', niveau, 40, 1, mode).victoires < serie('suitLesConseils', niveau, 40, 1, mode).victoires, `${mode}, niveau ${niveau + 1}`);
+  }
 });
 
 // ---------- Le glossaire des prises du style Réflexe, et l'essai contre le partenaire ----------

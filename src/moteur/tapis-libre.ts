@@ -59,7 +59,7 @@ export interface Lutteur {
   /** Il se déplace (0 à 1), pour l'affichage ; `vers` : vers l'autre (1) ou en reculant (-1). */ allure: number; vers: number;
   /** Le rang de sa prochaine projection dans la liste. */ rang: number;
   /** Style Réflexe : secondes sans pouvoir attaquer (son attaque vient d'être arrêtée) ; il peut défendre. */ repli: number;
-  /** Style Réflexe : secondes avant de pouvoir provoquer de nouveau. */ provoc: number;
+  /** Secondes avant de pouvoir provoquer de nouveau. */ provoc: number;
 }
 export interface Scene {
   action: string; version: Version; /** Celui qui joue l'attaquant du clip. */ meneur: Qui; titre: string;
@@ -186,7 +186,7 @@ export function peutLancer(e: EtatTapis, j: Qui, id: string | null): boolean {
   if (e.phase === 'sol') return id === 'sol' && e.sol!.roule <= 0 && l.recharge <= 0 && !(e.sol!.danger !== null && e.sol!.dessus === j);
   if (e.phase !== 'debout' || !libre(l)) return false;
   const A = ATT[id], d = distance(e);
-  if (id === 'provocation') return e.mode === 'reflexe' && l.provoc <= 0 && !l.geste;
+  if (id === 'provocation') return l.provoc <= 0 && !l.geste; // dans les trois styles (Corentin, 25/12/2026)
   if (l.repli > 0 && id !== 'sprawl' && id !== 'post') return false;
   if (e.mode === 'reflexe') {
     if (RX.controles[id]) return d <= RX.controles[id].portee;
@@ -205,6 +205,8 @@ export function chanceAttaque(e: EtatTapis, j: Qui, id: string): number {
   const ouvert = d.ouvert > 0 ? C.ouvert.chance + (d.dos && id === C.boutons.apresTirade ? C.ouvert.enchainement : 0) : 0;
   // Style Réflexe : l'attaque passe si l'autre ne la défend pas.
   if (e.mode === 'reflexe') return 1 - chanceDefenseAuto(e, o);
+  // Il provoque : il ne défend pas, l'attaque passe à coup sûr (même règle qu'en Réflexe ; Corentin, 25/12/2026).
+  if (d.geste?.id === 'provocation') return 1;
   const base = A.chance;
   const p = base + A.parEquilibre * (1 - d.equilibre / C.equilibre.max) + ouvert - (a.equilibre < C.malus.equilibreBas ? C.malus.attaqueDesequilibree : 0);
   return borne((p * effet(a) * e.atouts[j].attaque) / e.atouts[o].defense, 0.03, 0.95);

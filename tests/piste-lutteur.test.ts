@@ -11,7 +11,7 @@ test('Piste : les tenues, puis les célébrations offertes, avec le compte de ce
   const objets = objetsCasier(tenuesVides(), [], null, []);
   const p = pisteLutteur(objets);
   assert.equal(p.total, REGLES.tenues.liste.length + REGLES.primeTime.lutteur.celebrations.length);
-  // Au départ : la tenue de départ et les 3 célébrations.
+  // Au départ : la tenue de départ et toutes les célébrations.
   assert.equal(p.gagnes, 1 + REGLES.primeTime.lutteur.celebrations.length);
   assert.ok(p.elements.filter((e) => e.type === 'celebration').every((e) => e.gagne));
 });

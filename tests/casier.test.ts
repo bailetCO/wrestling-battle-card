@@ -33,8 +33,12 @@ test('les filtres et le compteur', () => {
 });
 
 test('les célébrations sont les gestes de victoire déjà animés du Tapis Libre', () => {
-  const scene = lire('monde/scene-tapis-libre.ts');
-  for (const c of L.celebrations) assert.ok(scene.includes(`'${c.id}'`), `${c.id} existe dans le Tapis Libre`);
+  // La scène lit la liste de config ; chacune a son fichier, assez long pour toute une provocation à partir de son temps fort.
+  assert.match(lire('monde/scene-tapis-libre.ts'), /CELEBRATIONS = REGLES\.primeTime\.lutteur\.celebrations/);
+  for (const c of L.celebrations) {
+    const f = JSON.parse(readFileSync(`public/clips/${c.id}.json`, 'utf8')) as { ips: number; versions: { reussie: number[][] } };
+    assert.ok((f.versions.reussie.length - 1) / f.ips >= (c.debutS ?? 0) + REGLES.combat3d.tapisLibre.reflexe.provocation.dureeS, c.id);
+  }
 });
 
 test('l’écran est branché : adresse, Prime Time couché, entrée par le rond du coach', () => {
@@ -137,9 +141,7 @@ test('Mon lutteur, étape 5 : la célébration choisie est lue de la sauvegarde 
   assert.equal(lireCelebration(id), id);
   assert.equal(lireCelebration('danse-inconnue'), undefined);
   assert.equal(lireCelebration(42), undefined);
-  // Le Tapis Libre sait jouer chacune (src/monde/scene-tapis-libre.ts, VICTOIRES) et « Essayer » lit le même clip.
-  const scene = (await import('node:fs')).readFileSync('src/monde/scene-tapis-libre.ts', 'utf8');
-  for (const c of REGLES.primeTime.lutteur.celebrations) assert.ok(scene.includes(`'${c.id}'`), c.id);
+  assert.equal(lireCelebration('laamb-danse'), 'laamb-danse');
   const ecran = (await import('node:fs')).readFileSync('src/page/ecrans/lutteur.ts', 'utf8');
   assert.match(ecran, /data-celebration="\$\{id\}"/);
   assert.match(ecran, /m\.lancerClip\(hote, \{ attaquant: nom, calme: true \}\)/);

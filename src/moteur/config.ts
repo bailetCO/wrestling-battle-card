@@ -4013,7 +4013,7 @@ export const REGLES = {
           flecheS: 0.9, viseCos: 0.6, tombeS: 2.6, tenirSans: 0.1, pontS: 0.8, dangerMaxS: 5,
           noms: { 'sol-echapper': 'Échapper', 'sol-switch': 'Switch', 'sol-feinte': 'Feinte', 'sol-verrou': 'Verrou', 'sol-bascule': 'Bascule', 'sol-pression': 'Pression', 'sol-recul': 'Recul', 'sol-retenir': 'Retenir' } as Record<string, string>,
         },
-        // La Provocation (Corentin, 18/12/2026) : le lutteur joue sa célébration en plein combat, `dureeS` secondes. Pendant ce temps il
+        // La Provocation (Corentin, 18/12/2026 ; dans les trois styles depuis le 25/12/2026) : le lutteur joue sa célébration en plein combat, `dureeS` secondes. Pendant ce temps il
         // ne bouge pas et ne défend pas ; toucher une autre action (un Sprawl, une attaque) l'interrompt aussitôt et lance cette
         // action. S'il va au bout sans être pris ni l'interrompre, sa jauge de Grande Prise gagne `grande`.
         // `rechargeS` : le temps avant de pouvoir recommencer.
@@ -4105,7 +4105,7 @@ export const REGLES = {
           sansAvantage: 'Ton lutteur, niveau {n} : chaque niveau lui donnera +{pas} % en attaque et en défense (jusqu’à +{max} %).',
         },
       },
-      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 38 prises (≈ 390 Ko), pour
+      // J11 (Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend aussi les 39 prises (≈ 450 Ko), pour
       // qu'aucune n'arrive en plein combat ; au plus `prisesMaxS` secondes de plus (un réseau lent n'empêche jamais de jouer : les
       // prises manquantes continuent d'arriver en fond, comme avant).
       // WBC-05 (Corentin, 22/12/2026) : l'écran de chargement n'est jamais sans sortie. Après `sortieS` secondes, « Retour » apparaît
@@ -5552,7 +5552,11 @@ export const REGLES = {
         { id: 'victoire-poings', nom: 'Les poings serrés', texte: 'Les deux poings levés, tu cries ta joie.' },
         { id: 'victoire-bras', nom: 'Le bras levé', texte: 'Un bras vers le ciel, fier et calme.' },
         { id: 'victoire-appel', nom: 'L’appel au public', texte: 'Bras ouverts, tu fais lever la salle.' },
-      ],
+        // La danse du laamb (Corentin, 25/12/2026) dure 14 s : au Tapis Libre, elle commence à `debutS`, quand il lève les bras,
+        // brandit le poing et fouette l'air ; « Essayer » la montre en entier. `tourneDeg` : dans le clip il danse de côté ; on le
+        // remet face à celui qu'il regarde (l'adversaire quand il provoque, la caméra quand il a gagné).
+        { id: 'laamb-danse', nom: 'La danse du laamb', texte: 'La danse des lutteurs du Sénégal, poing brandi.', debutS: 4, tourneDeg: 85 },
+      ] as readonly { id: string; nom: string; texte: string; debutS?: number; tourneDeg?: number }[],
       bientotCelebrations: 'Elles jouent à la fin de tes victoires au Tapis Libre. Bientôt, tu choisiras la tienne et tu en gagneras d’autres.',
       // Étape 5 (Corentin, 19/12/2026) : choisir sa célébration et l'essayer (côté Mon lutteur ; le Tapis Libre la jouera au bouton Provocation).
       celebrationTour: { nom: 'À tour de rôle', texte: 'Chacune son tour, à chaque provocation.' },

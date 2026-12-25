@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.141.0';
+export const VERSION = '0.142.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.142.0',
+    date: '2026-12-25',
+    lignes: [
+      'Tapis Libre : la Provocation arrive en Lutte libre et en Folkstyle. Touche le bouton sous ta licence pour danser devant ton adversaire.',
+      'Danse jusqu’au bout : ta Grande Prise monte. Attention, tu ne défends pas pendant ce temps (une attaque ou une défense arrête la danse).',
+      'Nouvelle célébration offerte : la danse du laamb, celle des lutteurs du Sénégal. Choisis-la dans Mon lutteur › Célébrations.',
+    ],
+  },
   {
     version: '0.141.0',
     date: '2026-12-25',
