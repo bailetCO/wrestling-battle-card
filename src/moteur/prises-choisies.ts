@@ -20,8 +20,9 @@ export function clipChoisi(c: ChoixPrises | null | undefined, mode: Mode, s: Pic
   const x = s.titre === P.titreGrande ? c.grande : s.action === P.impact[mode] ? c.impact : undefined;
   return x && x in P.clips ? x : null;
 }
-/** Le nom annoncé à l'écran. */
-export const nomPrise = (clip: string): string => P.clips[clip].nom;
+/** Le nom de la prise que l'on voit (Corentin, 25/12/2026 : le mouvement change, son nom change avec lui, même à points égaux) ; `sinon` : celui
+ *  des règles, quand l'animation est celle d'aujourd'hui. Tout ce qui nomme une prise à l'écran passe par ici. */
+export const nomVu = (c: ChoixPrises | null | undefined, mode: Mode, s: Pick<Scene, 'action' | 'version' | 'titre'> | null, sinon: string): string => { const x = s && clipChoisi(c, mode, s); return x ? P.clips[x].nom : sinon; };
 
 /** La seconde du clip choisi quand la prise des règles en est à `t` : les deux commencent, tombent et finissent ensemble. */
 export function secondeChoisie(clip: string, duree: number, s: Pick<Scene, 'action' | 'version' | 'de' | 'jusqua'>, t: number): number {

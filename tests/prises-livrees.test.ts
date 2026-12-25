@@ -8,7 +8,7 @@ import { avanceesAction } from '../src/moteur/action-monde';
 import { dureeFichier, imageFichier, type FichierClip } from '../src/moteur/clip-fichier';
 import { REGLES } from '../src/moteur/config';
 import { boudins, type Boudin } from '../src/moteur/corps-solides';
-import { CHOIX_ESSAI, clipChoisi, clipsChoisis, secondeChoisie } from '../src/moteur/prises-choisies';
+import { CHOIX_ESSAI, clipChoisi, clipsChoisis, nomVu, secondeChoisie } from '../src/moteur/prises-choisies';
 import { attaqueDe, avancer, chuteDe, horlogeScene, placesFin, tapisNeuf, type EtatTapis, type Mode, type Scene } from '../src/moteur/tapis-libre';
 
 const P = REGLES.combat3d.prisesChoisies, G = REGLES.combat3d.clips.gabarit, CLIPS = Object.keys(P.clips), CM = 178;
@@ -47,6 +47,16 @@ test('le choix ne change que la réussite du bon bouton ; sans choix, rien ne ch
   }
   // Une double jambe à 2 ou 3 points (à plat ventre) n'est jamais montrée comme une prise à 4 points.
   assert.equal(clipChoisi(CHOIX_ESSAI, 'libre', s('double-jambe-ventre')), null); assert.equal(clipChoisi(CHOIX_ESSAI, 'folk', s('double-jambe-ventre')), null);
+});
+
+test('le mouvement change, son nom change avec lui (Corentin, 25/12/2026) : annonce, points et bouton', () => {
+  const C = REGLES.combat3d.tapisLibre, pris = new Set([...Object.values(C.attaques).map((a) => a.nom), ...Object.values(C.reflexe.noms), P.titreGrande]), noms = CLIPS.map((c) => P.clips[c].nom);
+  for (const n of noms) assert.ok(n && !pris.has(n), `« ${n} » est déjà le nom d'un autre mouvement`); assert.equal(new Set(noms).size, noms.length);
+  const s = (action: string, version: string, titre: string) => ({ action, version, titre }) as Pick<Scene, 'action' | 'version' | 'titre'>;
+  assert.equal(nomVu(CHOIX_ESSAI, 'reflexe', s('arrache', 'reussie', P.titreGrande), 'Grande Prise'), 'Suplex'); assert.equal(nomVu(CHOIX_ESSAI, 'libre', s('tour-de-hanche', 'reussie', 'Hanché'), 'Projection'), 'Renversement arrière');
+  // Ce que l'on voit reste la prise d'aujourd'hui : son nom aussi.
+  assert.equal(nomVu(CHOIX_ESSAI, 'reflexe', s('double-jambe', 'bloquee', 'Impact 2 jambes'), 'Impact 2 jambes'), 'Impact 2 jambes'); assert.equal(nomVu(undefined, 'reflexe', s('arrache', 'reussie', P.titreGrande), 'Grande Prise'), 'Grande Prise'); assert.equal(nomVu(CHOIX_ESSAI, 'libre', null, 'Projection'), 'Projection');
+  const j = lire('src/page/tapis-libre/jeu.ts'); assert.match(j, /agir\(x\.qui!, nomme\(/); assert.match(j, /'points', nomme\(/); assert.match(j, /g \? nomVu\(o\.prises/);
 });
 
 test('les deux prises commencent, tombent et finissent ensemble', () => {
