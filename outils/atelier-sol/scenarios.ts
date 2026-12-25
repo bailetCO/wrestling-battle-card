@@ -17,7 +17,28 @@ const prise = (id: string, ecart: number, o: Partial<Scenario> & { ausol?: (e: E
 };
 /** Les deux déplacés ensemble : le lutteur 1 est à `marge` mètres du bord. */
 const auBord = (e: EtatTapis, marge: number) => { const dx = margeBord(e.l[1]) - marge; for (const l of e.l) l.pos.x += dx; };
+/** Le contact debout : ils marchent l'un vers l'autre, s'accrochent, puis le lutteur 1 (`j`) lance `id` à `quand` (ou recule, sans prise). */
+const contact = (id: string | null, quand: number, o: Partial<Scenario> = {}): Scenario => {
+  let fait = false;
+  return { mode: 'libre', hasard: 0, ...o,
+    depart: (e) => { fait = false; e.l[0].pos = { x: -1.3, z: 0 }; e.l[1].pos = { x: 1.3, z: 0 }; },
+    commandes: (e, t) => {
+      const c: [Commande, Commande] = [rien(), rien()]; if (e.phase !== 'debout') return c;
+      const d = Math.hypot(e.l[1].pos.x - e.l[0].pos.x, e.l[1].pos.z - e.l[0].pos.z);
+      if (t < quand) { if (d > 1.08) { c[0].x = 1; c[1].x = -1; } else { c[0].z = c[1].z = Math.sin(t * 1.3) > 0.4 ? 0.5 : 0; } }
+      else if (!id) c[0].x = -1; else if (!fait && peutLancer(e, 0, id)) { c[0].geste = id; fait = true; }
+      return c;
+    } };
+};
 export const SCENARIOS: Record<string, Scenario> = {
+  // Le contact debout (24/12/2026) : s'accrocher, puis attaquer, feinter ou se lâcher.
+  'contact-hanche': contact('tour-de-hanche', 4),
+  'contact-souleve': contact('souleve', 4),
+  'contact-jambe': contact('double-jambe', 4),
+  'contact-rate': contact('double-jambe', 4, { hasard: 0.999 }),
+  'contact-recul': contact(null, 4),
+  'contact-nuque': contact('controle-nuque', 3, { mode: 'reflexe', sol: false }),
+  'contact-cuisse': contact('controle-jambe', 3, { mode: 'reflexe', sol: false }),
   // 4 points : plaquage, puis rien (l'arbitre relève).
   'hanche-plaque': prise('tour-de-hanche', 1.3),
   // 4 points : plaquage, il sort sur le ventre, puis se relève.

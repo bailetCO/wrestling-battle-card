@@ -404,11 +404,9 @@ Séance faite par Corentin le 23/12/2026 (0.137.17) : points 1 à 16, 18 et 19 v
 20. **Animation des lutteurs (essai)** : un vrai combat avec l'option (la séquence de mesure est faite le 23/12 au soir, partie 10), et
 regarder les feintes : celui qui se fait feinter se jette en défense, bras tendus, puis revient en garde (0.137.23).
 21. **Essai Tokyo** : le chiffre de ESSAI › « Mesurer la fluidité » (l'essai lui plaît, le chiffre n'est pas noté).
-22. **Combat au sol (0.138.0)** : après une projection, il reste sur le dos et l'autre vient en travers ; « Plaquer » et « Sortir » ; après une
-amenée, il finit à plat ventre ; la roulade avance sur le tapis ; on se relève par étapes. Et une prise tout près du bord : 1 point, retour au centre.
-    **Le poids des corps (0.138.1)** : au sol, touche hors du doré exprès, dessous puis dessus : l'autre est soulevé et rappuie.
 23. **Les trois gardes** : un combat contre Cocoach, Pedro, le Rival. **La musique** : un combat serré jusqu'au bout, avec le son.
-24. **Vitesse des gestes** : Réglages › Jeu, essayer Normal, Traînée, Étirement (un combat chacun), et dire lequel garder.
+25. **S'accrocher (0.139.0)** : Tapis Libre, avance jusqu'au contact : main sur la nuque, front contre front ; puis attaque, ou recule.
+26. **Style Réflexe (0.139.0)** : au contact, Contrôle nuque puis Contrôle jambe. **Le bord** : une prise qui soulève l'adversaire en sortant compte.
 
 ---
 
@@ -506,7 +504,8 @@ Les grosses tâches seulement, 10 lignes au plus par semaine ; le détail est de
 - **En ligne** : plus de messages perdus, l'invité peut se défendre au duel éclair (0.137.22 à 0.137.25).
 - **En essai, éteints pour les joueurs** : nouvel accueil du menu (0.137.14), animation des lutteurs (0.137.16 à 0.137.23).
 - **Studio** : Studio WBC lancé avec sa bibliothèque privée ; fusion directe quand tout est au vert ; journal par semaine.
-- **Chez les joueurs** : 0.138.0 depuis le 24/12.
+- **Combat debout** : les lutteurs s'accrochent, l'attaque part d'un seul mouvement, nouvelle règle du bord (0.139.0).
+- **Chez les joueurs** : 0.138.1 depuis le 24/12 ; combat au sol et poids des corps essayés sur iPhone (« C'est bon », point 22 sorti).
 
 ### Avant la semaine 52
 - Du 16 au 24/12/2026, entrées d'origine mot pour mot : [archive de décembre](archives/journal-de-bord-2026-12.md).

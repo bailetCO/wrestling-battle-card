@@ -6,9 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { dureeClip, type Version } from '../src/moteur/clip-a-deux';
-import { BASSINS_CUITS } from '../src/moteur/bassins-cuits';
+import { BASSINS_CUITS, PORTES_CUITES } from '../src/moteur/bassins-cuits';
 import {
-  ATTAQUES, avancer, bassinsCalcules, bassinsClip, bassinsEnDirect, cleBassins, clipPour, debutScene, elanClip, horlogeScene, instantsDesScenes, placesScene, tapisNeuf,
+  ATTAQUES, avancer, bassinsCalcules, bassinsClip, bassinsEnDirect, cleBassins, clipPour, debutScene, elanClip, horlogeScene, instantPorte, instantsDesScenes, placesScene, porteCalcule, prisesQuiMarquent, tapisNeuf,
   type Commande, type Mode, type Point, type Scene,
 } from '../src/moteur/tapis-libre';
 import { avancerMesure, commandesMesure, etatMesure, hasardMesure, jouerMesure, sequenceNeuve } from '../src/moteur/tapis-libre-mesure';
@@ -46,6 +46,13 @@ test('la table est à jour : exactement les instants des scènes, et au bit prè
   }
   // Chaque prise y est, au début de sa scène réussie (là où l'élan s'arrête) et à sa fin.
   for (const id of ATTAQUES) for (const t of [elanClip(id), dureeClip(id, 'reussie')]) assert.ok(cleBassins(id, 'reussie', t) in BASSINS_CUITS, `${id} à ${t}`);
+});
+
+test('les pieds en l’air : la table a chaque prise qui marque, à jour, et l’instant est avant la fin de la chute', () => {
+  const prises = prisesQuiMarquent(); assert.deepEqual(Object.keys(PORTES_CUITES).sort(), prises.map(([a, v]) => `${a}|${v}`).sort(), CUIRE);
+  for (const [a, v] of prises) { assert.equal(PORTES_CUITES[`${a}|${v}`], porteCalcule(a, v), `${a} ${v} ; ${CUIRE}`); const t = instantPorte(a, v); assert.ok(t > 0.5 && t <= dureeClip(a, v), `${a} ${v} : ${t}`); }
+  // Une projection porte l'autre bien avant sa chute ; à la simple jambe, il saute sur un pied jusqu'au bout.
+  assert.ok(instantPorte('souleve', 'reussie') < 1.2); assert.ok(instantPorte('simple-jambe-ventre', 'reussie') > 5);
 });
 
 test('lu dans la table ou calculé : le même bassin, au début et à la fin d’une scène', () => {

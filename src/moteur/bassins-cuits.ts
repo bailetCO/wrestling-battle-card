@@ -79,3 +79,22 @@ export const BASSINS_CUITS: Readonly<Record<string, readonly [number, number, nu
   "tour-de-hanche|reussie|0.84000": [0.07658956131605185, 0.870493076923077, -0.15053313609467459, 1.7362799999999998],
   "tour-de-hanche|reussie|4.90000": [0.10499999999999997, 0.3849999999999999, -0.40603395774539297, 0.15749999999999995],
 };
+// La seconde du clip où celui qui subit la prise a les deux pieds en l'air, jusqu'à sa chute (porteCalcule) : passé cet instant, une prise
+// qui sort du cercle va au bout et compte (Corentin, 24/12/2026). Clé : « prise|issue ».
+export const PORTES_CUITES: Readonly<Record<string, number>> = {
+  "arrache|contree": 3.4,
+  "arrache|reussie": 3.35,
+  "bras-roule|contree": 3.1,
+  "bras-roule|reussie": 3.15,
+  "ceinture-arriere|contree": 3.2,
+  "ceinture-arriere|reussie": 3.65,
+  "double-jambe-ventre|reussie": 2.2,
+  "double-jambe|contree": 2.85,
+  "double-jambe|reussie": 2.2,
+  "simple-jambe-ventre|reussie": 5.2,
+  "simple-jambe|contree": 5.03,
+  "simple-jambe|reussie": 4.5,
+  "souleve|reussie": 1.03,
+  "tour-de-hanche|contree": 2.9,
+  "tour-de-hanche|reussie": 2.85,
+};

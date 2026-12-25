@@ -6,13 +6,13 @@ import { REGLES } from './config';
 import type { EtatTapis, Qui } from './tapis-libre';
 
 const V = REGLES.combat3d.tapisLibre.vitesseGeste;
-/** Les deux rendus en essai (« normal » : aucun des deux). */
+/** Les deux rendus (« normal » : aucun des deux). */
 export type EffetVitesse = 'trainee' | 'etirement';
 export const EFFETS_VITESSE: readonly EffetVitesse[] = ['trainee', 'etirement'];
 /** Lit un effet écrit quelque part (adresse, appareil) : tout autre mot veut dire normal (`null`). */
 export const lireEffetVitesse = (mot: string | null | undefined): EffetVitesse | null => EFFETS_VITESSE.find((x) => x === mot) ?? null;
-/** L'effet d'après, quand on appuie sur le réglage : normal, traînée, étirement, puis normal de nouveau. */
-export const effetSuivant = (e: EffetVitesse | null): EffetVitesse | null => (e === null ? EFFETS_VITESSE[0] : EFFETS_VITESSE[EFFETS_VITESSE.indexOf(e) + 1] ?? null);
+/** Celui de tous les joueurs. */
+export const EFFET_JOUEURS: EffetVitesse = V.joueurs;
 
 /** La part de l'effet à cette vitesse (m/s) : 0 sous le seuil, 1 à pleine vitesse, une montée douce entre les deux. */
 export function partDeVitesse(ms: number): number {

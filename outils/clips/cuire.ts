@@ -7,7 +7,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { REGLES } from '../../src/moteur/config';
 import { ACTIONS } from '../../src/moteur/clips-releves';
 import { cuireClip } from '../../src/moteur/clip-fichier';
-import { bassinsCalcules, cleBassins, instantsDesScenes } from '../../src/moteur/tapis-libre';
+import { bassinsCalcules, cleBassins, instantsDesScenes, porteCalcule, prisesQuiMarquent } from '../../src/moteur/tapis-libre';
 
 const args = process.argv.slice(2), seulsBassins = args.includes('--bassins'), voulues = args.filter((a) => a !== '--bassins');
 if (!seulsBassins) {
@@ -39,6 +39,11 @@ writeFileSync('src/moteur/bassins-cuits.ts', `// Fichier fabriqué par \`npx tsx
 // chaque prise pendant le combat (WBC-06, 22/12/2026). Clé : « prise|issue|seconde du clip à 5 décimales » (cleBassins).
 export const BASSINS_CUITS: Readonly<Record<string, readonly [number, number, number, number]>> = {
 ${lignes.join('\n')}
+};
+// La seconde du clip où celui qui subit la prise a les deux pieds en l'air, jusqu'à sa chute (porteCalcule) : passé cet instant, une prise
+// qui sort du cercle va au bout et compte (Corentin, 24/12/2026). Clé : « prise|issue ».
+export const PORTES_CUITES: Readonly<Record<string, number>> = {
+${prisesQuiMarquent().map(([a, v]) => `  ${JSON.stringify(`${a}|${v}`)}: ${porteCalcule(a, v)},`).sort().join('\n')}
 };
 `);
 console.log(`bassins : ${lignes.length} instants cuits en ${((performance.now() - t0) / 1000).toFixed(1)} s → src/moteur/bassins-cuits.ts`);
