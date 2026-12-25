@@ -8,7 +8,6 @@
 // d'essai à trois positions) ; sur le Mac, `?vitesse=normal` ou `?vitesse=etirement` montre les deux autres, pour comparer.
 // Ailleurs, ces mots ne font rien pour un joueur (même porte que ?mesure, src/page/perf-admin.ts).
 import { REGLES } from '../moteur/config';
-import { optionAllumee } from '../moteur/accueil-nouveau';
 import { EFFET_JOUEURS, lireEffetVitesse, type EffetVitesse } from '../moteur/vitesse-geste';
 import { adminConnu } from './admin';
 import { porteOuverte } from './perf-admin';
@@ -19,7 +18,8 @@ const recherche = typeof location === 'undefined' ? '' : location.search;
 
 /** L'administrateur reconnu sur ce téléphone, ou l'adresse locale du Mac. */
 const permise = (): boolean => { try { return porteOuverte(adminConnu(), location.hostname); } catch { return false; } };
-const gardee = (): boolean => { try { return optionAllumee(localStorage.getItem(O.cle)); } catch { return false; } };
+/** Allumée seulement si le réglage local vaut exactement « 1 » (sa propre règle : le menu, lui, est allumé par défaut). */
+const gardee = (): boolean => { try { return localStorage.getItem(O.cle) === '1'; } catch { return false; } };
 
 /** Ce que demande l'adresse, et rien d'autre : les mots des mesures (`finition` : la première finition montrée, 0 à 9). */
 export const demandeAnim = (r: string): { couches: boolean; sondePieds: boolean; finition: number | null } => {

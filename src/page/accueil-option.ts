@@ -1,9 +1,9 @@
-// L'option de test du nouvel accueil (lot A, nuit du 23/12/2026) : éteinte par défaut, l'ancien accueil reste la solution
-// de repli. `?accueil=nouveau` dans l'adresse l'allume sur cet appareil (réglage local, rien dans la sauvegarde ni sur le
-// serveur), `?accueil=ancien` l'éteint ; le mot est retiré de l'adresse aussitôt lu. L'administrateur a aussi l'interrupteur
-// dans Réglages › Jeu (utile sur l'icône de l'écran d'accueil du téléphone, où l'on ne tape pas d'adresse).
+// Quel menu principal sur cet appareil : le nouvel accueil (lot A, 23/12/2026), pour tous depuis la 0.141.0 (Corentin,
+// 25/12/2026), ou le menu classique si le joueur le préfère : Profil › Menu classique, ou l'interrupteur de Réglages › Jeu, le
+// seul chemin pour revenir au nouveau depuis le classique. Réglage local, rien dans la sauvegarde ni sur le serveur.
+// `?accueil=ancien` et `?accueil=nouveau` dans l'adresse font la même chose ; le mot est retiré aussitôt lu.
 import { REGLES } from '../moteur/config';
-import { demandeAccueil, memoriserDemande, optionAllumee } from '../moteur/accueil-nouveau';
+import { demandeAccueil, memoriserDemande, nouveauMenuChoisi } from '../moteur/accueil-nouveau';
 
 const N = REGLES.primeTime.accueilNouveau;
 
@@ -19,9 +19,9 @@ export function lireOptionAccueil(): void {
   } catch { /* navigation privée, adresse illisible : on ne change rien */ }
 }
 
-/** Le nouvel accueil est-il allumé sur cet appareil ? Non par défaut. */
+/** Le nouvel accueil est-il allumé sur cet appareil ? Oui par défaut. */
 export function accueilNouveauActif(): boolean {
-  try { return optionAllumee(localStorage.getItem(N.cle)); } catch { return false; }
+  try { return nouveauMenuChoisi(localStorage.getItem(N.cle)); } catch { return nouveauMenuChoisi(null); }
 }
 
 /** Allume ou éteint le nouvel accueil sur cet appareil ; rend le nouvel état. */

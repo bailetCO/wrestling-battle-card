@@ -1596,7 +1596,7 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
 .pt-pause .pt-diag-texte { width: 100%; min-height: 120px; padding: 8px; border: 1px solid var(--pt-panneau-2); border-radius: 3px; background: var(--pt-encre); color: var(--pt-doux); font: 600 11px/1.35 var(--pt-texte); font-variant-numeric: tabular-nums; resize: none; white-space: pre-wrap; }
 .pt-pause .pt-diag-etat:empty { display: none; }
 
-/* ---------- Le nouvel accueil (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; derrière une option, éteinte par défaut) ----------
+/* ---------- Le nouvel accueil (lot A du dossier WBC-Menu, 23/12/2026 ; pour tous depuis la 0.141.0) ----------
    Trois panneaux (Tapis Libre, Histoire, Luttes du monde), la barre du bas et quatre rubriques de tuiles. Plan pour 844 × 390 :
    marges 19 px, en-tête 52 px, barre du bas 55 px, gouttières 12 et 10 px ; le Tapis Libre prend environ 52 % de la largeur.
    Les tailles « petit écran » suivent la taille réelle du menu (requêtes de conteneur), qu'il soit couché ou non. */

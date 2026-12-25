@@ -538,7 +538,7 @@ Le même écran depuis Mon profil (rubrique Réglages : un lien), le lien « Ré
   (panneau clair, coins 4 px). **Interrupteur** : éteint, piste panneau et rond gris ; allumé, piste blanche et rond encre
   (pas d'orange : il reste au seul bouton d'action). Une phrase d'aide (11 px, gris) se met à côté de sa ligne.
 - **Essais de l'administrateur** (onglet Jeu, en dernier, lui seul les voit) : un interrupteur par essai, éteint au départ, gardé sur
-  l'appareil, avec « (essai) » dans son nom (« Nouvel accueil », « Animation des lutteurs »).
+  l'appareil, avec « (essai) » dans son nom (« Animation des lutteurs »).
 - **Prises** (le glossaire du combat de cartes) : au milieu la liste, **seule zone qui défile**, rangée par famille (petite
   étiquette grise : Attaques, Défenses, Contres, Feintes, Hors famille), chaque prise sur une ligne de 40 px avec son coût
   (« −4 », gris, chiffres tabulaires) ; la prise choisie porte un trait orange de 3 px à gauche. À droite la **fiche** sur
@@ -578,9 +578,9 @@ En tête des nouvelles, jusqu'à deux messages qui attendent un geste, repris de
 combat entre amis à reprendre, progression non chargée, cadeau du jour, récompenses à ouvrir, installer le jeu, créer un
 compte, retrouver un compte. Un point orange de 6 px, le texte blanc, le mot d'action en gras souligné ; un appui fait l'action.
 
-### Le nouvel accueil, lot A (`#accueil` avec l'option allumée, nuit du 23/12/2026, **essai** : pas encore validé)
-Dossier WBC-Menu (maquette `Ecrans/01-home.jpg`) ; accord de Corentin : « Lot A derrière une option ». Éteint par défaut :
-l'accueil décrit plus haut reste celui des joueurs. Plan pour 844 × 390 : marges 19 px, en-tête 52 px, barre du bas 55 px,
+### Le nouvel accueil, lot A (`#accueil`, 23/12/2026 ; **le menu de tous** depuis la 0.141.0, Corentin, 25/12/2026 : « Oui pour tous »)
+Dossier WBC-Menu (maquette `Ecrans/01-home.jpg`) ; le menu décrit plus haut devient le
+**menu classique**, au choix (Profil › Menu classique ; retour par Réglages › Jeu › « Menu simplifié », visible par tous). Plan pour 844 × 390 : marges 19 px, en-tête 52 px, barre du bas 55 px,
 gouttières 12 et 10 px ; les tailles « petit écran » suivent la taille du menu (requêtes de conteneur), couché ou non.
 - **En-tête** : « WBC. », trait penché, « WRESTLING BATTLE CARD » (caché sous 760 px de large) ; à droite la gélule JARVIS, la
   gélule Admin, le profil (rond de 28 px bordé d'orange avec l'initiale, point orange s'il y a quelque chose à prendre, le nom,
@@ -665,4 +665,5 @@ gouttières 12 et 10 px ; les tailles « petit écran » suivent la taille du me
   contour orange quand on écrit, rouge si le code est faux) et le code de la salle en très grand (`.tll-grand`), avec l'état en
   orange dessous. Zones à toucher de 44 px au moins. Styles : fin de `src/page/tapis-libre/tapis-libre.css`.
 - 23/12/2026 (nuit) : le nouvel accueil du lot A, en essai derrière une option éteinte (§ 10, « Le nouvel accueil, lot A »).
+- 25/12/2026 : le nouvel accueil devient le menu de tous ; l'ancien reste au choix sous le nom « Menu classique » (§ 10).
 - 24/12/2026 : la liste à déplier des textes longs (§ 10, fenêtres communes), avec la page « Confidentialité » réécrite.

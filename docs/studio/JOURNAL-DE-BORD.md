@@ -407,6 +407,8 @@ regarder les feintes : celui qui se fait feinter se jette en défense, bras tend
 23. **Les trois gardes** : un combat contre Cocoach, Pedro, le Rival. **La musique** : un combat serré jusqu'au bout, avec le son.
 27. **De la prise au sol (0.140.0)** : Tapis Libre, réussis un Tour de hanche, un Bras roulé, un Soulevé : le passage au sol se fait-il d'un seul
 mouvement ? **Soulevé bloqué** : il serre, tire, lâche. **Réflexe** : célèbre, puis attaque avant la fin.
+28. **Menu simplifié (0.141.0)** : le retrouver à l'ouverture ; Profil › Menu classique, puis Réglages › Jeu › « Menu simplifié » pour
+revenir. Téléphone tenu debout : reste-t-il une bande sombre vide au bout du menu, comme sur l'ancien le 25/12 ?
 
 ---
 
@@ -502,7 +504,7 @@ Les grosses tâches seulement, 10 lignes au plus par semaine ; le détail est de
 - **Monde ouvert** : les grands combats de Saint-Barth et de New York se jouent sur le Tapis Libre (0.137.8 à 0.137.20).
 - **Combat au sol** : les lutteurs se placent selon la situation, trois gardes, musique qui monte (0.138.0).
 - **En ligne** : plus de messages perdus, l'invité peut se défendre au duel éclair (0.137.22 à 0.137.25).
-- **En essai, éteints pour les joueurs** : nouvel accueil du menu (0.137.14), animation des lutteurs (0.137.16 à 0.137.23).
+- **Menu simplifié** pour tous (0.141.0) ; le menu classique reste au choix. En essai, éteinte : animation des lutteurs (0.137.16 à 0.137.23).
 - **Studio** : Studio WBC lancé avec sa bibliothèque privée ; fusion directe quand tout est au vert ; journal par semaine.
 - **Combat debout** : les lutteurs s'accrochent, l'attaque part d'un seul mouvement, nouvelle règle du bord (0.139.0) ; la prise mène au sol sans coupure (0.140.0).
 - **Chez les joueurs** : 0.138.1 depuis le 24/12 ; combat au sol et poids des corps essayés sur iPhone (« C'est bon », point 22 sorti).

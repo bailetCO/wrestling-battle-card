@@ -1,6 +1,6 @@
-// Recette du nouvel accueil (lot A, nuit du 23/12/2026) sur la version construite, sans fenêtre, en taille téléphone,
+// Recette du nouvel accueil (lot A, 23/12/2026 ; menu de tous depuis la 0.141.0) sur la version construite, sans fenêtre, en taille téléphone,
 // hors ligne (toute requête vers l'extérieur du serveur local est coupée).
-// Photos avant / après (option éteinte, puis allumée), contrôle des débordements et des touches sur 11 tailles d'écran,
+// Photos avant / après (menu classique, puis nouveau menu), contrôle des débordements et des touches sur 11 tailles d'écran,
 // et parcours de la recette de 03-Recette.md (ce qui se vérifie sur le Mac). Aucun réseau réel : aucune salle n'est créée,
 // aucun code n'est envoyé, aucune recherche de classé ne part.
 //
@@ -36,8 +36,11 @@ const joueur = (nouveau) => {
   localStorage.setItem('wbc-invitation', '1');
   localStorage.setItem('wbc-stats', JSON.stringify({ choix: 'non', age15: false }));
   if (!localStorage.getItem('wbc-collection-v1')) localStorage.setItem('wbc-collection-v1', JSON.stringify({ coach: 'Cocoach', dollars: 120, priseEnMain: 0, scenesVues: ['beta2-annonce'] }));
-  if (nouveau === true) localStorage.setItem('wbc-accueil-nouveau', '1');
-  if (nouveau === false) localStorage.removeItem('wbc-accueil-nouveau');
+  // Une seule fois par visite : un choix fait pendant le parcours (Menu classique, Réglages) survit au rechargement.
+  if (sessionStorage.getItem('recette')) return;
+  sessionStorage.setItem('recette', '1');
+  if (nouveau) localStorage.removeItem('wbc-accueil-nouveau'); // comme un joueur qui n'a rien choisi
+  else localStorage.setItem('wbc-accueil-nouveau', '0');
 };
 
 const navigateur = await chromium.launch();
@@ -248,7 +251,7 @@ for (const r of ['entrainement', 'competition', 'cartes', 'profil']) await parco
   const vus = [];
   for (const t of tuiles) {
     if (t.ferme) { vus.push(`${t.id} (éteinte)`); continue; }
-    if (t.id === 'ancien') { vus.push('ancien (parcours à part, plus bas)'); continue; } // il éteint l'option
+    if (t.id === 'ancien') { vus.push('ancien (parcours à part, plus bas)'); continue; } // il passe au menu classique
     try {
     const adresse = await page.evaluate(() => location.hash);
     await toucher(page, `[data-tuile="${t.id}"]`);
@@ -274,28 +277,41 @@ for (const r of ['entrainement', 'competition', 'cartes', 'profil']) await parco
   return vus.join(', ');
 });
 
-// L'option éteinte : une rubrique ramène au menu d'avant ; ?accueil=nouveau l'allume, ?accueil=ancien l'éteint.
-await parcours('Option : ?accueil=nouveau allume, ?accueil=ancien éteint, une rubrique sans option ramène à l’ancien menu', async (page) => {
-  await page.evaluate(() => localStorage.removeItem('wbc-accueil-nouveau'));
-  await page.goto(`${BASE}#rubrique-cartes`);
-  await page.waitForTimeout(800);
-  const ancien = await page.evaluate(() => ({ h: location.hash, ancien: !!document.querySelector('.pt-menu-principal'), neuf: !!document.querySelector('.pt-na') }));
-  if (ancien.h !== '#accueil' || !ancien.ancien || ancien.neuf) throw new Error(`option éteinte : ${JSON.stringify(ancien)}`);
-  await page.goto(`${BASE}?accueil=nouveau#accueil`);
+// Le choix du menu : ?accueil=ancien donne le menu classique, ?accueil=nouveau ramène au nouveau.
+await parcours('Adresse : sans rien, le nouveau menu ; ?accueil=ancien, le classique (une rubrique y ramène au menu) ; ?accueil=nouveau, le nouveau', async (page) => {
+  const reste = await page.evaluate(() => localStorage.getItem('wbc-accueil-nouveau'));
+  if (reste !== null) throw new Error(`réglage local inattendu : ${reste}`);
   await page.waitForSelector('.pt-na-accueil', { timeout: 8000 });
-  const sans = await page.evaluate(() => location.search);
   await page.goto(`${BASE}?accueil=ancien#accueil`);
   await page.waitForSelector('.pt-menu-principal', { timeout: 8000 });
-  return `éteinte → ancien menu ; ?accueil=nouveau → nouvel accueil (mot retiré de l’adresse : « ${sans} ») ; ?accueil=ancien → ancien menu`;
+  await page.evaluate(() => { location.hash = '#rubrique-cartes'; });
+  await page.waitForTimeout(800);
+  const v = await page.evaluate(() => ({ h: location.hash, mot: location.search, classique: !!document.querySelector('.pt-menu-principal'), neuf: !!document.querySelector('.pt-na') }));
+  if (v.h !== '#accueil' || v.mot || !v.classique || v.neuf) throw new Error(`menu classique : ${JSON.stringify(v)}`);
+  await page.goto(`${BASE}?accueil=nouveau#accueil`);
+  await page.waitForSelector('.pt-na-accueil', { timeout: 8000 });
+  return 'les trois cas sont bons, le mot est retiré de l’adresse';
 });
-await parcours('Profil › Ancien accueil : retour au menu d’avant, puis Réglages (administrateur) pour le rallumer', async (page) => {
+await parcours('Un joueur (pas administrateur) : Profil › Menu classique, gardé après rechargement, puis retour par Réglages › Jeu', async (page) => {
   await toucher(page, '[data-na="profil"]');
   await attendreHash(page, '#rubrique-profil');
   await toucher(page, '[data-tuile="ancien"]');
   await page.waitForSelector('.pt-menu-principal', { timeout: 5000 });
-  const reste = await page.evaluate(() => localStorage.getItem('wbc-accueil-nouveau'));
-  if (reste) throw new Error('le réglage reste allumé');
-  return 'ancien accueil retrouvé ; réglage local effacé';
+  await page.reload();
+  await page.waitForSelector('.pt-menu-principal', { timeout: 20000 });
+  await pret(page);
+  await toucher(page, '[data-pt="reglages"]');
+  await attendreHash(page, '#reglages');
+  await toucher(page, '[data-onglet="jeu"]');
+  const inter = page.locator('[data-rg-accueil]');
+  if (await inter.getAttribute('aria-checked') !== 'false') throw new Error('l’interrupteur devrait être éteint');
+  await inter.scrollIntoViewIfNeeded();
+  rapport.photos.push(await photo(page, 'reglages-jeu-844x390'));
+  await inter.click();
+  if (await inter.getAttribute('aria-checked') !== 'true') throw new Error('l’interrupteur ne s’allume pas');
+  await page.evaluate(() => { location.hash = '#accueil'; });
+  await page.waitForSelector('.pt-na-accueil', { timeout: 5000 });
+  return 'menu classique gardé après rechargement, nouveau menu retrouvé sans être administrateur';
 });
 
 await writeFile(join(SORTIE, 'rapport.json'), JSON.stringify(rapport, null, 2));

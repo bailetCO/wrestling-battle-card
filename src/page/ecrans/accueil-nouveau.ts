@@ -1,8 +1,8 @@
-// Le nouvel accueil « Prime Time » (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; Corentin : « Lot A derrière une option »).
+// Le nouvel accueil « Prime Time » (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; le menu de tous depuis la 0.141.0).
 // Trois panneaux au lieu de sept : Tapis Libre (Lutter en solo, Entre amis), Histoire, Luttes du monde ; la barre du bas
 // (Entraînement, Compétition, Cartes, Boutique) ; en haut JARVIS, le profil et les Réglages. Chaque rubrique est un écran
-// de tuiles qui mènent aux écrans actuels du jeu (aucun mode supprimé). Éteint par défaut (src/page/accueil-option.ts) :
-// l'ancien accueil (menu-principal.ts) reste la solution de repli. Guide de style § 10 ; textes : REGLES.primeTime.accueilNouveau.
+// de tuiles qui mènent aux écrans actuels du jeu (aucun mode supprimé). Le menu classique
+// (menu-principal.ts) reste au choix du joueur (src/page/accueil-option.ts). Guide de style § 10 ; textes : REGLES.primeTime.accueilNouveau.
 import { REGLES } from '../../moteur/config';
 import { choisirParmi, creerHasard } from '../../moteur/hasard';
 import { cheminImage, imageTuile, nbJouables } from '../../moteur';
