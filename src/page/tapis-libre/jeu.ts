@@ -14,7 +14,7 @@ import {
 } from '../../moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
-import { clipChoisi, nomPrise, type ChoixPrises } from '../../moteur/prises-choisies';
+import { nomVu, type ChoixPrises } from '../../moteur/prises-choisies';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { positionAVenir } from '../../moteur/sol-positions';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
@@ -211,8 +211,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       ], { duration: 1150 + 220 * n, easing: 'ease-in-out' }); });
     }
   }
-  /** Le nom de la prise que l'on voit : celui des règles, ou celui de l'animation choisie. */
-  const nomVu = (texte: string): string => { const s = e.scene, c = s && s.titre === texte ? clipChoisi(o.prises, e.mode, s) : null; return c ? nomPrise(c) : texte; };
+  /** Le nom de la prise que l'on voit (annonce, points) : celui de l'animation choisie, si c'est elle qui se joue ; sinon `texte`, celui des règles. */
+  const nomme = (texte: string, siVrai: boolean): string => (siVrai ? nomVu(o.prises, e.mode, e.scene, texte) : texte);
   function raconter(ev: Evenement[]) {
     // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
     for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
@@ -220,8 +220,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     for (const x of ev) if (x.type === 'annonce' && x.texte === 'Raté' && x.qui === 0) rateA = performance.now();
     let dit = false; // une annonce est à l'écran : « Au centre », qui arrive en même temps, ne la cache pas
     for (const x of ev) {
-      if (x.type === 'scene') { agir(x.qui!, nomVu(x.texte ?? ''), '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
-      else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
+      if (x.type === 'scene') { agir(x.qui!, nomme(x.texte ?? '', e.scene?.titre === x.texte), '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
+      else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', nomme(x.texte ?? '', e.scene?.meneur === x.qui), 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
       else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); else if (x.texte === 'Plaqué !') frapper(x.qui!, REGLES.combat3d.tapisLibre.points.retournement, ''); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else { dit = true; dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); } }
       else if (x.type === 'centre') { if (!dit) dire('Au centre', '', '', 1400); }
       else if (x.type === 'erreur') { if (x.qui === 0) dire(x.texte ?? '', x.sous ?? '', 'rouge', 1300); }
@@ -361,7 +361,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     for (const b of gros) {
       const bouton = b.dataset.bouton as Bouton, g = gesteDuBouton(e, 0, bouton);
       b.disabled = !debout || !peutLancer(e, 0, g); b.dataset.couleur = debout ? K.couleurs[bouton] : 'gris'; b.classList.toggle('conseil', debout && (guide ? ETAPES[guide.rang].bouton : K.bouton) === bouton);
-      ecrire(b.querySelector('span')!, bouton === 'projection' && prete ? 'Grande Prise' : g ? NOMS[g] : 'Trop loin');
+      ecrire(b.querySelector('span')!, bouton === 'projection' && prete ? 'Grande Prise' : g ? nomVu(o.prises, e.mode, { action: g, version: 'reussie', titre: NOMS[g] }, NOMS[g]) : 'Trop loin');
     }
     bProjection.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjection.classList.toggle('prete', prete);
     // La défense à la main : le bon bouton s'entoure de blanc quand il attaque, puis d'or au moment du contre.

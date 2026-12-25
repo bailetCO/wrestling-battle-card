@@ -2,11 +2,19 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.145.0';
+export const VERSION = '0.145.1';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.145.1',
+    date: '2026-12-25',
+    lignes: [
+      'Coulisses : dans l’essai des nouvelles prises 3D (option éteinte), le nom affiché est toujours celui du mouvement que l’on voit.',
+      'Rien ne change dans tes combats : mêmes prises, mêmes points.',
+    ],
+  },
   {
     version: '0.145.0',
     date: '2026-12-25',
