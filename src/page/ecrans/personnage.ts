@@ -85,7 +85,7 @@ export function ecranCreationPersonnage() {
       </div>`;
   } else if (etat.etape === 'illustration') {
     corps = `
-      ${darius('Choisis son apparence parmi les cartes communes. Ses fusions garderont les illustrations de cette carte. Il prend aussi son style et ses chiffres de départ. Et tu pourras mettre ta propre photo dessus juste après !')}
+      ${darius('Choisis son apparence parmi les cartes communes. Ses fusions garderont les illustrations de cette carte. Il prend aussi son style et ses chiffres de départ. Et si tu as 18 ans ou plus, tu pourras mettre ta propre photo dessus juste après !')}
       <div class="perso-grille marge">${communesIllustrees().map((l) => `
         <button class="perso-illus ${etat.source === l.id ? 'pris' : ''}" data-source="${l.id}" aria-pressed="${etat.source === l.id}" aria-label="${echap(l.style)} (illustration de ${echap(l.nom)})">
           <span class="mc-portrait">${vignette(l, 'commune')}</span>

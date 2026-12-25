@@ -3,7 +3,9 @@
 // - Une ou deux photos, envoyées telles quelles depuis le 02/12/2026 (ni filtre ni recadrage, seulement
 //   réduites si elles sont très grandes) : Corentin les télécharge, les transforme en illustration et
 //   dépose l'image stylisée (tableau de bord). C'est elle seule qui apparaît sur la carte.
-// - Le joueur certifie que c'est lui et accepte qu'elle soit vue ; moins de 15 ans : un parent est d'accord.
+// - Le joueur certifie que c'est lui, accepte qu'elle passe par ChatGPT et que l'illustration soit vue.
+// - 18 ans et plus seulement depuis le 24/12/2026 (Corentin, mission conformité) : avant, « 15 ans ou plus, ou un parent est
+//   d'accord ». Les photos d'avant n'ont pas `majeur` : le tableau de bord le signale.
 // - La photo part « en attente » dans Firebase (photos/<joueur>) : Corentin l'accepte ou la refuse
 //   (étape 2, tableau de bord). Tant qu'elle n'est pas acceptée, personne d'autre ne la voit et la
 //   carte garde son illustration. Acceptée : une copie part dans photosPubliques/<joueur>, lisible par
@@ -21,12 +23,14 @@ export interface ImagePhoto { octets: Uint8Array; format: FormatPhoto }
 
 export interface EnvoiPhoto {
   compte: boolean; // connecté à un vrai compte
-  accord: boolean; // « c'est moi, et j'accepte qu'elle soit vue »
-  age15: boolean;
-  parent: boolean; // moins de 15 ans : un parent est d'accord
+  accord: boolean; // « c'est moi, j'accepte ChatGPT et que l'illustration soit vue »
+  majeur: boolean; // « j'ai 18 ans ou plus »
   photo1: ImagePhoto | null; // 1re photo (profil)
   photo2?: ImagePhoto | null; // 2e photo, facultative (carte)
 }
+
+// Montré partout où l'on propose d'envoyer une photo.
+export const TEXTE_MAJEURS = 'Pour le moment, l\'envoi d\'une photo est réservé aux joueurs de 18 ans et plus.';
 
 // Ce qui empêche l'envoi (null : tout est bon). Les mêmes règles sont vérifiées par Firebase.
 export function verifierEnvoi(e: EnvoiPhoto): string | null {
@@ -39,8 +43,8 @@ export function verifierEnvoi(e: EnvoiPhoto): string | null {
     if (i.octets.length > P.poidsMax) return 'Cette photo est trop lourde, même allégée. Essaie une autre photo.';
   }
   if (e.photo2 && e.photo2.format !== e.photo1.format) return 'Les deux photos doivent être du même format. Choisis-les à nouveau.';
-  if (!e.accord) return 'Coche la case : c\'est toi sur la photo et tu acceptes qu\'elle soit vue.';
-  if (!e.age15 && !e.parent) return 'Tu as moins de 15 ans : il faut l\'accord d\'un parent.';
+  if (!e.majeur) return TEXTE_MAJEURS;
+  if (!e.accord) return 'Coche la case : c\'est toi sur la photo et tu acceptes comment elle est utilisée.';
   return null;
 }
 
@@ -139,8 +143,9 @@ export async function envoyerPhoto(e: EnvoiPhoto, pseudo: string): Promise<strin
     format: { stringValue: e.photo1!.format },
     statut: { stringValue: 'attente' },
     accord: { booleanValue: true },
-    age15: { booleanValue: e.age15 },
-    parent: { booleanValue: e.parent },
+    majeur: { booleanValue: true },
+    age15: { booleanValue: true }, // lus par la carte collectionnable et les règles du serveur
+    parent: { booleanValue: false },
     pseudo: { stringValue: (pseudo || 'Coach').slice(0, 16) },
   };
   if (e.photo2) champs.photo2 = { bytesValue: versBase64(e.photo2.octets) };
@@ -242,7 +247,7 @@ const commit = (jeton: string, writes: unknown[]) => fetch(`https://firestore.go
 
 // Une photo vue par l'administrateur : en attente, ou déjà acceptée (pour y déposer l'image stylisée).
 export interface PhotoAVerifier {
-  uid: string; pseudo: string; age15: boolean; parent: boolean; envoye: number; verifie: number; format: FormatPhoto;
+  uid: string; pseudo: string; majeur: boolean; age15: boolean; parent: boolean; envoye: number; verifie: number; format: FormatPhoto;
   statut: 'attente' | 'acceptee';
   images: string[]; // les photos à télécharger, en base64 (sans l'en-tête « data: ») : 1re puis 2e
   originales: boolean; // vrai : envoyées telles quelles (depuis le 02/12/2026) ; faux : ancienne version filtrée et recadrée
@@ -258,7 +263,7 @@ export function lireAVerifier(f: Champs): PhotoAVerifier | null {
   if (!images.length) return null;
   const date = (x?: { timestampValue?: string }) => Date.parse(x?.timestampValue ?? '') || 0;
   return {
-    uid: f.uid.stringValue, pseudo: f.pseudo?.stringValue ?? '', age15: f.age15?.booleanValue === true,
+    uid: f.uid.stringValue, pseudo: f.pseudo?.stringValue ?? '', majeur: f.majeur?.booleanValue === true, age15: f.age15?.booleanValue === true,
     parent: f.parent?.booleanValue === true, envoye: date(f.envoye), verifie: date(f.verifie), stylisee: date(f.stylisee),
     format: f.format?.stringValue === 'jpeg' ? 'jpeg' : 'webp', statut, images, originales,
   };
