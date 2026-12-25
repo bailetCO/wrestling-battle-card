@@ -162,6 +162,22 @@
    "sorties": {
     "vignette": "generations/mon-lutteur/celebration-victoire-appel.png"
    }
+  },
+  {
+   "id": "celebration-laamb-danse",
+   "nom": "Célébration · La danse du laamb",
+   "groupe": "Célébrations de victoire",
+   "quoi": "Vignette carrée 1024 × 1024",
+   "prompt": "Tu vas peindre une vignette de célébration de victoire pour Wrestling Battle Card, un jeu mobile de lutte olympique. Le lutteur de l'image jointe (même visage, même coiffure, même teint), en singlet de lutte rouge, au centre d'un tapis de lutte, juste après avoir gagné : il danse la danse des lutteurs du Sénégal (laamb), jambes écartées et fléchies, le poing droit brandi vers le ciel, l'autre bras le long du corps, le regard fier. Cadrage en pied, un peu en contre-plongée. Fond : salle de compétition dans la pénombre bleu nuit (#0A0E17), un projecteur blanc sur lui, quelques étincelles orange (#FF6A1A). Format carré 1024 × 1024. Style : même illustration peinte que l'image jointe du personnage (traits nets, couleurs franches, lumière de stade), pas de 3D, pas de style chibi. Aucun texte, aucune lettre, aucun chiffre, aucun logo (pas d'anneaux olympiques).",
+   "pieces": [
+    [
+     "Le lutteur du joueur (visage)",
+     "public/ui/joueur-lutteur.webp"
+    ]
+   ],
+   "sorties": {
+    "vignette": "generations/mon-lutteur/celebration-laamb-danse.png"
+   }
   }
  ]
 }

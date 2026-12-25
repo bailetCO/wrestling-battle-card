@@ -62,7 +62,7 @@ export const QUESTIONS_ARBITRE: readonly QuestionArbitre[] = [
     reponses: ['3 : libre, gréco-romaine et féminine', '2 : libre et gréco-romaine', '4 : libre, gréco-romaine, féminine et sur sable'],
     regle: 'Trois styles olympiques : la lutte libre, la lutte gréco-romaine et la lutte féminine.' },
   { question: 'En lutte libre, l’arbitre désigne un lutteur passif. Que se passe-t-il ?',
-    reponses: ['Un chrono de 30 secondes : si personne ne marque, 1 point pour l’adversaire', 'Il est disqualifié', 'Le combat recommence à zéro'],
+    reponses: ['Il a 30 secondes pour marquer : sinon, 1 point pour l’adversaire', 'Il est disqualifié', 'Le combat recommence à zéro'],
     regle: 'En lutte libre, le lutteur passif a 30 secondes pour marquer. Sinon, son adversaire reçoit 1 point.' },
   { question: 'Comment s’appelle la fédération internationale de lutte ?',
     reponses: ['United World Wrestling (UWW)', 'World Wrestling League', 'International Mat Federation'],

@@ -4,8 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
-import type { Hasard } from '../src/moteur/hasard';
-import { tapisNeuf, viseSol, type EtatTapis, type Mode } from '../src/moteur/tapis-libre';
+import { creerHasard, type Hasard } from '../src/moteur/hasard';
+import { avancer, tapisNeuf, viseSol, type EtatTapis, type Mode } from '../src/moteur/tapis-libre';
 import { commandeIA, memoireIA } from '../src/moteur/tapis-libre-ia';
 
 const S = REGLES.combat3d.tapisLibre.sol, PAS = 1 / 60, toujours = (v: number): Hasard => () => v;
@@ -54,4 +54,13 @@ test('Sol : zone trop courte pour attendre, il appuie juste avant que le curseur
 test('Sol : le Folkstyle suit la même règle', () => {
   const r = course(auSol(2, 'folk'));
   assert.ok(r.appui !== null && r.appui - r.entree >= S.reactionIAS - PAS, JSON.stringify(r));
+});
+
+test('Folkstyle : placé dessus, l’ordinateur sait aussi basculer sur le dos (le cœur de la zone), à la vitesse du vrai jeu', () => {
+  let bascules = 0, ceintures = 0;
+  for (let k = 0; k < 40; k++) {
+    const h = creerHasard(300 + k), e = auSol(1, 'folk'), m = memoireIA(h, 2, 'folk'); let vuDos = false, points = 0;
+    for (let t = 0; t < 20 && e.phase === 'sol' && !vuDos; t += PAS) { avancer(e, PAS, [{ x: 0, z: 0 }, commandeIA(e, 1, 2, m, PAS, h)], h); if (e.sol?.danger != null) { vuDos = true; bascules++; } if (e.score[1] > points) { points = e.score[1]; ceintures++; } }
+  }
+  assert.ok(bascules >= 5, `${bascules} bascules sur 40 passages au sol`); assert.ok(ceintures > bascules / 4, `${ceintures} ceintures`);
 });

@@ -68,7 +68,13 @@ export interface MesuresScene {
   /** WBC-ANIM (en essai) : le temps passé dans l'animation calculée (ms, cumulé) et ses images ; absent quand elle est éteinte. */
   couches?: { ms: number; images: number; pas: number };
 }
-const VICTOIRES = ['victoire-poings', 'victoire-bras', 'victoire-appel'], DEFAITES = ['defaite-genoux', 'defaite-effondre'];
+/** Les célébrations (config : primeTime.lutteur.celebrations) : à la victoire, et au bouton Provocation. */
+const CELEBRATIONS = REGLES.primeTime.lutteur.celebrations, VICTOIRES = CELEBRATIONS.map((c) => c.id);
+/** L'instant du clip où elle commence ici (une danse longue commence à son temps fort). */
+const debutDe = (clip: string): number => CELEBRATIONS.find((c) => c.id === clip)?.debutS ?? 0;
+/** De combien il est tourné de côté dans son clip (radians), à retirer pour qu'il regarde devant lui. */
+const coteDe = (clip: string): number => THREE.MathUtils.degToRad(CELEBRATIONS.find((c) => c.id === clip)?.tourneDeg ?? 0);
+const DEFAITES = ['defaite-genoux', 'defaite-effondre'];
 const GARDES = ['garde-base', 'garde-avancer'];
 /** Les prises attendues avant d'ouvrir (`prets`) : les gardes, et la garde qui tourne du décor (les deux lutteurs du fond, montrés
  *  à chaque image dès la carte d'accueil). Sans elle, sur un réseau lent, sa pose serait calculée en direct à chaque image (WBC-06). */
@@ -216,7 +222,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       return { p: corps(clipPour(g.id, 'reussie'), 'reussie', elanClip(g.id) * part, 0, pos, cap + v.tourne), cle: `elan-${g.id}`, fondu: RACCORDS.gardeElanS };
     }
     // La Provocation : sa célébration, depuis le début.
-    if (g.id === 'provocation') return { p: corps(provocs[j], 'reussie', Math.min(g.age, dureeDe(provocs[j], 'reussie')), 0, l.pos, cap, 0), cle: 'provocation', fondu: 0.18 };
+    if (g.id === 'provocation') { const de = debutDe(provocs[j]); return { p: corps(provocs[j], 'reussie', Math.min(de + g.age, dureeDe(provocs[j], 'reussie')), 0, l.pos, cap - coteDe(provocs[j]), de), cle: 'provocation', fondu: 0.18 }; }
     if (g.id === 'feinte') return { p: corps('double-jambe', 'reussie', RACCORDS.feinteS * Math.sin(Math.PI * part), 0, l.pos, cap, 0), cle: 'feinte', fondu: 0.1 };
     if (g.id === 'snap') return { p: corps('poussee-bas', 'reussie', 0.45 * part, 0, l.pos, cap, 0), cle: 'snap', fondu: 0.1 };
     if (g.id === 'tirade') return { p: corps('poussee-bras', 'reussie', 0.5 * part, 0, l.pos, cap, 0), cle: 'tirade', fondu: 0.1 };
@@ -268,12 +274,12 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   const anneauDe = (couleur: number) => { const a = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.66, 48), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); a.rotation.x = -Math.PI / 2; a.position.y = 0.02; a.renderOrder = 2; scene.add(a); return a; };
   const eclats = [0, 1].map(() => ({ anneau: anneauDe(0xffffff), depuis: -9, couleur: 0xffffff, matieres: null as THREE.MeshStandardMaterial[] | null, origines: [] as { c: THREE.Color; i: number }[] }));
   const halo = anneauDe(0xffc23a); halo.geometry.dispose(); halo.geometry = new THREE.RingGeometry(0.56, 0.68, 48); (halo.material as THREE.MeshBasicMaterial).blending = THREE.NormalBlending; let brille: Qui | null = null;
-  const ECLAT_S = 0.8;
+  const ECLAT = C.effets.eclat, ECLAT_S = ECLAT.anneauS;
   const animerEclats = () => {
     eclats.forEach((x, j) => {
-      const L = lutteurs[j], age = heure - x.depuis, k = age < ECLAT_S ? 1 - age / ECLAT_S : 0;
+      const L = lutteurs[j], age = heure - x.depuis, k = age < ECLAT_S ? 1 - age / ECLAT_S : 0, kc = Math.max(0, 1 - age / ECLAT.corpsS);
       if (!x.matieres && L.pantin) { const vus = new Set<THREE.MeshStandardMaterial>(); L.g.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && (mm as THREE.MeshStandardMaterial).emissive) vus.add(mm); }); x.matieres = [...vus]; x.origines = x.matieres.map((mm) => ({ c: mm.emissive.clone(), i: mm.emissiveIntensity })); }
-      x.matieres?.forEach((mm, n) => { if (k > 0) { mm.emissive.setHex(x.couleur); mm.emissiveIntensity = 1.5 * k; } else { mm.emissive.copy(x.origines[n].c); mm.emissiveIntensity = x.origines[n].i; } });
+      x.matieres?.forEach((mm, n) => { if (kc > 0) { mm.emissive.setHex(x.couleur); mm.emissiveIntensity = ECLAT.corpsForce * kc; } else { mm.emissive.copy(x.origines[n].c); mm.emissiveIntensity = x.origines[n].i; } });
       const mat = x.anneau.material as THREE.MeshBasicMaterial; mat.opacity = calme ? 0 : k * 0.9; x.anneau.visible = k > 0;
       if (k > 0 && montre[j]) { const b = bassinDe(montre[j]!), g = doux(age / ECLAT_S); x.anneau.position.set(b.x, 0.02, b.z); x.anneau.scale.setScalar((0.7 + 1.3 * g) * m); }
     });
@@ -384,7 +390,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       const dedans = (j: Qui) => (j === 0 ? 'Gauche' : 'Droit'); // son bras du côté de l'arbitre
       for (const j of [0, 1] as Qui[]) {
         if (t < 3.4) poser(j, droit(cote(j), face, j === gagnant ? { ...baisses, ...FIN.gagnant, ...(t > 1 ? bras(dedans(j)) : {}) } : { ...baisses, ...(t > 1 ? FIN.perdant : {}) }), t > 1 ? `fin-leve-${j}` : `fin-${j}`, finCoupe && t < 1 ? 0 : 0.6);
-        else { const clip = danses[j], d = dureeDe(clip, 'reussie'), tc = t - 3.4; poser(j, corps(clip, 'reussie', tc < d ? tc : d - 0.35 + 0.35 * Math.cos((tc - d) * 1.7), 0, cote(j), face, 0), `danse-${j}`, 0.5); }
+        else { const clip = danses[j], d = dureeDe(clip, 'reussie'), de = debutDe(clip), tc = de + t - 3.4; poser(j, corps(clip, 'reussie', tc < d ? tc : d - 0.35 + 0.35 * Math.cos((tc - d) * 1.7), 0, cote(j), face - coteDe(clip), de), `danse-${j}`, 0.5); }
       }
       arbitre.g.visible = t < 4.2;
       poserLutteur(arbitre, droit({ x: -Math.sin(face) * 0.35, z: -Math.cos(face) * 0.35 }, face, t > 1 && t < 3.4 ? { ...baisses, ...bras(dedans(autre(gagnant))) } : baisses));
@@ -488,7 +494,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     signal: () => { signalDepuis = heure; },
     celebrer: (qui, clip) => { if (VICTOIRES.includes(clip)) provocs[qui] = clip; },
     // Encore au tapis : une coupe franche vers le centre, comme à la télévision (sinon ils y volent couchés).
-    finir: (g, choisie) => { gagnant = g; finDepuis = heure; finAzimut = vue.azimut; finCoupe = montre.some((p) => !!p && bassinDe(p).y < POS.affichage.coucheT * T); if (finCoupe) collee = true; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
+    finir: (g, choisie) => { for (const x of eclats) x.depuis = -9; gagnant = g; finDepuis = heure; finAzimut = vue.azimut; finCoupe = montre.some((p) => !!p && bassinDe(p).y < POS.affichage.coucheT * T); if (finCoupe) collee = true; brille = null; danses = [0, 1].map((j) => (j === g ? VICTOIRES : DEFAITES)[Math.floor(heure * 7) % (j === g ? VICTOIRES : DEFAITES).length]); if (choisie && VICTOIRES.includes(choisie)) danses[g] = choisie; },
     recommencer: () => { couches?.remettre(); vitesse?.recommencer(); finitions?.recommencer(); sol.hors(); coup.depuis = -99; coup.niveau = 0; for (const x of gouttes) x.g.visible = false; finDepuis = -1; collee = true; vue.azimut = BASE; arbitre.g.visible = true; brille = null; cle[0] = cle[1] = ''; montre[0] = montre[1] = null; for (const f of fondus) f.recommencer(); contact.recommencer(); placeAvant[0] = placeAvant[1] = null; },
     tetes: () => [tete(0), tete(1)],
     avant: () => ({ x: -Math.sin(vue.azimut), z: -Math.cos(vue.azimut) }),

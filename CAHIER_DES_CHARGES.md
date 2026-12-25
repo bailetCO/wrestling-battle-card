@@ -3331,13 +3331,13 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     suivante passe mieux (la ceinture arrière encore mieux après la tirade de bras). Ratée : on perd un peu d'équilibre.
   - **L'équilibre** (barre au-dessus de chaque lutteur) : une attaque passe mieux sur un lutteur déséquilibré, surtout les projections,
     qui ne passent presque jamais sans préparation. Il baisse quand on rate ou qu'on subit une pré-action ; il remonte en garde.
-  - **La défense est automatique** : une attaque qui ne passe pas est bloquée ; parfois écrasée (jambes : le défenseur passe dessus, sans
-    point), parfois **contrée (2 points)** si le défenseur est bien en équilibre (simple jambe, arraché : les seuls contres filmés où
+  - **La défense est automatique** : une attaque qui ne passe pas est bloquée ; parfois écrasée (jambes : le défenseur **passe derrière,
+    2 points**, 3 en Folkstyle ; Corentin, 25/12/2026, avant : aucun point), parfois **contrée (2 points)** si le défenseur est bien en équilibre (simple jambe, arraché : les seuls contres filmés où
     celui qui marque ne tombe pas le premier sur le dos). On peut aussi s'écarter pendant l'élan : l'attaque part dans le vide.
   - **Réglage « À la main » (experts)**, à choisir avant le combat : deux boutons de plus, **Sprawl** (contre les jambes) et **Bloquer**
     (contre les projections). **Ils n'apparaissent que pendant un assaut de l'adversaire**, feinte comprise (elle se montre comme une
-    attaque aux jambes : c'est le piège), et un court instant après. Le bon geste pendant l'élan arrête l'attaque à coup sûr ; au
-    dernier moment (barre dorée) : contre. Le bon bouton s'allume. Défendre sur une feinte, c'est mordre à coup sûr ; **sprawler sur
+    attaque aux jambes : c'est le piège), et un court instant après. Le bon geste pendant l'élan arrête l'attaque à coup sûr et l'on
+    reste debout (25/12/2026) ; au dernier moment (barre dorée) : contre, ou passage derrière contre une double jambe (2 points, 3 en Folkstyle). Le bon bouton s'allume. Défendre sur une feinte, c'est mordre à coup sûr ; **sprawler sur
     une feinte offre son dos** : la projection de l'autre devient la ceinture arrière, avec plus de chances (« Passe dans son dos ! »).
     En échange, un lutteur qui défend à la main ne mord jamais tout seul à une feinte : seulement s'il défend dessus.
   - **Les voyants** : chaque bouton porte la lumière de sa chance (**verte**, **orange**, **rouge** ; grise : impossible) et le nom du
@@ -3354,7 +3354,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     (4 points et plus) : les deux lutteurs sont éclairés (sans faisceau visible), deux bandes de cinéma, la caméra tourne autour de la chute au ras du
     tapis, de la poussière d'or monte ; les boutons s'effacent le temps de regarder. Chiffres : `REGLES.combat3d.tapisLibre.effets`.
   - **Au sol**, après une amenée, une projection, un contre ou une attaque écrasée : **une jauge**. Un curseur va et vient ; on touche
-    quand il passe dans sa zone dorée. Celui du dessus **retourne** l'autre (**2 points**, une fois, puis l'arbitre relève) ; celui du
+    quand il passe dans sa zone dorée. Celui du dessus le **ceinture** et le roule (**2 points**, une fois, puis l'arbitre relève) ; celui du
     dessous **se relève** (pas de point, on reprend debout sur place). La zone s'élargit quand l'autre est déséquilibré, rétrécit avec la
     fatigue ; celle du dessous grandit avec le temps. Raté : un temps d'attente, et la zone change de place. Sans action, l'arbitre les
     relève après 9 secondes. **Tombé** : un retournement sur un lutteur dans le rouge d'endurance peut finir le combat.
@@ -3365,14 +3365,24 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     **Les lutteurs se replacent selon la situation** (Corentin, 24/12/2026 ; règles : `src/moteur/sol-positions.ts`, scènes :
     `outils/clips/sol.ts`, affichage : `src/monde/sol-positions.ts`, chiffres : `REGLES.combat3d.tapisLibre.solPositions`, tests :
     `tests/tapis-sol-positions.test.ts`). Avant, ils restaient dans la dernière pose de la prise.
-    - **Prise à 4 points** : il tombe sur le dos et y reste ; l'attaquant vient se coucher en travers, un bras sur la tête, l'autre sur le
+    - **Prise à 4 points** : il tombe sur le dos et y reste 3,6 s au plus s'il n'est pas plaqué ; l'attaquant vient se coucher en travers, un bras sur la tête, l'autre sur le
       bassin. Dessus, toucher dans le doré l'écrase : 2 points (« Mise en danger », comme un retournement). Dessous, le doré le fait
       rouler à plat ventre et le combat continue au sol ; le cœur du doré (la bande blanche) le relève directement.
     - **Prise à 2 points** : l'attaquant le lâche, il se tourne en tombant (épaules et bras d'abord, le bassin ensuite) et finit à plat
       ventre, tenu sur le côté.
-    - **Le retournement** : l'attaquant le ceinture et ils roulent ensemble d'un tour, en avançant d'environ 1,2 m sur le tapis.
+    - **La ceinture en pont** (Corentin, 25/12/2026) : l'attaquant l'enserre à la taille, monte sur un vrai pont, l'autre passe par-dessus
+      lui et ils reviennent comme au départ, à plat ventre ; ils avancent d'environ 0,6 m.
     - **Se relever** se fait par étapes, à partir de l'état du corps : à plat ventre, sur les mains, à quatre pattes, à genoux, une jambe,
       debout. Il faut 1,7 s depuis le ventre, 2,1 s depuis le dos ; quand l'arbitre relève : 1,9 et 2,3 s.
+    - **Même règle dans les trois styles** (Corentin, 25/12/2026, après un test entre amis) : une prise à 2 points le met à plat ventre ; une
+      projection le met sur le dos, puis il **revient à plat ventre**, sauf si l'attaquant le bloque. Lutte libre : 3,6 s pour le plaquer.
+      Folkstyle : la mise en danger. Olympique : bloqué si sa barre d'équilibre était sous 60 à la chute (jeu de la flèche, sans points en plus).
+    - **Deux actions différentes au sol** (Corentin, 25/12/2026) : la **ceinture** roule l'autre et revient à la position de départ
+      (2 points) ; la **bascule** (Folkstyle, Olympique) le met sur le dos pour chercher le tombé. En Folkstyle : la zone dorée ceinture, son
+      cœur (la bande blanche) bascule. En Olympique : bouton Impact, bouton Hanché. Un geste qui gagne la période se voit en entier.
+    - **Les égalités** (25/12/2026) : deux gestes au même instant ne donnent plus l'avantage au premier lutteur de la liste (l'hôte, en
+      ligne) ; deux lutteurs dehors en même temps : aucun point. En Folkstyle, les secondes de mise en danger déjà tenues comptent si l'on sort
+      du tapis ; sans choix de position après 10 s, on reprend debout.
     - Folkstyle : la bascule met sur le dos, se dégager ramène à plat ventre, le renversement échange les places. Réflexe sans le sol :
       les deux se relèvent vite, sans attendre.
     - **Le tombé se voit** : à plat ventre, il est d'abord basculé sur le dos ; l'autre l'y tient 1,6 s, le temps que l'arbitre compte
@@ -3416,7 +3426,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     (le partenaire attaque) ; le bord du tapis. Le partenaire attend que le joueur réussisse ; les gestes du joueur passent à coup
     sûr, l'attaque du partenaire est bloquée ; le chrono ne descend pas et l'entraînement ne se gagne pas. Un retournement raté ne
     bloque pas : on reprend l'attaque. On peut le passer. Règles : `src/moteur/tapis-libre-guide.ts`.
-  - **Le style Réflexe** (Corentin, 18/12/2026 ; étape 1 : le combat debout ; chiffres : `REGLES.combat3d.tapisLibre.reflexe`). Un
+  - **Le style Olympique** (nom donné par Corentin le 25/12/2026 ; avant : « style Réflexe », encore employé plus bas et dans le code) (Corentin, 18/12/2026 ; étape 1 : le combat debout ; chiffres : `REGLES.combat3d.tapisLibre.reflexe`). Un
     **troisième style** à côté de la lutte libre et du Folkstyle, qui ne changent pas. On s'inspire du fonctionnement d'un combat de
     référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), jamais de ses visuels, de ses textes ni de ses sons. Choix de Corentin (QCM) :
     8 boutons ; on garde l'endurance, la Grande Prise et le conseil d'une ligne ; le sol en option. **Boutons, noms et rôles fixés par
@@ -3446,7 +3456,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       On fait baisser sa barre (Matraquage, Feinte, contrôles), puis on attaque.
     - **Le signal** : quand il attaque, le bon bouton s'entoure de blanc, puis « Maintenant » s'allume. Trop tôt, mauvais bouton ou rien :
       l'attaque passe, et le jeu dit pourquoi (« Trop tôt », avec le temps d'avance). Tout à la fin de la fenêtre : défense parfaite,
-      pas de point, mais l'attaquant est grand ouvert. Les élans sont 1,5 fois plus longs pour qu'on voie l'attaque partir.
+      pas de point, mais l'attaquant est grand ouvert. **Avec le sol** (25/12/2026), un Sprawl parfait passe derrière : 2 points. Les élans sont 1,5 fois plus longs pour qu'on voie l'attaque partir.
     - **Une attaque arrêtée se paie** : l'attaquant reste ouvert 1,9 s et ne peut plus attaquer pendant ce temps (il peut défendre).
       Un contrôle raté aussi, un peu moins longtemps. L'ordinateur en profite plus ou moins vite selon son niveau.
     - **L'ordinateur en 13 niveaux, de 0 à 12** (Corentin, 18/12 ; `reflexe.niveaux`), une phrase par niveau, choisi sur l'accueil
@@ -3460,12 +3470,16 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       célébration (une de `REGLES.primeTime.lutteur.celebrations` ; la maquette les joue à tour de rôle) pendant 1,8 s. Il ne bouge pas
       et ne défend pas pendant ce temps, **sauf s'il touche une autre action** (un Sprawl au signal, une attaque) : elle interrompt la
       provocation et part aussitôt. Menée au bout sans l'interrompre : sa jauge de Grande Prise gagne 15. Une fois toutes les 6 secondes.
+      **Aussi en Lutte libre et en Folkstyle** (Corentin, QCM du 25/12/2026) : même règle, mêmes chiffres. Une attaque lancée sur celui
+      qui danse passe à coup sûr, s'il ne l'interrompt pas. Robots (150 combats par niveau) : danser sans arrêt gagne toujours moins
+      souvent que lutter (Lutte libre, niveau 2 : 45 % en dansant de près, 16 % de loin, 55 % sans danser). L'ordinateur ne provoque
+      pas. Reste à faire : le Duel éclair et la lutte de plage (autre moteur).
     - **Le glossaire des prises** (Corentin, 18/12 ; `src/moteur/tapis-libre-glossaire.ts`) : le bouton « Prises » de l'accueil ouvre
       une fenêtre à trois thèmes (Attaquer, Préparer, Défendre), une fiche par bouton : ce qu'il fait, trois étapes, comment s'en
       défendre. **« Essayer »** lance la prise contre un partenaire d'entraînement : il ne défend presque pas, il n'y a ni score ni
       chrono, et **la fiche reste affichée** à gauche de l'écran. Dans la fiche du Sprawl, le partenaire attaque les jambes toutes les
-      3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. **Un quatrième thème, « Au sol »** (18/12) : huit fiches, quatre dessous
-      (Échapper, Switch, Feinte, Verrou) et quatre dessus (Bascule, Pression, Recul, Retenir). Leur essai commence directement au
+      3,4 s pour qu'on s'exerce au signal. « Quitter l'essai » ramène à la fiche. **Un quatrième thème, « Au sol »** (18/12) : neuf fiches, quatre dessous
+      (Échapper, Switch, Feinte, Verrou) et cinq dessus (Bascule, Ceinture, Pression, Recul, Retenir). Leur essai commence directement au
       sol, à la bonne place, et y revient après chaque essai (échappée, tombé, arbitre) ; dans les fiches Verrou, Recul et Retenir,
       le partenaire tente l'action à défendre. En style Réflexe, « Prises » remplace
       « Entraînement » (qui reste l'entraînement de la lutte libre).
@@ -3483,8 +3497,9 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       défendue au signal « Maintenant ».
       - **Dessous** : **Échapper** (bouton Impact : il se relève, aucun point, on reprend debout), **Switch** (bouton Matraquage : il
         passe dessus, 2 points), **Feinte** (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), **Verrou**
-        (bouton Sprawl : au signal, il bloque la Bascule).
-      - **Dessus** : **Bascule** (bouton Hanché : elle met l'autre sur le dos, 2 points), **Pression** (bouton Matraquage : la barre
+        (bouton Sprawl : au signal, il bloque la Bascule et la Ceinture).
+      - **Dessus** : **Bascule** (bouton Hanché : elle met l'autre sur le dos, 2 points), **Ceinture** (bouton Impact, 25/12/2026 : il
+        roule, 2 points, et l'on reste au sol ; après deux, l'arbitre relève), **Pression** (bouton Matraquage : la barre
         de l'autre baisse), **Recul** (bouton Sprawl : au signal, il bloque le Switch), **Retenir** (bouton Contrôle nuque : au
         signal, il bloque l'Échappée). Les boutons sans rôle s'effacent.
       - **Sur le dos** (après une Bascule) : une flèche s'affiche pour chacun et change toutes les 0,9 s. Celui du dessus pousse son
@@ -3515,9 +3530,9 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     **Sans à-coup au premier usage d'une prise** (WBC-06, 22/12/2026) : les places des deux lutteurs au début et à la fin de chaque
     scène (57 instants) sont calculées à l'avance (`src/moteur/bassins-cuits.ts`, `npx tsx outils/clips/cuire.ts --bassins`) au lieu
     de l'être pendant le combat ; les secondes des scènes des pré-actions sont dans `preparer.<id>.scene`. Le combat ne change pas.
-    **Les 38 prises avant le combat** (19 à l'origine ; J11, Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend les deux
-    gardes puis aussi les 38 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 3 victoires, 2 défaites et, depuis le
-    24/12/2026, 2 chutes à plat ventre, 9 positions et passages au sol, 7 essais ratés et le tombé ; ≈ 390 Ko),
+    **Les 39 prises avant le combat** (19 à l'origine ; J11, Corentin, QCM du 22/12/2026) : à l'ouverture, « Le tapis se déroule… » attend les deux
+    gardes puis aussi les 39 prises (2 gardes, le pivot, 7 attaques, le sprawl, 3 poussées, 4 célébrations, 2 défaites et, depuis le
+    24/12/2026, 2 chutes à plat ventre, 9 positions et passages au sol, 7 essais ratés et le tombé ; ≈ 450 Ko),
     pour qu'aucune n'arrive en plein combat, **au plus 4 s de plus** (`REGLES.combat3d.tapisLibre.chargement.prisesMaxS`) ; au-delà,
     le combat s'ouvre et les prises manquantes continuent d'arriver en fond. Dans tous les modes (seul, à deux, mesure).
     **Une garde à eux** (essai n° 2 des « Vidéos Vision IA », Corentin, 24/12/2026 ; affichage seulement ; `src/moteur/gardes-perso.ts`,
@@ -3560,8 +3575,11 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     - **Le style** est choisi par le créateur (lutte libre, Folkstyle ou Réflexe, avec ou sans sol). À deux, tout le monde est à
       égalité (mêmes atouts, même élan). En lutte libre et en Folkstyle la défense est automatique ; en Réflexe chacun défend au signal.
     - **Le départ** : compte à rebours de 3 secondes une fois les deux joueurs là ; rien ne se joue avant.
-    - **Le retard du réseau.** En Réflexe, le retard mesuré de l'invité est rendu à sa fenêtre de défense (0,45 s au plus) : son signal
+    - **Le retard du réseau.** En Réflexe, le retard mesuré de l'invité est rendu à sa fenêtre de défense (0,6 s au plus) : son signal
       s'allume plus tôt. Au sol (jauge à viser), c'est ce que l'invité a visé sur son écran qui compte.
+      **L'équité** (25/12/2026, après un test entre amis où l'hôte gagnait trop ; `ligne.equite`) : l'élan des attaques de l'invité a déjà un
+      peu commencé quand elles arrivent (en Olympique : seulement si les deux attaquent ensemble), celui de l'hôte dure un peu plus, selon le retard mesuré (rien sans retard ; en Olympique, le Sprawl parfait de l'invité se juge comme celui de l'hôte) ; les boutons de
+      l'invité partent tout de suite ; son lutteur suit son joystick sans attendre l'hôte et l'adversaire glisse sans à-coups. Les deux joueurs doivent avoir la même version (`ligne.protocole` : 3).
     - **Les coupures** : invité muet 1,5 s, l'écran le dit ; son dernier joystick ne vaut que 0,3 s (`commandeMaxS`) : au-delà, son lutteur s'arrête, et s'il cache l'appli son téléphone envoie aussitôt « joystick lâché » (F3, lot F, 22/12/2026 : avant, 3 s, et son lutteur sortait du tapis tout seul, point offert à l'hôte) ; l'hôte qui revient sur l'appli reprend le combat où il était, sans bond ; 10 s, il a quitté et l'autre gagne. Si
       c'est l'hôte qui se tait 10 s, l'invité lit « connexion perdue ». Celui qui quitte pendant le combat perd.
       **F3 bis (Corentin, QCM J7 à J9 du 22/12/2026)** : (J7) l'invité qui quitte l'appli (son téléphone le dit aussitôt : `cache`)
@@ -3697,6 +3715,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   deux, sinon parmi tout ce qui est gagné. Sans 3D (appareil trop ancien), l'image du lutteur reste.
 
 - **Mon lutteur, étape 5 : les célébrations** (Corentin, 19/12/2026, côté Mon lutteur seulement). Onglet Célébrations : « À tour de rôle » (par défaut) et les trois gestes de victoire du Tapis Libre (les poings serrés, le bras levé, l'appel au public) ; toucher une carte la met (« Porté »), « ▶ Essayer » ouvre une fenêtre où le lutteur porté la joue en 3D, en boucle, jusqu'à « Fermer ». Le choix est gardé dans la sauvegarde (`celebration`, absent = à tour de rôle). Le Tapis Libre la jouera au bouton Provocation : branchement à faire côté Tapis Libre (option `celebration` de `demarrerTapisLibre`, déjà prête).
+- **La danse du laamb, 4e célébration** (Corentin, QCM du 25/12/2026) : offerte à tous. Le clip dure 14 s ; au Tapis Libre elle commence à son temps fort (`debutS`) et regarde droit devant (`tourneDeg`) : l'adversaire en provocation, la caméra à la victoire. « Essayer » la montre en entier. Sa vignette est une photo du jeu en attendant l'illustration (fiche dans `outils/pieces-a-joindre/lots/mon-lutteur.json`).
+- **Choisir ses animations d'attaque** (Corentin, QCM du 25/12/2026 ; pas encore codé) : le joueur choisit dans son profil l'animation de chaque bouton, dans la même catégorie. **L'apparence seulement** : mêmes points, portée, coût et chance ; l'adversaire en ligne voit la vraie prise ; une animation manquante revient à celle d'origine. Les techniques 3D des vidéos : **renversement arrière 4 points** (impact), **bras-tête arraché 5 points** (Grande Prise), défense sur single leg (défenses) ; en Folkstyle, toute amenée reste à 3.
 - **Mon lutteur, étape 6 : piste, boutique de la semaine, fin du pass** (Corentin, 19/12/2026, QCM). Onglet **Piste** : tout ce qui se gagne pour son lutteur (tenues, personnes réelles, célébrations offertes), gagné ou non, avec la condition et le compte « 8 / 9 gagnés » ; la piste par niveau de compte viendra avec de nouveaux objets. Onglet **Boutique** : chaque semaine (jusqu'au dimanche), une des tenues pas encore gagnées est à vendre en pièces (Sport 250, Beach 400 : `REGLES.primeTime.lutteur.prixTenues`) ; achetée, elle va au casier (pas portée d'office) ; quand tout est gagné, la boutique l'annonce. **Fin du pass** : un bandeau « Pass Lutteur · fin dans … » en haut de Mon lutteur (vers l'écran Pass) et sur la tuile Boutique du menu (« … pièces · Pass : fin dans 12 j »), le pass n'ayant pas de tuile. Règles : src/moteur/piste-lutteur.ts.
 - **Mon lutteur, étape 7 : profil, tag et couleurs de Mon Club** (Corentin, 19/12/2026, QCM). L'onglet **Profil** de Mon lutteur réunit l'identité de Mon Club et la carte Personnage (ses quêtes, sa progression, sa Carrière à lui) : l'ancien écran `#personnage` y renvoie (sauf pour créer son lutteur). **Sans carte Personnage** (WBC-09, Corentin, 22/12/2026, choix a) : Mon lutteur et son onglet Profil (« Pas encore de carte Personnage », « Ma carte Personnage ▸ »), le compte, Tapis Libre, Luttes du monde et les mentions légales s'ouvrent sans elle, comme « Combat entre amis » atteint par une invitation à une salle du tapis ; les écrans du jeu de cartes la font toujours créer d'abord (`ouvertSansCartePersonnage`, src/moteur/menu-principal.ts). **Tag** : 3 à 5 lettres ou chiffres, en majuscules, devant le pseudo ; gratuit, un changement par semaine (le premier tout de suite, remettre le même ne compte pas) ; les gros mots sont refusés. **Couleurs** : 2 couleurs (principale, bord) dans une palette de 8. Le badge du tag est affiché dans Mon lutteur, le profil, le menu, la licence du Tapis Libre (liseré aux couleurs du club), l'écran Mon Club (liserés et jauge) et les classements (vu par les autres : il faut les règles du serveur, publiées le soir ; d'ici là, la ligne repart sans tag). Règles : src/moteur/identite-club.ts ; serveur : `tagClub()` dans firebase/firestore.rules.
 - **Fin de combat et avant-match (ajouts Prime Time, paire 1, Corentin, 19/12/2026, maquette https://claude.ai/artifact/QGzgYVN2vYtoT5bwq2qXD5).** **Fiche de l'adversaire** avant chaque combat de cartes (Carrière, revanche de boss, Entraînement, classé, entre amis, défis, Championnat par équipe ; pas en tutoriel, essai, auto, monde ouvert ni duels de tournoi) : les deux cartes face à face, « VS » et le mode, tag et nom de chacun (l'ordinateur porte le code de sa nation), l'enjeu en une phrase, « Lutter ▸ » qui part seul au bout de 3 s (`REGLES.primeTime.avantMatch`, src/moteur/avant-match.ts). **Carte de fin de combat sur une page** : le résultat (type de victoire, score) à gauche, les gains au milieu, les progrès (médailles, quêtes, pass : les prochaines récompenses) à droite, Menu / Continuer / Rejouer en bas ; le combat tour par tour s'ouvre dans une fenêtre.

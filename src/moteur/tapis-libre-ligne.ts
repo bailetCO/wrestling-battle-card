@@ -12,11 +12,12 @@ import type { Hasard } from './hasard';
 import { angleSimple, type CorpsSol } from './sol-positions';
 import { commandeIA, memoireIA, type MemoireIA } from './tapis-libre-ia';
 import {
-  autre, avancer, BOUTONS, BOUTONS_REFLEXE, coupDEnvoi, gesteDuBouton, gesteReflexe, tapisNeuf,
+  autre, avancer, viseSol, viseFleche, zoneEndurance, BOUTONS, BOUTONS_REFLEXE, coupDEnvoi, gesteDuBouton, gesteReflexe, tapisNeuf,
   type Bouton, type BoutonReflexe, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui,
 } from './tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre, L = C.ligne, POS = C.solPositions;
+const EQ = L.equite;
 const MODES: readonly Mode[] = ['libre', 'folk', 'reflexe'];
 const PHASES_TAPIS = ['debout', 'scene', 'sol', 'replace', 'choix', 'fin'];
 const TYPES_FAIT = ['annonce', 'points', 'fin', 'scene', 'centre', 'effet', 'signal', 'erreur'];
@@ -112,6 +113,7 @@ export interface MessageHoteLibre {
   e: EtatTapis | null; fn: number; f: Evenement[]; abandon: Qui | null; revanche: [boolean, boolean];
   /** F3 bis (J9) : l'hôte vient de quitter l'appli ; faux dès son retour. */ cache: boolean;
   /** F3 bis : comment le combat a fini (null : pas fini). */ finPar: FinLigne | null;
+  /** L'heure de l'hôte et l'aller-retour mesuré (s) ; absents : une version d'avant. */ h?: number; r?: number;
 }
 
 // Les nombres sont arrondis au millième ; un nombre sans fin (« jamais ») voyage comme un très grand nombre.
@@ -161,6 +163,7 @@ export function etatLisible(x: unknown): x is EtatTapis {
   if (e.scene !== null && !(e.scene && typeof e.scene.action === 'string' && typeof e.scene.version === 'string' && point(e.scene.milieu) && [e.scene.cap, e.scene.de, e.scene.jusqua, e.scene.age, e.scene.duree].every(nombre) && e.scene.suite && (e.scene.meneur === 0 || e.scene.meneur === 1))) return false;
   if (e.sol?.corps !== undefined && !corpsLisible(e.sol.corps)) return false;
   if (e.sol?.tombe !== undefined && !nombre(e.sol.tombe)) return false;
+  if (e.sol?.verdict !== undefined && !nombre(e.sol.verdict)) return false;
   if (e.sol !== null && !(e.sol && (e.sol.dessus === 0 || e.sol.dessus === 1) && nombre(e.sol.age) && paire(e.sol.centres, nombre) && (e.sol.fleches === undefined || paire(e.sol.fleches, point)))) return false;
   if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente) && (e.replace.leve === undefined || (nombre(e.replace.leve) && e.replace.leve >= 0)))) return false;
   if (e.choix !== null && !(e.choix && (e.choix.qui === 0 || e.choix.qui === 1) && nombre(e.choix.age))) return false;
@@ -188,7 +191,7 @@ export function lireMessageHoteLibre(texte: string): MessageHoteLibre | null {
   if (o.e !== null && !etatLisible(o.e)) return null;
   const r = o.reglage as Partial<ReglageLigne> | undefined;
   if (!r || !MODES.includes(r.mode as Mode)) return null;
-  return { t: 'h', p: protocoleDe(o.p), n: o.n, ack: o.ack, partie: o.partie, phase: o.phase!, dans: o.dans, profils: [profilPropre(o.profils[0]), profilPropre(o.profils[1])], reglage: { mode: r.mode!, sol: r.sol === true }, e: o.e ?? null, fn: o.fn, f, abandon: o.abandon ?? null, revanche: o.revanche as [boolean, boolean], cache: o.cache === true, finPar: FINS_LIGNE.includes(o.finPar as FinLigne) ? o.finPar! : null };
+  return { t: 'h', p: protocoleDe(o.p), n: o.n, ack: o.ack, partie: o.partie, phase: o.phase!, dans: o.dans, profils: [profilPropre(o.profils[0]), profilPropre(o.profils[1])], reglage: { mode: r.mode!, sol: r.sol === true }, e: o.e ?? null, fn: o.fn, f, abandon: o.abandon ?? null, revanche: o.revanche as [boolean, boolean], cache: o.cache === true, finPar: FINS_LIGNE.includes(o.finPar as FinLigne) ? o.finPar! : null, ...(nombre(o.h) ? { h: o.h } : {}), ...(nombre(o.r) ? { r: Math.max(0, Math.min(1, o.r)) } : {}) };
 }
 
 // ---------- L'hôte ----------
@@ -285,8 +288,18 @@ export class HoteLibre {
   cacher(maintenant: number): MessageHoteLibre | null { this.cache = true; return this.message(maintenant, true); }
 
   /** Style Réflexe : les secondes rendues à la fenêtre de défense de l'invité (son écran a du retard sur celui de l'hôte). */
-  fenetrePlusInvite(): number { return this.retard === null ? 0 : Math.min(L.fenetrePlusMaxS, this.retard + 1 / L.envoiHoteHz); }
+  fenetrePlusInvite(): number { return this.retard === null ? 0 : Math.min(L.fenetrePlusMaxS, this.retard + EQ.plus); }
 
+  /** Ce que l'invité perd sur l'hôte entre voir et agir : l'aller-retour mesuré et l'attente moyenne des envois. */
+  ecartS(): number { return this.retard === null || this.memoireRemplacant ? 0 /* l'ordinateur qui le remplace n'a pas de retard */ : Math.min(EQ.max, this.retard + 0.5 / L.envoiHoteHz + EQ.attenteS); }
+  /** Au sol, le toucher de l'hôte est visé tout de suite mais compte un peu plus tard (le trajet de l'invité). */ private solHote: { a: number; cle: string }[] = [];
+  private flecheVue: { f: Point; depuis: number; avant: Point | null } | null = null;
+  /** Un geste offensif vient de partir : celui de l'hôte dure un peu plus, celui de l'invité est déjà commencé. */
+  private egaliser(e: EtatTapis, j: Qui, avant: unknown) {
+    const g = e.l[j].geste, E = this.ecartS(); if (!g || g === avant || g.age > 0.05 || E <= 0 || ['sprawl', 'post', 'provocation'].includes(g.id) || ['sol-verrou', 'sol-recul', 'sol-retenir'].includes(g.id)) return;
+    const rx = e.mode === 'reflexe', duel = rx && j === 1 && !!e.l[0].geste && !!C.attaques[e.l[0].geste.id as keyof typeof C.attaques], a = duel ? Math.min(E, (this.retard ?? 0) * EQ.duel, g.duree * 0.6) : Math.min(E, rx ? EQ.inviteReflexe : EQ.invite, g.duree * 0.5), b = rx ? Math.min(EQ.hoteReflexe, Math.max(0, (this.retard ?? 0) - EQ.horsReseauS), Math.max(0, C.reflexe.fenetreS + this.fenetrePlusInvite() + EQ.besoin - g.duree)) : Math.min(E - a, rx ? EQ.hoteReflexe : EQ.hote), d = g.duree;
+    if (j === 1) { g.age += a; if (g.avance) g.avance = Math.max(-5, Math.min(5, g.avance * d / (d - a))); } else { g.duree += b; if (g.avance) g.avance *= d / g.duree; }
+  }
   private noter(ev: Evenement[]) { for (const x of ev) { this.faits.push(x); this.fn++; } if (this.faits.length > L.faitsMax) this.faits.splice(0, this.faits.length - L.faitsMax); }
 
   avancer(maintenant: number, entrees: EntreesLocales): Evenement[] {
@@ -332,12 +345,16 @@ export class HoteLibre {
     for (let reste = dt; reste > 1e-6 && e.phase !== 'fin';) {
       const pas = Math.min(L.pasS, reste);
       // Un bouton par pas et par joueur, dans l'ordre où ils ont été touchés (ceux de l'invité remplacé, en retard, sont oubliés).
-      const mien = this.touches.shift(), sien = this.aJouer.shift();
+      let mien = this.touches.shift(); const sien = this.aJouer.shift();
+      if (mien === 'g:sol' && e.phase === 'sol' && e.mode !== 'reflexe' && this.ecartS() > 0) { if (!this.solHote.length) this.solHote.push({ a: maintenant + Math.min(EQ.solS, this.ecartS()), cle: `s:${viseSol(e, 0, 0)}` }); mien = undefined; }
+      if (e.phase !== 'sol') this.solHote = []; else if (!mien && this.solHote.length && this.solHote[0].a <= maintenant) mien = this.solHote.shift()!.cle;
+      const avantG = [e.l[0].geste, e.l[1].geste];
       if (sien) this.ack = sien.id;
       const lui: Commande = this.memoireRemplacant
         ? commandeIA(e, 1, this.niveauRemplacant(e), this.memoireRemplacant, pas, this.hasard)
-        : { x: vi.x, z: vi.z, ...(sien ? commandeDeCle(e, 1, sien.cle) : {}) };
+        : { ...this.flecheVueParLui(e, vi, maintenant), ...(sien ? commandeDeCle(e, 1, sien.cle) : {}) };
       const ev = avancer(e, pas, [{ x: entrees.x, z: entrees.z, ...(mien ? commandeDeCle(e, 0, mien) : {}) }, lui], this.hasard);
+      if (e.phase === 'debout' || e.phase === 'sol') { this.egaliser(e, 0, avantG[0]); if (!this.memoireRemplacant) this.egaliser(e, 1, avantG[1]); }
       this.noter(ev); vus.push(...ev.map(faitHote));
       reste -= pas;
     }
@@ -345,6 +362,12 @@ export class HoteLibre {
     return vus;
   }
 
+  /** Sur le dos (style Réflexe) : la flèche vient de changer et l'invité ne l'a pas encore vue : suivre l'ancienne compte encore. */
+  private flecheVueParLui(e: EtatTapis, v: Point, maintenant: number): Point {
+    const f = e.sol?.fleches?.[1]; if (!f) { this.flecheVue = null; return { x: v.x, z: v.z }; }
+    if (this.flecheVue?.f !== f) this.flecheVue = { f, depuis: maintenant, avant: this.flecheVue?.f ?? null };
+    const k = this.flecheVue; return k.avant && maintenant - k.depuis < this.ecartS() && viseFleche({ x: v.x, z: v.z }, k.avant) ? { x: f.x, z: f.z } : { x: v.x, z: v.z };
+  }
   /** F3 bis (J7) : le niveau de l'ordinateur qui joue à la place de l'invité (REGLES…ligne.remplacant). */
   private niveauRemplacant(e: EtatTapis): number { return e.mode === 'reflexe' ? L.remplacant.niveauReflexe : L.remplacant.niveau; }
 
@@ -361,7 +384,7 @@ export class HoteLibre {
     if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiHoteHz) return null;
     this.envoiA = maintenant; this.n++;
     this.envois.set(this.n, maintenant); if (this.envois.size > 64) this.envois.delete(this.n - 64);
-    return { t: 'h', p: L.protocole, n: this.n, ack: this.ack, partie: this.partie, phase: this.phase, dans: this.dans(maintenant), profils: [this.moi, this.profilInvite], reglage: { mode: this.reglage.mode, sol: this.reglage.sol === true }, e: this.etat, fn: this.fn, f: [...this.faits], abandon: this.abandon, revanche: [...this.revanche], cache: this.cache, finPar: this.finPar };
+    return { t: 'h', p: L.protocole, n: this.n, ack: this.ack, partie: this.partie, phase: this.phase, dans: this.dans(maintenant), profils: [this.moi, this.profilInvite], reglage: { mode: this.reglage.mode, sol: this.reglage.sol === true }, e: this.etat, fn: this.fn, f: [...this.faits], abandon: this.abandon, revanche: [...this.revanche], cache: this.cache, finPar: this.finPar, h: maintenant, ...(this.retard === null ? {} : { r: this.retard }) };
   }
 
   /** Le vainqueur (null : pas fini). Un abandon donne la victoire à l'autre. */
@@ -370,14 +393,6 @@ export class HoteLibre {
 
 // ---------- L'invité ----------
 
-/** Chez l'invité, l'état arrive dix fois par seconde : debout, les lutteurs glissent vers la place reçue au lieu de sauter. Dans les autres
- *  phases, et à la première image debout après elles, la place reçue est prise telle quelle : pendant une prise, les règles gardent les
- *  places d'avant, et glisser depuis elles ramenait l'attaquant en avant (`null` : rien à garder pour l'image suivante). */
-export function lisserPlaces(avant: Places | null, e: Pick<EtatTapis, 'phase' | 'l'>, dt: number): { places: Places; garde: Places | null } {
-  const k = Math.min(1, dt * 14), libre = e.phase === 'debout' || e.phase === 'replace';
-  const places = e.l.map((l, j) => { const d = avant?.[j], p = l.pos; return !d || !libre || Math.hypot(p.x - d.x, p.z - d.z) > 1.2 ? p : { x: d.x + (p.x - d.x) * k, z: d.z + (p.z - d.z) * k }; }) as Places;
-  return { places, garde: libre ? places : null };
-}
 export type Places = [{ x: number; z: number }, { x: number; z: number }];
 
 /** Le combat côté invité : il envoie son joystick et ses boutons, affiche le dernier état reçu (en miroir : il est le lutteur 0). */
@@ -405,6 +420,9 @@ export class InviteLibre {
   private prochain = 1;
   private n = 0;
   private envoiA = -1;
+  private decalage: number | null = null; private hRecu: number | null = null; private trajet: number | null = null; private vites: [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }];
+  private affiche: Places | null = null; private ecarts: [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }]; private neuf = false; private cible: Places | null = null; private elanAff: [Point, Point] = [{ x: 0, z: 0 }, { x: 0, z: 0 }]; private pas: { t: number; x: number; z: number }[] = [];
+  private jetons = 2; private jetonsA = -1; private acteEnvoye = 0; private envoye: Point = { x: 0, z: 0 };
   /** Le style choisi par l'hôte (connu dès son premier message). */ reglage: ReglageLigne | null = null;
   /** Son écran est prêt (la scène 3D est chargée) : à mettre à vrai, l'hôte attend ce signal pour lancer le compte à rebours. */ pret = false;
 
@@ -423,9 +441,41 @@ export class InviteLibre {
     const manque = Math.min(m.f.length, Math.max(0, m.fn - this.fn));
     if (manque > 0) this.attente.push(...m.f.slice(-manque).map(faitInvite));
     this.fn = Math.max(this.fn, m.fn);
-    this.recu = m.e ? miroir(m.e) : null;
+    const avant = this.recu, hA = this.hRecu, e = m.e ? miroir(m.e) : null;
+    if (m.h !== undefined) { const o = maintenant - m.h; this.decalage = this.decalage === null || Math.abs(o - this.decalage) > 1 ? o : this.decalage + (o - this.decalage) * (o < this.decalage ? 0.3 : 0.05); this.hRecu = m.h; } else { this.decalage = null; this.hRecu = null; }
+    this.trajet = m.r ?? null; this.neuf = true;
+    const dts = this.hRecu !== null && hA !== null ? this.hRecu - hA : avant && e && avant.phase === 'debout' && avant.periode === e.periode ? avant.temps - e.temps : 0;
+    this.vites = [0, 1].map((j) => { const a = avant?.l[j], b = e?.l[j]; if (!a || !b || avant!.phase !== e!.phase || (e!.phase !== 'debout' && e!.phase !== 'replace') || dts < 0.02 || dts > 0.6 || b.geste || a.geste || b.fige > 0 || b.allure < 0.05) return { x: 0, z: 0 };
+      const v = { x: (b.pos.x - a.pos.x) / dts, z: (b.pos.z - a.pos.z) / dts }, n = Math.hypot(v.x, v.z), m = C.vitesseMS * 1.1; return n > m ? { x: v.x * m / n, z: v.z * m / n } : v; }) as [Point, Point];
+    this.recu = e;
   }
 
+  private age(maintenant: number): number { return Math.max(0, Math.min(L.avanceMaxS, this.decalage !== null && this.hRecu !== null ? maintenant - this.hRecu - this.decalage : maintenant - this.recuA)); }
+  /** Où montrer les deux lutteurs, à chaque image : la place reçue prolongée à la même vitesse ; le mien, en plus, avance tout de suite avec
+   *  mon joystick (ce que l'hôte n'a pas encore pu me renvoyer). Un écart avec la place reçue se rattrape en glissant, jamais d'un coup. */
+  places(e: EtatTapis, maintenant: number, dt: number, moi: Point): Places {
+    if (this.phase !== 'combat' || (e.phase !== 'debout' && e.phase !== 'replace')) { this.affiche = null; this.cible = null; this.elanAff = [{ x: 0, z: 0 }, { x: 0, z: 0 }]; this.pas = []; return [e.l[0].pos, e.l[1].pos]; }
+    if (this.affiche && !(dt > 1e-4)) return this.affiche; // deux images au même instant : rien n'a bougé
+    const l = e.l[0], n = Math.hypot(moi.x, moi.z), marche = e.phase === 'debout' && this.trajet !== null && !l.geste && l.fige <= 0 && n >= 0.05;
+    const v = marche ? C.vitesseMS * C.endurance.effet[zoneEndurance(l.endurance)] * Math.min(1, n) * dt : 0; this.pas.push({ t: maintenant, x: v ? (moi.x / n) * v : 0, z: v ? (moi.z / n) * v : 0 });
+    const age = this.age(maintenant), W = Math.min(0.9, age + (this.trajet ?? 0) + 0.04); while (this.pas.length && this.pas[0].t <= maintenant - W) this.pas.shift();
+    let lui: Point = { x: e.l[1].pos.x + this.vites[1].x * age, z: e.l[1].pos.z + this.vites[1].z * age };
+    // Personne ne traverse l'autre : ni lui en avançant vers moi, ni moi pas après pas (comme chez l'hôte : ils se poussent, sans se croiser).
+    const min = Math.min(C.distance.minM, Math.hypot(l.pos.x - e.l[1].pos.x, l.pos.z - e.l[1].pos.z));
+    const hors = (p: Point, o: Point, cote: Point): Point => { let x = p.x - o.x, z = p.z - o.z; if (x * cote.x + z * cote.z <= 0) { x = cote.x; z = cote.z; } const d = Math.hypot(x, z); return d >= min || d < 1e-6 ? (d < 1e-6 ? p : { x: o.x + x, z: o.z + z }) : { x: o.x + (x / d) * min, z: o.z + (z / d) * min }; };
+    lui = hors(lui, l.pos, { x: e.l[1].pos.x - l.pos.x, z: e.l[1].pos.z - l.pos.z });
+    let mien = marche || this.pas.some((p) => p.x || p.z) ? { x: l.pos.x, z: l.pos.z } : { x: l.pos.x + this.vites[0].x * age, z: l.pos.z + this.vites[0].z * age };
+    if (!l.geste && l.fige <= 0 && e.phase === 'debout') { mien = hors(mien, lui, { x: l.pos.x - lui.x, z: l.pos.z - lui.z }); for (const p of this.pas) mien = hors({ x: mien.x + p.x, z: mien.z + p.z }, lui, { x: mien.x - lui.x, z: mien.z - lui.z }); }
+    const R = C.tapis.rayonM - C.tapis.piedM, rm = Math.hypot(mien.x, mien.z); if (rm > R) mien = { x: mien.x * R / rm, z: mien.z * R / rm };
+    const cibles = [mien, lui] as Places;
+    if (!this.affiche) this.ecarts = [{ x: 0, z: 0 }, { x: 0, z: 0 }];
+    else if (this.neuf) this.ecarts = cibles.map((c, j) => { const a = this.affiche![j], v = this.elanAff[j], x = a.x + v.x * dt - c.x, z = a.z + v.z * dt - c.z; return Math.hypot(x, z) > 1.2 ? { x: 0, z: 0 } : { x, z }; }) as [Point, Point];
+    if (this.cible && !this.neuf) this.elanAff = cibles.map((c, j) => ({ x: (c.x - this.cible![j].x) / dt, z: (c.z - this.cible![j].z) / dt })) as [Point, Point];
+    this.cible = cibles; this.neuf = false; const k = Math.exp(-dt * 7);
+    this.ecarts = this.ecarts.map((q) => ({ x: q.x * k, z: q.z * k })) as [Point, Point];
+    this.affiche = cibles.map((c, j) => ({ x: c.x + this.ecarts[j].x, z: c.z + this.ecarts[j].z })) as Places;
+    return this.affiche;
+  }
   /** Ce qui vient de se passer, une seule fois (annonces, points, sons), dans la vue de l'invité. */
   evenements(): Evenement[] { const f = this.attente; this.attente = []; return f; }
 
@@ -442,7 +492,11 @@ export class InviteLibre {
 
   /** Le message à envoyer à l'hôte, au rythme prévu (`force` : tout de suite). null : pas encore. */
   message(maintenant: number, x: number, z: number, force = false): MessageInviteLibre | null {
-    if (!force && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiInviteHz) return null;
+    // Un bouton ou un changement de direction part au plus vite ; sinon `envoiInviteHz` messages par seconde. Jamais plus de 9 dans une seconde (relais).
+    this.jetons = this.jetonsA < 0 ? L.jetonsMax : Math.min(L.jetonsMax, this.jetons + (maintenant - this.jetonsA) * L.jetonsParS); this.jetonsA = maintenant;
+    const presse = this.prochain - 1 > this.acteEnvoye || Math.hypot(x - this.envoye.x, z - this.envoye.z) > 0.45;
+    if (!force && (this.jetons < 1 || (!presse && this.envoiA >= 0 && maintenant - this.envoiA < 1 / L.envoiInviteHz))) return null;
+    this.jetons = Math.max(0, this.jetons - 1); this.acteEnvoye = this.prochain - 1; this.envoye = { x, z };
     this.envoiA = maintenant;
     return { t: 'i', p: L.protocole, n: ++this.n, moi: this.moi, x, z, actes: [...this.actes], vu: Math.max(0, this.dernierN), depuis: this.recuA < 0 ? 0 : Math.max(0, maintenant - this.recuA), quitte: this.quitte, pret: this.pret, cache: this.cache };
   }
@@ -460,12 +514,12 @@ export class InviteLibre {
   etat(maintenant: number): EtatTapis | null {
     const e = this.recu;
     if (!e) return null;
-    const dt = this.phase === 'combat' ? Math.max(0, Math.min(L.avanceMaxS, maintenant - this.recuA)) : 0;
+    const dt = this.phase === 'combat' ? this.age(maintenant) : 0;
     if (dt === 0 || e.phase === 'fin' || e.phase === 'choix') return e;
     const geste = (l: EtatTapis['l'][0]) => ({ ...l, recharge: Math.max(0, l.recharge - dt), ...(l.geste ? { geste: { ...l.geste, age: Math.min(l.geste.duree, l.geste.age + dt) } } : {}) });
     if (e.phase === 'replace') return { ...e, replace: !e.replace ? null : e.replace.arrives ? { ...e.replace, signal: Math.max(0, e.replace.signal - dt) } : e.replace.attente > 0 ? { ...e.replace, attente: Math.max(1e-3, e.replace.attente - dt) } : e.replace };
     return {
-      ...e, temps: e.sol?.tombe !== undefined ? e.temps : Math.max(0, e.temps - dt), l: [geste(e.l[0]), geste(e.l[1])],
+      ...e, temps: e.sol?.tombe !== undefined || e.sol?.verdict !== undefined ? e.temps : Math.max(0, e.temps - dt), l: [geste(e.l[0]), geste(e.l[1])],
       scene: e.scene ? { ...e.scene, age: Math.min(e.scene.duree, e.scene.age + dt) } : null,
       sol: e.sol ? { ...e.sol, age: e.sol.age + dt, roule: Math.max(0, e.sol.roule - dt), ...(e.sol.corps?.mouv ? { corps: { ...e.sol.corps, mouv: { ...e.sol.corps.mouv, age: Math.min(e.sol.corps.mouv.duree, e.sol.corps.mouv.age + dt) } } } : {}) } : null,
     };

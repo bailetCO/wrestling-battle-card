@@ -132,8 +132,8 @@ test('le Tapis Libre : ouvert à tous, en lutte libre ou en Folkstyle ; un mode 
   assert.deepEqual(lancementNexus(id, 'libre'), { ecran: '', direct: false, titre: 'Tapis Libre', lance: 'tapisLibre', arg: 'libre' });
   assert.equal(lancementNexus(id, 'folk')?.arg, 'folk');
   // Le style Réflexe (18/12/2026) : un troisième mode du stand, cité dans sa fiche et par Darius.
-  assert.equal(lancementNexus(id, 'reflexe')?.arg, 'reflexe'); assert.deepEqual(modesDuStand(id).map((m) => m.mode.titre), ['Lutte libre', 'Folkstyle', 'Réflexe']);
-  assert.match(standNexus(id)!.texte, /Réflexe/); assert.match(readFileSync('src/moteur/config.ts', 'utf8'), /Trois styles t’y attendent : la lutte libre, le Folkstyle et le Réflexe/);
+  assert.equal(lancementNexus(id, 'reflexe')?.arg, 'reflexe'); assert.deepEqual(modesDuStand(id).map((m) => m.mode.titre), ['Lutte libre', 'Folkstyle', 'Olympique']);
+  assert.match(standNexus(id)!.texte, /Olympique/); assert.match(readFileSync('src/moteur/config.ts', 'utf8'), /Trois styles t’y attendent : la lutte libre, le Folkstyle et l’Olympique/);
   assert.match(readFileSync('src/page/ecrans/monde.ts', 'utf8'), /l\.arg === 'reflexe' \? 'reflexe'/);
   assert.equal(modeDeDepart(id), 'libre');
   // La règle du mode réservé : « Bientôt » pour les joueurs, ouvert pour l'administrateur et l'aperçu.

@@ -145,7 +145,7 @@ describe('Tapis Libre : la séquence de mesure (lot F2.2)', () => {
 
   it('78–90 s, passage au sol : le lutteur 0, dessus, réussit un retournement ; l’arbitre relève', () => {
     const { ev } = tranche('sol');
-    assert.deepEqual(points(ev), ['0+2 Retournement']);
+    assert.deepEqual(points(ev), ['0+2 Ceinture']);
     const a = annonces(ev);
     assert.ok(a.indexOf('Debout ! · L’arbitre relève les lutteurs') >= 0 && a.indexOf('Luttez !') > a.indexOf('Debout ! · L’arbitre relève les lutteurs'));
     assert.equal(R.images.at(-1)!.phase, 'debout', 'on finit debout, en garde');
@@ -183,7 +183,7 @@ describe('Tapis Libre : la séquence de mesure (lot F2.2)', () => {
 
   it('le score final : 10 à 2 (écart de 8 : pas de victoire par écart)', () => {
     assert.deepEqual(R.e.score, [10, 2]);
-    assert.deepEqual(points(R.journal.map((x) => x.ev)), ['0+2 Amenée au sol', '1+2 Amenée au sol', '0+4 Projection', '0+2 Contre', '0+2 Retournement']);
+    assert.deepEqual(points(R.journal.map((x) => x.ev)), ['0+2 Amenée au sol', '1+2 Amenée au sol', '0+4 Projection', '0+2 Contre', '0+2 Ceinture']);
     assert.ok(Math.abs(R.e.score[0] - R.e.score[1]) < (REGLES.combat3d.styles[C.style].ecart ?? Infinity));
   });
 });

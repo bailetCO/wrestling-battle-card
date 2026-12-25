@@ -3,7 +3,8 @@
 //   sol-cote      l'un à plat ventre, l'autre le contrôle de côté, la poitrine sur son dos, un bras autour de la taille ;
 //   sol-plaque    l'un sur le dos (genoux pliés, il cherche à ponter), l'autre à plat ventre en travers de sa poitrine, un bras
 //                 qui verrouille la tête, l'autre qui appuie sur le bassin ;
-//   sol-ceinture  il ceinture et roule avec lui sur le côté : un tour complet, et les deux avancent sur le tapis ;
+//   sol-ceinture  il l'enserre à la taille et monte sur un pont : l'autre passe par-dessus lui, le dos vers le tapis, et retombe à plat ventre
+//                 de l'autre côté (Corentin, 25/12/2026) ;
 //   sol-basculer  du ventre au dos ; sol-sortie : du dos au ventre, l'attaquant suit ; sol-ecraser : le pont écrasé ;
 //   sol-switch    celui du dessous passe derrière l'autre ;
 //   sol-tombe     le tombé : les épaules clouées, tout le poids dessus ;
@@ -15,7 +16,7 @@
 // de l'image (+x). Pour l'autre côté, le jeu montre le même clip en miroir. Unités : releve.ts.
 import type { CorpsCle, PoseEcrite, PoseVideo } from '../../src/moteur/clips-releves';
 import { base, ouvertes } from './garde-base';
-import { cle, corps, rond, seul, type Main, type Prise } from './releve';
+import { cle, corps, rond, seul, type Main, type Prise, type Vu } from './releve';
 import * as DJ from './double-jambe';
 import * as SJ from './simple-jambe';
 import { RENVERSER, TOURNER } from './simple-jambe-finitions';
@@ -158,21 +159,38 @@ const peser = prise([
   cle(1.4, PLAQUE, DOS),
 ], MAINS_PLAQUE());
 
-// ---------- La ceinture : les deux roulent ensemble sur le côté, un tour complet, et avancent ----------
-export const ROULE_X = 0.69;
-/** Les deux corps collés (la poitrine de l'un sur le dos de l'autre), roulés de `tour` degrés vers +x ; `k` : la part du trajet ; `bras` : le bras gauche de
- *  celui du dessous, qui passe au-dessus de sa tête à la fin du tour au lieu de rester coincé. */
-const paire = (t: number, tour: number, k: number, bras: [number, number, number] = [54, 88, 26], colle = 0.2): PoseEcrite => {
-  const s = Math.sin(tour * RAD), c = Math.cos(tour * RAD), R = 0.1, x = rond(ROULE_X * k), hD = R + Math.max(0, -c) * colle, hA = R + Math.max(0, c) * colle, sous = Math.max(0, -c), haut = Math.max(0, c);
-  // Celui qui passe au-dessus cherche le tapis : l'attaquant du genou et du pied, le défenseur (sur le dos) des deux pieds.
+// ---------- La ceinture en pont : il l'enserre à la taille, monte sur un vrai pont, l'autre passe par-dessus lui, le dos vers le tapis ----------
+export const ROULE_X = 0.32;
+interface Tour { tour: number; pont: number; /** Le pont de l'autre : il suit la pente du ventre qui le porte. */ pontD?: number; x: number; haut: number; ecart?: number;
+  A: Partial<Vu> & Pick<Vu, 'G' | 'D'>; Df: Partial<Vu> & Pick<Vu, 'G' | 'D' | 'bG' | 'bD'> }
+/** Les deux corps collés (la poitrine de l'un sur le dos de l'autre) à un instant du tour. `tour` : de combien ils ont roulé (degrés : 90, sur le
+ *  côté ; 180, celui du dessous est passé dessus, le ventre vers le ciel) ; `pont` : de 0 (couché) à 1 (hanches hautes, le corps cambré, les
+ *  pieds à plat) ; `x` : le bassin de l'attaquant ; `haut` : la hauteur du bassin de celui qui est dessous ; `ecart` : entre les deux bassins. */
+const pont = (t: number, { tour, pont, pontD = pont, x, haut, ecart = 0.15, A, Df }: Tour): PoseEcrite => {
+  const s = Math.sin(tour * RAD), c = Math.cos(tour * RAD), penche = 90 + 30 * pont, sp = Math.sin(penche * RAD), cp = Math.cos(penche * RAD), monte = 0.13, z = 1.11;
+  // Du bassin de l'attaquant à celui de l'autre : devant lui (`ecart`), et un peu plus près de sa tête (`monte`) : ses bras sont à la taille.
+  const dx = -s * ecart, dy = -c * sp * ecart + cp * monte, dz = -c * cp * ecart - sp * monte;
   return cle(t,
-    corps(rond(x + colle * s * 0.75), 1.05, { y: rond(hA), dos: 90, roule: tour, tourne: -180, buste: 8, tete: 14, local: true, G: [28 + 17 * haut + 40 * sous, 50 - 30 * haut + 48 * sous, 0, 24], D: [22 + 23 * haut + 40 * sous, 44 - 24 * haut + 52 * sous, 0, 22], bG: [62, 74, -2], bD: [62, 74, -2] }),
-    corps(rond(x - colle * s * 0.25), 1, { y: rond(hD), dos: 90, roule: tour, buste: 6, tete: 10, local: true, G: [16 - 12 * sous, 26 + 52 * sous, 0, 16 + 6 * sous], D: [24 - 18 * sous, 34 + 44 * sous, 0, 18 + 6 * sous], bG: bras, bD: [54, 88, 26] }));
+    corps(rond(x), z, { y: rond(haut + Math.max(0, -dy)), dos: penche, roule: tour, tourne: -180, buste: 6 - 16 * pont, tete: 10 + 6 * pont, local: true, bG: [70, 60, 34], bD: [70, 60, 34], vrilleBras: [-95, -95], ...A }),
+    corps(rond(x + dx), rond(z + dz), { y: rond(haut + Math.max(0, dy)), dos: 90 + 24 * pontD, roule: tour, buste: 4 - 8 * pontD, tete: 8 - 4 * pontD, local: true, ...Df }));
 };
+const PIEDS = [-16, 96, 0, 20], serre = (de: number, a: number, cible: string, part: number, leve: number): Mains => (['Gauche', 'Droit'] as const).map((main) => ({ qui: 'attaquant', main, cible, part, leve, de, a }));
 const ceinture = prise([
-  cle(0, COTE, VENTRE), paire(0.26, 24, 0.04), paire(0.46, 78, 0.2), paire(0.62, 135, 0.36), paire(0.76, 192, 0.52), paire(0.92, 248, 0.69, [80, 80, 20]), paire(1.09, 304, 0.86, [100, 70, 16]), paire(1.27, 344, 0.97, [70, 90, 24]),
+  cle(0, COTE, VENTRE),
+  // Il glisse les bras autour de la taille et se laisse tomber sur son côté, les hanches déjà dessous.
+  pont(0.22, { tour: 52, pont: 0, x: 0.22, haut: 0.14, ecart: 0.25, A: { roule: 36, dos: 82, tourne: -152, buste: -4, tete: -24, G: [6, 30, 0, 8], D: [44, 84, 0, 18] }, Df: { roule: 10, G: [4, 10, 0, 16], D: [30, 50, 0, 30], bG: [36, 112, 40], bD: [104, 70, 16] } }),
+  pont(0.42, { tour: 92, pont: 0.3, pontD: 0.1, x: 0.21, haut: 0.15, ecart: 0.17, A: { buste: -4, tete: -20, G: [24, 84, 0, -4], D: [14, 74, 0, 22], vrilleJambes: [30, 0] }, Df: { G: [6, 30, 0, -2], D: [10, 40, 0, 14], bG: [44, 76, 6], bD: [112, 50, -8] } }),
+  pont(0.6, { tour: 138, pont: 0.9, pontD: 0.7, x: 0.18, haut: 0.22, A: { G: [-6, 92, 0, 12], D: [-14, 92, 0, 22], vrilleJambes: [36, -22] }, Df: { G: [-4, 40, 0, 8], D: [-4, 46, 0, 16], bG: [70, 60, 26], bD: [100, 50, 44] } }),
+  pont(0.76, { tour: 184, pont: 1, x: 0.16, haut: 0.24, A: { G: PIEDS, D: PIEDS }, Df: { G: [-10, 46, 0, 18], D: [-6, 54, 0, 16], bG: [104, 44, 50], bD: [104, 44, 50] } }),
+  pont(0.92, { tour: 232, pont: 0.85, pontD: 0.6, x: 0.14, haut: 0.22, A: { G: [-14, 92, 0, 22], D: [-6, 92, 0, 12], vrilleJambes: [-22, 36] }, Df: { G: [-4, 46, 0, 16], D: [-4, 40, 0, 8], bG: [100, 50, 44], bD: [70, 60, 26] } }),
+  // La retombée : son pied gauche reste au tapis et le porte jusqu'à l'arrivée (sinon il flotterait au-dessus de l'autre).
+  pont(1.1, { tour: 268, pont: 0.3, pontD: 0, x: 0.1, haut: 0.15, ecart: 0.17, A: { buste: -4, tete: -20, G: [23, 79, 0, 40], D: [-13, 70, 0, 1], vrilleJambes: [-27, 32] }, Df: { G: [10, 40, 0, 14], D: [6, 30, 0, -2], bG: [112, 50, -8], bD: [44, 76, 6] } }),
+  pont(1.29, { tour: 308, pont: 0, x: 0.1, haut: 0.155, ecart: 0.25, A: { roule: 324, dos: 82, tourne: -208, buste: -4, tete: -24, y: 0.293, G: [56, 56, 0, 35], D: [5, 22, 0, -7], vrilleJambes: [-34, -31] }, Df: { roule: 350, G: [30, 50, 0, 30], D: [4, 10, 0, 16], bG: [104, 70, 16], bD: [36, 112, 40] } }),
   cle(1.5, decale(tours(reflet(COTE), 360, -360), ROULE_X), decale(tours(reflet(VENTRE), 360), ROULE_X)),
-], [{ qui: 'attaquant', main: 'Gauche', cible: 'bassin', part: 0.7, leve: 0.03, de: 0.16, a: 1.26 }, { qui: 'attaquant', main: 'Droit', cible: 'bassin', part: 0.9, leve: 0.03, de: 0.16, a: 1.26 }]);
+  // Les mains jointes autour de la taille ; pendant le pont, sur le ventre de l'autre, tourné vers le ciel.
+], [...MAINS_COTE(-1, 0.18), ...SES_MAINS(-1, 0.2), ...serre(0.08, 0.62, 'buste', 0.1, 0.14), ...serre(0.46, 1.06, 'buste', 0.1, 0.21), ...serre(0.9, 1.34, 'buste', 0.1, 0.14),
+  // L'arrivée : les mains de la position tenue de côté, vues dans un miroir (il est passé de l'autre côté).
+  { qui: 'attaquant', main: 'Droit', cible: 'cuisseDroit', part: 0.05, de: 1.3 }, { qui: 'attaquant', main: 'Gauche', cible: 'brasDroit', part: 0.3, de: 1.3 }, ...SES_MAINS(1.24)]);
 
 // ---------- Du ventre au dos : il le retourne et se couche en travers ----------
 const BASCULE_X = -0.16;

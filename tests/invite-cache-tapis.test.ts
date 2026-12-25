@@ -2,7 +2,7 @@
 // Le défaut : la page cachée n'envoie plus rien (la boucle d'images s'arrête) ; l'hôte gardait la dernière direction de l'invité
 // pendant 3 s, et son lutteur, qui marche à 1,9 m/s, sortait du tapis en 1,7 s : un point offert à l'hôte (« Sortie du tapis »).
 // Maintenant : (1) en se cachant, l'invité envoie tout de suite « joystick lâché » ; (2) sans nouvelles, son dernier joystick ne
-// vaut que `commandeMaxS` (0,3 s), ce qui ne coupe pas une marche voulue quand deux messages se perdent ; (3) l'hôte qui revient
+// vaut que `commandeMaxS` (0,3 s), ce qui ne coupe pas une marche voulue quand un message se perd ; (3) l'hôte qui revient
 // reprend le combat où il était, sans rattraper d'un coup 0,5 s (le lutteur de l'ami faisait un bond de près de 1 m).
 // F3 bis (Corentin, QCM J7 du 22/12/2026) : l'invité parti (il l'a dit) ou muet depuis `alerteS` n'est plus arrêté : l'ordinateur
 // joue à sa place. Les garanties restent : il ne sort pas du tapis tout seul, une marche voulue n'est pas coupée.
@@ -46,7 +46,7 @@ const sortiesDe = (vus: Evenement[]) => vus.filter((e) => e.type === 'points' &&
 
 describe('F3 : l’invité se tait sans prévenir (réseau coupé, téléphone figé)', () => {
   it('le réglage : 0,3 s, et le silence de 3 s ne sert plus qu’au compte à rebours et à la revanche', () => {
-    assert.equal(L.commandeMaxS, 0.3);
+    assert.equal(L.commandeMaxS, 0.3); assert.ok(L.commandeMaxS > 2 / L.envoiInviteHz + 0.02, 'un message perdu ne coupe pas une marche');
     assert.equal(L.silenceS, 3);
   });
   it('il recule puis se tait : son lutteur s’arrête vite, puis l’ordinateur le reprend, et il ne sort pas du tapis', () => {
@@ -64,15 +64,17 @@ describe('F3 : l’invité se tait sans prévenir (réseau coupé, téléphone f
     assert.equal(p.hote.remplace, true); // J7 : muet depuis plus de `alerteS`, l'ordinateur joue à sa place
     assert.equal(sortiesDe(p.vus), 0);
   });
-  it('deux messages perdus de suite ne coupent pas une marche voulue', () => {
-    const p = salle();
-    p.s.joy = { x: 1, z: 0 }; // vers l'hôte, au centre : pas de bord
-    p.pendant(0.2);
-    const a = p.posInvite();
-    p.s.perdre = 2;
-    p.pendant(0.4);
-    const parcouru = p.ecart(a, p.posInvite());
-    assert.ok(parcouru > 1.9 * 0.4 * 0.9, `parcouru ${parcouru.toFixed(2)} m en 0,4 s`);
+  it('un message perdu ne coupe pas une marche voulue ; deux de suite la font hésiter un dixième de seconde', () => {
+    for (const [perdus, part] of [[1, 0.9], [2, 0.75]]) {
+      const p = salle();
+      p.s.joy = { x: 1, z: 0 }; // vers l'hôte, au centre : pas de bord
+      p.pendant(0.2);
+      const a = p.posInvite();
+      p.s.perdre = perdus;
+      p.pendant(0.4);
+      const parcouru = p.ecart(a, p.posInvite());
+      assert.ok(parcouru > 1.9 * 0.4 * part, `${perdus} perdu(s) : ${parcouru.toFixed(2)} m en 0,4 s`);
+    }
   });
 });
 

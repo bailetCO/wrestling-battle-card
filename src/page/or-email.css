@@ -132,6 +132,10 @@ body.monde-fenetre .monde-raccourcis, body.dans-monde:has(.mp-voile, .revelation
 .monde > .monde-plan span { display: none; }
 .monde > .monde-titre { top: calc(104px + env(safe-area-inset-top)); left: 12px; min-width: 104px; box-sizing: border-box; text-align: center; max-width: calc(100% - 200px); padding: 4px 10px 3px; border-radius: 9px; background: var(--oe-serti); color: #0a2250; font: 800 11px/1.1 var(--police); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 0 #7a5416, 0 4px 8px rgba(0, 0, 0, .3); z-index: 4; }
 .monde .monde-ciel { right: auto; left: 92px; top: calc(2px + env(safe-area-inset-top)); align-items: flex-start; }
+/* Dans une ville (New York, 25/12/2026) : la carte s'élargit (tailles : REGLES.monde.miniCarte.ville) et l'étiquette dit le quartier. */
+.monde.en-ville > .monde-plan { width: var(--mini-l); height: var(--mini-h); }
+.monde.en-ville > .monde-titre { min-width: var(--mini-l); }
+.monde.en-ville .monde-ciel { left: calc(var(--mini-l) - 12px); }
 /* Zone 2 : les pièces (+ vert : la Boutique), puis une rangée de ronds : Montre, Menus (et JARVIS quand il a un conseil). */
 .monde > .monde-gain { left: auto; right: 12px; top: calc(12px + env(safe-area-inset-top)); transform-origin: right center; padding-right: 4px; }
 /* Le « + » garde son rond de 26 px, mais la zone à toucher fait 44 px (règle du doigt) : le rond est dessiné dans ::before. */
@@ -529,3 +533,49 @@ button.place-vide { border-color: var(--or-vif); color: var(--or-vif); font: 800
 .monde-presentoir > .mp-filtres, .monde-presentoir > .mp-recherche { flex: none; }
 .monde-presentoir > .mp-filtres + .mp-filtres, .monde-presentoir > .mp-filtres + .mp-recherche { margin-top: 6px; }
 .monde-presentoir:has(.mp-recherche) .mp-centre:has(.mini-carte) { width: min(54%, 33dvh * 0.7, max(104px, (100dvh - 500px) * 0.68)); }
+
+/* ---------- Le plan de New York (Corentin, 25/12/2026 ; src/page/ecrans/plan-ville.ts) ----------
+   Presque plein écran : un bandeau d'émail (la ville, le quartier, la croix), la carte entre deux filets d'or, puis les
+   boutons, la fiche (mission en cours ou lieu touché) et la légende. Couché (tablette, ordinateur) : ce bas passe à droite. */
+.monde-voile.pv-voile { align-items: stretch; padding: 0; background: var(--nuit, #08193a); z-index: 7; }
+.pv { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); color: #fff; font-family: var(--police); background: linear-gradient(180deg, #1d4f96, #113772 22%, #0a2250); }
+.pv-haut { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left)); }
+.pv-haut h2 { flex: 1; min-width: 0; display: grid; gap: 1px; font: 800 24px/1.05 var(--police); color: #f6d27a; text-shadow: 0 2px 0 #0a2250; }
+.pv-haut h2 small { font: 700 14px/1.2 var(--police); color: #fff; text-shadow: none; }
+.pv-carte { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #17567f; border: solid transparent; border-width: 3px 0; border-image: linear-gradient(90deg, #9a6a1f, #f6d27a, #fff3c4, #f6d27a, #9a6a1f) 1; }
+.pv-carte canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.pv-bas { position: relative; display: grid; gap: 8px; padding: 8px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); min-height: 0; }
+.pv-outils { display: flex; gap: 8px; }
+.pv-outils button { min-height: 44px; border: 2px solid transparent; border-radius: 14px; background: var(--oe-email) padding-box, var(--oe-serti) border-box; box-shadow: var(--oe-relief), 0 3px 0 #7a5416; color: #fff; font: 800 15px/1 var(--police); letter-spacing: .02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pv-outils button:active { filter: brightness(.85); }
+.pv-outils button:disabled { opacity: .45; }
+.pv-outils .pv-zoom { flex: none; width: 48px; font-size: 26px; }
+.pv-outils .pv-moi, .pv-outils .pv-faire { flex: 1; min-width: max-content; padding: 0 8px; white-space: nowrap; }
+.pv-faire[aria-expanded="true"] { background: linear-gradient(#f6d27a, #e8b64c) padding-box, var(--oe-serti) border-box; color: #0a2250; }
+.pv-fiche, .pv-liste { display: grid; gap: 8px; grid-auto-rows: max-content; }
+.pv-liste[hidden] { display: none; }
+.pv-liste { max-height: 38dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.pv-ligne { display: flex; align-items: center; gap: 10px; min-height: 60px; box-sizing: border-box; padding: 7px 8px 7px 12px; border: 2px solid transparent; border-radius: 16px; background: linear-gradient(rgba(8, 25, 58, .96), rgba(8, 25, 58, .96)) padding-box, var(--oe-serti) border-box; }
+.pv-quoi { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pv-quoi .pv-dessus { font: 800 12px/1.2 var(--police); letter-spacing: .05em; text-transform: uppercase; color: #f6d27a; }
+.pv-quoi b { font: 800 17px/1.15 var(--police); }
+.pv-quoi span { font: 400 13px/1.25 var(--police-texte, var(--police)); color: #dbe6f7; }
+.pv-aller { flex: none; min-width: 78px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--oe-gemme); color: #fff; font: 800 15px/1 var(--police); text-shadow: 0 1px 0 rgba(120, 40, 0, .6); box-shadow: 0 3px 0 #7a2f08; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pv-aller:active { filter: brightness(.88); translate: 0 1px; }
+.pv-liste .pv-aller { background: var(--oe-email) padding-box, var(--oe-serti) border-box; border: 2px solid transparent; text-shadow: none; box-shadow: 0 3px 0 #7a5416; }
+.pv-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 12px; font: 700 12px/1.3 var(--police); color: #dbe6f7; }
+.pv-legende span { display: inline-flex; align-items: center; gap: 5px; }
+.pv-legende i { display: inline-grid; place-items: center; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #e8b64c; background: #0a2250; font: 800 10px/1 var(--police); font-style: normal; }
+.pv-legende .pv-l-moi { background: #fff; border-color: #f2a33a; }
+.pv-legende .pv-l-mission { background: #ffd34d; border-color: #061127; color: #061127; }
+.pv-legende .pv-l-faire { border-color: #ff9a2e; }
+.pv-legende .pv-l-arene { background: #ffd766; border-color: #a8741a; border-radius: 3px; }
+.pv-legende .pv-l-metro { background: #1f5fd0; border-color: #fff; color: #fff; }
+@media (orientation: landscape) and (min-width: 600px) {
+  .pv { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(260px, 34%); }
+  .pv-haut { grid-column: 2; }
+  .pv-carte { grid-column: 1; grid-row: 1 / 3; border-width: 0 3px 0 0; }
+  .pv-bas { grid-column: 2; align-content: start; overflow-y: auto; }
+  .pv-outils { flex-wrap: wrap; }
+  .pv-liste { order: 1; max-height: none; }
+}

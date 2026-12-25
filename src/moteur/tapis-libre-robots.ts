@@ -3,7 +3,7 @@
 // les « experts » défendent aussi à la main. Aucun affichage.
 import { REGLES } from './config';
 import { creerHasard, type Hasard } from './hasard';
-import { attaqueDe, autre, avancer, fenetreDefense, capVers, conseil, distance, gesteDuBouton, gesteReflexe, type BoutonReflexe, margeBord, peutLancer, tapisNeuf, type Bouton, type Commande, type EtatTapis, type Mode, type Position, type Qui, type RaisonFin, viseSol } from './tapis-libre';
+import { attaqueDe, autre, avancer, fenetreDefense, capVers, conseil, distance, gesteDuBouton, gesteReflexe, grandePrete, type BoutonReflexe, margeBord, peutLancer, tapisNeuf, type Bouton, type Commande, type EtatTapis, type Mode, type Position, type Qui, type RaisonFin, viseSol } from './tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA } from './tapis-libre-ia';
 
 const C = REGLES.combat3d.tapisLibre;
@@ -12,6 +12,7 @@ export interface Robot {
   /** Secondes entre deux touches. */ entreS: number;
   /** Au sol : la part des fois où il touche quand le curseur entre dans sa zone (0 : il ne fait rien). */ sol: number;
   /** Expert : la part des attaques qu'il défend à la main, la part de bonnes défenses, son temps de réaction (`or` : pile dans le doré). */ reagit?: number; juste?: number; reactionS?: number | 'or';
+  /** Il provoque dès qu'il peut ; `loin` : il reste à distance pour danser, jusqu'à sa Grande Prise. */ provoque?: 'toujours' | 'loin';
   /** Il fuit au lieu de lutter ; il marche sur l'autre sans arrêt ; il ne regarde pas le bord. */ fuit?: boolean; fonce?: boolean; imprudent?: boolean;
   /** Style Réflexe : les boutons qu'il touche, l'un après l'autre (parmi les huit). Il défend au signal (`reagit`, `juste`) ; `tot` : il défend trop tôt. */ reflexe?: readonly BoutonReflexe[]; tot?: boolean; /** Il prépare (tête de près, feinte de loin) tant que l'autre n'est pas à prendre. */ patient?: boolean;
   /** Folkstyle : la position qu'il choisit (debout par défaut) ; dessous, il vise le cœur de sa zone (le renversement). */ choix?: Position; coeur?: boolean;
@@ -30,6 +31,9 @@ export const ROBOTS: Record<string, Robot> = {
   tortue: { distanceM: 2.4, boutons: [], entreS: 99, sol: 0 },
   fuyard: { distanceM: 6, boutons: [], entreS: 99, sol: 0, fuit: true },
   sorteur: { distanceM: 9, boutons: [], entreS: 99, sol: 0, fuit: true, imprudent: true },
+  // La Provocation (les trois styles) : danser ne doit pas suffire à gagner.
+  danseur: { distanceM: 1.7, boutons: ['conseil'], entreS: 1.6, sol: 0.6, provoque: 'toujours' },
+  danseurLoin: { distanceM: 1.7, boutons: ['conseil'], entreS: 1.6, sol: 0.6, provoque: 'loin' },
   // Folkstyle : ceux qui ne jouent qu'au sol.
   dessousToujours: { distanceM: 1.8, boutons: ['jambes', 'jambes', 'projection'], entreS: 4, sol: 0.8, choix: 'dessous' },
   dessusToujours: { distanceM: 1.8, boutons: ['jambes', 'jambes', 'projection'], entreS: 4, sol: 0.8, choix: 'dessus' },
@@ -57,17 +61,17 @@ function commandeRobot(e: EtatTapis, j: Qui, R: Robot, m: MemoireRobot, dt: numb
     // Le sol aux boutons : il défend au signal (comme debout), suit sa flèche sur le dos, et tente ses actions l'une après l'autre.
     const s = e.sol!, dessus = s.dessus === j, g = lui.geste;
     if (s.danger !== null && s.fleches) return h() < R.sol ? { x: s.fleches[j].x, z: s.fleches[j].z } : rien;
-    const parade: Record<string, string> = { 'sol-echapper': 'sol-retenir', 'sol-switch': 'sol-recul', 'sol-bascule': 'sol-verrou' };
+    const parade: Record<string, string> = { 'sol-echapper': 'sol-retenir', 'sol-switch': 'sol-recul', 'sol-bascule': 'sol-verrou', 'sol-ceinture': 'sol-verrou' };
     if (R.reagit && g && m.vu !== g && parade[g.id]) { m.vu = g; m.reponse = h() < R.reagit ? { dans: R.tot ? 0 : Math.max(0, g.duree - g.age - fenetreDefense(e, j) * (0.25 + 0.6 * h())), id: h() < (R.juste ?? 1) ? parade[g.id] : 'sol-recul' } : null; }
     if (m.reponse) { m.reponse.dans -= dt; if (m.reponse.dans <= 0) { const id = m.reponse.id; m.reponse = null; if (peutLancer(e, j, id)) return { ...rien, geste: id }; } }
     if (moi.geste || moi.fige > 0 || !R.sol) return rien;
     m.dans -= dt; if (m.dans > 0) return rien;
-    const suite = dessus ? ['sol-pression', 'sol-bascule'] : ['sol-feinte', 'sol-echapper', 'sol-switch'], id = suite[m.rang % suite.length]; m.rang++;
+    const suite = dessus ? ['sol-pression', 'sol-bascule', 'sol-pression', 'sol-ceinture'] : ['sol-feinte', 'sol-echapper', 'sol-switch'], id = suite[m.rang % suite.length]; m.rang++;
     if (!peutLancer(e, j, id)) return rien;
     m.dans = Math.max(0.4, R.entreS); return { ...rien, geste: id };
   }
   if (e.phase === 'sol') {
-    const vise = viseSol(e, j, dt), dessous = e.mode === 'folk' && e.sol!.dessus !== j && e.sol!.danger === null, dedans = R.coeur && dessous ? vise === 'coeur' : dessous ? vise === 'zone' : vise !== 'hors', entree = dedans && !m.dedans; m.dedans = dedans;
+    const vise = viseSol(e, j, dt), folk = e.mode === 'folk' && e.sol!.danger === null, dessous = folk && e.sol!.dessus !== j, dedans = R.coeur && dessous ? vise === 'coeur' : dessous ? vise === 'zone' : vise !== 'hors', entree = dedans && !m.dedans; m.dedans = dedans;
     return entree && peutLancer(e, j, 'sol') && h() < R.sol ? { ...rien, geste: 'sol' } : rien;
   }
   m.dedans = false;
@@ -84,7 +88,8 @@ function commandeRobot(e: EtatTapis, j: Qui, R: Robot, m: MemoireRobot, dt: numb
   }
   if (m.reponse) { m.reponse.dans -= dt; if (m.reponse.dans <= 0) { const id = m.reponse.id; m.reponse = null; if (peutLancer(e, j, id)) return { ...rien, geste: id }; } }
   if (moi.geste || moi.fige > 0) return rien;
-  const d = distance(e), cap = capVers(e, j), avance = R.fuit ? -1 : R.fonce ? 1 : Math.max(-1, Math.min(1, (d - R.distanceM) * 2));
+  const d = distance(e), cap = capVers(e, j), danse = R.provoque === 'loin' && !grandePrete(moi), avance = R.fuit ? -1 : R.fonce ? 1 : Math.max(-1, Math.min(1, (d - (danse ? 3.4 : R.distanceM)) * 2));
+  if (R.provoque && !grandePrete(moi) && (!danse || d > 2.6) && peutLancer(e, j, 'provocation')) return { ...rien, geste: 'provocation' };
   let x = Math.sin(cap) * avance, z = Math.cos(cap) * avance, geste: string | null = null;
   if (R.fuit) { x += Math.cos(cap) * 0.8; z -= Math.sin(cap) * 0.8; }
   // Il ne sort pas du tapis tout seul (sauf l'imprudent).

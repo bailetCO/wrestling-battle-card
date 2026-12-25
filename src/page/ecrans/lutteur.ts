@@ -335,6 +335,6 @@ export function ecranLutteur(): void {
   }));
   if (onglet === 'profil' && S.collection.personnage) brancherPersonnage();
   page.querySelectorAll<HTMLElement>('[data-essayer-celeb]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); essayerCelebration(b.dataset.essayerCeleb!); }));
+  coucherEcran(page); // d'abord : il change la taille de la scène, que l'aperçu mesure ensuite
   brancherApercu(page, porte);
-  coucherEcran(page);
 }

@@ -17,7 +17,7 @@ import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, saute
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { positionAVenir } from '../../moteur/sol-positions';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
-import { CLE_REVANCHE, commandeDeCle, lisserPlaces, type PhaseLigne, type Places } from '../../moteur/tapis-libre-ligne';
+import { CLE_REVANCHE, commandeDeCle, type PhaseLigne, type Places } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
 import { auPlus } from './attente';
 import { surAppui } from '../appui-fiable';
@@ -42,6 +42,8 @@ export interface MeneurLigne {
   /** L'écran est prêt (la scène 3D est chargée). */
   pret: () => void;
   /** À chaque image : le joystick (dans la vue du joueur) et les boutons touchés ; rend où en est le combat. `muet` : l'autre ne répond plus. */
+  /** Chez l'invité : où montrer les deux lutteurs à cette image (le mien suit mon joystick sans attendre l'hôte). */
+  places?: (e: EtatTapis, dt: number, moi: { x: number; z: number }) => Places;
   image: (x: number, z: number, touches: string[]) => { etat: EtatTapis | null; faits: Evenement[]; phase: PhaseLigne; dans: number; partie: number; muet: boolean };
   /** Le combat est fini : qui a gagné, et comment (`abandon` : l'un des deux a quitté ; `coupure` : la connexion est perdue).
    *  `parti` (F3 bis, J8, J9) : c'est ce joueur qui a quitté l'appli trop longtemps. */
@@ -170,12 +172,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
-  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Sorti !': ['Sorti !', 'or'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'En danger !': ['Bascule !', 'or'], 'Provocation': ['Provocation !', 'or'] };
+  const SOUS_LICENCE: Record<string, [string, string]> = { 'Dans le vide': ['Dans le vide', 'rouge'], 'Raté': ['Raté', 'rouge'], 'Passivité': ['Passivité', 'rouge'], 'Feinte !': ['Feinte réussie', 'or'], 'Debout !': ['Relevé !', 'or'], 'Dégagé !': ['Dégagé !', 'bleu'], 'Sorti !': ['Sorti !', 'or'], 'Fuite du tapis': ['Fuite du tapis', 'rouge'], 'Provocation': ['Provocation !', 'or'] };
   // ---------- Une prise réussie : l'arrêt doré, l'éclaboussure, le coup de projecteur ----------
   const EF = C.effets, sceneEl = id('scene'), eclair = id('eclair'), claque = id('claque');
   const calme = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   /** Secondes d'arrêt sur image encore à tenir : le combat ne bouge pas, les effets continuent. */
   let gel = 0, cinema = 0;
+  /** Quand le joueur a raté son dernier geste au sol (« Raté : attends un instant » ne se dit que là). */
+  let rateA = -Infinity;
   /** La place d'un élément dans la page (qu'elle soit couchée ou non). */
   const placeDe = (x: HTMLElement) => { let l = x.offsetWidth / 2, t = x.offsetHeight / 2; for (let o: HTMLElement | null = x; o && o !== page; o = o.offsetParent as HTMLElement | null) { l += o.offsetLeft; t += o.offsetTop; } return { x: l, y: t }; };
   function frapper(qui: Qui, points: number, raison: string) {
@@ -194,17 +198,21 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (points > 0) {
       const but = placeDe(points_el[qui]), taille = 0.62 + 0.19 * n;
       claque.textContent = `+${points}`; claque.dataset.qui = String(qui);
-      const ici = (x: number, y: number, e: number) => `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -50%) scale(${e})`, y0 = Math.max(110, p.y - 70);
+      const ici = (x: number, y: number, e: number) => `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) translate(-50%, -50%) scale(${e})`; let x0 = p.x, y0 = Math.max(110, p.y - 70);
+      // Une annonce est à l'écran (elle arrive en même temps) : les points claquent à côté d'elle (en dessous si la place manque), jamais par-dessus.
+      // (Places dans la page, jamais dans la fenêtre : téléphone debout, la page est tournée. L'annonce est remontée de sa demi-hauteur.)
+      queueMicrotask(() => { const T = annonce.querySelector('strong'), h = annonce.offsetHeight / 2, y = placeDe(annonce).y - h; if (T?.offsetWidth && y0 < y + h + 44) { const droite = placeDe(T).x + T.offsetWidth / 2; if (droite + 120 < page.offsetWidth) { x0 = droite + 62; y0 = y; } else y0 = y + h + 44; }
       claque.animate([
-        { opacity: 0, transform: ici(p.x, y0, taille * 2.6), offset: 0 }, { opacity: 1, transform: ici(p.x, y0, taille * 0.9), offset: 0.13 }, { opacity: 1, transform: ici(p.x, y0, taille), offset: 0.2 },
-        { opacity: 1, transform: ici(p.x, y0 - 8, taille * 1.04), offset: 0.66 }, { opacity: 0.9, transform: ici(but.x, but.y, 0.3), offset: 0.97 }, { opacity: 0, transform: ici(but.x, but.y, 0.25), offset: 1 },
-      ], { duration: 1150 + 220 * n, easing: 'ease-in-out' });
+        { opacity: 0, transform: ici(x0, y0, taille * 2.6), offset: 0 }, { opacity: 1, transform: ici(x0, y0, taille * 0.9), offset: 0.13 }, { opacity: 1, transform: ici(x0, y0, taille), offset: 0.2 },
+        { opacity: 1, transform: ici(x0, y0 - 8, taille * 1.04), offset: 0.66 }, { opacity: 0.9, transform: ici(but.x, but.y, 0.3), offset: 0.97 }, { opacity: 0, transform: ici(but.x, but.y, 0.25), offset: 1 },
+      ], { duration: 1150 + 220 * n, easing: 'ease-in-out' }); });
     }
   }
   function raconter(ev: Evenement[]) {
     // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
     for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
     for (const x of ev) if (x.type === 'points') vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
+    for (const x of ev) if (x.type === 'annonce' && x.texte === 'Raté' && x.qui === 0) rateA = performance.now();
     let dit = false; // une annonce est à l'écran : « Au centre », qui arrive en même temps, ne la cache pas
     for (const x of ev) {
       if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
@@ -265,7 +273,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (x.repeat) return; const t = x.key.length === 1 ? x.key.toLowerCase() : x.key; touches.add(t);
     if (page.dataset.etape !== 'combat') return;
     if (e.phase === 'choix') { const p = ({ 1: 'debout', 2: 'dessus', 3: 'dessous' } as Record<string, string>)[t]; if (p) appuyer(`g:choix-${p}`); return; }
-    if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') appuyer('g:sol'); } else if (e.mode === 'reflexe') { if (t === 'g') provoquer(); else if (CLAVIER_R[t]) appuyer(`r:${CLAVIER_R[t]}`); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) appuyer(`g:${CLAVIER_EXPERT[t]}`);
+    if (t === 'g') provoquer(); else if (e.phase === 'sol' && e.mode !== 'reflexe') { if (t === 'k' || t === ' ') appuyer('g:sol'); } else if (e.mode === 'reflexe') { if (CLAVIER_R[t]) appuyer(`r:${CLAVIER_R[t]}`); } else if (CLAVIER[t]) toucher(CLAVIER[t]); else if (expert && CLAVIER_EXPERT[t]) appuyer(`g:${CLAVIER_EXPERT[t]}`);
   });
   ecouter(window, 'keyup', (x: KeyboardEvent) => { touches.delete(x.key.length === 1 ? x.key.toLowerCase() : x.key); });
   const direction = (): { x: number; y: number } => {
@@ -285,9 +293,9 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const toucher = (b: Bouton) => appuyer(`b:${b}`);
   const gros = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-bouton]')], defenses = [...page.querySelectorAll<HTMLButtonElement>('#gestes [data-geste]')], bProjection = id<HTMLButtonElement>('projection');
   const huit = [...page.querySelectorAll<HTMLButtonElement>('#gestes-r [data-r]')], bProjectionR = id<HTMLButtonElement>('projection-r'), maintenantBouton = id('maintenant-bouton');
-  // La Provocation : la célébration choisie du joueur ; dans la maquette, les trois à tour de rôle.
+  // La Provocation (les trois styles) : la célébration choisie du joueur ; sans choix, chacune à son tour.
   const bProvoc = id<HTMLButtonElement>('provoc'), CELEBRATIONS = REGLES.primeTime.lutteur.celebrations.map((c) => c.id); let rangProvoc = 0;
-  const provoquer = () => { if (!peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); appuyer('g:provocation'); };
+  const provoquer = () => { if (guide || !peutLancer(e, 0, 'provocation')) return; scene.celebrer?.(0, o.celebration ?? CELEBRATIONS[rangProvoc++ % CELEBRATIONS.length]); appuyer('g:provocation'); };
   bProvoc.addEventListener('pointerdown', (x) => { x.preventDefault(); provoquer(); });
   const fleche = id('fleche'), flecheTexte = id('fleche-texte'), flecheBarre = id('fleche-barre');
   for (const b of huit) b.addEventListener('pointerdown', (x) => { x.preventDefault(); appuyer(`r:${b.dataset.r}`); });
@@ -316,9 +324,10 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     // Folkstyle : le temps de contrôle d'avance, de la couleur de celui qui mène ; le choix de la position ; le décompte du danger.
     const avance = e.controle[0] - e.controle[1], sec = Math.floor(Math.abs(avance));
     ecrire(controle, e.mode === 'folk' && sec >= 1 ? `Contrôle ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : ''); controle.dataset.qui = avance >= 0 ? '0' : '1';
+    page.classList.toggle('attend-choix', e.phase === 'choix' && e.choix!.qui === 1);
     page.classList.toggle('choisir', e.phase === 'choix' && e.choix!.qui === 0 && page.dataset.etape === 'combat');
     const danger = e.phase === 'sol' && e.mode !== 'reflexe' ? e.sol!.danger : null;
-    if (danger === null) compte.replaceChildren(); else { const n = pointsDanger(danger), t = `${Math.min(4, Math.floor(danger) + 1)}`; if (compte.dataset.t !== t + n) { compte.dataset.t = t + n; compte.dataset.qui = String(e.sol!.dessus); compte.innerHTML = `<strong>${t}</strong><em>${n ? `Mise en danger : ${n} points` : 'Mise en danger'}</em>`; } }
+    if (danger === null || (!pointsDanger(danger) && annonce.firstChild)) /* l'annonce d'abord, le décompte ensuite, à la même place */ { compte.replaceChildren(); compte.dataset.t = ''; } else { const n = pointsDanger(danger), t = n ? `+${n}` : `${Math.floor(danger)} s`; /* les secondes tenues, puis les points acquis */ if (compte.dataset.t !== t + n) { compte.dataset.t = t + n; compte.dataset.qui = String(e.sol!.dessus); compte.innerHTML = `<strong>${t}</strong><em>${n ? 'Mise en danger' : e.sol!.dessus === 0 ? 'Tiens-le 2 secondes' : 'Dégage-toi avant 2 secondes'}</em>`; } }
     boite.classList.toggle('presse', s <= 10 && !e.orPoint); boite.classList.toggle('or', e.orPoint); boite.classList.toggle('arret', replace || e.phase === 'choix');
     souffles.forEach((x, i) => { barre(x, e.l[i].endurance / C.endurance.max); x.dataset.zone = zoneEndurance(e.l[i].endurance); x.setAttribute('aria-valuenow', String(Math.round(e.l[i].endurance))); });
     page.dataset.mode = e.phase === 'sol' ? 'sol' : e.phase === 'debout' ? 'debout' : 'scene';
@@ -384,7 +393,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       b.classList.toggle('repos', !ok || b.disabled || (pureDefense && !(S && S.bouton === r)));
       if (r === 'hanche' && !solR) ecrire(b.querySelector('span')!, prete ? 'Grande Prise' : g === 'tour-de-hanche' ? 'Hanché' : NOMS[g] ?? 'Hanché');
     }
-    bProvoc.disabled = !reflexe || !peutLancer(e, 0, 'provocation');
+    bProvoc.disabled = !peutLancer(e, 0, 'provocation');
     bProjectionR.style.setProperty('--grande', `${(moi.grande / C.grande.max) * 100}%`); bProjectionR.classList.toggle('prete', prete);
     for (const b of defenses) {
       const g = b.dataset.geste!, bon = menace && ((famille === 'jambes' && g === 'sprawl') || (famille === 'projection' && g === 'post'));
@@ -392,19 +401,20 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
     if (e.phase === 'sol' && !reflexe) {
       // La jauge : la zone dorée du joueur, le curseur qui va et vient ; le bouton s'illumine quand c'est le moment.
-      const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0 || e.sol!.tombe !== undefined;
+      const dessus = e.sol!.dessus === 0, z = zoneSol(e, 0), dans = dansLaZone(e, 0), pret = peutLancer(e, 0, 'sol'), roule = e.sol!.roule > 0 || e.sol!.tombe !== undefined || e.sol!.verdict !== undefined || e.sol!.corps?.mouv?.type === 'lever';
       jaugeZone.style.left = `${(z.centre - z.largeur / 2) * 100}%`; jaugeZone.style.width = `${z.largeur * 100}%`;
       jaugeCurseur.style.transform = `translateX(${(curseurSol(e.sol!) * jauge.clientWidth).toFixed(1)}px)`;
-      jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0.35' : pret ? '1' : '0.6';
-      const folk = e.mode === 'folk', tenu = danger !== null, surLeDos = !!e.sol!.corps && positionAVenir(e.sol!.corps) === 'dos', coeur = !dessus && (folk ? !tenu : surLeDos);
-      // Dessous, le cœur de la zone (la bande blanche) : en Folkstyle, il renverse ; sur le dos en lutte libre, il se relève d'un coup.
+      jauge.classList.toggle('dans', dans && pret); bSol.classList.toggle('dans', dans && pret); bSol.classList.toggle('conseil', !!guide && ETAPES[guide.rang].bouton === 'sol' && dans && pret); bSol.disabled = !pret; jauge.style.opacity = roule ? '0' : pret ? '1' : '0.6';
+      const folk = e.mode === 'folk', tenu = danger !== null, surLeDos = !!e.sol!.corps && positionAVenir(e.sol!.corps) === 'dos', coeur = folk ? !tenu : !dessus && surLeDos;
+      // Le cœur de la zone (la bande blanche) : en Folkstyle, le renversement dessous, la bascule sur le dos dessus ; sur le dos en lutte
+      // libre, il se relève d'un coup.
       jauge.classList.toggle('coeur', coeur); if (coeur) { const l = z.largeur * FK.coeur; jaugeCoeur.style.left = `${(z.centre - l / 2) * 100}%`; jaugeCoeur.style.width = `${l * 100}%`; }
       jauge.classList.toggle('renverse', coeur && pret && dansLeCoeur(e, 0));
-      ecrire(bSol.querySelector('span')!, !folk ? (dessus ? (surLeDos ? 'Plaquer' : 'Retourner') : surLeDos ? 'Sortir' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : 'Basculer') : tenu ? 'Se dégager' : 'S’échapper');
-      const attente = roule || (!pret && e.sol!.age < C.solPositions.installeS) ? '' : !pret && !(folk && dessus && tenu) ? 'Raté : attends un instant' : null;
-      ecrire(aide, attente ?? (!folk ? (dessus ? (surLeDos ? 'Il est sur le dos : touche dans le doré pour le plaquer' : 'Tu es dessus : touche dans le doré pour le retourner') : surLeDos ? 'Sur le dos : le doré te retourne, le blanc te relève' : 'Tu es dessous : touche dans le doré pour te relever')
-        : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : touche dans le doré pour le basculer') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
-    } else ecrire(aide, guide ? '' : debout || solR ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : '');
+      ecrire(bSol.querySelector('span')!, !folk ? (dessus ? (surLeDos ? 'Plaquer' : 'Ceinture') : surLeDos ? 'Sortir' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : dansLeCoeur(e, 0) ? 'Bascule' : 'Ceinture') : tenu ? 'Se dégager' : 'S’échapper');
+      const attente = roule || (!pret && e.sol!.age < C.solPositions.installeS) ? '' : !pret && !(folk && dessus && tenu) ? (performance.now() - rateA < 2500 ? 'Raté : attends un instant' : '') : null;
+      ecrire(aide, attente ?? (!folk ? (dessus ? (surLeDos ? 'Il est sur le dos : touche dans le doré pour le plaquer' : 'Tu es dessus : le doré le ceinture et le roule (2)') : surLeDos ? 'Sur le dos : le doré te retourne, le blanc te relève' : 'Tu es dessous : touche dans le doré pour te relever')
+        : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : le doré le ceinture (2), le blanc le met sur le dos') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
+    } else ecrire(aide, guide ? '' : debout || solR ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : e.phase === 'choix' && e.choix!.qui === 1 ? `${id('nom-lui').textContent || 'Il'} choisit sa position…` : '');
     if (guide && e.phase === 'sol') ecrire(aide, '');
     socle.classList.toggle('conseil', !!guide && debout && ETAPES[guide.rang].bouton === 'joystick');
   }
@@ -511,7 +521,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     void n.wakeLock?.request('screen').then((v) => { veille = v; }, () => undefined);
   }
 
-  let reste = 0, dernier = performance.now(), dernierRebours = '', placesAvant = [e.l[0].pos, e.l[1].pos];
+  let reste = 0, dernier = performance.now(), dernierRebours = '', rebourSalle = '', placesAvant = [e.l[0].pos, e.l[1].pos];
   function image() {
     if (fini) return;
     boucle = requestAnimationFrame(image);
@@ -562,12 +572,12 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
   }
   // ---------- À deux, en ligne : l'écran suit le meneur ----------
-  let partieLigne = -1, muetVu = false, lisse: Places | null = null;
+  let partieLigne = -1, muetVu = false;
   /** La phase de la salle à la dernière image (compteur de performances : à deux, seul le combat se mesure). */
   let phaseLigneVue: PhaseLigne | '' = '';
   /** Un nouveau combat dans la salle (le premier, ou une revanche) : l'écran repart de zéro. */
   function departLigne() {
-    partie++; perfRepartir(); page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0; lisse = null;
+    partie++; perfRepartir(); page.classList.remove('spectacle', 'cinema'); page.classList.add('tl-combat'); demande = null; gel = 0; cinema = 0;
     compte.replaceChildren(); agir(0, ''); agir(1, ''); dire(''); dernierRebours = ''; bLancer.hidden = false; scene.recommencer(); etape('combat');
   }
   function imageLigne(dt: number) {
@@ -577,12 +587,14 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (r.partie !== partieLigne && r.phase !== 'attente') { partieLigne = r.partie; departLigne(); }
     if (r.etat && !M.invite) e = r.etat;
     else if (r.etat) {
-      const g = lisserPlaces(lisse, r.etat, dt); lisse = g.garde;
-      e = { ...r.etat, l: [{ ...r.etat.l[0], pos: g.places[0] }, { ...r.etat.l[1], pos: g.places[1] }] };
+      const g = M.places?.(r.etat, dt, c) ?? [r.etat.l[0].pos, r.etat.l[1].pos];
+      e = { ...r.etat, l: [{ ...r.etat.l[0], pos: g[0] }, { ...r.etat.l[1], pos: g[1] }] };
     }
     raconter(r.faits);
     // Le compte à rebours de la salle, au centre.
-    if (r.phase === 'depart') { const t = String(Math.max(1, Math.ceil(r.dans))); if (t !== dernierRebours) { dernierRebours = t; dire(t, '', 'rebours', 950); } }
+    if (r.phase === 'depart') { const t = String(Math.max(1, Math.ceil(r.dans))); if (t !== rebourSalle) { rebourSalle = t; dire(t, '', 'rebours', 950); } }
+    else rebourSalle = '';
+    page.classList.toggle('attend', r.phase === 'depart'); // les commandes s'éteignent : le combat n'a pas commencé
     // L'autre ne répond plus : on le dit tant que ça dure (le combat reprend tout seul si le lien revient).
     // F3 bis (J7) : chez l'hôte, l'ordinateur joue alors à la place de l'invité ; chez l'invité, le combat attend l'hôte.
     if (r.muet !== muetVu && page.dataset.etape === 'combat') { muetVu = r.muet; dire(r.muet ? `${M.nomAdverse} ne répond plus…` : '', r.muet ? (M.invite ? 'On attend' : 'L’ordinateur joue à sa place') : '', '', 0); }
@@ -594,7 +606,9 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
   }
   function finir(gagnant: Qui, raison: string) {
-    const n = ++partie; etape('fin'); scene.finir(gagnant, gagnant === 0 ? o.celebration : o.ligne?.celebrationAdverse);
+    const n = ++partie; etape('fin'); claque.getAnimations?.().forEach((a) => a.cancel()); compte.replaceChildren();
+    if (!calme) sceneEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: 'ease-out' }); // un fondu vers le podium, pas une coupe sèche
+    scene.finir(gagnant, gagnant === 0 ? o.celebration : o.ligne?.celebrationAdverse);
     // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
     page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
     const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
@@ -632,7 +646,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   // Style Réflexe : pas d'entraînement guidé (le bouton « Prises » le remplace), « Lutter » est le bouton orange.
   function boutonsAccueil() { const premier = !dejaEntraine() && mode !== 'reflexe'; bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier); }
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
-    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || (o.impose?.phrase ? `${TEXTES[mode]} ${o.impose.phrase}` : TEXTES[mode]);
+    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Olympique' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || (o.impose?.phrase ? `${TEXTES[mode]} ${o.impose.phrase}` : TEXTES[mode]);
     bLancer.textContent = 'Lutter'; bLancer.hidden = gagneImpose;
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     boutonsAccueil();
@@ -701,7 +715,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     });
   }
   const PHRASES_DEFENSE = ['Ton lutteur se défend seul : garde ton équilibre et ton endurance.', 'Pour les experts : Sprawl contre les jambes, Bloquer contre les projections.'];
-  const MODES: readonly Mode[] = ['libre', 'folk', 'reflexe'], NOMS_MODES: Record<Mode, string> = { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' };
+  const MODES: readonly Mode[] = ['libre', 'folk', 'reflexe'], NOMS_MODES: Record<Mode, string> = { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Olympique' };
   const reglesDe = (m: Mode) => { for (const x of MODES) id(`regles-${x}`).hidden = x !== m; };
   const montrerRegles = () => reglesDe(mode);
   // Style Réflexe : la défense est toujours à la main, le choix « Ta défense » ne sert pas.
@@ -764,7 +778,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
-  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 38 prises (aucune n'arrive en plein combat), au plus
+  // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 39 prises (aucune n'arrive en plein combat), au plus
   // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.
   const prisesMax = REGLES.combat3d.tapisLibre.chargement.prisesMaxS * 1000;
   void scene.prets().then(() => auPlus(scene.toutCharge?.() ?? Promise.resolve(), prisesMax)).then(ouvrir, ouvrir);

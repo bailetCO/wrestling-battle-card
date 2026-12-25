@@ -7,13 +7,13 @@ import { REGLES } from '../src/moteur/config';
 import { empruntDe, placesEmprunt } from '../src/moteur/emprunt';
 import { arriveeSol } from '../src/moteur/raccords';
 import { cheminScene } from '../src/moteur/sol-positions';
-import { InviteLibre, encoderLigne, lisserPlaces, miroir, type Places } from '../src/moteur/tapis-libre-ligne';
+import { InviteLibre, type MessageHoteLibre, type Profil } from '../src/moteur/tapis-libre-ligne';
 import { attaqueDe, avancer, bassinsEnDirect, chuteDe, clipPour, horlogeScene, placesScene, tapisNeuf, type EtatTapis, type Mode, type Scene } from '../src/moteur/tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre, K = C.raccords, RIEN = { x: 0, z: 0 };
 const { S, corps, voulues } = await lancerSansEcran();
 type Issue = 'reussie' | 'bloquee' | 'ecrasee' | 'contree';
-const TIRAGE: Record<Issue, number[]> = { reussie: [0], bloquee: [0.9999, 0.9], ecrasee: [0.9999, 0.3], contree: [0.9999, 0] };
+const TIRAGE: Record<Issue, number[]> = { reussie: [0], bloquee: [0.9999, 0.9], ecrasee: [0.9999, 0.2], contree: [0.9999, 0] };
 interface Vu { scene: Scene; e: EtatTapis; arrive: ReturnType<typeof arriveeSol>; sol: EtatTapis['sol']; images: { t: number; phase: string; tClip: number; c: [Corps, Corps]; x: number[] }[] }
 /** Le lutteur 1 lance `id`, qui finit en `issue` ; on garde chaque image depuis le début de la prise jusqu'à `apres` secondes après elle. */
 function jouer(id: string, issue: Issue, o: { S?: typeof S; corps?: typeof corps; mode?: Mode; pas?: number; apres?: number; grande?: boolean; cap?: number } = {}): Vu {
@@ -85,17 +85,17 @@ test('une provocation coupée par un geste : ses bras redescendent, ils ne claqu
 });
 
 /** L'état comme l'invité le reçoit : en miroir, arrondi au millième par le vrai encodage. */
-const recu = (e: EtatTapis): EtatTapis => (JSON.parse(encoderLigne({ etat: miroir(e) } as unknown as Parameters<typeof encoderLigne>[0])) as { etat: EtatTapis }).etat;
+const PROFIL = { nom: 'Toi' } as unknown as Profil, MESSAGE = { t: 'h', p: C.ligne.protocole, ack: 0, partie: 1, phase: 'combat', dans: 0, profils: [PROFIL, PROFIL], reglage: { mode: 'libre', sol: true }, fn: 0, f: [], abandon: null, revanche: [false, false], cache: false, finPar: null } as unknown as MessageHoteLibre;
 /** Joue `id` chez l'hôte et montre à l'invité ce qu'il voit : un état dix fois par seconde, les places lissées. */
 function chezInvite(id: string, issue: Issue, qui: 0 | 1): { bassin: number; direct: number } {
   const e = tapisNeuf({ sol: true }), PAS = 1 / 60, d = attaqueDe(id)!.famille === 'jambes' ? 0.75 : 0.65; e.l[0].pos = { x: -d, z: 0 }; e.l[1].pos = { x: d, z: 0 }; S.recommencer();
   if (id === 'ceinture-arriere') { e.l[1 - qui].ouvert = 9; e.l[1 - qui].dos = true; e.l[1 - qui].ouvertPar = 'controle-nuque'; }
-  let lance = false, vu = false, fin = -1, etat: EtatTapis | null = null, a = 0, garde: Places | null = null, avant: [Corps, Corps] | null = null, bassin = 0, i = 0; const direct = bassinsEnDirect();
+  const I = new InviteLibre(PROFIL); let lance = false, vu = false, fin = -1, avant: [Corps, Corps] | null = null, bassin = 0, i = 0; const direct = bassinsEnDirect();
   for (let t = PAS; t < 9; t += PAS, i++) {
     const g = e.l[qui].geste, file = g && attaqueDe(g.id) && g.age + PAS >= g.duree ? [...TIRAGE[issue]] : [], c: [{ x: number; z: number; geste?: string }, { x: number; z: number; geste?: string }] = [{ ...RIEN }, { ...RIEN }]; if (!lance && t > 0.8) c[qui].geste = id;
     avancer(e, PAS, c, () => (file.length ? file.shift()! : 0.5)); if (e.l[qui].geste) lance = true; if (e.scene) vu = true; else if (vu && fin < 0) fin = t;
-    if (i % 6 === 0) { etat = recu(e); a = t; } const I = Object.assign(Object.create(InviteLibre.prototype) as object, { recu: etat, recuA: a, phase: 'combat' }) as unknown as { etat: (t: number) => EtatTapis }, r = I.etat(t), L = lisserPlaces(garde, r, PAS); garde = L.garde;
-    S.montrer({ ...r, l: [{ ...r.l[0], pos: L.places[0] }, { ...r.l[1], pos: L.places[1] }] }, PAS); const k = corps();
+    if (i % 6 === 0) I.recevoir({ ...MESSAGE, n: i + 1, h: t, r: 0.1, e: JSON.parse(JSON.stringify(e)) as EtatTapis }, t); const r = I.etat(t)!, L = I.places(r, t, PAS, RIEN);
+    S.montrer({ ...r, l: [{ ...r.l[0], pos: L[0] }, { ...r.l[1], pos: L[1] }] }, PAS); const k = corps();
     if (avant && fin > 0 && t >= fin - 0.05) for (const j of [0, 1]) bassin = Math.max(bassin, avant[j].bassin.distanceTo(k[j].bassin) / PAS); avant = k; if (fin > 0 && t > fin + 1) { assert.ok(vu); return { bassin, direct: bassinsEnDirect() - direct }; }
   }
   assert.fail(`${id} ${issue} : la prise n'a pas eu lieu`);

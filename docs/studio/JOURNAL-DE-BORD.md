@@ -409,6 +409,10 @@ regarder les feintes : celui qui se fait feinter se jette en défense, bras tend
 mouvement ? **Soulevé bloqué** : il serre, tire, lâche. **Réflexe** : célèbre, puis attaque avant la fin.
 28. **Menu simplifié (0.141.0)** : le retrouver à l'ouverture ; Profil › Menu classique, puis Réglages › Jeu › « Menu simplifié » pour
 revenir. Téléphone tenu debout : reste-t-il une bande sombre vide au bout du menu, comme sur l'ancien le 25/12 ?
+29. **Provocation et danse du laamb (0.142.0)** : en Lutte libre puis en Folkstyle, le bouton « Provoc » sous la licence ; la danse
+    choisie dans Mon lutteur › Célébrations, en combat et après une victoire.
+30. **Le sol et le combat à deux (0.143.0)** : dans chaque style, arrête une attaque aux jambes (points ?), puis Ceinture et Bascule. À deux
+    téléphones : trois combats par style, puis changez d'hôte. Celui qui rejoint se sent-il à égalité ? New York : le plan est-il clair ?
 
 ---
 

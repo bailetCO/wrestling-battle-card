@@ -69,19 +69,34 @@ test('sur le dos : celui du dessus écrase le pont (2 points) et le garde sur le
   const { e } = auSolPar('souleve'), ev = toucher(e, 0, false); assert.deepEqual(points(ev), ['0+2 Mise en danger']);
   const c = e.sol!.corps!; assert.equal(c.mouv!.type, 'ecraser'); jusqua(e, toujours(0.5), () => !c.mouv, 3); assert.equal(c.pos, 'dos', 'puis l’arbitre les relève');
 });
-test('à plat ventre : le retournement est une roulade ceinturée qui fait traverser le tapis, puis il le tient de l’autre côté', () => {
+test('à plat ventre : la ceinture en pont le fait passer par-dessus lui, en avançant peu, puis il le tient de l’autre côté', () => {
   const { e } = auSolPar('simple-jambe'), h = toujours(0.5), c = e.sol!.corps!, avant = { ...c.place }, ev = toucher(e, 0, false);
-  assert.deepEqual(points(ev), ['0+2 Retournement']); assert.equal(e.sol!.corps!.mouv!.type, 'ceinture');
+  assert.deepEqual(points(ev), ['0+2 Ceinture']); assert.equal(e.sol!.corps!.mouv!.type, 'ceinture');
   let loin = 0, pire = 0, p = e.l.map((l) => ({ ...l.pos }));
   while (c.mouv) { pas(e, h); e.l.forEach((l, i) => { pire = Math.max(pire, Math.hypot(l.pos.x - p[i].x, l.pos.z - p[i].z)); }); p = e.l.map((l) => ({ ...l.pos })); }
   const apres = c; loin = Math.hypot(apres.place.x - avant.x, apres.place.z - avant.z);
-  assert.ok(loin > 0.9, `ils ont roulé de ${loin.toFixed(2)} m`); assert.ok(pire < 0.06, `sans saut (${(pire * 100).toFixed(1)} cm par image)`); assert.equal(apres.place.cote, -avant.cote); assert.equal(apres.pos, 'ventre');
+  assert.ok(loin > 0.4 && loin <= 0.6, `ils ont avancé de ${loin.toFixed(2)} m`); assert.ok(pire < 0.06, `sans saut (${(pire * 100).toFixed(1)} cm par image)`); assert.equal(apres.place.cote, -avant.cote); assert.equal(apres.pos, 'ventre');
 });
-test('Folkstyle : la bascule met sur le dos, se dégager le ramène à plat ventre, le renversement échange les places', () => {
-  const { e } = auSolPar('double-jambe', 'folk'), h = toujours(0.5); toucher(e, 0, false); assert.equal(e.sol!.corps!.mouv!.type, 'basculer');
+test('la ceinture est un vrai pont : hanches hautes, genoux pliés, pieds au tapis, les bras autour de la taille ; l’autre passe dessus, le ventre vers le ciel', () => {
+  const f = clip('sol-ceinture'), D = dureeFichier(f, 'reussie'), T = TAILLE_M, G = REGLES.combat3d.clips.gabarit; assert.ok(D <= 1.8, `${D} s`);
+  const p = imageFichier(f, 'reussie', D / 2)!, A = boudins(p.attaquant, 0, 0, G), B = boudins(p.defenseur, p.ecart, Math.PI, G), b = (l: typeof A, n: string) => l.find((x) => x.nom === n)!, h = (l: typeof A, n: string) => (b(l, n).a[1] + b(l, n).b[1]) / 2 * T;
+  assert.ok(h(A, 'bassin') > 0.4 && h(A, 'bassin') > h(A, 'epaules') + 0.15, `bassin ${h(A, 'bassin').toFixed(2)} m, épaules ${h(A, 'epaules').toFixed(2)} m`);
+  for (const c of ['Gauche', 'Droit']) { assert.ok((Math.min(b(A, 'pied' + c).a[1], b(A, 'pied' + c).b[1]) - b(A, 'pied' + c).r) * T < 0.06, `pied ${c} au tapis`); assert.ok(p.attaquant.pieces['tibia' + c] > 1.2, `genou ${c} plié`); }
+  assert.ok(dosVersLeHaut(p.attaquant) < -0.7 && dosVersLeHaut(p.defenseur) < -0.7, 'les deux le ventre vers le ciel'); assert.ok(h(B, 'bassin') > h(A, 'bassin') && h(B, 'epaules') > h(A, 'epaules'), 'l’autre est au-dessus');
+  const m = (c: string) => b(A, 'avantBras' + c).b; assert.ok(Math.hypot(...m('Gauche').map((x, i) => x - m('Droit')[i])) * T < 0.15, 'les mains jointes'); assert.ok(m('Gauche')[1] * T > h(B, 'epaules'), 'sur le ventre de l’autre');
+});
+test('Folkstyle : la bascule (au cœur de la zone) met sur le dos, se dégager le ramène à plat ventre, le renversement échange les places', () => {
+  const { e } = auSolPar('double-jambe', 'folk'), h = toujours(0.5); toucher(e, 0, true); assert.equal(e.sol!.corps!.mouv!.type, 'basculer');
   jusqua(e, h, (x) => !x.sol!.corps!.mouv, 3); assert.equal(e.sol!.corps!.pos, 'dos'); assert.notEqual(e.sol!.danger, null);
   assert.ok(textes(toucher(e, 1, false)).includes('Dégagé !')); jusqua(e, h, (x) => !x.sol!.corps!.mouv, 3); assert.equal(e.sol!.corps!.pos, 'ventre');
   const { e: f } = auSolPar('double-jambe', 'folk'); f.sol!.age = 4; assert.deepEqual(points(toucher(f, 1, true)), ['1+2 Renversement']); assert.equal(f.sol!.corps!.mouv!.type, 'switch'); assert.equal(f.sol!.dessus, 1);
+});
+
+test('lutte libre : projeté sur le dos et pas plaqué à temps, il revient à plat ventre, sans point ; plaqué, il y reste', () => {
+  const { e } = auSolPar('tour-de-hanche'), h = toujours(0.5), score = [...e.score], ev = jusqua(e, h, (x) => x.sol?.corps?.mouv?.type === 'sortie', 6);
+  assert.ok(Math.abs(e.sol!.age - P.retourVentreS) < 0.05); assert.ok(textes(ev).includes('À plat ventre')); assert.deepEqual(points(ev), []); assert.deepEqual(e.score, score);
+  jusqua(e, h, (x) => !x.sol!.corps!.mouv, 3); assert.equal(e.sol!.corps!.pos, 'ventre'); assert.equal(e.sol!.dessus, 0);
+  assert.ok(P.retourVentreS > P.installeS + 2, 'le temps de le plaquer');
 });
 
 // ---------- La sortie du tapis ----------
@@ -139,14 +154,12 @@ describe('la sortie du tapis (Corentin, 24/12/2026)', () => {
   });
   it('au sol : une roulade qui sort du cercle ne donne aucun point de sortie, le combat reprend debout au centre', () => {
     const { e } = auSolPar('simple-jambe'), h = toujours(0.5), c = e.sol!.corps!, R = e.l[1].pos.x + margeBord(e.l[1]);
-    c.place = { x: R - 0.5, z: 0, cap: 0, cote: 1 }; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c });
-    // La roulade va du côté opposé à celui qui tient, ou vers lui : on essaie les deux bords.
-    if (Math.max(...e.l.map((l) => -margeBord(l))) > 0) { c.place.x = R - 0.9; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c }); }
-    const avant = [...e.score]; let ev = toucher(e, 0, false), t = 0;
-    while (e.phase === 'sol' && t < 3) { ev = [...ev, ...pas(e, h)]; t += PAS; }
-    if (e.phase === 'sol') { c.place = { ...c.place, x: -R + 0.9 }; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c }); ev.push(...toucher(e, 0, false)); t = 0; while (e.phase === 'sol' && t < 3) { ev.push(...pas(e, h)); t += PAS; } }
+    // La ceinture avance peu : celui qui tient est tout juste dans le cercle, l'autre retombe dehors.
+    c.place = { x: -R + 0.51, z: 0, cap: 0, cote: 1 }; [e.l[0].pos, e.l[1].pos] = placesSol({ dessus: 0, ...c }); assert.ok(e.l.every((l) => margeBord(l) > 0), 'dedans au départ');
+    const avant = [...e.score], ev = toucher(e, 0, false); let t = 0;
+    while (e.phase === 'sol' && t < 3) { ev.push(...pas(e, h)); t += PAS; }
     assert.equal(e.phase, 'replace', 'ils sont sortis'); assert.ok(!points(ev).some((x) => x.includes('Sortie'))); assert.equal(e.score[1], avant[1]);
-    assert.ok(points(ev).every((x) => x === '0+2 Retournement'));
+    assert.ok(points(ev).every((x) => x === '0+2 Ceinture'));
   });
 });
 
@@ -213,7 +226,7 @@ test('l’écran annonce la position qui vient : « Plaquer » seulement s’il 
 test('le tombé : basculé sur le dos s’il était à plat ventre, tenu le temps que l’arbitre compte, chrono arrêté, puis c’est fini', () => {
   for (const [prise, mode, points] of [['simple-jambe', 'libre', 4], ['tour-de-hanche', 'libre', 6], ['simple-jambe', 'folk', 7]] as const) {
     const { e } = auSolPar(prise, mode), h = toujours(0), nom = `${prise}, ${mode}`, ev: Evenement[] = [];
-    for (let t = 0; t < 15 && e.sol?.tombe === undefined; t += PAS) { e.l[1].endurance = 1; ev.push(...pas(e, h, peutLancer(e, 0, 'sol') ? { ...RIEN, geste: 'sol', vise: 'zone' } : RIEN)); }
+    for (let t = 0; t < 15 && e.sol?.tombe === undefined; t += PAS) { e.l[1].endurance = 1; ev.push(...pas(e, h, peutLancer(e, 0, 'sol') ? { ...RIEN, geste: 'sol', vise: mode === 'folk' ? 'coeur' : 'zone' } : RIEN)); }
     assert.ok(e.sol?.tombe !== undefined, `${nom} : pas de tombé`);
     assert.equal(e.phase, 'sol'); assert.equal(positionAVenir(e.sol!.corps!), 'dos', nom); assert.ok(ev.some((x) => x.texte === 'Tombé !')); assert.ok(!ev.some((x) => x.type === 'fin'));
     const temps = e.temps, suite: Evenement[] = []; let dos = 0;
