@@ -126,7 +126,8 @@ export function avancerMesure(s: SequenceMesure, e: EtatTapis, ev: readonly Even
   for (const x of ev) {
     if (T.id === 'feintes' && x.type === 'annonce' && x.texte === 'Feinte !' && x.qui !== undefined) fait(`feintes:${x.qui}`);
     if (A && x.type === 'scene' && x.qui === A.qui) { fait(`${T.id}:${A.qui}`); s.prise = T.id; }
-    if (T.id === 'sol' && x.type === 'points' && x.qui === 0 && (x.texte === 'Ceinture' || x.texte === 'Mise en danger')) fait('sol:0');
+    if (T.id === 'sol' && x.type === 'points' && x.qui === 0 && x.texte === 'Ceinture') fait('sol:0');
+    if (T.id === 'sol' && x.type === 'annonce' && x.qui === 0 && x.texte === 'Plaqué !') fait('sol:0');
   }
   s.t += dt; s.pas = dt;
   const rang = rangDe(s.t);

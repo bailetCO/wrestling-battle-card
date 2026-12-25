@@ -16,7 +16,7 @@ export const ETAPES: readonly EtapeGuide[] = [
   { id: 'retour', texte: 'L’arbitre relève les lutteurs. Le chrono s’arrête, on revient au centre, il fait signe, et on repart.', bouton: null, court: 'L’arbitre vous relève, on repart du centre.' },
   { id: 'pres', texte: 'De près, la Pré-action change : tirade de bras, puis tête claquée au contact. Approche-toi et touche-la.', bouton: 'preparer', court: 'De près : la Pré-action devient tirade de bras.' },
   { id: 'projection', texte: 'Tu peux passer dans son dos : touche Projection ! Une projection ne passe presque jamais sans pré-action.', bouton: 'projection', court: 'Dans son dos : Projection !' },
-  { id: 'sol2', texte: 'Encore au sol. Le gros bouton dans le doré : 2 points ; sinon l’arbitre vous relève. Dessous, le même bouton te relève.', bouton: 'sol', court: 'Dessus : 2 points dans le doré. Dessous : il te relève.' },
+  { id: 'sol2', texte: 'Encore au sol. Dans le doré : 2 points à plat ventre ; sur le dos, tu cherches le tombé. Dessous, il te relève.', bouton: 'sol', court: 'Dessus : le doré. Dessous : il te relève.' },
   { id: 'defense', texte: 'À lui d’attaquer. Ta défense est automatique : elle tient si ta barre d’équilibre est haute. Tu peux aussi t’écarter.', bouton: 'joystick', court: 'Défense automatique : garde ton équilibre.' },
   { id: 'fin', texte: 'Dernière chose : un pied hors du cercle rouge donne 1 point à l’autre. Tu es prêt. Bon combat !', bouton: null, court: 'Pied hors du cercle : 1 point pour lui. Bon combat !' },
 ];
@@ -52,7 +52,7 @@ export function avancerGuide(g: Guide, e: EtatTapis, ev: readonly Evenement[], d
   else if (etape === 'jambes' || etape === 'projection') { ouvrir(etape === 'projection'); if (marque) aller(g, etape === 'jambes' ? 'sol' : 'sol2'); }
   else if (etape === 'sol' || etape === 'sol2') {
     if (e.phase === 'sol') { g.vu = true; lui.equilibre = Math.min(lui.equilibre, 15); } // la zone dorée est large : on apprend
-    if (etape === 'sol' && ev.some((x) => x.type === 'points' && x.qui === 0 && (x.texte === 'Ceinture' || x.texte === 'Mise en danger'))) aller(g, 'retour');
+    if (etape === 'sol' && ev.some((x) => x.type === 'points' && x.qui === 0 && x.texte === 'Ceinture')) aller(g, 'retour');
     // Le sol s'est fini sans retournement : on reprend l'attaque (étape 1), ou l'on passe à la suite (étape 2).
     else if (g.vu && e.phase !== 'sol' && e.phase !== 'scene') aller(g, etape === 'sol' ? 'jambes' : 'defense');
   } else if (etape === 'retour') { if (e.phase === 'debout') aller(g, 'pres'); }

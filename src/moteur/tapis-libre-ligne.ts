@@ -65,7 +65,7 @@ export function miroir(e: EtatTapis): EtatTapis {
     ...reste,
     ...(fenetrePlus ? { fenetrePlus: inv(fenetrePlus) } : {}),
     score: inv(e.score), plusGrosse: inv(e.plusGrosse), dernier: qui(e.dernier), gagnant: qui(e.gagnant), choisi: qui(e.choisi),
-    controle: inv(e.controle), elan: inv(e.elan), atouts: inv(e.atouts), manuel: inv(e.manuel), erreur: inv(e.erreur), manches: inv(e.manches),
+    controle: inv(e.controle), elan: inv(e.elan), atouts: inv(e.atouts), manuel: inv(e.manuel), erreur: inv(e.erreur),
     choix: e.choix ? { ...e.choix, qui: autre(e.choix.qui) } : null,
     l: inv([0, 1].map((j) => { const l = e.l[j]; return { ...l, pos: pt(l.pos), geste: l.geste ? { ...l.geste, reaction: l.geste.reaction ? { ...l.geste.reaction } : null } : null }; }) as [EtatTapis['l'][0], EtatTapis['l'][1]]),
     scene: e.scene ? {
@@ -157,7 +157,7 @@ function corpsLisible(c: Partial<CorpsSol> | null): boolean {
 export function etatLisible(x: unknown): x is EtatTapis {
   const e = x as Partial<EtatTapis> | null;
   if (!e || !PHASES_TAPIS.includes(e.phase as string) || !MODES.includes(e.mode as Mode) || !nombre(e.temps) || !nombre(e.periode)) return false;
-  for (const p of [e.score, e.plusGrosse, e.controle, e.elan, e.erreur, e.manches]) if (!paire(p, nombre)) return false;
+  for (const p of [e.score, e.plusGrosse, e.controle, e.elan, e.erreur]) if (!paire(p, nombre)) return false;
   if (!paire(e.manuel, (v) => typeof v === 'boolean') || !paire(e.atouts, (a) => nombre((a as { attaque?: unknown })?.attaque) && nombre((a as { defense?: unknown })?.defense))) return false;
   if (!paire(e.l, (l) => { const v = l as EtatTapis['l'][0] | null; return !!v && point(v.pos) && [v.equilibre, v.endurance, v.grande, v.fige, v.recharge, v.ouvert, v.allure, v.vers, v.repli, v.provoc].every(nombre) && (v.geste === null || (typeof v.geste?.id === 'string' && nombre(v.geste.age) && nombre(v.geste.duree))); })) return false;
   if (e.scene !== null && !(e.scene && typeof e.scene.action === 'string' && typeof e.scene.version === 'string' && point(e.scene.milieu) && [e.scene.cap, e.scene.de, e.scene.jusqua, e.scene.age, e.scene.duree].every(nombre) && e.scene.suite && (e.scene.meneur === 0 || e.scene.meneur === 1))) return false;
@@ -165,7 +165,7 @@ export function etatLisible(x: unknown): x is EtatTapis {
   if (e.sol?.tombe !== undefined && !nombre(e.sol.tombe)) return false;
   if (e.sol?.verdict !== undefined && !nombre(e.sol.verdict)) return false;
   if (e.sol !== null && !(e.sol && (e.sol.dessus === 0 || e.sol.dessus === 1) && nombre(e.sol.age) && paire(e.sol.centres, nombre) && (e.sol.fleches === undefined || paire(e.sol.fleches, point)))) return false;
-  if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente) && (e.replace.leve === undefined || (nombre(e.replace.leve) && e.replace.leve >= 0)))) return false;
+  if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente) && (e.replace.leve === undefined || (nombre(e.replace.leve) && e.replace.leve >= 0)) && (e.replace.reprise === undefined || (nombre(e.replace.reprise?.sous) && nombre(e.replace.reprise.dangers))))) return false;
   if (e.choix !== null && !(e.choix && (e.choix.qui === 0 || e.choix.qui === 1) && nombre(e.choix.age))) return false;
   return (e.gagnant === null || e.gagnant === 0 || e.gagnant === 1) && (e.fenetrePlus === undefined || paire(e.fenetrePlus, nombre)) && (e.periodesS === undefined || (Array.isArray(e.periodesS) && e.periodesS.every(nombre)));
 }
@@ -244,7 +244,7 @@ export class HoteLibre {
   private ouvrir(maintenant: number) {
     const m = this.reglage.mode, rx = m === 'reflexe';
     // À deux, tout le monde est à égalité : mêmes atouts, même élan. Style Réflexe : chacun défend lui-même au signal.
-    this.etat = tapisNeuf({ mode: m, manuel: [rx, rx], ...(rx ? { sol: this.reglage.sol ?? false } : {}) });
+    this.etat = tapisNeuf({ mode: m, manuel: [rx, rx], ...(rx ? { sol: this.reglage.sol ?? C.reflexe.sol } : {}) });
     this.partie++; this.phase = 'depart'; this.departA = maintenant + L.departS; this.abandon = null; this.revanche = [false, false];
     this.remplace = false; this.finPar = null; this.memoireRemplacant = null;
     this.aJouer = []; this.touches = []; this.faits = []; // les événements du combat d'avant ne sont pas rejoués

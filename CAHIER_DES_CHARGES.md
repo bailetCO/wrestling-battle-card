@@ -314,7 +314,7 @@ Illustrations officielles WBC Studio pour les 10 lutteurs (28/11/2026) : une ill
   - Réglages et modes avancés ouverts de la même façon (27/11/2026), pour ne pas noyer un débutant : ordinateur Fort à l'étape 9, combat entre amis (section « En ligne » de l'écran Combat) à l'étape 2 (avancé le 02/12/2026 par Corentin : c'est ce qui donne envie de rester et d'inviter ses amis), tutoriel des combos à l'étape 13, format Enchaînement à l'étape 14, durée infinie à l'étape 15, tutoriel du tournoi par équipe à l'étape 4 (réglable : `menu.etapeFonction`). Avant, ces choix n'apparaissent pas du tout (pas de bouton grisé). Les tutoriels courts et les quêtes du jour suivent : une quête qui demande un mode pas encore ouvert n'est jamais tirée. Un joueur déjà avancé voit ce que son étape a ouvert ; un joueur qui a déjà choisi l'ordinateur Fort le garde. Pas de raccourci « tout afficher ».
   - Bas du menu : les liens (Nouveautés, Ma sauvegarde, Installer le jeu, Donner mon avis, Signaler un bug, Confidentialité) regroupés derrière un bouton « Plus ».
   - Noms : l'arène devient la **Carrière** et le combat rapide devient l'**Entraînement** (les adresses et les sauvegardes ne changent pas ; « combat rapide » reste le nom du format en une période, en interclub et entre amis).
-  - **Entraînement à plusieurs styles** (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : à gauche les styles (Combat de cartes ; Lutte libre, Folkstyle et Réflexe sur le Tapis Libre ; Lutte de plage), au centre les réglages du style choisi sur son illustration, à droite l'essentiel des règles, « Règles complètes » (l'écran Règles pour les cartes, la fiche du jeu pour les autres) et « Combattre ». Réglages : cartes = difficulté, format, durée, adversaire (au hasard ou choisi dans la liste) ; lutte libre et Folkstyle = difficulté, défense automatique ou à la main (et, en lutte libre, l'entraînement guidé par Cocoach) ; Réflexe = niveau de 0 à 12 et le sol ; plage = adversaire (Christophe, le pêcheur, le rival) et difficulté, prise telle quelle. Les combats 3D partent tout de suite, sans leur carte d'accueil, et « Retour » ramène à l'Entraînement. Gains inchangés : ceux de l'Entraînement pour les cartes, rien pour les combats 3D. Les réglages sont retenus dans la sauvegarde (`entrainement`). **Étape 2 (19/12/2026)** : la durée se règle (lutte libre : 2 × 3 min, 1 × 3 min, sprint d'1 min ; Folkstyle : 3 périodes officielles, 3 × 1 min, 1 × 2 min ; Réflexe : 2 manches sur 3 ou 1 manche ; plage : 45 s, 1 min 30, 3 min) ; l'adversaire du tapis se choisit parmi l'ordinateur et les coachs du Nexus (Kaï_Sprawl, Léna.Folk, SableNoir, Mat_Olymp ; sans leur prime) ; les aides : « Conseils du coach » au combat de cartes (l'action que jouerait l'ordinateur Fort à ta place s'entoure d'or, étiquette « Conseil », pas pendant un tour guidé ni en auto) et « Signal ralenti » au Réflexe (ta fenêtre de défense × 1,6, l'adversaire n'en profite pas). Chiffres dans `REGLES.primeTime.entrainement`.
+  - **Entraînement à plusieurs styles** (Corentin, 19/12/2026, maquette validée : https://claude.ai/artifact/FN8mDYogdkdRYxstfrEz7V) : à gauche les styles (Combat de cartes ; Lutte libre, Folkstyle et Réflexe sur le Tapis Libre ; Lutte de plage), au centre les réglages du style choisi sur son illustration, à droite l'essentiel des règles, « Règles complètes » (l'écran Règles pour les cartes, la fiche du jeu pour les autres) et « Combattre ». Réglages : cartes = difficulté, format, durée, adversaire (au hasard ou choisi dans la liste) ; lutte libre et Folkstyle = difficulté, défense automatique ou à la main (et, en lutte libre, l'entraînement guidé par Cocoach) ; Réflexe = niveau de 0 à 12 et le sol ; plage = adversaire (Christophe, le pêcheur, le rival) et difficulté, prise telle quelle. Les combats 3D partent tout de suite, sans leur carte d'accueil, et « Retour » ramène à l'Entraînement. Gains inchangés : ceux de l'Entraînement pour les cartes, rien pour les combats 3D. Les réglages sont retenus dans la sauvegarde (`entrainement`). **Étape 2 (19/12/2026)** : la durée se règle (lutte libre : 2 × 3 min, 1 × 3 min, sprint d'1 min ; Folkstyle : 3 périodes officielles, 3 × 1 min, 1 × 2 min ; Olympique : 2 × 3 min, 1 × 3 min, sprint d'1 min depuis le 25/12/2026, le sol allumé par défaut ; plage : 45 s, 1 min 30, 3 min) ; l'adversaire du tapis se choisit parmi l'ordinateur et les coachs du Nexus (Kaï_Sprawl, Léna.Folk, SableNoir, Mat_Olymp ; sans leur prime) ; les aides : « Conseils du coach » au combat de cartes (l'action que jouerait l'ordinateur Fort à ta place s'entoure d'or, étiquette « Conseil », pas pendant un tour guidé ni en auto) et « Signal ralenti » au Réflexe (ta fenêtre de défense × 1,6, l'adversaire n'en profite pas). Chiffres dans `REGLES.primeTime.entrainement`.
   - Le réglage d'épuisement disparaît : valeur fixe, tour 30.
   - Combat auto seulement contre un lutteur déjà battu en jouant soi-même (voir Combat automatique).
   - Grand tutoriel raccourci (environ 2 minutes) ; tutoriels courts ouverts tout seuls à la première visite d'un mode.
@@ -3311,13 +3311,13 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     à égalité, la plus grosse prise, puis le dernier point ; à 0-0, **point en or**. Un **tombé** : victoire.
   - **Se déplacer** : un joystick (à gauche). Les deux lutteurs se font toujours face ; on ne se traverse pas, et l'on ne pousse pas
     l'autre en marchant sur lui. Le tapis : 9 m, zone rouge de 1 m, cercle d'or au centre.
-  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre**. **Pendant une prise** (Corentin, 24/12/2026, QCM du soir) : celui qui
-    la subit a **déjà les deux pieds en l'air** : elle va au bout, **ses points comptent**, puis retour au centre, même si l'attaquant a mis un
-    pied dehors. **Sinon** elle est arrêtée et ses points ne comptent pas : 1 point pour celui qui est encore dans le cercle (le défenseur qui
-    esquive et sort : 1 point pour l'attaquant ; les deux dehors en même temps : personne). L'instant où les pieds quittent le tapis est calculé
-    à l'avance pour chaque prise (`porteCalcule`, `REGLES.combat3d.tapisLibre.porte`) ; à la simple jambe, il garde un pied au sol jusqu'à la
-    chute. Un contre suit la même règle. **Au sol**, sortir ne donne aucun point : on
-    reprend debout, au centre. En Folkstyle, la fuite du tapis garde sa règle (avertissement, puis 1 point).
+  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre** (les deux dehors en même temps : personne). **Une prise réussie
+    ou un contre, lancés dans le cercle, comptent** même s'ils finissent dehors : la prise va au bout, puis retour au centre (Corentin, QCM
+    du 25/12/2026 ; avant, il fallait que l'autre ait déjà les pieds en l'air). **Une attaque arrêtée** (bloquée, ou écrasée avec passage
+    derrière) garde la règle du 24/12/2026 : l'action s'arrête, 1 point pour celui qui est encore dans le cercle. **Au sol**, sortir ne
+    donne aucun point. Lutte libre et Olympique : on reprend debout, au centre. **Folkstyle : on reprend au sol, au centre, dans la même
+    position** (Corentin, QCM du 25/12/2026) ; le travail continue où il en était : temps passé dessous, mises en danger déjà faites,
+    avertissement. En Folkstyle, la fuite du tapis debout garde sa règle (avertissement, puis 1 point).
   - **Le replacement** (sortie, arbitre qui relève les lutteurs, nouvelle période, scène finie trop près du bord) : **le chrono s'arrête**,
     les deux **reviennent au centre en marchant** (jamais de téléportation ; du sol, ils se relèvent d'abord), **l'arbitre fait signe de
     lutter**, puis le chrono et les boutons repartent ensemble. Le coup d'envoi se fait de la même façon.
@@ -3366,7 +3366,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     `outils/clips/sol.ts`, affichage : `src/monde/sol-positions.ts`, chiffres : `REGLES.combat3d.tapisLibre.solPositions`, tests :
     `tests/tapis-sol-positions.test.ts`). Avant, ils restaient dans la dernière pose de la prise.
     - **Prise à 4 points** : il tombe sur le dos et y reste 3,6 s au plus s'il n'est pas plaqué ; l'attaquant vient se coucher en travers, un bras sur la tête, l'autre sur le
-      bassin. Dessus, toucher dans le doré l'écrase : 2 points (« Mise en danger », comme un retournement). Dessous, le doré le fait
+      bassin. Dessus, toucher dans le doré le plaque : **aucun point** (la projection a déjà compté la mise en danger ; Corentin, QCM du 25/12/2026, avant : 2 points), mais une chance de tombé s'il est à bout de souffle ; sinon il revient aussitôt à plat ventre et le combat continue au sol. Dessous, le doré le fait
       rouler à plat ventre et le combat continue au sol ; le cœur du doré (la bande blanche) le relève directement.
     - **Prise à 2 points** : l'attaquant le lâche, il se tourne en tombant (épaules et bras d'abord, le bassin ensuite) et finit à plat
       ventre, tenu sur le côté.
@@ -3379,10 +3379,10 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       Folkstyle : la mise en danger. Olympique : bloqué si sa barre d'équilibre était sous 60 à la chute (jeu de la flèche, sans points en plus).
     - **Deux actions différentes au sol** (Corentin, 25/12/2026) : la **ceinture** roule l'autre et revient à la position de départ
       (2 points) ; la **bascule** (Folkstyle, Olympique) le met sur le dos pour chercher le tombé. En Folkstyle : la zone dorée ceinture, son
-      cœur (la bande blanche) bascule. En Olympique : bouton Impact, bouton Hanché. Un geste qui gagne la période se voit en entier.
+      cœur (la bande blanche) bascule. En Olympique : bouton Impact, bouton Hanché. Un geste qui gagne le combat se voit en entier.
     - **Les égalités** (25/12/2026) : deux gestes au même instant ne donnent plus l'avantage au premier lutteur de la liste (l'hôte, en
       ligne) ; deux lutteurs dehors en même temps : aucun point. En Folkstyle, les secondes de mise en danger déjà tenues comptent si l'on sort
-      du tapis ; sans choix de position après 10 s, on reprend debout.
+      du tapis (puis on reprend au sol) ; sans choix de position après 10 s, on reprend debout.
     - Folkstyle : la bascule met sur le dos, se dégager ramène à plat ventre, le renversement échange les places. Réflexe sans le sol :
       les deux se relèvent vite, sans attendre.
     - **Le tombé se voit** : à plat ventre, il est d'abord basculé sur le dos ; l'autre l'y tient 1,6 s, le temps que l'arbitre compte
@@ -3429,12 +3429,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
   - **Le style Olympique** (nom donné par Corentin le 25/12/2026 ; avant : « style Réflexe », encore employé plus bas et dans le code) (Corentin, 18/12/2026 ; étape 1 : le combat debout ; chiffres : `REGLES.combat3d.tapisLibre.reflexe`). Un
     **troisième style** à côté de la lutte libre et du Folkstyle, qui ne changent pas. On s'inspire du fonctionnement d'un combat de
     référence (`docs/studio/ANALYSE-COMBAT-REFERENCE.md`), jamais de ses visuels, de ses textes ni de ses sons. Choix de Corentin (QCM) :
-    8 boutons ; on garde l'endurance, la Grande Prise et le conseil d'une ligne ; le sol en option. **Boutons, noms et rôles fixés par
+    8 boutons ; on garde l'endurance, la Grande Prise et le conseil d'une ligne ; le sol en option (allumé par défaut depuis le 25/12/2026). **Boutons, noms et rôles fixés par
     Corentin le 18/12 après son essai sur iPhone.**
-    - **Le combat** (Corentin, 18/12) : **le premier à 10 points gagne la période** ; une période dure 2 minutes au plus, et à la fin
-      du temps celui qui mène la gagne (à égalité : 30 secondes où le premier point la donne, puis la meilleure endurance). Les
-      scores repartent de zéro à chaque période. **Deux périodes gagnées sur trois : le combat est gagné.** Pas d'écart de points.
-      Compte à rebours 3, 2, 1 au départ. Après une amenée, **pas de sol** : les points, puis retour au centre en marchant (le sol s'activera en option, étape 3).
+    - **Le combat : les vraies règles** (Corentin, QCM du 25/12/2026 ; avant : des périodes gagnées à 10 points, 2 sur 3) : **deux périodes
+      de 3 minutes, un seul score, 10 points d'écart : victoire tout de suite** ; un tombé aussi. À la fin du temps, le plus de points ;
+      à égalité, la plus grosse prise, puis le dernier point ; à 0-0, 30 secondes de point en or, puis la meilleure endurance.
+      Compte à rebours 3, 2, 1 au départ. Sans le sol : après une amenée, les points, puis retour au centre en marchant.
     - **La règle** : une attaque passe si l'autre ne l'a pas défendue. Le joueur défend lui-même, au signal ; l'ordinateur défend
       selon une chance (son niveau, sa barre d'équilibre, s'il est tenu).
     - **Huit boutons toujours là, en arc autour du pouce droit** (demande de Corentin) ; le joystick est fixe :
@@ -3492,11 +3492,11 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       attaque arrive. **Le même écran téléphone debout ou couché** : la taille de
       l'arc suit la hauteur de l'écran (de 66 % à 100 %), les boutons ne montent jamais sur les licences.
     - **Le sol en option, aux boutons** (Corentin, 18/12 ; `reflexe.solBoutons` ; noms choisis par lui). « Le sol : Non / Oui » sur
-      l'accueil (Non par défaut, retenu sur le téléphone). La jauge reste le sol de la **lutte libre** ; en style Réflexe, le sol se
+      l'accueil (**Oui par défaut**, Corentin, QCM du 25/12/2026 ; avant : Non ; le choix du joueur est retenu sur le téléphone). La jauge reste le sol de la **lutte libre** ; en style Réflexe, le sol se
       joue avec les mêmes boutons que debout, qui changent de nom, et la même règle : une action passe si l'autre ne l'a pas
       défendue au signal « Maintenant ».
       - **Dessous** : **Échapper** (bouton Impact : il se relève, aucun point, on reprend debout), **Switch** (bouton Matraquage : il
-        passe dessus, 2 points), **Feinte** (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), **Verrou**
+        passe dessus, **1 point** en Olympique, 2 en Folkstyle : comme en vrai ; Corentin, QCM du 25/12/2026), **Feinte** (elle allume le signal « Retenir » de l'autre : s'il mord, il est ouvert), **Verrou**
         (bouton Sprawl : au signal, il bloque la Bascule et la Ceinture).
       - **Dessus** : **Bascule** (bouton Hanché : elle met l'autre sur le dos, 2 points), **Ceinture** (bouton Impact, 25/12/2026 : il
         roule, 2 points, et l'on reste au sol ; après deux, l'arbitre relève), **Pression** (bouton Matraquage : la barre
@@ -3579,7 +3579,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       s'allume plus tôt. Au sol (jauge à viser), c'est ce que l'invité a visé sur son écran qui compte.
       **L'équité** (25/12/2026, après un test entre amis où l'hôte gagnait trop ; `ligne.equite`) : l'élan des attaques de l'invité a déjà un
       peu commencé quand elles arrivent (en Olympique : seulement si les deux attaquent ensemble), celui de l'hôte dure un peu plus, selon le retard mesuré (rien sans retard ; en Olympique, le Sprawl parfait de l'invité se juge comme celui de l'hôte) ; les boutons de
-      l'invité partent tout de suite ; son lutteur suit son joystick sans attendre l'hôte et l'adversaire glisse sans à-coups. Les deux joueurs doivent avoir la même version (`ligne.protocole` : 3).
+      l'invité partent tout de suite ; son lutteur suit son joystick sans attendre l'hôte et l'adversaire glisse sans à-coups. Les deux joueurs doivent avoir la même version (`ligne.protocole` : 4).
     - **Les coupures** : invité muet 1,5 s, l'écran le dit ; son dernier joystick ne vaut que 0,3 s (`commandeMaxS`) : au-delà, son lutteur s'arrête, et s'il cache l'appli son téléphone envoie aussitôt « joystick lâché » (F3, lot F, 22/12/2026 : avant, 3 s, et son lutteur sortait du tapis tout seul, point offert à l'hôte) ; l'hôte qui revient sur l'appli reprend le combat où il était, sans bond ; 10 s, il a quitté et l'autre gagne. Si
       c'est l'hôte qui se tait 10 s, l'invité lit « connexion perdue ». Celui qui quitte pendant le combat perd.
       **F3 bis (Corentin, QCM J7 à J9 du 22/12/2026)** : (J7) l'invité qui quitte l'appli (son téléphone le dit aussitôt : `cache`)

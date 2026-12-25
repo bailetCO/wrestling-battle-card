@@ -17,6 +17,17 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.144.0',
+    date: '2026-12-25',
+    lignes: [
+      'Olympique : les vraies règles. Deux périodes de 3 minutes, un seul score, victoire à 10 points d’écart ou par tombé.',
+      'Olympique : le combat continue maintenant au sol (tu peux toujours l’éteindre avant le combat), et le Switch vaut 1 point.',
+      'Au bord du tapis : une prise réussie, lancée dans le cercle, compte même si elle finit dehors.',
+      'Folkstyle : si vous sortez du tapis au sol, vous reprenez au sol, au centre, dans la même position.',
+      'Lutte libre : plaquer l’adversaire juste après une projection ne donne plus 2 points, mais peut toujours donner le tombé.',
+    ],
+  },
+  {
     version: '0.143.0',
     date: '2026-12-25',
     lignes: [
