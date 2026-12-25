@@ -1,0 +1,52 @@
+# L'application iPhone (dossier app-iphone/, 25/12/2026) : construit le jeu, l'enferme dans l'application et l'essaie sur un
+# iPhone simulé, sur un Mac de GitHub (gratuit : dépôt public). N'envoie rien à Apple, ne publie rien, n'a besoin d'aucune clé.
+# Le résultat (captures, journal) se télécharge en bas de la page du lancement, « Artifacts ».
+name: Application iPhone (essai)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/app-iphone]
+    paths: ['app-iphone/**', '.github/workflows/app-iphone.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulateur:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Outils du jeu
+        run: npm ci
+      - name: Outils de l'application
+        run: npm ci
+        working-directory: app-iphone
+      - name: Le jeu, puis l'application
+        run: npm run preparer
+        working-directory: app-iphone
+      - name: Construction pour l'iPhone simulé
+        working-directory: app-iphone/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+          du -sh build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Essai sur l'iPhone simulé
+        working-directory: app-iphone
+        run: ./essai-simulateur.sh ios/App/build/Build/Products/Debug-iphonesimulator/App.app resultat
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-iphone
+          path: app-iphone/resultat
+          if-no-files-found: ignore
+          retention-days: 14
