@@ -80,6 +80,15 @@ export function effortRate(avant: readonly MemoireEffort[], e: Pick<EtatTapis, '
   }
   return null;
 }
+/** Style Olympique, au sol : un geste vient de partir (il dure presque une seconde avant de réussir ou d'être arrêté). La scène de l'effort se
+ *  montre dès l'élan : l'autre voit venir l'attaque sur les corps, pas seulement au signal (25/12/2026). Null : rien ne vient de partir. */
+export function effortElan(avant: readonly MemoireEffort[], e: Pick<EtatTapis, 'l' | 'mode'>, s: Pick<Sol, 'dessus' | 'tombe'> & CorpsSol): { qui: Qui; clip: string } | null {
+  if (e.mode !== 'reflexe' || s.mouv || s.tombe !== undefined) return null;
+  for (const qui of [s.dessus, autre(s.dessus)]) {
+    const g = e.l[qui].geste?.id; if (g && g !== avant[qui].geste && g in K.efforts.gestes) return { qui, clip: (s.pos === 'ventre' && K.efforts.gestes[g]) || K.efforts[s.pos][qui === s.dessus ? 'dessus' : 'dessous'] };
+  }
+  return null;
+}
 /** Toutes les scènes du poids des corps, à charger avec les autres. */
 export const clipsEfforts = (): string[] => [...new Set([K.tombe, ...(['ventre', 'dos', 'quatre'] as const).flatMap((p) => Object.values(K.efforts[p])), ...Object.values(K.efforts.gestes).filter(Boolean)])];
 /** Lance un passage (s'il y en avait un, il est d'abord mené à sa fin). Rend sa durée. */

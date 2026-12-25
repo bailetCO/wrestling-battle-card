@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import { boudins } from '../moteur/corps-solides';
-import { clipSol, effortRate, memoireEffort, meneurSol, type MemoireEffort } from '../moteur/sol-positions';
+import { clipSol, effortElan, effortRate, memoireEffort, meneurSol, type MemoireEffort } from '../moteur/sol-positions';
 import { capVers, type EtatTapis, type Point, type Qui, type Sol } from '../moteur/tapis-libre';
 import { HAUTEUR_PERSONNAGE } from './modeles';
 import { bassinDe, dureeDe, enFichier, instantDe, type Posture } from './lutteurs3d';
@@ -60,7 +60,7 @@ interface Lever { t0: number; vers: number; bassin: THREE.Vector3; depuis: numbe
 export function creerSolPositions(m: number) {
   let signe = '', debutBoucle = 0, deboutDepuis = 0;
   // Un essai raté se voit : sa scène, depuis quand, et la force de celui qui pousse.
-  let effort: { clip: string; depuis: number; force: number } | null = null, memoire: MemoireEffort[] | null = null;
+  let effort: { clip: string; depuis: number; force: number } | null = null, memoire: MemoireEffort[] | null = null; const elanVu: [boolean, boolean] = [false, false];
   const forceDe = (e: EtatTapis, j: Qui) => mele(A.force[0], A.force[1], borne(e.l[j].endurance / REGLES.combat3d.tapisLibre.endurance.max));
   const enBas = [false, false];
   const trajets: (Trajet | null)[] = [null, null], levers: (Lever | null)[] = [null, null];
@@ -167,8 +167,12 @@ export function creerSolPositions(m: number) {
       const pret = (clip: string) => enFichier(clip) || !enFichier(clipSol(c)), tombe = s.tombe !== undefined && !c.mouv && pret(POS.tombe);
       const cle = `${s.dessus}|${c.pos}|${c.place.cote}|${c.mouv?.type ?? ''}|${tombe}`, nouveau = cle !== signe;
       if (nouveau) { signe = cle; debutBoucle = heure; effort = null; }
-      // Il a poussé et ça n'est pas passé : on le voit, et l'autre réagit de tout son corps ; puis la position reprend.
-      const rate = !nouveau && memoire ? effortRate(memoire, e, { dessus: s.dessus, tombe: s.tombe, ...c }) : null, essai = !!rate && pret(rate.clip);
+      // Un geste part (style Olympique), ou il a poussé et ça n'est pas passé : on le voit, et l'autre réagit de tout son corps ; puis la position reprend.
+      const S = { dessus: s.dessus, tombe: s.tombe, ...c }, elan = !nouveau && memoire ? effortElan(memoire, e, S) : null;
+      let rate = elan ?? (nouveau || !memoire || effort ? null : effortRate(memoire, e, S));
+      if (elan) elanVu[elan.qui] = true; else if (rate && elanVu[rate.qui]) rate = null; // sa poussée a déjà été montrée au départ du geste : une seule fois
+      for (const j of [0, 1] as Qui[]) if (!e.l[j].geste) elanVu[j] = false;
+      const essai = !!rate && pret(rate.clip);
       if (rate && essai) effort = { clip: rate.clip, depuis: heure, force: forceDe(e, rate.qui) };
       memoire = arrive ? null : memoireEffort(e);
       const fini = !!effort && heure - effort.depuis >= dureeDe(effort.clip, 'reussie'); if (fini) { debutBoucle = effort!.depuis + dureeDe(effort!.clip, 'reussie'); effort = null; }
@@ -197,6 +201,6 @@ export function creerSolPositions(m: number) {
       return lever(j, montre[j]!, x, dureeS, e.l[j].pos, capVers(e, j), heure);
     },
     /** Ni au sol ni en train de se relever : on oublie tout. */
-    hors() { if (signe) { signe = ''; effort = null; memoire = null; levers[0] = levers[1] = null; trajets[0] = trajets[1] = null; } },
+    hors() { if (signe) { signe = ''; effort = null; memoire = null; elanVu[0] = elanVu[1] = false; levers[0] = levers[1] = null; trajets[0] = trajets[1] = null; } },
   };
 }

@@ -76,7 +76,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
   <div class="tl-fleche" id="fleche" aria-live="polite"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M32 6 54 30H40v28H24V30H10z" fill="#ffd166" stroke="#0a2250" stroke-width="3" stroke-linejoin="round"/></svg><b id="fleche-texte"></b><span><i id="fleche-barre"></i></span></div>
   <div class="tl-sol" id="sol" role="group" aria-label="Au sol">
     <div class="tl-jauge" id="jauge" aria-hidden="true"><u id="jauge-zone"></u><b id="jauge-coeur"></b><i id="jauge-curseur"></i></div>
-    <button type="button" class="tl-geste tl-gros tl-sol-bouton" id="sol-bouton"><span>Retourner</span></button>
+    <button type="button" class="tl-geste tl-gros tl-sol-bouton" id="sol-bouton"><span>Ceinture</span></button>
   </div>
   <p class="tl-aide" id="aide"></p>
 
@@ -118,8 +118,8 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Jambes.</b> Double jambe de près, simple jambe de plus loin : 2 points.</li>
       <li><b>Projection.</b> De près : 4 points. Elle ne passe presque jamais sans pré-action.</li>
       <li><b>La défense.</b> Elle est automatique : garde ton équilibre et ton endurance. Tu peux aussi t’écarter : il attaque dans le vide.</li>
-      <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : tu le retournes (2 points). Dessous : tu te relèves.</li>
-      <li><b>Sur le dos.</b> Après une projection, il reste sur le dos. Dessus : tu le plaques (2 points). Dessous : le doré te remet à plat ventre, la bande blanche te relève d’un coup.</li>
+      <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : ceinture, tu roules avec lui (2 points) ; s’il est sur le dos, tu le plaques (2 points). Dessous : tu te relèves. Projeté sur le dos et pas plaqué, il revient à plat ventre.</li>
+      <li><b>Sur le dos.</b> Après une projection, il est sur le dos pendant 3 à 4 secondes. Dessus : plaque-le vite (2 points). Dessous : le doré te remet à plat ventre, la bande blanche te relève d’un coup.</li>
       <li><b>Le tombé.</b> Dessus, retourne un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c’est le tombé. Garde ton souffle pour ne pas te faire plaquer.</li>
       <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre, et la prise en cours s’arrête ; si elle a déjà soulevé son adversaire, elle va au bout et compte. Au sol, sortir ne donne rien : on reprend debout, au centre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
@@ -129,20 +129,20 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Le combat.</b> Le premier à 10 points gagne la période (2 minutes au plus, sinon celui qui mène). Deux périodes gagnées sur trois : victoire.</li>
       <li><b>La règle.</b> Une attaque passe si l’autre ne l’a pas défendue. Tout se joue au bon moment.</li>
       <li><b>Impact 2 jambes.</b> De près comme de loin : il tombe sur le dos, 4 points, s’il ne sprawle pas. <b>Single leg</b> : 2 points, d’un peu plus loin.</li>
-      <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas.</li>
+      <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas. Avec le sol, un Sprawl parfait te fait passer derrière lui : 2 points.</li>
       <li><b>Sa barre.</b> Plus sa barre d’équilibre est basse, plus son signal est court : il défend mal. Fais-la baisser, puis attaque.</li>
       <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
       <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
       <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
-      <li><b>Le sol, en option.</b> « Le sol : Oui » sur l’accueil. Tes boutons changent de nom. Dessous : Échapper (tu te relèves), Switch (2 points), Feinte, Verrou. Dessus : Bascule (2 points), Pression, Recul, Retenir.</li>
-      <li><b>Sur le dos.</b> Après une Bascule, une flèche s’affiche : pousse ton joystick dans son sens. Dessus, tu tiens : 2,6 secondes, c’est le tombé, tu gagnes le combat. Dessous, tu fais le pont pour sortir.</li>
+      <li><b>Le sol, en option.</b> « Le sol : Oui » sur l’accueil. Tes boutons changent de nom. Dessous : Échapper (tu te relèves), Switch (2 points), Feinte, Verrou. Dessus : Ceinture (2 points, il revient à plat ventre), Bascule (2 points, sur le dos), Pression, Recul, Retenir.</li>
+      <li><b>Sur le dos.</b> Après une Bascule, ou une projection quand sa barre est basse, une flèche s’affiche : pousse ton joystick dans son sens. Dessus, tu tiens : 2,6 secondes, c’est le tombé, tu gagnes le combat. Dessous, tu fais le pont pour sortir.</li>
       <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
       <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
     </ul>
     <ul id="regles-folk" hidden>
       <li><b>Le combat.</b> Trois périodes : 1 min 30, 1 min, 1 min. 15 points d’écart : victoire tout de suite. Un tombé : victoire aussi.</li>
-      <li><b>L’amenée au sol.</b> Jambes ou projection : toujours 3 points. Une projection sur le dos met en plus l’autre en danger tout de suite.</li>
-      <li><b>Dessus.</b> Touche dans le doré pour le basculer sur le dos, puis il est tenu : 2 secondes, 2 points ; 3 secondes, 3 ; 4 secondes, 4.</li>
+      <li><b>L’amenée au sol.</b> Jambes ou projection : toujours 3 points. Passer derrière une attaque écrasée aussi. Une projection sur le dos met en plus l’autre en danger tout de suite.</li>
+      <li><b>Dessus.</b> Touche dans le doré : ceinture, tu roules avec lui, 2 points, et il revient à plat ventre. Au <em>cœur</em> du doré (la bande blanche) : tu le bascules sur le dos. Tenu 2 secondes, 2 points ; 3 secondes, 3 ; 4 secondes, 4.</li>
       <li><b>Dessous.</b> Touche dans le doré : tu t’échappes, 1 point. Au <em>cœur</em> du doré (la bande blanche) : tu le renverses, 2 points, et tu passes dessus.</li>
       <li><b>En danger.</b> Touche dans le doré pour te dégager : il ne marque que ce qu’il a déjà tenu.</li>
       <li><b>Le temps de contrôle.</b> Le temps passé dessus est compté. 30 secondes de plus que l’autre : 1 point à la fin.</li>

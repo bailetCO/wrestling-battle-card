@@ -17,8 +17,8 @@ export interface MemoireIA {
   /** Secondes avant sa prochaine attaque, le bouton qu'il prépare, et s'il a déjà fait sa pré-action. */ attaqueDans: number; projet: Bouton | null; prepare: boolean;
   /** Le sens dans lequel il tourne, et quand il en change. */ sens: 1 | -1; changeDans: number;
   /** Style Réflexe, sur le dos : la flèche qu'il a vue, son temps de réaction, et s'il la suit bien. */ fleche?: object; flecheDans?: number; flecheJuste?: boolean;
-  /** Au sol : il était dans sa zone à l'image d'avant, quand il essaiera au hasard, et s'il vise le cœur (Folkstyle : le renversement). */ dedans: boolean; solDans: number; coeur: boolean;
-  /** Au sol : il a vu le curseur entrer dans sa zone et va appuyer dans ces secondes-là (son temps de réaction) ; null : rien de prévu. */ appuiDans?: number | null;
+  /** Au sol : il était dans sa zone à l'image d'avant, quand il essaiera au hasard, et s'il vise le cœur (Folkstyle : le renversement, la bascule). */ dedans: boolean; solDans: number; coeur: boolean;
+  /** Au sol : il a vu le curseur entrer dans sa zone et va appuyer dans ces secondes-là (son temps de réaction) ; null : rien de prévu. */ appuiDans?: number | null; /** Cet appui-là vise le cœur (la bascule du Folkstyle) : il part à son heure, jamais avancé. */ appuiCoeur?: boolean;
 }
 const entre = (h: Hasard, [a, b]: readonly number[]) => a + (b - a) * h();
 export const memoireIA = (h: Hasard, niveau: number, mode: Mode = 'libre'): MemoireIA => ({ attaqueDans: entre(h, niveauxDe(mode)[niveau].attaqueS), projet: null, prepare: false, sens: h() < 0.5 ? 1 : -1, changeDans: 1.5, dedans: false, solDans: 1.5, coeur: false, appuiDans: null });
@@ -45,26 +45,27 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
     m.solDans -= dt * (N.rythme ?? 1) * (lui.ouvert > 0 || lui.equilibre < 50 ? 2.5 : 1);
     if (m.solDans > 0) return rien;
     // Dessus : il presse d'abord (selon son niveau), puis il bascule. Dessous : il feinte parfois, puis il s'échappe ou tente le Switch.
-    const id = dessus ? (lui.equilibre >= 60 && h() < N.prepare ? 'sol-pression' : 'sol-bascule') : h() < N.prepare * 0.5 ? 'sol-feinte' : h() < 0.55 ? 'sol-echapper' : 'sol-switch';
+    const id = dessus ? (lui.equilibre >= 60 && h() < N.prepare ? 'sol-pression' : h() < 0.5 ? 'sol-bascule' : 'sol-ceinture') : h() < N.prepare * 0.5 ? 'sol-feinte' : h() < 0.55 ? 'sol-echapper' : 'sol-switch';
     if (!peutLancer(e, j, id)) return rien;
     m.solDans = entre(h, N.attaqueS) * 0.7; return { ...rien, geste: id };
   }
   if (e.phase === 'sol') {
     // Quand le curseur entre dans sa zone, il touche (selon sa précision) ; de temps en temps, il essaie au mauvais moment.
-    // Folkstyle, dessous : il vise parfois le cœur de sa zone (le renversement), surtout aux niveaux élevés.
-    const vise = viseSol(e, j, dt), veutCoeur = m.coeur && e.mode === 'folk' && e.sol!.dessus !== j && e.sol!.danger === null;
-    const dedans = veutCoeur ? vise === 'coeur' : e.mode === 'folk' && e.sol!.dessus !== j ? vise === 'zone' : vise !== 'hors', entree = dedans && !m.dedans; m.dedans = dedans; m.solDans -= dt;
+    // Folkstyle : il vise parfois le cœur de sa zone (dessous, le renversement ; dessus, la bascule sur le dos), surtout aux niveaux élevés.
+    const vise = viseSol(e, j, dt), veutCoeur = m.coeur && e.mode === 'folk' && e.sol!.danger === null;
+    // Le cœur est très court : il l'anticipe de son temps de réaction (sinon le curseur en est toujours sorti quand il appuie).
+    const dedans = veutCoeur ? (e.sol!.dessus === j ? viseSol(e, j, dt + C.sol.reactionIAS) : vise) === 'coeur' : e.mode === 'folk' && e.sol!.dessus !== j ? vise === 'zone' : vise !== 'hors', entree = dedans && !m.dedans; m.dedans = dedans; m.solDans -= dt;
     if (!peutLancer(e, j, 'sol')) { m.appuiDans = null; return rien; }
     // Son temps de réaction (C.sol.reactionIAS, Corentin, 23/12/2026) : il appuie un peu après avoir vu le curseur entrer, et rate
     // si le curseur est déjà sorti de sa zone (comme un joueur).
     if (m.appuiDans != null) {
       m.appuiDans -= dt;
       // `auBordIA` : au bord de sa zone, il n'attend plus (le curseur en sortirait avant son appui).
-      const auBord = C.sol.auBordIA && viseSol(e, j, dt) !== 'hors' && viseSol(e, j, 2 * dt) === 'hors';
+      const auBord = C.sol.auBordIA && !m.appuiCoeur && viseSol(e, j, dt) !== 'hors' && viseSol(e, j, 2 * dt) === 'hors';
       if (m.appuiDans > 0 && !auBord) return rien;
       m.appuiDans = null; return { ...rien, geste: 'sol' };
     }
-    if (entree && h() < N.sol) { m.coeur = h() < N.sol * 0.3; if (C.sol.reactionIAS > 0) { m.appuiDans = C.sol.reactionIAS; return rien; } return { ...rien, geste: 'sol' }; }
+    if (entree && h() < N.sol) { m.coeur = h() < N.sol * (e.sol!.dessus === j ? 0.7 : 0.3); if (C.sol.reactionIAS > 0) { m.appuiDans = C.sol.reactionIAS; m.appuiCoeur = !!veutCoeur && e.sol!.dessus === j; return rien; } return { ...rien, geste: 'sol' }; }
     if (m.solDans <= 0) { m.solDans = entre(h, [1.6, 3.2]); if (vise === 'hors' && h() < 0.5) return { ...rien, geste: 'sol' }; }
     return rien;
   }

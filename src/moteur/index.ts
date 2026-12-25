@@ -30,6 +30,7 @@ export * from './coureur';
 export * from './objets-collection';
 export * from './carte-monde';
 export * from './ville';
+export * from './plan-ville';
 export * from './trottinette';
 export * from './saut';
 export * from './parachute';

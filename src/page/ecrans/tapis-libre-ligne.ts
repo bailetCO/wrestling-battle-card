@@ -7,6 +7,7 @@ import { REGLES, modeleApercu, objetPorte, objetsCasier, skinPorte, skinsPropose
 import { creerHasard } from '../../moteur/hasard';
 import { lireAvatar } from '../../moteur/monde';
 import type { Mode } from '../../moteur/tapis-libre';
+import type { EtatTapis } from '../../moteur/tapis-libre';
 import { encoderLigne, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, type PhaseLigne, type Profil, type ReglageLigne } from '../../moteur/tapis-libre-ligne';
 import { cheminImage } from '../../moteur/menu-principal';
 import type { Role } from '../enligne';
@@ -41,7 +42,7 @@ import { texteRechercheSalle } from './connexion-salle';
 const L = REGLES.combat3d.tapisLibre.ligne, TL = REGLES.primeTime.tapis;
 const IMG = import.meta.env?.BASE_URL ?? './';
 const maintenant = () => performance.now() / 1000;
-const NOMS_MODES: Record<Mode, string> = { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Réflexe' };
+const NOMS_MODES: Record<Mode, string> = { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Olympique' };
 /** Le sujet du fil : deux salles de même code, dans deux modes de jeu, ne se croisent pas. */
 const SUJET = 'tapislibre';
 
@@ -257,6 +258,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
         phaseVue = r.phase;
         return r;
       },
+      ...(invite ? { places: (e: EtatTapis, dt: number, moi: { x: number; z: number }) => invite.places(e, maintenant(), dt, moi) } : {}),
       // F3 bis (J8, J9 ; relecture du 22/12/2026) : une seule règle, sur les deux téléphones, à partir du motif dit par l'hôte.
       resultat: () => resultatLigne({
         hote: !!hote, classe, finPar: hote ? hote.finPar : invite!.finPar,

@@ -109,6 +109,8 @@ import { lutteursDuClubVivant, noterObjetTrouve, noterParole } from '../carnet-m
 import { avisACacher, avisPresent, clubVivantACacher, estAvis, indiceAvis, majAvis, nomAvis, persosClubVivant, phraseAuClub, rangClubVivant, refusAvisRecherche, type SourceCombat } from '../../moteur';
 import { dessinerMiniCarte } from './mini-carte';
 import { carteGrande } from './carte-monde';
+import { planVille } from './plan-ville';
+import { quartierDe } from '../../moteur/plan-ville';
 import { aFaireCarte, ilesArchipel, lieuDeCarte, lireStyleCarte, styleCarteSuivant } from '../../moteur/carte-monde';
 import { fenetreCompte } from './compte';
 import { lancerDefiJour, resumeDefiJour } from './defi-jour';
@@ -866,6 +868,20 @@ function ouvrirCarte(vue: 'ile' | 'archipel' = 'ile') {
   signature = 'carte';
   petiteModale = true;
   clearTimeout(minuteur); enCours?.figer(true);
+  // Dans une ville (New York), son plan à elle : quartiers, lieux, zoom (25/12/2026). Il ne guide que si le joueur est dans la rue.
+  if (LIEUX[ici.lieu]?.ville && vue === 'ile') {
+    const dehors = ici.lieu === ou.lieu, p = vueMissionsMonde().principale, angle = (ou as { angle?: number }).angle;
+    const plan = planVille({
+      lieu: LIEUX[ici.lieu], joueur: ici.joueur && { ...ici.joueur, ...(dehors ? { angle } : {}) },
+      aFaire: dehors ? aFaireCarte(aFaire(), LIEUX, ici.lieu, miniCaches) : [], caches: miniCaches, guide: enCours?.guide() ?? null,
+      mission: p.titre ? { titre: p.titre, but: p.texte ?? '', id: p.cible ? versCible(p.cible, LIEUX, ici.lieu) : null } : null,
+      surAller: dehors ? (id) => { enCours?.guider(id); jouer('pop'); } : null,
+      surFermer: () => { oterHolo(); fermerPetite(); },
+    });
+    couche.append(plan);
+    petite = plan;
+    return;
+  }
   const voile = carteGrande({
     lieux: LIEUX, ile: ici.lieu, joueur: ici.joueur,
     // La liste « À faire » et le guidage ne valent que pour le lieu où le joueur marche.
@@ -882,6 +898,17 @@ function ouvrirCarte(vue: 'ile' | 'archipel' = 'ile') {
   });
   couche.append(voile);
   petite = voile;
+}
+
+// Dans une ville, la mini-carte s'élargit et son étiquette dit le quartier où l'on est (« Midtown ») au lieu du nom de la ville.
+function majQuartier(c: HTMLElement, lieu: (typeof LIEUX)[string], ou: { x: number; z: number }): void {
+  const ville = !!lieu.ville;
+  if (c.classList.contains('en-ville') !== ville) {
+    c.classList.toggle('en-ville', ville);
+    c.style.setProperty('--mini-l', `${REGLES.monde.miniCarte.ville.l}px`); c.style.setProperty('--mini-h', `${REGLES.monde.miniCarte.ville.h}px`);
+  }
+  const t = ville ? c.querySelector('#monde-titre') : null, q = ville ? quartierDe(ou) : '';
+  if (t && t.textContent !== q) t.textContent = q;
 }
 
 // L'arbitre de l'entraînement : la liste des sujets (par pages), ou la leçon choisie.
@@ -2953,6 +2980,7 @@ function assurerMonde() {
   const horloge = setInterval(() => {
     if (couche !== c) return clearInterval(horloge);
     const ou = enCours?.etat(), lieu = ou && LIEUX[ou.lieu];
+    if (ou && lieu) majQuartier(c, lieu, ou);
     if (ou && lieu && !document.body.classList.contains('monde-fenetre')) { dessinerMiniCarte(toile, lieu, ou, miniAFaire, miniCaches, c.querySelector<HTMLElement>('.monde-ciel')?.dataset.creneau === 'nuit', miniPrincipale); majDistanceMission(); }
   }, REGLES.monde.miniCarte.periodeMs);
   connues = cartesConnues(S.collection);

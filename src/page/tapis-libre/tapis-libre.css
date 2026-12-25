@@ -99,8 +99,8 @@
 .tl:not([data-etape="combat"]) .tl-tete { opacity: 0; }
 .tl:is([data-mode="scene"], [data-mode="sol"]) .tl-tete { opacity: 0; }
 
-/* Les infos du combat (« Luttez ! », « Au centre », « 2e période »…) : au centre de l'écran, un peu transparentes. */
-.tl-annonce { position: absolute; left: 0; right: 0; top: 37%; translate: 0 -50%; display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none; opacity: .84; }
+/* Les infos du combat (« Luttez ! », « Au centre », « 2e période »…) : au centre, au-dessus des lutteurs, un peu transparentes. */
+.tl-annonce { position: absolute; left: 0; right: 0; top: 29%; translate: 0 -50%; display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none; opacity: .84; }
 .tl-annonce strong { font: 800 38px/1.05 var(--police); letter-spacing: .05em; text-transform: uppercase; text-shadow: var(--contour); }
 .tl-annonce em { font: 800 17px/1.2 var(--police); font-style: normal; letter-spacing: .03em; text-shadow: var(--contour); }
 .tl-annonce.montre { animation: monte .32s ease-out; }
@@ -175,6 +175,9 @@ html.couche .tl-jauge { width: min(300px, 36vh); }
 .tl[data-mode="sol"] .tl-gestes, .tl:not([data-mode="sol"]) .tl-sol { opacity: 0; pointer-events: none; visibility: hidden; }
 .tl[data-mode="scene"] :is(.tl-gestes, .tl-manche, .tl-aide), .tl:not([data-etape="combat"]) :is(.tl-gestes, .tl-sol, .tl-manche, .tl-aide) { opacity: 0; pointer-events: none; }
 .tl[data-mode="sol"] .tl-manche { opacity: 0; pointer-events: none; }
+/* À deux : pendant le compte à rebours de la salle, les commandes attendent ; pendant le choix de position de l'autre, on dit ce qu'on attend. */
+.tl.attend :is(.tl-gestes, .tl-manche, .tl-provoc, .tl-aide) { opacity: 0; pointer-events: none; }
+.tl.attend-choix[data-etape="combat"] .tl-aide:not(:empty) { opacity: 1; }
 .tl-manche { transition: opacity .18s; }
 .tl-aide { position: absolute; left: 50%; bottom: calc(10px + var(--b)); translate: -50% 0; max-width: 38%; padding: 6px 14px; border: 2px solid transparent; border-radius: 16px; background: linear-gradient(rgba(17, 55, 114, .92), rgba(10, 34, 80, .92)) padding-box, var(--serti) border-box; text-align: center; font: 700 14px/1.2 var(--police); pointer-events: none; text-wrap: balance; transition: opacity .18s; }
 .tl-aide:empty { opacity: 0; }

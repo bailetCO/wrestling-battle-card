@@ -82,7 +82,7 @@ test('le miroir : l’invité se voit à gauche ; deux miroirs rendent le combat
       const e = p.hote.etat;
       if (!e || i % 7) continue;
       const m = miroir(e); vus++;
-      const rond = (x: unknown) => JSON.parse(JSON.stringify(x, (_, v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 1e9) / 1e9 : v))) as unknown;
+      const rond = (x: unknown) => JSON.parse(JSON.stringify(x, (k, v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round((k === 'cap' ? Math.cos(v) + 2 * Math.sin(v) : v) * 1e7) / 1e7 : v))) as unknown; // un cap et le même un tour plus loin : la même direction
       assert.deepEqual(rond(miroir(m)), rond(e));
       assert.ok(Math.abs(distance(m) - distance(e)) < 1e-9);
       assert.deepEqual(m.score, [e.score[1], e.score[0]]);
@@ -254,8 +254,8 @@ test('style Réflexe : le retard du réseau est rendu à la fenêtre de défense
   const lent = salle('reflexe', { delai: 0.1 }); lent.jusqua(() => lent.hote.phase === 'combat' && lent.hote.etat?.phase === 'debout', 10);
   const tresLent = salle('reflexe', { delai: 0.6 }); tresLent.jusqua(() => tresLent.hote.phase === 'combat' && tresLent.hote.etat?.phase === 'debout', 15);
   const pv = vite.hote.fenetrePlusInvite(), pl = lent.hote.fenetrePlusInvite();
-  assert.ok(pv > 0.1 && pv < 0.2, String(pv)); // un aller et retour de 0,04 s, plus l'attente entre deux états
-  assert.ok(pl > 0.25 && pl < 0.4, String(pl)); // 0,2 s d'aller et retour
+  assert.ok(pv > 0.04 && pv < 0.15, String(pv)); // un aller et retour de 0,04 s, et l'attente entre deux images : rien de plus (25/12/2026)
+  assert.ok(pl > 0.2 && pl < 0.35, String(pl)); // 0,2 s d'aller et retour
   assert.equal(tresLent.hote.fenetrePlusInvite(), L.fenetrePlusMaxS);
   assert.deepEqual(lent.hote.etat!.fenetrePlus, [0, pl]); // l'hôte, lui, n'a pas de retard
   assert.equal(miroir(lent.hote.etat!).fenetrePlus![0], pl); // l'invité voit son signal s'allumer plus tôt
@@ -377,4 +377,27 @@ test('à travers le relais et sa limite, une marche de l’invité n’est jamai
     pire = Math.max(pire, t - dernier); dernier = t;
   }
   assert.ok(pire < L.commandeMaxS, `${pire.toFixed(2)} s sans commande : son lutteur s’arrête`);
+});
+
+test('à l’écran de l’invité, personne ne traverse l’autre, même collés avec beaucoup de retard ; deux images au même instant ne cassent rien', () => {
+  for (const [delai, gigue] of [[0.1, 0.1], [0.2, 0], [0.25, 0.1]]) {
+    const bruit = creerHasard(4), hote = new HoteLibre(profil('Hôte'), creerHasard(1), { mode: 'libre' }), invite = new InviteLibre(profil('Invité')); hote.pret(); invite.pret = true;
+    const versHote: { a: number; texte: string }[] = [], versInvite: { a: number; texte: string }[] = []; let t = 0, dH = 0, dI = 0, avant: { x: number; z: number } | null = null, pire = 0, images = 0;
+    for (let k = 0; k < 60 * 14; k++) {
+      t += 1 / 60;
+      while (versHote.length && versHote[0].a <= t) hote.recevoir(lireMessageInviteLibre(versHote.shift()!.texte)!, t);
+      while (versInvite.length && versInvite[0].a <= t) invite.recevoir(lireMessageHoteLibre(versInvite.shift()!.texte)!, t);
+      const e = invite.phase === 'combat' ? invite.etat(t) : null; let c = { x: 0, z: 0 };
+      if (e) { const d = distance(e) || 1; c = { x: (e.l[1].pos.x - e.l[0].pos.x) / d, z: (e.l[1].pos.z - e.l[0].pos.z) / d }; }
+      const mi = invite.message(t, c.x, c.z); if (mi) { dH = Math.max(dH, t + delai + gigue * bruit()); versHote.push({ a: dH, texte: encoderLigne(mi) }); }
+      if (e?.phase === 'debout') {
+        const p = invite.places(e, t, 1 / 60, c); images++; if (k % 50 === 0) invite.places(e, t, 0, c); // la même image deux fois
+        assert.ok(p.every((q) => Number.isFinite(q.x) && Number.isFinite(q.z)), 'une place lisible');
+        assert.ok(Math.hypot(p[1].x - p[0].x, p[1].z - p[0].z) > 0.6, `ils se traversent (retard ${delai} s)`);
+        if (avant) pire = Math.max(pire, Math.hypot(p[0].x - avant.x, p[0].z - avant.z)); avant = { ...p[0] };
+      } else avant = null;
+      hote.avancer(t, { x: 0, z: 0, touches: [] }); const mh = hote.message(t); if (mh) { dI = Math.max(dI, t + delai + gigue * bruit()); versInvite.push({ a: dI, texte: encoderLigne(mh) }); }
+    }
+    assert.ok(images > 300, String(images)); assert.ok(pire < 0.15, `retard ${delai} s : un bond de ${pire.toFixed(2)} m`);
+  }
 });

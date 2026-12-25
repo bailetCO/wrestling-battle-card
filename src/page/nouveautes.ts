@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.142.0';
+export const VERSION = '0.143.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.143.0',
+    date: '2026-12-25',
+    lignes: [
+      'Tapis Libre : passer derrière après une attaque aux jambes arrêtée rapporte enfin des points : 2 en Lutte libre, 3 en Folkstyle, 2 en Olympique avec le sol (Sprawl parfait).',
+      'Au sol : la Ceinture en pont roule l’adversaire (2 points). En Folkstyle et en Olympique avec le sol, la Bascule le met sur le dos pour chercher le tombé.',
+      'Le style Réflexe s’appelle maintenant Olympique.',
+      'Combat entre amis : plus juste et plus fluide pour celui qui rejoint la partie.',
+      'New York : une mini-carte lisible et un vrai plan des quartiers, des arènes et des métros. Mon lutteur garde sa posture quand tu changes d’onglet.',
+    ],
+  },
   {
     version: '0.142.0',
     date: '2026-12-25',

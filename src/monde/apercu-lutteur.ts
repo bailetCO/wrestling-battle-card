@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
-import { chargerModeleNomme, HAUTEUR_PERSONNAGE, pantinDe, poserPantin } from './modeles';
+import { chargerModeleNomme, HAUTEUR_PERSONNAGE, pantinDe, poserPantin, type Pantin } from './modeles';
 
 const A = REGLES.primeTime.lutteur.apercu, GARDE = REGLES.combatChrono.ecran.garde;
 
@@ -40,10 +40,12 @@ export function lancerApercuLutteur(conteneur: HTMLElement, nom: string | null, 
   secours.position.y = HAUTEUR_PERSONNAGE / 2;
   g.add(secours);
   scene.add(g);
-  let modele: THREE.Object3D | null = null, fini = false;
+  // Le pantin retient le repos du modèle : il se lit une seule fois, avant la première pose. Relu à chaque réglage, il prenait
+  // la garde pour le repos et l'ajoutait encore : à chaque onglet, le lutteur s'écrasait un peu plus (Corentin, 25/12/2026).
+  let modele: THREE.Object3D | null = null, pantin: Pantin | null = null, fini = false;
   const poser = () => {
-    if (!modele) return;
-    poserPantin(pantinDe(modele), reglages.pose === 'match' ? GARDE.pieces : A.detente);
+    if (!pantin) return;
+    poserPantin(pantin, reglages.pose === 'match' ? GARDE.pieces : A.detente);
   };
   if (nom) void chargerModeleNomme(nom).then((m) => {
     if (fini) return;
@@ -51,7 +53,7 @@ export function lancerApercuLutteur(conteneur: HTMLElement, nom: string | null, 
     if (h > 0.01) m.scale.multiplyScalar(HAUTEUR_PERSONNAGE / h);
     m.position.y = -new THREE.Box3().setFromObject(m).min.y;
     m.traverse((x) => { if ((x as THREE.Mesh).isMesh) x.frustumCulled = false; });
-    modele = m;
+    modele = m; pantin = pantinDe(m);
     poser();
     g.remove(secours);
     g.add(m);
