@@ -15,11 +15,19 @@ sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
 if curl -s -m 5 -o /dev/null https://firestore.googleapis.com; then echo "Le serveur répond encore : essai arrêté"; exit 1; fi
 echo "Serveurs du jeu coupés"
 
+# Un iPhone classique « Pro » (le Duo, pliable, a deux écrans : la capture échoue), le plus récent, puis l'iOS le plus récent.
+xcrun simctl list devices available | tee "$SORTIE/telephones-possibles.txt" > /dev/null
 TEL=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys,re
-d=json.load(sys.stdin)["devices"]; l=[(tuple(map(int,re.findall(r"\d+",k.split("iOS-")[1]))),x["name"],x["udid"]) for k,v in d.items() if "iOS-" in k for x in v if x["name"].startswith("iPhone")]
-v=max(a for a,_,_ in l); c=[x for x in l if x[0]==v]
-c.sort(key=lambda x:(not re.fullmatch(r"iPhone \d+ Pro",x[1]),x[1])); print(c[0][2],c[0][1].replace(" ","_"),".".join(map(str,v)))')
+l=[]
+for k,v in json.load(sys.stdin)["devices"].items():
+    if "iOS-" not in k: continue
+    ios=tuple(map(int,re.findall(r"\d+",k.split("iOS-")[1])))
+    for x in v:
+        m=re.fullmatch(r"iPhone (\d+) Pro",x["name"])
+        if m: l.append((int(m[1]),ios,x["udid"]))
+if not l: sys.exit("Aucun iPhone Pro simulé sur ce Mac")
+n,ios,u=max(l); print(u,"iPhone_%d_Pro"%n,".".join(map(str,ios)))')
 set -- $TEL; UDID=$1; echo "iPhone simulé : $2, iOS $3" | tee "$SORTIE/telephone.txt"
 xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
 xcrun simctl install "$UDID" "$APP"
@@ -27,7 +35,7 @@ xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$ID" > "$
 DEBUT=$(date +%s)
 for t in 3 8 15 25 40; do
   while [ $(( $(date +%s) - DEBUT )) -lt $t ]; do sleep 0.5; done
-  xcrun simctl io "$UDID" screenshot "$SORTIE/$(printf %02d $t)s.png" > /dev/null 2>&1
+  xcrun simctl io "$UDID" screenshot "$SORTIE/$(printf %02d $t)s.png" > /dev/null
 done
 xcrun simctl spawn "$UDID" launchctl list | grep -q "$ID" || { echo "L'application s'est fermée"; tail -40 "$SORTIE/journal.txt"; exit 1; }
 python3 - "$SORTIE/40s.png" <<'P'
