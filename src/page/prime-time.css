@@ -340,6 +340,10 @@ body.avec-onglets .fin-boutons.validation:has(> .principal:not([disabled])) { bo
 .pt-rs-ligne { margin: 0; font-size: 12px; color: var(--pt-doux); }
 .pt-rs-ligne b { color: #fff; font-variant-numeric: tabular-nums; }
 .pt-rs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+.pt-revelation .bouton-skin { min-height: 44px; border: 2px solid #fff; border-radius: 3px; background: var(--pt-panneau); color: #fff; font: 700 13px/1.2 var(--pt-texte); }
+.pt-revelation .bouton-skin b { border-radius: 3px; background: var(--pt-orange); color: var(--pt-encre); }
+.pt-revelation .bouton-skin:disabled { border-color: var(--pt-panneau-2); }
+.pt-revelation .rev-skins { bottom: calc(10px + var(--pt-sa-bas, 0px)); }
 .pt-rs-carte { position: relative; display: grid; }
 .pt-rs-carte .mini-carte { display: grid; width: 100%; }
 .pt-rs-marque { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); z-index: 2; padding: 2px 6px; background: var(--pt-panneau-2); color: var(--pt-doux); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }

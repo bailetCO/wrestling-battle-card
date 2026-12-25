@@ -46,6 +46,7 @@ import { lancerEssai } from './tutos-courts';
 import { noterFinCombat } from './avis';
 import { noterParcours, noterStatsCombat } from './stats';
 import { boutonPartage, brancherPartage, type Moment } from '../partage';
+import { boutonsSkinsGagnes, brancherSkinsGagnes } from './skins';
 import { gagnerObjet, nomObjet } from '../objets';
 import { objetRareCombat, objetRareEvenement } from '../objets-rares';
 import { finRival } from '../../moteur/rival';
@@ -187,6 +188,7 @@ export function resumePrimeTime(p: Paquet): string {
   const tete = (k: keyof typeof T.colonnes, n?: number) => `<h3 class="pt-rs-tete"><span>${echap(T.colonnes[k])}</span>${n ? `<b>${n}</b>` : ''}</h3>`;
   const colCartes = `<section class="pt-rs-col pt-rs-cartes">${tete('cartes', cartes.length)}
     ${cartes.length ? `<p class="pt-rs-ligne"><b>${r.nouvelles}</b> nouvelle${r.nouvelles > 1 ? 's' : ''} · <b>${r.doubles}</b> double${r.doubles > 1 ? 's' : ''}</p>
+    ${boutonsSkinsGagnes(cartes)}
     <div class="pt-rs-grille">${cartes.map((c) => `<div class="pt-rs-carte">${miniCarteLutteur(trouverLutteur(c.id), NOM_RARETE[trouverLutteur(c.id).rarete])}<span class="pt-rs-marque${c.nouvelle ? ' neuve' : ''}">${c.nouvelle ? 'Nouvelle' : 'Double'}</span></div>`).join('')}</div>` : vide('cartes')}
   </section>`;
   const colObjets = `<section class="pt-rs-col pt-rs-objets">${tete('objets', r.objets.length)}
@@ -289,6 +291,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       if (primeTime) {
         el.innerHTML = resumePrimeTime(p);
         el.querySelector('[data-fin]')!.addEventListener('click', () => { jouer('clic'); terminer(); });
+        brancherSkinsGagnes(el);
         activerReflets(el);
         (el.querySelector('[data-fin]') as HTMLElement).focus();
         return;
@@ -296,10 +299,12 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
       el.innerHTML = `
         <div class="rev-recap">
           <h2>${echap(p.titre)} : ${cartes.length ? 'tes cartes' : 'tes gains'}</h2>
+          ${boutonsSkinsGagnes(cartes)}
           ${recapPaquet(p)}
           <button class="principal" data-fin>Continuer</button>
         </div>`;
       el.querySelector('[data-fin]')!.addEventListener('click', terminer);
+      brancherSkinsGagnes(el);
       activerReflets(el);
       (el.querySelector('[data-fin]') as HTMLElement).focus();
       return;
@@ -343,6 +348,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
           <span class="pastille ${c.nouvelle ? 'nouvelle' : 'nombre'}">${c.nouvelle ? 'Nouvelle !' : 'Double'}</span>
           <div class="rev-face">${faceCarte(def, def.niveau ?? def.rarete, { puissance: puissanceDe(def, def.niveau ?? def.rarete) })}</div>
           ${momentCarte(c.id, c.nouvelle) ? boutonPartage() : ''}
+          ${boutonsSkinsGagnes([c]) ? `<div class="rev-skins">${boutonsSkinsGagnes([c])}</div>` : ''}
         </div>
         ${restantes > 0 ? `<div class="rev-pile" aria-label="${restantes} carte${restantes > 1 ? 's' : ''} encore à révéler">${dansBooster.slice(rang, rang + 5).reverse().map((x, k) => `<img src="${IMAGES_UI}${dosDe(x.id)}" alt="" style="--k:${k}">`).join('')}<b>${restantes}</b></div>` : ''}`;
       aide = 'Touche la carte pour découvrir sa rareté';
@@ -359,6 +365,7 @@ export function revelerPaquet(p: Paquet, fin: () => void) {
     });
     activerReflets(el);
     if (e.type === 'paquet') brancherDechirure();
+    brancherSkinsGagnes(el);
     if (e.type === 'carte') brancherPartage(el, () => momentCarte(cartes[e.k].id, cartes[e.k].nouvelle));
     el.focus();
   };
