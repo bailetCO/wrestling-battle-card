@@ -21,3 +21,4 @@ Le code du jeu n'est pas modifié : ce dossier le construit et le copie dans l'a
 - Les liens d'invitation (`lien-salle.ts`, `clan.ts`, `parrainage.ts`) partent de l'adresse de la page : ils doivent pointer vers le site.
 - Connexion Google, notifications et vibrations passent par le navigateur : à remplacer par celles de l'iPhone.
 - Achats Stripe (`src/page/ecrans/achat.ts`) : à retirer de l'application.
+- Premier écran : le conseil « Sur iPhone : ajoute le jeu à ton écran d'accueil » n'a pas de sens dans l'application, à masquer.

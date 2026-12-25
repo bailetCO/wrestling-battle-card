@@ -37,7 +37,9 @@ for t in 3 8 15 25 40; do
   while [ $(( $(date +%s) - DEBUT )) -lt $t ]; do sleep 0.5; done
   xcrun simctl io "$UDID" screenshot "$SORTIE/$(printf %02d $t)s.png" > /dev/null
 done
-xcrun simctl spawn "$UDID" launchctl list | grep -q "$ID" || { echo "L'application s'est fermée"; tail -40 "$SORTIE/journal.txt"; exit 1; }
+# La liste est lue en entier avant la recherche : « | grep -q » coupait la commande et donnait une fausse alerte.
+OUVERTES=$(xcrun simctl spawn "$UDID" launchctl list)
+[[ "$OUVERTES" == *"$ID"* ]] || { echo "L'application s'est fermée"; tail -40 "$SORTIE/journal.txt"; exit 1; }
 python3 - "$SORTIE/40s.png" <<'P'
 import os,sys
 t=os.path.getsize(sys.argv[1]); print("dernière capture :",t//1024,"Ko")
