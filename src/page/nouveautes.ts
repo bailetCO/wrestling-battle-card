@@ -11,7 +11,8 @@ export const NOUVEAUTES: Nouveautes[] = [
     version: '0.145.1',
     date: '2026-12-25',
     lignes: [
-      'Coulisses : dans l’essai des nouvelles prises 3D (option éteinte), le nom affiché est toujours celui du mouvement que l’on voit. Rien ne change pour toi.',
+      'Coulisses : dans l’essai des nouvelles prises 3D (option éteinte), le nom affiché est toujours celui du mouvement que l’on voit.',
+      'Rien ne change dans tes combats : mêmes prises, mêmes points.',
     ],
   },
   {
