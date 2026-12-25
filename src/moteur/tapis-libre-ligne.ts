@@ -370,6 +370,16 @@ export class HoteLibre {
 
 // ---------- L'invité ----------
 
+/** Chez l'invité, l'état arrive dix fois par seconde : debout, les lutteurs glissent vers la place reçue au lieu de sauter. Dans les autres
+ *  phases, et à la première image debout après elles, la place reçue est prise telle quelle : pendant une prise, les règles gardent les
+ *  places d'avant, et glisser depuis elles ramenait l'attaquant en avant (`null` : rien à garder pour l'image suivante). */
+export function lisserPlaces(avant: Places | null, e: Pick<EtatTapis, 'phase' | 'l'>, dt: number): { places: Places; garde: Places | null } {
+  const k = Math.min(1, dt * 14), libre = e.phase === 'debout' || e.phase === 'replace';
+  const places = e.l.map((l, j) => { const d = avant?.[j], p = l.pos; return !d || !libre || Math.hypot(p.x - d.x, p.z - d.z) > 1.2 ? p : { x: d.x + (p.x - d.x) * k, z: d.z + (p.z - d.z) * k }; }) as Places;
+  return { places, garde: libre ? places : null };
+}
+export type Places = [{ x: number; z: number }, { x: number; z: number }];
+
 /** Le combat côté invité : il envoie son joystick et ses boutons, affiche le dernier état reçu (en miroir : il est le lutteur 0). */
 export class InviteLibre {
   phase: PhaseLigne = 'attente';

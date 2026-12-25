@@ -5,6 +5,7 @@
 // c'est le même clip en miroir. Affichage : src/monde/sol-positions.ts. Chiffres : REGLES.combat3d.tapisLibre.solPositions.
 import { clesVideo, courbe, dureeClip, type Version } from './clip-a-deux';
 import { REGLES } from './config';
+import { empruntDe, placesEmprunt } from './emprunt';
 import { autre, bassinsClip, horlogeScene, TAILLE_M, type EtatTapis, type Point, type Qui, type Scene, type Sol } from './tapis-libre';
 
 const K = REGLES.combat3d.tapisLibre.solPositions, RAD = Math.PI / 180;
@@ -119,6 +120,8 @@ function cheminDe(action: string, version: Version): Chemin {
 /** Où en est la prise : les deux bassins sur le tapis (lutteur 0, puis 1) et si les deux tiennent encore debout. Le chemin écrit est
  *  recalé sur les bassins exacts du début et de la fin de la scène. */
 export function cheminScene(s: Scene): { places: [Point, Point]; debout: boolean } {
+  // Une scène empruntée à une autre prise (le soulevé bloqué) : ils restent au contact, debout, puis se séparent.
+  if (empruntDe(s)) return { places: placesEmprunt(s).places, debout: true };
   const c = cheminDe(s.action, s.version), t = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false).tClip;
   const lu = (u: number): [Point, Point] => [{ x: courbe(c.ts, c.ax, u), z: courbe(c.ts, c.az, u) }, { x: courbe(c.ts, c.dx, u), z: courbe(c.ts, c.dz, u) }];
   const vrai0 = bassinsClip(s.action, s.version, s.de), vrai1 = bassinsClip(s.action, s.version, s.jusqua), ecrit0 = lu(s.de), ecrit1 = lu(s.jusqua), ici = lu(t), k = s.jusqua > s.de ? (t - s.de) / (s.jusqua - s.de) : 1;

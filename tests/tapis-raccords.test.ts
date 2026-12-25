@@ -37,7 +37,7 @@ function attaque(id: string, d: number, marche: number, reussit: boolean) {
 test('une attaque d’un seul tenant : l’élan finit là où la prise commence, pour les deux lutteurs', () => {
   const vus: NonNullable<ReturnType<typeof attaque>>[] = [];
   for (const id of Object.keys(C.attaques)) for (const marche of [0, 0.55]) for (const reussit of [true, false]) for (const d of C.attaques[id].famille === 'jambes' ? [1, 1.5, 2.1] : [0.95, 1.2, 1.55]) {
-    const r = attaque(id, d, marche, reussit); if (!r || (id === 'souleve' && !reussit)) continue; // (le soulevé bloqué se joue autrement)
+    const r = attaque(id, d, marche, reussit); if (!r) continue;
     assert.ok(r.attaquant <= 5, `${id} à ${d} m : l'attaquant saute de ${r.attaquant.toFixed(1)} cm`);
     assert.ok(r.defenseur <= 10, `${id} à ${d} m : le défenseur saute de ${r.defenseur.toFixed(1)} cm`);
     assert.ok(r.traverse <= 3, `${id} à ${d} m : les corps se traversent de ${r.traverse.toFixed(1)} cm`);

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { REGLES } from '../moteur/config';
 import { boudins } from '../moteur/corps-solides';
 import { clipSol, effortRate, memoireEffort, meneurSol, type MemoireEffort } from '../moteur/sol-positions';
-import { capVers, type EtatTapis, type Point, type Qui } from '../moteur/tapis-libre';
+import { capVers, type EtatTapis, type Point, type Qui, type Sol } from '../moteur/tapis-libre';
 import { HAUTEUR_PERSONNAGE } from './modeles';
 import { bassinDe, dureeDe, enFichier, instantDe, type Posture } from './lutteurs3d';
 
@@ -15,7 +15,7 @@ const LEVER = 'sol-lever', borne = (x: number, a = 0, b = 1) => Math.min(b, Math
 const court = (de: number, a: number) => THREE.MathUtils.euclideanModulo(a - de + Math.PI, 2 * Math.PI) - Math.PI;
 const mele = (a: number, b: number, k: number) => a + (b - a) * k;
 
-const ASSIS = 1.05;
+const ASSIS = 1.05, MEMBRES = /^(bras|avantBras|ecarteBras|vrilleBras|jambe|tibia|ecarteJambe)/;
 /** Une posture en trois angles : où va la tête (`a`), de combien le corps est penché (`p`), de combien il est roulé (`r`). */
 interface Angles { a: number; p: number; r: number }
 const tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3();
@@ -69,7 +69,9 @@ export function creerSolPositions(m: number) {
     const angle = Math.abs(court(angles.a, b.a)) * Math.sin(b.p) + Math.abs(angles.p - b.p) + Math.abs(court(angles.r, b.r));
     // Un grand déplacement se fait à quatre pattes, pas en se relevant.
     const I = tour && loin + angle > A.parDe ? instantDe(LEVER, 'reussie', A.parT) : null, q = I?.postures[0], x = q && anglesDe(q.quat);
-    const duree = borne(A.fonduS + loin * A.fonduParM + angle * A.fonduParRad, I ? A.parS : A.fonduS, A.fonduMaxS);
+    // Un bras ou une jambe qui a beaucoup à tourner prend son temps aussi, même si le corps ne bouge presque pas.
+    let membre = 0; for (const n of new Set([...Object.keys(montre.pieces), ...Object.keys(but.pieces)])) if (MEMBRES.test(n)) membre = Math.max(membre, Math.abs((montre.pieces[n] ?? 0) - (but.pieces[n] ?? 0)));
+    const duree = borne(Math.max(A.fonduS + loin * A.fonduParM + angle * A.fonduParRad, membre * A.fonduParMembre), I ? A.parS : A.fonduS, A.fonduMaxS);
     trajets[j] = { de: montre, angles, bas: plusBas(montre, angles), depuis: heure, duree, tour, cap: court(angles.a, b.a), roule: court(angles.r, b.r), par: q && x ? { angles: { ...x, a: angles.a + court(angles.a, b.a) / 2 }, pieces: q.pieces } : null };
   };
   /** La posture voulue `but`, rejointe depuis celle du trajet. `autour` : le bassin de l'autre, qu'il contourne. */
@@ -152,9 +154,10 @@ export function creerSolPositions(m: number) {
   };
 
   return {
-    /** Les deux corps pendant le combat au sol (lutteur 0, puis 1). `montre` : ce que l'on voit d'eux juste avant. */
-    sol(e: EtatTapis, montre: readonly (Posture | null)[], heure: number): [Posture, Posture] | null {
-      const s = e.sol!, c = s.corps; if (!c || !montre[0] || !montre[1]) return null;
+    /** Les deux corps pendant le combat au sol (lutteur 0, puis 1). `montre` : ce que l'on voit d'eux juste avant. `arrive` : la prise vient
+     *  de le mettre au tapis et la scène n'est pas finie : le sol tel qu'il sera (src/moteur/raccords.ts). */
+    sol(e: EtatTapis, montre: readonly (Posture | null)[], heure: number, arrive: Pick<Sol, 'dessus' | 'corps' | 'tombe'> | null = null): [Posture, Posture] | null {
+      const s = arrive ?? e.sol!, c = s.corps; if (!c || !montre[0] || !montre[1]) return null;
       if (c.mouv?.type === 'lever') {
         const x = c.mouv.age / c.mouv.duree, deux = ([0, 1] as const).map((j) => lever(j, montre[j]!, x, c.mouv!.duree, e.l[j].pos, capVers(e, j), heure));
         signe = 'lever'; effort = null; memoire = null; return deux[0] && deux[1] ? (deux as [Posture, Posture]) : null;
@@ -167,7 +170,7 @@ export function creerSolPositions(m: number) {
       // Il a poussé et ça n'est pas passé : on le voit, et l'autre réagit de tout son corps ; puis la position reprend.
       const rate = !nouveau && memoire ? effortRate(memoire, e, { dessus: s.dessus, tombe: s.tombe, ...c }) : null, essai = !!rate && pret(rate.clip);
       if (rate && essai) effort = { clip: rate.clip, depuis: heure, force: forceDe(e, rate.qui) };
-      memoire = memoireEffort(e);
+      memoire = arrive ? null : memoireEffort(e);
       const fini = !!effort && heure - effort.depuis >= dureeDe(effort.clip, 'reussie'); if (fini) { debutBoucle = effort!.depuis + dureeDe(effort!.clip, 'reussie'); effort = null; }
       const clip = effort?.clip ?? (tombe ? POS.tombe : clipSol(c)), D = dureeDe(clip, 'reussie');
       const t = effort ? heure - effort.depuis : c.mouv ? Math.min(1, c.mouv.age / c.mouv.duree) * D : tombe ? Math.min(D, heure - debutBoucle) : (heure - debutBoucle) % D;

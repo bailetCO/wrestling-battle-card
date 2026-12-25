@@ -398,9 +398,13 @@ export function bassinsCalcules(action: string, version: Version, t: number): [P
 }
 const tourner = (p: Point, cap: number): Point => ({ x: p.x * Math.cos(cap) + p.z * Math.sin(cap), z: -p.x * Math.sin(cap) + p.z * Math.cos(cap) });
 /** Où sont les deux lutteurs (0 puis 1) à l'instant réel `age` d'une scène, sur le tapis. */
-export function placesScene(s: Scene, age = s.age): [Point, Point] {
+export const placesScene = (s: Scene, age = s.age): [Point, Point] => placesClip(s, horlogeScene(s.action, s.version, age, s.de, s.jusqua, s.lent !== false).tClip);
+/** Les mêmes à la toute fin de la scène, sans passer par sa durée : chez l'invité en ligne, elle arrive arrondie au millième, et l'instant
+ *  retrouvé à partir d'elle tombait à côté de la table cuite (un calcul de plus de 100 ms pendant le combat). Pour l'affichage. */
+export const placesFin = (s: Scene): [Point, Point] => placesClip(s, s.jusqua);
+function placesClip(s: Scene, tClip: number): [Point, Point] {
   const d = bassinsClip(s.action, s.version, s.de), m0 = { x: (d[0].x + d[1].x) / 2, z: (d[0].z + d[1].z) / 2 };
-  const ici = bassinsClip(s.action, s.version, horlogeScene(s.action, s.version, age, s.de, s.jusqua, s.lent !== false).tClip).map((b) => { const r = tourner({ x: b.x - m0.x, z: b.z - m0.z }, s.cap); return { x: s.milieu.x + r.x, z: s.milieu.z + r.z }; }) as [Point, Point];
+  const ici = bassinsClip(s.action, s.version, tClip).map((b) => { const r = tourner({ x: b.x - m0.x, z: b.z - m0.z }, s.cap); return { x: s.milieu.x + r.x, z: s.milieu.z + r.z }; }) as [Point, Point];
   return s.meneur === 0 ? ici : [ici[1], ici[0]];
 }
 
@@ -416,6 +420,8 @@ export function instantsDesScenes(): [string, Version, number][] {
   for (const [id, a] of Object.entries(POS.ventre)) out.push([a, 'reussie', debutScene(id, a)], [a, 'reussie', dureeClip(a, 'reussie')]);
   out.push(...instantsDuSol());
   for (const id of PREPARATIONS) { const P = C.preparer[id]; if ('scene' in P) out.push([P.scene.action, 'reussie', P.scene.deS], [P.scene.action, 'reussie', P.scene.jusquaS]); }
+  // La saisie des prises bloquées sans scène à elles (src/moteur/emprunt.ts).
+  for (const [id, x] of Object.entries(C.raccords.emprunt)) out.push([id, 'reussie', x.tient]);
   return out;
 }
 

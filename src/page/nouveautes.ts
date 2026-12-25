@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.139.1';
+export const VERSION = '0.140.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.140.0',
+    date: '2026-12-25',
+    lignes: [
+      'Tapis Libre : après une projection, les lutteurs passent au combat au sol sans temps mort et sans se traverser.',
+      'Un Soulevé bloqué se voit enfin : ton lutteur serre, tire deux fois, puis lâche et recule en garde.',
+      'Style Réflexe : si tu coupes ta célébration pour attaquer, les bras redescendent en douceur.',
+    ],
+  },
   {
     version: '0.139.1',
     date: '2026-12-24',
