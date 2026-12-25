@@ -4498,6 +4498,23 @@ export const REGLES = {
       },
       // Les poses relevées de chaque prise : src/moteur/clips-releves.ts (à part : le jeu ne les télécharge pas).
     },
+    // Les nouvelles prises (plan « Nouvelles prises et danses » ; Corentin, 25/12/2026) : l'animation montrée quand une prise réussit. Affichage
+    // seulement (src/moteur/prises-choisies.ts) : ni les points, ni les chances, ni les secondes ne changent.
+    prisesChoisies: {
+      // L'essai de l'étape 1 : un interrupteur de l'administrateur, éteint par défaut (src/page/anim-option.ts), et ce qu'il montre.
+      option: { cle: 'wbc-prises-essai', interrupteur: 'Nouvelles prises (essai)' },
+      essai: { impact: 'renversement-arriere', grande: 'suplex' } as { impact?: string; grande?: string },
+      // Le bouton Impact de chaque style : la prise des règles qu'une animation choisie remplace. `titreGrande` : la scène d'une Grande Prise.
+      impact: { reflexe: 'double-jambe', libre: 'tour-de-hanche', folk: 'tour-de-hanche' } as Record<string, string>, titreGrande: 'Grande Prise',
+      // Chaque clip livré (outils/clips/livrees.ts) : la seconde où l'autre tombe (`choc`), et combien de secondes de la prise des règles après
+      // la chute les corps partent vers leur position au sol (`arrivee`, mesurée sans corps qui se traversent : tests/prises-livrees.test.ts).
+      clips: {
+        'renversement-arriere': { nom: 'Renversement arrière', choc: 2.2, arrivee: 0.3 },
+        suplex: { nom: 'Suplex', choc: 2.5, arrivee: 2.1 },
+      } as Record<string, { nom: string; choc: number; arrivee: number }>,
+      // `apres` : après la chute, une seconde de la prise des règles en montre autant du clip ; `fonduS` : de l'élan à la prise.
+      apres: 1, fonduS: 0.3,
+    },
   },
   combatChrono: {
     periodeS: 45, // durée réelle d'une période, en secondes ; le chrono tourne tout le temps

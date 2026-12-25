@@ -1,0 +1,112 @@
+// Les prises livrées (plan « Nouvelles prises et danses », étape 1 ; Corentin, 25/12/2026) : le renversement arrière et le suplex. Les règles
+// n'en savent rien ; à l'image, les corps ne se traversent pas, ne s'enfoncent pas, tombent quand les points tombent et finissent à leur place.
+import { ecartMax, lancerSansEcran, traverse, type Corps } from './scene-sans-ecran';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { avanceesAction } from '../src/moteur/action-monde';
+import { dureeFichier, imageFichier, type FichierClip } from '../src/moteur/clip-fichier';
+import { REGLES } from '../src/moteur/config';
+import { boudins, type Boudin } from '../src/moteur/corps-solides';
+import { CHOIX_ESSAI, clipChoisi, clipsChoisis, secondeChoisie } from '../src/moteur/prises-choisies';
+import { attaqueDe, avancer, chuteDe, horlogeScene, placesFin, tapisNeuf, type EtatTapis, type Mode, type Scene } from '../src/moteur/tapis-libre';
+
+const P = REGLES.combat3d.prisesChoisies, G = REGLES.combat3d.clips.gabarit, CLIPS = Object.keys(P.clips), CM = 178;
+const lire = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const fichiers = Object.fromEntries(CLIPS.map((c) => [c, JSON.parse(lire(`public/clips/${c}.json`)) as FichierClip]));
+/** Les deux corps du clip à la seconde `t` (en mètres environ : la taille du gabarit vaut 1,78 m). */
+function corpsClip(clip: string, t: number): [Boudin[], Boudin[]] {
+  const f = fichiers[clip], p = imageFichier(f, 'reussie', t)!, av = avanceesAction(p, f.ecartDepart), m = (b: Boudin[]) => b.map((x) => ({ ...x, r: x.r * CM / 100, a: x.a.map((v) => v * CM / 100), b: x.b.map((v) => v * CM / 100) }) as unknown as Boudin);
+  return [m(boudins(p.attaquant, av.attaquant, 0, G)), m(boudins(p.defenseur, f.ecartDepart - av.defenseur, Math.PI, G))];
+}
+
+// Sous le tapis : la même limite que l'Arraché déjà en jeu (4 cm d'avant-bras, trois images).
+test('dans chaque clip livré, les corps ne se traversent pas et ne passent pas sous le tapis', () => {
+  for (const c of CLIPS) for (let t = 0; t <= dureeFichier(fichiers[c], 'reussie'); t += 1 / 40) {
+    const [A, D] = corpsClip(c, t), w = traverse({ b: A } as Corps, { b: D } as Corps);
+    assert.ok(w.cm <= 2.5, `${c} à ${t.toFixed(2)} s : ${w.ou} de ${w.cm.toFixed(1)} cm`);
+    for (const x of [...A, ...D]) { const bas = (Math.min(x.a[1], x.b[1]) - x.r) * 100; assert.ok(bas > -4.5, `${c} à ${t.toFixed(2)} s : ${x.nom} à ${bas.toFixed(1)} cm sous le tapis`); }
+  }
+});
+
+test('raccourcies : l’autre est en l’air avant le choc, le haut du dos au tapis juste après, et tout tient dans la prise des règles', () => {
+  for (const c of CLIPS) {
+    const { choc } = P.clips[c], dos = (t: number) => corpsClip(c, t)[1].find((b) => b.nom === 'buste')!.b[1];
+    assert.ok(dos(choc + 0.1) < 0.3, `${c} : le dos à ${dos(choc + 0.1).toFixed(2)} m après le choc`); assert.ok(dos(choc - 0.5) > 0.6, `${c} : ${dos(choc - 0.5).toFixed(2)} m avant le choc`);
+    assert.ok(dureeFichier(fichiers[c], 'reussie') < 5, c);
+  }
+});
+
+test('le choix ne change que la réussite du bon bouton ; sans choix, rien ne change', () => {
+  const s = (action: string, version = 'reussie', titre = 'x') => ({ action, version, titre }) as Pick<Scene, 'action' | 'version' | 'titre'>, G_ = P.titreGrande;
+  assert.deepEqual(clipsChoisis(CHOIX_ESSAI), ['renversement-arriere', 'suplex']); assert.deepEqual(clipsChoisis({ impact: 'inconnue' }), []);
+  for (const [mode, impact] of [['reflexe', 'double-jambe'], ['libre', 'tour-de-hanche'], ['folk', 'tour-de-hanche']] as [Mode, string][]) {
+    assert.equal(clipChoisi(CHOIX_ESSAI, mode, s(impact)), 'renversement-arriere'); assert.equal(clipChoisi(CHOIX_ESSAI, mode, s('arrache', 'reussie', G_)), 'suplex');
+    for (const v of ['bloquee', 'ecrasee', 'contree']) assert.equal(clipChoisi(CHOIX_ESSAI, mode, s(impact, v)), null, 'une attaque ratée garde son animation');
+    for (const c of [null, undefined, {}, { impact: 'inconnue', grande: 'inconnue' }]) assert.equal(clipChoisi(c, mode, s(impact)) ?? clipChoisi(c, mode, s('arrache', 'reussie', G_)), null);
+  }
+  // Une double jambe à 2 ou 3 points (à plat ventre) n'est jamais montrée comme une prise à 4 points.
+  assert.equal(clipChoisi(CHOIX_ESSAI, 'libre', s('double-jambe-ventre')), null); assert.equal(clipChoisi(CHOIX_ESSAI, 'folk', s('double-jambe-ventre')), null);
+});
+
+test('les deux prises commencent, tombent et finissent ensemble', () => {
+  const s = { action: 'arrache', version: 'reussie' as const, de: 0.9, jusqua: 6.7 }, chute = chuteDe(s.action, s.version)!;
+  assert.equal(secondeChoisie('suplex', 4, s, s.de), 0); assert.ok(Math.abs(secondeChoisie('suplex', 4, s, chute) - P.clips.suplex.choc) < 1e-9);
+  let avant = -1; for (let t = s.de; t <= s.jusqua; t += 0.05) { const x = secondeChoisie('suplex', 4, s, t); assert.ok(x >= avant && x <= 4); avant = x; }
+});
+
+const RIEN = { x: 0, z: 0 }, CAS: [string, Mode, boolean, string][] = [['double-jambe', 'reflexe', false, 'renversement-arriere'], ['tour-de-hanche', 'libre', false, 'renversement-arriere'], ['tour-de-hanche', 'folk', false, 'renversement-arriere'], ['arrache', 'reflexe', true, 'suplex'], ['arrache', 'libre', true, 'suplex'], ['arrache', 'folk', true, 'suplex']];
+/** Un vrai combat, joué sans écran : le lutteur `qui` réussit la prise. Rend chaque image et l'état final. */
+function jouer(X: Awaited<ReturnType<typeof lancerSansEcran>>, id: string, mode: Mode, grande: boolean, pas: number, cap: number, qui: 0 | 1) {
+  const e = tapisNeuf({ mode, sol: true }), d = attaqueDe(id)!.famille === 'jambes' ? 0.75 : 0.65, lui = e.l[qui === 0 ? 1 : 0], images: { t: number; tClip: number; c: [Corps, Corps]; cle: string }[] = [];
+  e.l[0].pos = { x: -d * Math.cos(cap), z: -d * Math.sin(cap) }; e.l[1].pos = { x: d * Math.cos(cap), z: d * Math.sin(cap) }; if (grande) e.l[qui].grande = 100; if (mode === 'reflexe') { lui.ouvert = 9; lui.ouvertPar = 'controle-nuque'; }
+  X.S.recommencer(); let lance = false, fin = -1, scene: Scene | null = null;
+  for (let t = pas; t < 14; t += pas) {
+    const g = e.l[qui].geste, file = g && attaqueDe(g.id) && g.age + pas >= g.duree ? [mode === 'reflexe' ? 0.9999 : 0] : [], c: [{ x: number; z: number; geste?: string }, { x: number; z: number; geste?: string }] = [{ ...RIEN }, { ...RIEN }]; if (!lance && t > 0.8) c[qui].geste = id;
+    avancer(e, pas, c, () => (file.length ? file.shift()! : 0.5)); if (e.l[qui].geste) lance = true; X.S.montrer(e, pas);
+    const s = e.scene; if (s) scene ??= { ...s }; else if (scene && fin < 0) fin = t;
+    if (scene) images.push({ t, tClip: s ? horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false).tClip : 99, c: X.corps(), cle: X.voulues[qui]?.cle ?? '' });
+    if (fin > 0 && t > fin + 1.6) return { e, scene: scene!, images };
+  }
+  assert.fail(`${id} ${mode} : la prise n'a pas eu lieu`);
+}
+// (La dernière lancée est celle dont on lit les clés.)
+const sans = await lancerSansEcran(), avec = await lancerSansEcran({ prises: CHOIX_ESSAI });
+
+test('en combat, dans les trois styles : la bonne animation, sans corps qui se traversent ni membre qui claque, jusqu’au sol', () => {
+  for (const [id, mode, grande, clip] of CAS) for (const pas of [1 / 60, 1 / 30]) for (const cap of [0.4, 2.3]) for (const qui of [0, 1] as const) {
+    const v = jouer(avec, id, mode, grande, pas, cap, qui), nom = `${clip} ${mode} à ${Math.round(1 / pas)} images/s, lutteur ${qui}`; let avant: [Corps, Corps] | null = null;
+    assert.ok(v.images.some((x) => x.cle.startsWith(`scene-${clip}-`)), `${nom} : pas montrée`);
+    for (const x of v.images) {
+      const w = traverse(x.c[0], x.c[1]); assert.ok(w.cm <= 3.7, `${nom} : ${w.ou} de ${w.cm.toFixed(1)} cm à ${x.tClip.toFixed(2)}`);
+      if (avant) for (const j of [0, 1]) { const s = ecartMax(avant[j], x.c[j]); assert.ok(s.cm / 100 / pas < 9.5, `${nom} : ${s.nom} à ${(s.cm / 100 / pas).toFixed(1)} m/s à ${x.tClip.toFixed(2)}`); }
+      avant = x.c;
+    }
+    // Il tombe là où les règles le mettent.
+    const chute = chuteDe(v.scene.action, v.scene.version)!, ici = v.images.find((x) => x.tClip >= chute)!.c[qui === 0 ? 1 : 0].bassin, la = placesFin(v.scene)[qui === 0 ? 1 : 0];
+    assert.ok(Math.hypot(ici.x - la.x, ici.z - la.z) < 0.35, `${nom} : tombé à ${Math.hypot(ici.x - la.x, ici.z - la.z).toFixed(2)} m de sa place`);
+  }
+});
+
+test('les règles ne voient aucune différence : même état, au bit près, avec et sans les nouvelles animations', () => {
+  for (const [id, mode, grande] of CAS) { const etat = (X: typeof avec): EtatTapis => jouer(X, id, mode, grande, 1 / 60, 0.4, 0).e; assert.deepEqual(etat(avec), etat(sans), `${id} ${mode}`); }
+  for (const f of ['tapis-libre.ts', 'tapis-libre-ia.ts', 'tapis-libre-ligne.ts']) assert.doesNotMatch(lire(`src/moteur/${f}`), /prisesChoisies|prises-choisies/, f);
+});
+
+test('l’essai est éteint par défaut, réservé à l’administrateur, et n’allume rien d’autre', async () => {
+  const g = globalThis as Record<string, unknown>, avant = { localStorage: g.localStorage, location: g.location }, stock = new Map<string, string>();
+  g.localStorage = { getItem: (k: string) => stock.get(k) ?? null, setItem: (k: string, v: string) => void stock.set(k, v), removeItem: (k: string) => void stock.delete(k) };
+  const hote = (h: string) => { g.location = { search: '', hostname: h, href: `https://${h}/` }; };
+  try {
+    hote('localhost'); const m = await import('../src/page/anim-option');
+    assert.equal(m.prisesEssaiChoisies(), false); assert.deepEqual(m.prisesMontrees(), {});
+    assert.equal(m.choisirPrisesEssai(true), true); assert.deepEqual(m.prisesMontrees(), { prises: CHOIX_ESSAI }); assert.equal(m.animCouchesChoisie(), false);
+    hote('bailetco.github.io'); assert.equal(m.prisesEssaiChoisies(), false); assert.deepEqual(m.prisesMontrees(), {}, 'un joueur ordinaire, même avec le réglage sur son appareil');
+    hote('localhost'); assert.equal(m.choisirPrisesEssai(false), false); assert.equal(stock.has(P.option.cle), false);
+  } finally { Object.assign(g, avant); }
+  const r = lire('src/page/ecrans/reglages.ts'); assert.match(r, /\$\{adminConnu\(\) \? bascule\('data-rg-prises'/); assert.match(r, /basculer\(page, '\[data-rg-prises\]'/);
+});
+
+test('rien de privé dans le dépôt : ni adresse des livraisons, ni fichier d’origine', () => {
+  for (const f of ['outils/clips/livrees.ts', 'outils/clips/livrees-glb.ts', ...CLIPS.map((c) => `public/clips/${c}.json`)]) assert.doesNotMatch(lire(f), /https?:\/\/|cloudfront/, f);
+});

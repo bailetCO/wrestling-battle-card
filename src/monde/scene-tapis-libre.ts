@@ -12,17 +12,19 @@ import { arriveeSol, doux, subirElan, viserPrise } from '../moteur/raccords';
 import { animateurDe, type Animateur } from './animations';
 import { creerCouches, creerSondePieds } from './anim-couches';
 import { clipsDesFinitions, creerFinitions } from '../moteur/finitions';
+import { clipChoisi, clipsChoisis, type ChoixPrises } from '../moteur/prises-choisies';
 import { HAUTEUR_PERSONNAGE } from './modeles';
 import { creerContact, type GesteTenu } from './contact-debout';
 import { creerFondu } from './fondus';
 import { creerGardesPerso } from './gardes-perso';
 import { creerVitesseGeste, type EffetVitesse } from './vitesse-geste';
+import { poserPriseChoisie } from './prise-montree';
 import { creerSolPositions } from './sol-positions';
 import { clipSol, clipsEfforts } from '../moteur/sol-positions';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, enFichier, gardeDans, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 import type { BilanPrises } from '../moteur/clip-fichier';
 
-const C = REGLES.combat3d.tapisLibre, POS = C.solPositions, RACCORDS = C.raccords, FIN = REGLES.combatBD.hologramme.fin;
+const CHOISIES = REGLES.combat3d.prisesChoisies, C = REGLES.combat3d.tapisLibre, POS = C.solPositions, RACCORDS = C.raccords, FIN = REGLES.combatBD.hologramme.fin;
 /** Un point à l'écran (pixels, depuis le coin du conteneur). */
 export interface PointEcran { x: number; y: number }
 export interface TapisLance {
@@ -141,6 +143,8 @@ export interface OptionsScene {
   /** La sensation de vitesse d'une prise (en essai, éteinte par défaut) : traînée ou étirement (src/monde/vitesse-geste.ts). */ vitesse?: EffetVitesse;
   /** L'entraîneur du bord (D1 : un autre que Cocoach quand c'est lui l'adversaire). */
   coach?: string;
+  /** L'animation choisie pour chaque bouton (src/moteur/prises-choisies.ts), pour les deux lutteurs. Absente : les prises d'aujourd'hui. */
+  prises?: ChoixPrises;
 }
 export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): TapisLance {
   const r = rendeur(), T = HAUTEUR_PERSONNAGE, m = T / TAILLE_M, scene = new THREE.Scene(), R = C.tapis.rayonM * m;
@@ -200,6 +204,13 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     if (!finitions) return s;
     montree.action = finitions.clip(s); montree.version = s.version; montree.meneur = s.meneur; montree.milieu = s.milieu; montree.cap = s.cap; montree.de = s.de;
     return montree;
+  };
+  /** Le clip choisi pour cette scène, s'il est chargé ; décidé à la première image de la scène : il ne change plus avant la suivante. */
+  let choisie: string | null = null, decidee = false;
+  const priseChoisie = (e: EtatTapis): string | null => {
+    if (e.phase !== 'scene' || !e.scene) { decidee = false; return null; }
+    if (!decidee) { const x = clipChoisi(o.prises, e.mode, e.scene); choisie = x && enFichier(x) ? x : null; decidee = true; }
+    return choisie;
   };
   let finDepuis = -1, finAzimut = 0, finCoupe = false, gagnant: Qui = 0, danses = ['', ''];
   // La marche (retour au centre, arbitre) : le mouvement « marche » commun aux modèles à squelette, quand il est là.
@@ -379,8 +390,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     let but = { azimut: ecart > 0.3 * m && Math.abs(dAz) > ZONE_MORTE ? voulu - Math.sign(dAz) * ZONE_MORTE : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
     const marche = [false, false];
     if (finitions && e.phase !== 'scene') finitions.hors();
+    const choix = priseChoisie(e);
     // (Le clip du sol n'est pas encore arrivé : la prise va au bout de sa scène, on ne calcule rien en plus pendant qu'elle se joue.)
-    let arrive = finDepuis < 0 && e.phase === 'scene' && e.scene ? arriveeSol(e, aMontrer(e.scene).action) : null; if (arrive && !enFichier(clipSol(arrive.corps))) arrive = null;
+    let arrive = finDepuis < 0 && e.phase === 'scene' && e.scene ? arriveeSol(e, choix ?? aMontrer(e.scene).action) : null; if (arrive && !enFichier(clipSol(arrive.corps))) arrive = null;
     if ((e.phase === 'scene' && !arrive) || e.phase === 'fin') sol.hors();
     if (couches) { actifs[0] = actifs[1] = false; dureesGardes[0] = dureeDe(GARDES[0], 'reussie'); dureesGardes[1] = dureeDe(GARDES[1], 'reussie'); }
     if (finDepuis >= 0) {
@@ -398,10 +410,10 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     } else if (e.phase === 'scene' && e.scene) {
       const s = e.scene, h = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false), aVoir = aMontrer(s), auSol = arrive && sol.sol(e, montre, heure, arrive);
       // Une prise bloquée sans scène à elle : on montre la vraie prise, qui ne monte pas (src/moteur/emprunt.ts).
-      const tire = tirageEmprunt(s), tirage = tire && enFichier(tire.action) ? tire : null, deux = auSol ? null : tirage ? duo(tirage, tirage.t) : duo(aVoir, h.tClip), jouee = tirage?.action ?? s.action;
+      const tire = tirageEmprunt(s), tirage = tire && enFichier(tire.action) ? tire : null, deux = auSol ? null : choix ? poserPriseChoisie(choix, s, h.tClip, m) : tirage ? duo(tirage, tirage.t) : duo(aVoir, h.tClip), jouee = choix ?? tirage?.action ?? s.action;
       // Il est tombé : ils partent tout de suite vers leur position au sol, sur la lancée de la prise.
       if (auSol) for (const j of [0, 1]) poser(j, auSol[j], 'sol', RACCORDS.arriveeFonduS);
-      if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${jouee}-${s.version}-${s.meneur}`, (s.de > 0 || tirage) && ((j === s.meneur && cle[j] === `elan-${jouee}`) || cle[j] === `subit-${clipPour(jouee, 'reussie')}`) ? RACCORDS.elanPriseS : 0.22);
+      if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${jouee}-${s.version}-${s.meneur}`, choix ? CHOISIES.fonduS : (s.de > 0 || tirage) && ((j === s.meneur && cle[j] === `elan-${jouee}`) || cle[j] === `subit-${clipPour(jouee, 'reussie')}`) ? RACCORDS.elanPriseS : 0.22);
       // La caméra passe de côté, plus près ; pendant le ralenti de la chute, au ras du tapis.
       // La caméra reste large et à sa place pendant une prise ordinaire ; pour une grosse prise (4 points, contre, Grande Prise), elle
       // passe de côté, plus près, et au ras du tapis pendant le ralenti de la chute.
@@ -484,7 +496,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
   let tout: Promise<unknown> = new Promise(() => undefined);
   return {
-    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled([...charger.map(prechargerPrise), ...(finitions ? clipsDesFinitions().map((x) => prechargerPrise(x).then((oui) => { if (oui) chargees.add(x); })) : [])]); }),
+    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled([...charger.map(prechargerPrise), ...(finitions ? clipsDesFinitions().map((x) => prechargerPrise(x).then((oui) => { if (oui) chargees.add(x); })) : []), ...(o.prises ? clipsChoisis(o.prises).map(prechargerPrise) : [])]); }),
     toutCharge: () => tout.then(() => undefined),
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },

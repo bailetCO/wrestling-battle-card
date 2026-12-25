@@ -5,6 +5,7 @@
 //   chose quelle que soit l'issue (elle n'est tirée qu'au contact), et devant une feinte comme devant la vraie double jambe.
 // Chiffres : REGLES.combat3d.tapisLibre.raccords. Affichage : src/monde/scene-tapis-libre.ts et src/monde/fondus.ts.
 import { REGLES } from './config';
+import { arriveeChoisie } from './prises-choisies';
 import { placeApresScene, type CorpsSol } from './sol-positions';
 import { attaqueDe, autre, bassinsClip, chuteDe, clipPour, distance, distanceEntree, elanClip, horlogeScene, placesFin, type EtatTapis, type Qui, type Sol } from './tapis-libre';
 
@@ -47,7 +48,7 @@ export function subirElan(e: EtatTapis, j: Qui, deja: boolean): Subi | null {
  *  scène ne finit pas au sol. `clip` : la prise que l'on voit (une finition a son propre instant, ou aucun : elle va alors au bout). */
 export function arriveeSol(e: Pick<EtatTapis, 'phase' | 'scene' | 'solActif'>, clip = e.scene?.action ?? ''): (Pick<Sol, 'dessus'> & { corps: CorpsSol }) | null {
   const s = e.scene; if (e.phase !== 'scene' || !s || s.suite.type !== 'sol' || !e.solActif || s.hors) return null;
-  const apres = K.arrivee[`${clip}|${s.version}`], chute = chuteDe(s.action, s.version);
+  const apres = arriveeChoisie(clip) ?? K.arrivee[`${clip}|${s.version}`], chute = chuteDe(s.action, s.version);
   if (apres === undefined || chute === null || horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false).tClip < chute + apres) return null;
   const { dessus, dos } = s.suite;
   return { dessus, corps: { pos: dos ? 'dos' : 'ventre', place: placeApresScene(s, dessus, placesFin(s)), mouv: null } };
