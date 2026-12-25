@@ -119,7 +119,7 @@ function entretien(): void {
 
 export function ecranMenuPrincipal(): void {
   entretien();
-  // Le nouvel accueil (lot A, 23/12/2026), seulement s'il est allumé sur cet appareil : éteint par défaut, ce menu-ci reste.
+  // Le nouvel accueil (lot A), pour tous depuis la 0.141.0 ; la suite dessine le menu classique, si le joueur l'a choisi.
   if (accueilNouveauActif()) return ecranAccueilNouveau(toutesLesAlertes());
   const c = S.collection, a = aventure();
   const lesAlertes = alertes();

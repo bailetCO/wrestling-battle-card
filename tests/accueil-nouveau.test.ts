@@ -1,5 +1,5 @@
-// Le nouvel accueil (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; Corentin : « Lot A derrière une option »).
-// L'option est éteinte par défaut ; chaque destination de l'ancien accueil reste joignable ; chaque tuile mène à un écran
+// Le nouvel accueil (lot A du dossier WBC-Menu, 23/12/2026), le menu de tous depuis la 0.141.0 (Corentin, 25/12/2026).
+// Le menu classique reste au choix du joueur ; chaque destination de l'ancien accueil reste joignable ; chaque tuile mène à un écran
 // actuel du jeu (une adresse que la navigation connaît, ou une action que l'écran sait faire) ; « Retour » ramène à la rubrique.
 // Règles : src/moteur/accueil-nouveau.ts ; écran : src/page/ecrans/accueil-nouveau.ts ; option : src/page/accueil-option.ts.
 import { test } from 'node:test';
@@ -22,21 +22,22 @@ function adressesConnues(): Set<string> {
   return new Set([...ecrites, P.adresse, P.aventure.adresse, P.enLigne.adresse, P.lutteur.adresse, P.luttes.adresse, P.tapis.adresse, P.reglagesEcran.adresse, ...N.rubriques.map((r) => r.adresse)]);
 }
 
-test('l’option est éteinte par défaut : seul le réglage « 1 » l’allume', () => {
-  assert.equal(optionAllumee(null), false);
-  assert.equal(optionAllumee(undefined), false);
-  for (const v of ['', '0', 'true', 'oui', 'nouveau', ' 1']) assert.equal(optionAllumee(v), false, v);
-  assert.equal(optionAllumee('1'), true);
+test('le nouveau menu est celui de tous : seul le réglage « 0 » (menu classique choisi) l’éteint', () => {
+  assert.equal(optionAllumee(null), true, 'un joueur qui n’a rien choisi');
+  assert.equal(optionAllumee(undefined), true);
+  for (const v of ['1', '', 'true', 'nouveau']) assert.equal(optionAllumee(v), true, `« ${v} » : l’essai d’avant (« 1 ») reste allumé`);
+  assert.equal(optionAllumee('0'), false);
 });
 
-test('?accueil=nouveau allume, ?accueil=ancien éteint, le reste ne change rien', () => {
+test('?accueil=ancien donne le menu classique, ?accueil=nouveau ramène au nouveau, le reste ne change rien', () => {
   assert.equal(demandeAccueil('?accueil=nouveau'), 'nouveau');
   assert.equal(demandeAccueil('?x=1&accueil=NOUVEAU'), 'nouveau');
   assert.equal(demandeAccueil('?accueil=ancien'), 'ancien');
   for (const r of ['', '?', '?accueil=', '?accueil=oui', '?salle=abcde', '?mesure']) assert.equal(demandeAccueil(r), null, r);
-  assert.equal(memoriserDemande('nouveau'), '1');
-  assert.equal(memoriserDemande('ancien'), null);
+  assert.equal(memoriserDemande('nouveau'), null, 'le menu par défaut : rien à retenir');
+  assert.equal(memoriserDemande('ancien'), '0');
   assert.equal(optionAllumee(memoriserDemande('nouveau')), true);
+  assert.equal(optionAllumee(memoriserDemande('ancien')), false);
 });
 
 test('l’option suit l’adresse sur l’appareil et le mot quitte l’adresse', async () => {
@@ -50,29 +51,31 @@ test('l’option suit l’adresse sur l’appareil et le mot quitte l’adresse'
     const { accueilNouveauActif, choisirAccueilNouveau, lireOptionAccueil } = await import('../src/page/accueil-option');
     g.location = { search: '', href: 'https://exemple.test/wbc/#accueil' };
     lireOptionAccueil();
-    assert.equal(accueilNouveauActif(), false, 'éteint tant que rien ne le demande');
+    assert.equal(accueilNouveauActif(), true, 'le nouveau menu sans rien demander');
     assert.equal(remplacee, '', 'adresse sans le mot : rien à retirer');
-    g.location = { search: '?accueil=nouveau&salle=abcde', href: 'https://exemple.test/wbc/?accueil=nouveau&salle=abcde#accueil' };
-    lireOptionAccueil();
-    assert.equal(accueilNouveauActif(), true);
-    assert.equal(remplacee, '/wbc/?salle=abcde#accueil', 'les autres mots de l’adresse (invitation) restent');
-    assert.equal(stock.get(N.cle), '1');
-    g.location = { search: '?accueil=ancien', href: 'https://exemple.test/wbc/?accueil=ancien' };
+    g.location = { search: '?accueil=ancien&salle=abcde', href: 'https://exemple.test/wbc/?accueil=ancien&salle=abcde#accueil' };
     lireOptionAccueil();
     assert.equal(accueilNouveauActif(), false);
-    assert.equal(stock.has(N.cle), false, 'éteint : le réglage local est effacé');
-    assert.equal(choisirAccueilNouveau(true), true);
+    assert.equal(remplacee, '/wbc/?salle=abcde#accueil', 'les autres mots de l’adresse (invitation) restent');
+    assert.equal(stock.get(N.cle), '0', 'le choix du menu classique est retenu sur l’appareil');
+    g.location = { search: '?accueil=nouveau', href: 'https://exemple.test/wbc/?accueil=nouveau' };
+    lireOptionAccueil();
+    assert.equal(accueilNouveauActif(), true);
+    assert.equal(stock.has(N.cle), false, 'le nouveau menu : le réglage local est effacé');
     assert.equal(choisirAccueilNouveau(false), false);
+    assert.equal(choisirAccueilNouveau(true), true);
+    g.localStorage = { getItem: () => { throw new Error('navigation privée'); } };
+    assert.equal(accueilNouveauActif(), true, 'réglage illisible (navigation privée) : le menu de tous');
   } finally {
     Object.assign(g, avant);
   }
 });
 
-test('le menu principal ne montre le nouvel accueil que si l’option est allumée ; sinon, l’ancien', () => {
+test('le menu principal montre le nouvel accueil, ou le menu classique si le joueur l’a choisi', () => {
   const menu = lire('page/ecrans/menu-principal.ts');
   assert.match(menu, /if \(accueilNouveauActif\(\)\) return ecranAccueilNouveau\(toutesLesAlertes\(\)\);/);
   const nav = lire('page/ecrans/navigation.ts');
-  assert.match(nav, /if \(estRubrique\(h\)\) \{\s*if \(!accueilNouveauActif\(\)\) \{ location\.replace\(REGLES\.primeTime\.adresse\); return; \}/, 'option éteinte : une rubrique ramène au menu');
+  assert.match(nav, /if \(estRubrique\(h\)\) \{\s*if \(!accueilNouveauActif\(\)\) \{ location\.replace\(REGLES\.primeTime\.adresse\); return; \}/, 'menu classique : une rubrique ramène au menu');
   assert.match(nav, /lireOptionAccueil\(\);/);
 });
 
@@ -158,7 +161,11 @@ test('chaque rubrique : des identifiants uniques, des titres et des lignes', () 
   }
 });
 
-test('l’interrupteur de Réglages n’existe que pour l’administrateur', () => {
+test('depuis le menu classique, chaque joueur peut revenir au nouveau : l’interrupteur de Réglages › Jeu est là pour tous', () => {
   const reglages = lire('page/ecrans/reglages.ts');
-  assert.match(reglages, /\$\{adminConnu\(\) \? bascule\('data-rg-accueil'/);
+  assert.match(reglages, /\n\s*\$\{bascule\('data-rg-accueil', [^\n]*accueilNouveauActif\(\)\)\}/, 'sans condition d’administrateur');
+  assert.match(reglages, /'\[data-rg-accueil\]', \(\) => choisirAccueilNouveau\(!accueilNouveauActif\(\)\)/);
+  assert.match(reglages, /\$\{adminConnu\(\) \? bascule\('data-rg-anim'/, 'l’animation des lutteurs, elle, reste à l’administrateur');
+  const ancien = tuiles.find((t) => t.cible === 'action:ancien');
+  assert.ok(ancien?.ligne.includes('Réglages › Jeu'), 'la tuile dit où retrouver le nouveau menu');
 });

@@ -5280,11 +5280,11 @@ export const REGLES = {
       { id: 'boutique', titre: 'Boutique', ecran: '#boutique' },
       { id: 'evenements', titre: 'Événements', ecran: '#tournois' },
     ] as readonly { id: 'luttes' | 'collection' | 'boutique' | 'evenements'; titre: string; ecran?: string }[],
-    // Le nouvel accueil (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; Corentin : « Lot A derrière une option »). Trois
+    // Le nouvel accueil (lot A du dossier WBC-Menu, 23/12/2026 ; pour tous depuis la 0.141.0, Corentin, 25/12/2026). Trois
     // panneaux au lieu de sept (Tapis Libre, Histoire, Luttes du monde), la barre du bas (Entraînement, Compétition, Cartes,
-    // Boutique) et quatre rubriques qui mènent aux écrans actuels. Éteint par défaut : `?accueil=nouveau` l'allume sur cet
-    // appareil (réglage local `cle`), `?accueil=ancien` l'éteint ; l'administrateur a aussi l'interrupteur dans Réglages › Jeu.
-    // L'ancien accueil reste la solution de repli. Règles : src/moteur/accueil-nouveau.ts ; écran : src/page/ecrans/accueil-nouveau.ts.
+    // Boutique) et quatre rubriques qui mènent aux écrans actuels. Le menu classique reste au choix : Profil ›
+    // Menu classique, Réglages › Jeu, ou `?accueil=ancien` (réglage local `cle` ; `?accueil=nouveau` pour revenir).
+    // Règles : src/moteur/accueil-nouveau.ts ; écran : src/page/ecrans/accueil-nouveau.ts.
     // `cible` d'une tuile : une adresse (« #collection ») ou une action du jeu (« action:solo ») ; `bientot` : pas encore ouverte.
     // `fond` : l'illustration de la rubrique, prise dans public/ui/fonds/ par src/page/fonds.ts.
     accueilNouveau: {
@@ -5296,7 +5296,7 @@ export const REGLES = {
         luttes: 'Luttes du monde', luttesLigne: '{n} disciplines · {j} jouables', explorer: 'Explorer',
         reglages: 'Réglages', menu: '‹ Menu principal', bientot: 'Bientôt', aFaire: 'À faire',
         reprendre: 'Reprendre', recharger: 'Recharger',
-        interrupteur: 'Nouvel accueil (essai)',
+        interrupteur: 'Menu simplifié',
       },
       barre: [
         { id: 'entrainement', titre: 'Entraînement', cible: '#rubrique-entrainement' },
@@ -5344,7 +5344,7 @@ export const REGLES = {
           { id: 'actualites', titre: 'Actualités', ligne: 'Les nouveautés du jeu', ico: 'notification', cible: 'action:nouveautes' },
           { id: 'compte', titre: 'Mon compte', ligne: 'Sauvegarder ou récupérer ma progression', ico: 'sauvegarde', cible: 'action:compte' },
           { id: 'modes', titre: 'Tous les modes', ligne: 'Retrouver les anciens accès', ico: 'bouton-menus', cible: '#aventure' },
-          { id: 'ancien', titre: 'Menu classique', ligne: 'Revenir à l’accueil d’avant (essai)', ico: 'reglages', cible: 'action:ancien' },
+          { id: 'ancien', titre: 'Menu classique', ligne: 'Le menu d’avant · retour dans Réglages › Jeu', ico: 'reglages', cible: 'action:ancien' },
         ] },
       ] as readonly { id: 'entrainement' | 'competition' | 'cartes' | 'profil'; adresse: string; titre: string; fond: string; tuiles: readonly { id: string; titre: string; ligne: string; ico: string; cible: string; bientot?: boolean }[] }[],
     },

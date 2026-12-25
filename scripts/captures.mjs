@@ -35,10 +35,10 @@ const ECRANS = [
   ['en-ligne', '#enligne'], ['tapis-libre', '#tapis'], ['luttes-du-monde', '#luttes'], ['reglages', '#reglages'],
   ['profil', '#profil'], ['support', '#support'], ['championnat', '#championnat'], ['tournoi-noel', '#tournoi-noel'], ['legal', '#legal'],
 ];
-// Le nouvel accueil en essai (lot A) : photographié à part, son option allumée sur l'appareil du photographe seulement.
-const NOUVEL_ACCUEIL = [
-  ['nouvel-accueil', '#accueil'], ['nouvel-accueil-entrainement', '#rubrique-entrainement'], ['nouvel-accueil-competition', '#rubrique-competition'],
-  ['nouvel-accueil-cartes', '#rubrique-cartes'], ['nouvel-accueil-profil', '#rubrique-profil'],
+// Les rubriques du menu (0.141.0), puis le menu classique, choisi un instant sur l'appareil du photographe.
+const RUBRIQUES = [
+  ['menu-entrainement', '#rubrique-entrainement'], ['menu-competition', '#rubrique-competition'],
+  ['menu-cartes', '#rubrique-cartes'], ['menu-profil', '#rubrique-profil'],
 ];
 
 // Petit serveur pour le jeu construit : la page et ses images (public/ copié dans dist/).
@@ -199,8 +199,9 @@ await fermerFenetres();
 
 // 2. Chaque écran.
 for (const [nom, h] of ECRANS) await photographier(nom, h);
-await page.evaluate(() => { localStorage.setItem('wbc-accueil-nouveau', '1'); });
-for (const [nom, h] of NOUVEL_ACCUEIL) await photographier(nom, h);
+for (const [nom, h] of RUBRIQUES) await photographier(nom, h);
+await page.evaluate(() => { localStorage.setItem('wbc-accueil-nouveau', '0'); });
+await photographier('menu-classique', '#accueil');
 await page.evaluate(() => { localStorage.removeItem('wbc-accueil-nouveau'); });
 
 // 3. Un combat d'entraînement : début, puis après quelques tours.

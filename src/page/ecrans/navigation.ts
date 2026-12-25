@@ -105,7 +105,7 @@ export function route() {
   if (h === REGLES.primeTime.adresse) { sortirDuMonde(); return ecranMenuPrincipal(); }
   if (h === REGLES.primeTime.aventure.adresse) { sortirDuMonde(); return ecranAventure(); } // l'écran Aventure (étape 2)
   if (h === REGLES.primeTime.enLigne.adresse) { sortirDuMonde(); return ecranEnLigne(); } // l'écran En ligne (étape 3)
-  // Les rubriques du nouvel accueil (lot A, 23/12/2026) : seulement s'il est allumé sur cet appareil ; sinon, le menu principal.
+  // Les rubriques du nouvel accueil (lot A, 23/12/2026) ; avec le menu classique, elles ramènent au menu principal.
   if (estRubrique(h)) {
     if (!accueilNouveauActif()) { location.replace(REGLES.primeTime.adresse); return; }
     sortirDuMonde(); return ecranRubrique(h, toutesLesAlertes());

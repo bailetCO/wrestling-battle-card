@@ -1,5 +1,6 @@
-// Le nouvel accueil (lot A du dossier WBC-Menu, nuit du 23/12/2026 ; Corentin : « Lot A derrière une option »).
-// Règles sans affichage : l'option qui l'allume (éteinte par défaut), les quatre rubriques et la cible de chaque tuile.
+// Le nouvel accueil (lot A du dossier WBC-Menu, nuit du 23/12/2026), le menu de tous les joueurs depuis la 0.141.0 (Corentin,
+// 25/12/2026 : « Oui pour tous »). Règles sans affichage : le choix du menu (le nouveau par défaut, le classique sur demande),
+// les quatre rubriques et la cible de chaque tuile.
 // Chiffres et textes : REGLES.primeTime.accueilNouveau (config.ts). Écran : src/page/ecrans/accueil-nouveau.ts.
 import { REGLES } from './config';
 
@@ -10,7 +11,7 @@ export type Rubrique = (typeof N.rubriques)[number];
 export type TuileRubrique = Rubrique['tuiles'][number];
 
 /**
- * Ce que demande l'adresse du jeu : `?accueil=nouveau` allume le nouvel accueil sur cet appareil, `?accueil=ancien` l'éteint,
+ * Ce que demande l'adresse du jeu : `?accueil=nouveau` remet le nouvel accueil sur cet appareil, `?accueil=ancien` le menu classique,
  * rien (ou autre chose) : on ne change rien (null). Majuscules et espaces ignorés.
  */
 export function demandeAccueil(recherche: string): 'nouveau' | 'ancien' | null {
@@ -20,11 +21,11 @@ export function demandeAccueil(recherche: string): 'nouveau' | 'ancien' | null {
   return x === 'nouveau' || x === 'ancien' ? x : null;
 }
 
-/** L'option est allumée seulement si le réglage local vaut exactement « 1 » : éteinte par défaut, et pour toute autre valeur. */
-export const optionAllumee = (memorise: string | null | undefined): boolean => memorise === '1';
+/** Le nouvel accueil, sauf si le joueur a choisi le menu classique sur cet appareil (réglage local « 0 »). */
+export const optionAllumee = (memorise: string | null | undefined): boolean => memorise !== '0';
 
-/** Le réglage local à garder après une demande (null : l'effacer, l'option est éteinte). */
-export const memoriserDemande = (demande: 'nouveau' | 'ancien'): string | null => (demande === 'nouveau' ? '1' : null);
+/** Le réglage local à garder après une demande (null : l'effacer, le menu par défaut suffit). */
+export const memoriserDemande = (demande: 'nouveau' | 'ancien'): string | null => (demande === 'ancien' ? '0' : null);
 
 /** La rubrique de l'adresse `h` (« #rubrique-cartes »), ou undefined. */
 export const rubriqueDe = (h: string): Rubrique | undefined => N.rubriques.find((r) => r.adresse === h);
