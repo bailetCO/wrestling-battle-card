@@ -84,7 +84,7 @@ test('style Réflexe : chaque geste a son image ; accrochés, un contrôle se fa
     const e = tapisNeuf({ mode: 'reflexe', sol: false, manuel: [true, true] }); placer(e, d); S.recommencer(); for (let i = 0; i < 60; i++) { avancer(e, PAS, [RIEN, RIEN], () => 0.5); S.montrer(e, PAS); }
     avancer(e, PAS, [{ ...RIEN, geste: id }, RIEN], () => 0.5); assert.equal(e.l[0].geste?.id, id, `${id} est parti`); S.montrer(e, PAS); return voulues[0].cle;
   };
-  assert.equal(vu('controle-nuque', 1.45), 'controle-nuque'); assert.equal(vu('controle-jambe', 1.9), 'controle-jambe');
+  assert.equal(vu('controle-nuque', 1.45), 'controle-nuque'); assert.equal(vu('controle-jambe', 1.75), 'controle-jambe');
   assert.match(vu('controle-nuque', 1.05), /^garde/); assert.match(vu('controle-jambe', 1.05), /^garde/); assert.match(vu('snap', 1.05), /^garde/);
 });
 

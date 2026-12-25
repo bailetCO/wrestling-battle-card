@@ -10,7 +10,7 @@ import { boudins } from '../src/moteur/corps-solides';
 import { dureeClip, imageClip, versionsDe, type Version } from '../src/moteur/clip-a-deux';
 import {
   ATTAQUES, BOUTONS_REFLEXE, PROJECTIONS, avancer, chanceDefenseAuto, conseilReflexe, distanceEntree, fenetreDefense, gesteReflexe, pourquoiPas, signalDefense, viseFleche, bassinsClip, capVers, chanceAttaque, chancePreparer, chuteDe, clipPour, conseil, coupDEnvoi, curseurSol, dansLaZone, distance, dureeScene, elanClip, gesteDuBouton, grandePrete,
-  horlogeScene, margeBord, niveauEffet, periodesDe, ecartDe, peutLancer, pointsDanger, viseSol, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
+  horlogeScene, margeBord, niveauEffet, periodesDe, ecartDe, peutContrer, peutLancer, pointsDanger, viseSol, placesScene, tapisNeuf, zoneEndurance, zoneSol, type Commande, type EtatTapis, type Evenement, type Qui,
 } from '../src/moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, niveauxDe } from '../src/moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, type Guide } from '../src/moteur/tapis-libre-guide';
@@ -749,15 +749,46 @@ test('Réflexe : sprawler sur une feinte ou sur un matraquage, c’est mordre : 
     e.l[0].fige = 0; e.l[0].recharge = 0; e.l[0].geste = null; assert.equal(gesteReflexe(e, 0, 'hanche'), 'ceinture-arriere');
   }
 });
-test('Réflexe : le Contrôle jambe et le Contrôle nuque ne marquent pas ; l’autre est tenu, il défend moins bien', () => {
-  const e = faceR(1.8, { manuel: [false, false] }), h = toujours(0), avant = chanceDefenseAuto(e, 1);
-  const ev = [...geste(e, 0, 'controle-jambe', h), ...jusqua(e, h, (x) => !x.l[0].geste)];
-  assert.deepEqual(points(ev), []); assert.ok(annonces(ev).includes('Contrôle jambe')); assert.equal(e.l[1].ouvertPar, 'controle-jambe'); assert.equal(e.l[1].ouvert, RX.controles['controle-jambe'].tenuS);
-  e.l[1].fige = 0; assert.ok(chanceDefenseAuto(e, 1) < avant * 0.5); assert.ok(chanceAttaque(e, 0, 'double-jambe') > 1 - avant);
-  // Raté (le pire tirage) : rien n'est tenu.
-  const r = faceR(1.8, { manuel: [false, false] }); geste(r, 0, 'controle-jambe', toujours(0.99)); const ev2 = jusqua(r, toujours(0.99), (x) => !x.l[0].geste);
-  assert.equal(r.l[1].ouvert, 0); assert.ok(annonces(ev2).includes('Raté'));
+/** Accroche l'autre et attend que le contrôle ait pris. */
+const accrocher = (e: EtatTapis, id: string, h: Hasard = toujours(0.99), j: Qui = 0) => { const ev = [...geste(e, j, id, h), ...jusqua(e, h, (x) => !x.l[j].geste)]; e.l[j].recharge = 0; return ev; };
+const attendre = (e: EtatTapis, s: number, c0: Partial<Commande> = {}, c1: Partial<Commande> = {}) => { const ev: Evenement[] = []; for (let t = 0; t < s && e.phase === 'debout'; t += 1 / 60) ev.push(...avancer(e, 1 / 60, [{ x: 0, z: 0, ...c0 }, { x: 0, z: 0, ...c1 }], toujours(0.99))); return ev; };
+test('Accrochage : au contact, un contrôle prend toujours (sauf si l’autre attaque), ne marque pas, et lâche après 5 secondes', () => {
+  for (const [id, d] of [['controle-jambe', 1.7], ['controle-nuque', 1.2]] as const) {
+    const e = faceR(d), ev = accrocher(e, id);
+    assert.deepEqual(points(ev), []); assert.ok(annonces(ev).includes(RX.controles[id].nom)); assert.deepEqual([e.accroche?.qui, e.accroche?.par, e.accroche?.effort], [0, id, null]);
+    assert.ok(!peutLancer(e, 0, 'provocation') && !peutLancer(e, 0, 'snap') && !peutLancer(e, 1, 'double-jambe') && !peutLancer(e, 1, 'controle-nuque'));
+    const fin = attendre(e, RX.accroche.dureeS); assert.ok(annonces(fin).includes('Lâché')); assert.equal(e.accroche, undefined); assert.equal(e.l[1].ouvert, 0); assert.ok(peutLancer(e, 1, 'double-jambe') || e.l[1].recharge > 0);
+  }
+  const loin = faceR(1.75); geste(loin, 0, 'controle-jambe', toujours(0)); loin.l[1].pos.x += 1; assert.ok(annonces(jusqua(loin, toujours(0), (x) => !x.l[0].geste)).includes('Raté')); assert.equal(loin.accroche, undefined); assert.ok(loin.l[0].repli > 0);
+  const att = faceR(1.2); geste(att, 1, 'double-jambe', toujours(0)); geste(att, 0, 'controle-nuque', toujours(0)); jusqua(att, toujours(0), (x) => !x.l[0].geste); assert.equal(att.accroche, undefined);
   assert.ok(!peutLancer(faceR(2.6), 0, 'controle-jambe')); assert.ok(!peutLancer(faceR(1.8), 0, 'controle-nuque'));
+});
+test('Accrochage : sans défense, la prise qui suit passe à coup sûr ; pendant l’effort, elle se défend ; l’effort fini, il est dégagé', () => {
+  for (const [id, prise, d, pts] of [['controle-nuque', 'tour-de-hanche', 1.2, 4], ['controle-jambe', 'simple-jambe', 1.7, 2]] as const) {
+    const e = faceR(d); accrocher(e, id); assert.equal(chanceAttaque(e, 0, prise), 1);
+    geste(e, 0, prise, toujours(0.99)); assert.equal(e.accroche, undefined); assert.ok(e.l[0].geste!.acquis); assert.equal(signalDefense(e, 1), null); assert.ok(!peutLancer(e, 1, 'sprawl') && !peutLancer(e, 1, 'post'));
+    jusqua(e, toujours(0.99), (x) => x.phase === 'scene'); assert.equal(e.scene!.version, 'reussie'); assert.equal(e.scene!.points!.n, pts);
+    // Il se dégage d'abord : la même prise se défend au signal.
+    const f = faceR(d); accrocher(f, id); geste(f, 1, 'sprawl', toujours(0.99)); assert.ok(f.accroche!.effort !== null); assert.equal(f.l[1].ouvert, 0);
+    geste(f, 0, prise, toujours(0.99)); assert.ok(!f.l[0].geste!.acquis); assert.ok(signalDefense(f, 1));
+    // Dégagé : celui qui tenait n'attaque plus un moment, mais il défend.
+    const g = faceR(d); accrocher(g, id); geste(g, 1, 'post', toujours(0.99)); const ev = attendre(g, RX.accroche.effortS + 0.05);
+    assert.ok(annonces(ev).includes('Dégagé !')); assert.equal(g.accroche, undefined); assert.ok(g.l[0].repli > 0); g.l[0].recharge = 0; assert.ok(!peutLancer(g, 0, 'double-jambe') && peutLancer(g, 0, 'sprawl'));
+  }
+  // Défendu avant même d'être tenu : l'effort commence tout de suite.
+  const t = faceR(1.2); geste(t, 0, 'controle-nuque', toujours(0.99)); assert.equal(signalDefense(t, 1)!.bouton, 'nuque'); geste(t, 1, 'post', toujours(0.99)); jusqua(t, toujours(0.99), (x) => !x.l[0].geste); assert.ok(t.accroche && t.accroche.effort !== null);
+});
+test('Accrochage : la jambe tenue, celui qui tient dirige et peut sortir l’autre ; à la nuque, le plus endurant pousse plus fort', () => {
+  const e = faceR(1.7); accrocher(e, 'controle-jambe'); const avant = e.l[1].pos.x; attendre(e, 1, {}, { x: -1 }); assert.ok(Math.abs(e.l[1].pos.x - avant) < 0.5, 'celui qui est tenu ne dirige pas');
+  const s = faceR(1.7); accrocher(s, 'controle-jambe'); for (const l of s.l) l.pos.x += 2; const ev = attendre(s, 4.5, { x: 1 }); assert.deepEqual(points(ev), ['0+1 Sortie du tapis']);
+  const pousse = (a: number, b: number) => { const n = faceR(1.2); accrocher(n, 'controle-nuque'); n.l[0].endurance = a; n.l[1].endurance = b; const x = n.l[0].pos.x + n.l[1].pos.x; attendre(n, 1, { x: 1 }, { x: -1 }); return (n.l[0].pos.x + n.l[1].pos.x - x) / 2; };
+  assert.ok(pousse(90, 50) > 0.2); assert.ok(pousse(50, 90) < -0.2); assert.ok(Math.abs(pousse(80, 80)) < 0.05);
+});
+test('Accrochage : tenu à la nuque, on contre avec son Hanché seulement si on a plus d’endurance ; jamais la jambe tenue', () => {
+  const e = faceR(1.2); accrocher(e, 'controle-nuque'); e.l[0].endurance = 60; e.l[1].endurance = 80; assert.ok(peutContrer(e, 1) && peutLancer(e, 1, 'tour-de-hanche'));
+  const ev = geste(e, 1, 'tour-de-hanche', toujours(0.99)); assert.ok(annonces(ev).includes('Contre !')); assert.equal(e.accroche, undefined); assert.equal(signalDefense(e, 0)!.bouton, 'nuque', 'le contre se défend au signal');
+  for (const b of [60, 50]) { const f = faceR(1.2); accrocher(f, 'controle-nuque'); f.l[0].endurance = 60; f.l[1].endurance = b; const r = geste(f, 1, 'tour-de-hanche', toujours(0)); assert.ok(annonces(r).includes('Contre raté')); assert.ok(f.accroche && !f.l[1].geste && f.l[1].endurance < b); }
+  const j = faceR(1.7); accrocher(j, 'controle-jambe'); j.l[0].endurance = 10; assert.ok(!peutContrer(j, 1) && !peutLancer(j, 1, 'tour-de-hanche'));
 });
 test('Réflexe : le Hanché ne part que sur un adversaire contrôlé à la nuque (« Pas de contrôle ») ; 4 points s’il ne se défend pas', () => {
   const e = faceR(1.2), h = toujours(0);
@@ -765,7 +796,7 @@ test('Réflexe : le Hanché ne part que sur un adversaire contrôlé à la nuque
   geste(e, 0, 'controle-nuque', h); jusqua(e, h, (x) => !x.l[0].geste); e.l[0].recharge = 0;
   assert.equal(e.l[1].ouvertPar, 'controle-nuque'); assert.ok(peutLancer(e, 0, 'tour-de-hanche'));
   const ev = [...echange(e, 'tour-de-hanche', h), ...finScene(e, h)];
-  assert.equal(points(ev)[0], '0+4 Projection'); assert.ok(annonces(ev).includes('Pas de contrôle nuque')); assert.ok(ev.some((x) => x.type === 'scene' && x.texte === 'Hanché'));
+  assert.equal(points(ev)[0], '0+4 Projection'); assert.ok(annonces(ev).includes('Accroché')); assert.ok(ev.some((x) => x.type === 'scene' && x.texte === 'Hanché'));
   // La Grande Prise part sans contrôle.
   const g = faceR(1.2); g.l[0].grande = C.grande.max; assert.ok(peutLancer(g, 0, C.boutons.grande));
 });
@@ -803,7 +834,7 @@ test('Réflexe : après une amenée, pas de sol : les points, puis on revient au
 test('Réflexe : le conseil d’une ligne dit de préparer, d’attaquer quand sa barre est basse, et quel bouton défend', () => {
   const h = toujours(0.5);
   assert.equal(conseilReflexe(faceR(5), 0).phrase, 'Approche-toi');
-  assert.equal(conseilReflexe(faceR(2.6), 0).bouton, 'feinte'); assert.equal(conseilReflexe(faceR(2), 0).bouton, 'jambe'); assert.equal(conseilReflexe(faceR(1.2), 0).bouton, 'matraquage');
+  assert.equal(conseilReflexe(faceR(2.6), 0).bouton, 'feinte'); assert.equal(conseilReflexe(faceR(1.75), 0).bouton, 'jambe'); assert.equal(conseilReflexe(faceR(1.2), 0).bouton, 'matraquage');
   const e = faceR(1.6); e.l[1].equilibre = 40; assert.deepEqual(conseilReflexe(e, 0), { bouton: 'impact', phrase: 'Sa barre est basse : attaque !' });
   assert.equal(conseilReflexe(tenu(faceR(1.2)), 0).bouton, 'hanche');
   const d = faceR(1.6); geste(d, 0, 'double-jambe', h); assert.equal(conseilReflexe(d, 1).bouton, 'sprawl');
@@ -837,7 +868,10 @@ test('Réflexe, robots : préparer, attaquer et défendre au signal gagne ; une 
   // Avec le sol (le réglage par défaut depuis le 25/12/2026) : les petits niveaux restent faciles, les grands sont plus durs.
   assert.ok(S('reflexeDebutant', 0, true) >= 0.9 && S('reflexeDebutant', 1, true) >= 0.5 && S('reflexeDebutant', 12, true) <= 0.2); assert.ok(S('reflexeBon', 2, true) >= 0.75 && S('reflexeBon', 6, true) >= 0.45 && S('reflexeBon', 12, true) <= 0.5);
   assert.ok(S('reflexeImpactSansArret', 6) <= 0.55); assert.ok(S('reflexeImpactSansArret', 10) <= 0.3);
-  assert.ok(S('reflexeHanche', 6) <= 0.5); assert.ok(S('reflexeHanche', 10) <= 0.3);
+  // L'accrochage (Corentin, 25/12/2026) : Contrôle nuque puis Hanché devient une vraie façon de jouer, au niveau de `reflexeBon`. Mais
+  // accrocher sans arrêt sans jamais défendre, ou seulement emmener l'autre dehors, ne suffit pas à partir des niveaux moyens.
+  assert.ok(S('reflexeHanche', 6) <= S('reflexeBon', 6) + 0.2); assert.ok(S('reflexeHanche', 10) <= 0.4); assert.ok(S('reflexeHanche', 12) <= 0.25);
+  for (const sol of [false, true]) for (const nom of ['reflexeJambeSansArret', 'reflexeNuqueSansArret', 'reflexeSortie']) { assert.ok(S(nom, 6, sol) <= (sol ? 0.5 : 0.6), `${nom}, niveau 6`); assert.ok(S(nom, 10, sol) <= 0.25, `${nom}, niveau 10`); }
   for (const nom of ['reflexeMur', 'reflexeTropTot', 'reflexeMatraquageSansArret', 'reflexeControleSansArret']) for (const niveau of [3, 6, 12]) assert.ok(S(nom, niveau) <= 0.2, `${nom}, niveau ${niveau}`);
   // Avec le sol aussi. Pas `reflexeMur` : son Sprawl parfait à chaque fois lui donne le passage derrière (2 points), il gagne 7 à 8 combats
   // sur 10 sans attaquer (déjà vrai en 0.143.0, sol allumé). Un joueur n'a pas ce temps de machine ; réglage à décider par Corentin.

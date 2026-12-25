@@ -133,8 +133,9 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas. Avec le sol, un Sprawl parfait te fait passer derrière lui : 2 points.</li>
       <li><b>Sa barre.</b> Plus sa barre d’équilibre est basse, plus son signal est court : il défend mal. Fais-la baisser, puis attaque.</li>
       <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
-      <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
-      <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
+      <li><b>Contrôle jambe.</b> Tu verrouilles sa jambe : c’est toi qui diriges. Single leg passe à coup sûr s’il ne s’est pas dégagé, ou emmène-le hors du tapis.</li>
+      <li><b>Contrôle nuque et Hanché.</b> Vous êtes accrochés : le plus endurant pousse plus fort. Hanché passe à coup sûr s’il ne s’est pas dégagé : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
+      <li><b>Accroché ?</b> Touche Sprawl ou Contrôle nuque : tu te dégages en une demi-seconde. Tenu à la nuque avec plus d’endurance que lui, tu peux contrer : Hanché. Sans rien faire, on se lâche après 5 secondes.</li>
       <li><b>Au sol.</b> Le combat continue après une amenée (« Le sol : Non » sur l’accueil pour l’éteindre). Tes boutons changent de nom. Dessous : Échapper (tu te relèves), Switch (1 point), Feinte, Verrou. Dessus : Ceinture (2 points, il revient à plat ventre), Bascule (2 points, sur le dos), Pression, Recul, Retenir.</li>
       <li><b>Sur le dos.</b> Après une Bascule, ou une projection quand sa barre est basse, une flèche s’affiche : pousse ton joystick dans son sens. Dessus, tu tiens : 2,6 secondes, c’est le tombé, tu gagnes le combat. Dessous, tu fais le pont pour sortir.</li>
       <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>

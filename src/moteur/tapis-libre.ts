@@ -46,7 +46,7 @@ export interface Commande { x: number; z: number; geste?: string | null; /** À 
 /** Les atouts d'un lutteur : une attaque réussit selon l'attaque de l'un divisée par la défense de l'autre (1 : neutre). Plus tard : sa carte. */
 export interface Atouts { attaque: number; defense: number }
 
-export interface Geste { /** Cette attaque a surpris l'autre en pleine provocation : elle passe à coup sûr, sauf s'il interrompt sa danse. */ danse?: boolean; /** L'avancée de l'attaquant pendant son élan (m/s, vers l'autre) : il arrive à la distance où la scène commence. */ avance?: number; id: string; age: number; duree: number; /** La défense à la main de l'autre, et à quel moment de l'élan (0 à 1). */ reaction: { id: string; part: number } | null; grande: boolean }
+export interface Geste { /** Lancée sur un lutteur accroché qui n'a pas défendu l'accrochage : elle passe à coup sûr, sans signal. */ acquis?: boolean; /** Elle part d'une jambe déjà tenue, à cet instant du clip : la scène commence là, sans refaire l'entrée. */ tenait?: number; /** Cette attaque a surpris l'autre en pleine provocation : elle passe à coup sûr, sauf s'il interrompt sa danse. */ danse?: boolean; /** L'avancée de l'attaquant pendant son élan (m/s, vers l'autre) : il arrive à la distance où la scène commence. */ avance?: number; id: string; age: number; duree: number; /** La défense à la main de l'autre, et à quel moment de l'élan (0 à 1). */ reaction: { id: string; part: number } | null; grande: boolean }
 export interface Lutteur {
   pos: Point; equilibre: number; endurance: number; /** La jauge de Grande Prise. */ grande: number;
   /** Ce qu'il fait : une attaque en élan, une pré-action, un sprawl ou un blocage. */ geste: Geste | null;
@@ -92,6 +92,9 @@ export interface Sol {
 export interface Replace { cibles: [Point, Point]; attente: number; /** Le temps donné pour se relever du sol, au départ de l'attente. */ leve?: number; signal: number; arrives: boolean; /** Style Réflexe : le compte à rebours du départ. */ rebours?: boolean; /** Folkstyle : on reprend au sol, dans la position choisie, ou dans la même après une sortie. */ sol: Qui | null; /** Folkstyle : ce que le travail au sol garde après une sortie du tapis. */ reprise?: Reprise }
 /** Folkstyle, une sortie du tapis au sol : le travail reprend où il en était (`sous` : secondes déjà passées dessous). */
 export interface Reprise { sous: number; dangers: number; calme: number; averti: boolean }
+/** Style Réflexe, l'accrochage (Corentin, 25/12/2026) : `qui` tient l'autre à la nuque ou à la jambe (`par` : le contrôle), depuis `age`
+ *  secondes. `effort` : les secondes depuis que l'autre se dégage ; null : il n'a pas défendu. */
+export interface Accroche { qui: Qui; par: string; age: number; effort: number | null }
 export type Phase = 'debout' | 'scene' | 'sol' | 'replace' | 'choix' | 'fin';
 export type RaisonFin = 'ecart' | 'tombe' | 'temps' | 'criteres' | 'or';
 export type Ton = 'or' | 'rouge' | 'bleu' | '';
@@ -102,7 +105,7 @@ export interface EtatTapis {
   score: [number, number]; plusGrosse: [number, number]; dernier: Qui | null;
   l: [Lutteur, Lutteur]; scene: Scene | null; sol: Sol | null; replace: Replace | null;
   gagnant: Qui | null; fin: RaisonFin | null;
-  mode: Mode;
+  mode: Mode; /** Style Réflexe : l'un tient l'autre (debout seulement). */ accroche?: Accroche;
   /** Les durées des périodes choisies à l'Entraînement (19/12/2026) ; sans elles, celles du style (`periodesDe`). */ periodesS?: readonly number[];
   /** Style Réflexe, aide de l'Entraînement : la fenêtre de défense du joueur est multipliée par ce nombre (signal ralenti). */ aideSignal?: number;
   /** À deux en ligne, style Réflexe : les secondes ajoutées à la fenêtre de défense de chacun (le retard de son réseau). */ fenetrePlus?: [number, number];
@@ -157,6 +160,17 @@ const monter = (l: Lutteur, grande: number) => { l.grande = Math.min(C.grande.ma
 /** Le bord : à quelle distance du cercle rouge est ce lutteur (négatif : dehors). */
 export const margeBord = (l: Lutteur): number => C.tapis.rayonM - C.tapis.piedM - Math.hypot(l.pos.x, l.pos.z);
 
+/** Style Réflexe : `j` est-il tenu par l'autre (accroché, ou pris dans une attaque qu'il n'a pas défendue à temps) ? */
+export const estTenu = (e: EtatTapis, j: Qui): boolean => e.phase === 'debout' && ((!!e.accroche && e.accroche.qui !== j) || !!e.l[autre(j)].geste?.acquis);
+/** Tenu à la nuque, il contre avec son propre Hanché seulement s'il a plus d'endurance que celui qui le tient (Corentin, 25/12/2026). */
+export const peutContrer = (e: EtatTapis, j: Qui): boolean => !!e.accroche && e.accroche.qui !== j && RX.controles[e.accroche.par].contre && e.l[j].endurance > e.l[autre(j)].endurance;
+/** La tenue de l'accrochage que cette attaque suit (la jambe dans les bras), s'il y en a une. */
+export const tenueDe = (id: string) => Object.values(RX.controles).find((K) => K.suite === id)?.tenue;
+/** L'instant du clip montré après `age` secondes de tenue : il attrape la jambe, puis il la monte. */
+export const montee = (T: { prendS: number; vite: number; gardeS: number }, age: number): number => Math.min(T.gardeS, T.prendS + age * T.vite);
+/** L'attaque qui suit l'accrochage : elle passe à coup sûr tant que l'autre n'a pas défendu. */
+const suiteAcquise = (e: EtatTapis, j: Qui, id: string): boolean => !!e.accroche && e.accroche.qui === j && e.accroche.effort === null && RX.controles[e.accroche.par].suite === id;
+
 /** Le geste que lance un bouton, selon la distance : Jambes (double de près, simple de loin), Projection (la suivante de la liste ;
  *  la ceinture arrière après une tirade de bras ; la Grande Prise), Pré-action (tête claquée au contact, tirade de bras de près,
  *  feinte de loin). `null` : rien à cette distance. */
@@ -188,7 +202,10 @@ export function peutLancer(e: EtatTapis, j: Qui, id: string | null): boolean {
   if (e.phase === 'sol' && e.mode === 'reflexe') return e.sol!.roule <= 0 && roleSol(id) !== null && (roleSol(id) === 'dessus') === (e.sol!.dessus === j) && e.sol!.danger === null && libre(l) && (l.repli <= 0 || DEFENSES_SOL.includes(id));
   if (e.phase === 'sol') return id === 'sol' && e.sol!.roule <= 0 && l.recharge <= 0 && !(e.sol!.danger !== null && e.sol!.dessus === j);
   if (e.phase !== 'debout' || !libre(l)) return false;
-  const A = ATT[id], d = distance(e);
+  const A = ATT[id], d = distance(e), K = e.accroche;
+  if (l.geste === null && e.l[autre(j)].geste?.acquis) return false; // trop tard : la prise est partie
+  // Accrochés : celui qui tient attaque ; l'autre se dégage, ou contre à la nuque s'il a plus d'endurance.
+  if (K && K.qui === j) { if (!A) return false; if (id === RX.controles[K.par].suite) return l.repli <= 0; } else if (K) return id === 'sprawl' || id === 'post' ? K.effort === null : A?.famille === 'projection' && peutContrer(e, j);
   if (id === 'provocation') return l.provoc <= 0 && !l.geste; // dans les trois styles (Corentin, 25/12/2026)
   if (l.repli > 0 && id !== 'sprawl' && id !== 'post') return false;
   if (e.mode === 'reflexe') {
@@ -207,7 +224,7 @@ export function chanceAttaque(e: EtatTapis, j: Qui, id: string): number {
   const A = ATT[id], o = autre(j), a = e.l[j], d = e.l[o];
   const ouvert = d.ouvert > 0 ? C.ouvert.chance + (d.dos && id === C.boutons.apresTirade ? C.ouvert.enchainement : 0) : 0;
   // Style Réflexe : l'attaque passe si l'autre ne la défend pas.
-  if (e.mode === 'reflexe') return 1 - chanceDefenseAuto(e, o);
+  if (e.mode === 'reflexe') return suiteAcquise(e, j, id) ? 1 : 1 - chanceDefenseAuto(e, o);
   // Il provoque : il ne défend pas, l'attaque passe à coup sûr (même règle qu'en Réflexe ; Corentin, 25/12/2026).
   // L'attaque partie pendant sa danse passe aussi, même si la danse finit avant l'élan (`danse`).
   if (d.geste?.id === 'provocation' || (a.geste?.id === id && a.geste.danse)) return 1;
@@ -244,7 +261,7 @@ export function gesteReflexe(e: EtatTapis, j: Qui, b: BoutonReflexe): string {
   if (b === 'matraquage') return 'snap';
   if (b === 'jambe') return 'controle-jambe';
   if (b === 'hanche') return grandePrete(e.l[j]) ? C.boutons.grande : lui.ouvert > 0 && lui.dos ? C.boutons.apresTirade : 'tour-de-hanche';
-  if (b === 'nuque') return signalDefense(e, j)?.bouton === 'nuque' ? 'post' : 'controle-nuque';
+  if (b === 'nuque') return estTenu(e, j) || signalDefense(e, j)?.bouton === 'nuque' ? 'post' : 'controle-nuque';
   return b;
 }
 /** Le signal de défense pour `j` : l'autre attaque. `bouton` : celui qui l'arrête ; `maintenant` : la fenêtre est ouverte. */
@@ -254,8 +271,12 @@ export function signalDefense(e: EtatTapis, j: Qui): { bouton: 'sprawl' | 'nuque
     if (!gs || (!P && !piege)) return null;
     return { bouton: P ? P.bouton : 'nuque', maintenant: gs.duree - gs.age <= fenetreDefense(e, j), reste: gs.duree - gs.age, faux: piege };
   }
+  // Accroché : son bouton pour se dégager, tant qu'il n'a pas appuyé. Le bras qui vient le chercher se défend déjà.
+  const K = e.phase === 'debout' ? e.accroche : undefined, vient = e.phase === 'debout' && !K ? e.l[autre(j)].geste : null;
+  if (K) return K.qui === j || K.effort !== null ? null : { bouton: RX.controles[K.par].parade, maintenant: true, reste: RX.accroche.dureeS - K.age, faux: false };
+  if (vient && RX.controles[vient.id]) return vient.reaction ? null : { bouton: RX.controles[vient.id].parade, maintenant: true, reste: vient.duree - vient.age, faux: false };
   const g = e.phase === 'debout' ? e.l[autre(j)].geste : null, A = g ? ATT[g.id] : undefined, faux = !!g && (g.id === 'feinte' || g.id === 'snap');
-  if (!g || (!A && !faux) || g.grande) return null;
+  if (!g || (!A && !faux) || g.grande || g.acquis) return null;
   const reste = g.duree - g.age;
   return { bouton: A?.famille === 'projection' ? 'nuque' : 'sprawl', maintenant: reste <= fenetreDefense(e, j), reste, faux };
 }
@@ -273,7 +294,15 @@ export function conseilReflexe(e: EtatTapis, j: Qui): { bouton: BoutonReflexe | 
     return lui.ouvert > 0 || lui.equilibre < RX.seuilBas ? { bouton: 'impact', phrase: 'Il est ouvert : Échappe-toi !' } : { bouton: 'feinte', phrase: 'Feinte, puis Échappe-toi ou Switch' };
   }
   if (e.phase !== 'debout') return rien('');
+  const K = e.accroche;
+  if (K?.qui === j) {
+    const nuque = RX.controles[K.par].contre;
+    if (K.effort !== null) return { bouton: nuque ? 'hanche' : 'single', phrase: 'Il se dégage : vite !' };
+    return nuque ? { bouton: 'hanche', phrase: 'Tu le tiens : Hanché !' } : { bouton: 'single', phrase: 'Tu tiens sa jambe : Single leg, ou emmène-le dehors' };
+  }
+  if (K) return K.effort !== null ? rien('Tu te dégages…') : { bouton: RX.controles[K.par].parade, phrase: peutContrer(e, j) ? 'Dégage-toi, ou contre : Hanché !' : 'Il te tient : dégage-toi !' };
   const s = signalDefense(e, j);
+  if (s && RX.controles[e.l[autre(j)].geste?.id ?? '']) return { bouton: s.bouton, phrase: 'Il vient t’accrocher : défends !' };
   if (s) return { bouton: s.bouton, phrase: s.bouton === 'sprawl' ? 'Il attaque : Sprawl au signal' : 'Hanché : Contrôle nuque au signal' };
   if (l.fige > 0 || l.geste) return rien('');
   if (l.repli > 0) return rien('Ton attaque est arrêtée : défends, puis repars');
@@ -426,6 +455,8 @@ export function instantsDesScenes(): [string, Version, number][] {
   for (const [id, a] of Object.entries(POS.ventre)) out.push([a, 'reussie', debutScene(id, a)], [a, 'reussie', dureeClip(a, 'reussie')]);
   out.push(...instantsDuSol());
   for (const id of PREPARATIONS) { const P = C.preparer[id]; if ('scene' in P) out.push([P.scene.action, 'reussie', P.scene.deS], [P.scene.action, 'reussie', P.scene.jusquaS]); }
+  // La Single leg qui part d'une jambe déjà tenue.
+  for (const K of Object.values(RX.controles)) if (K.tenue) for (const a of [K.tenue.clip, POS.ventre[K.tenue.clip]]) if (a) out.push([a, 'reussie', K.tenue.deS]);
   // La saisie des prises bloquées sans scène à elles (src/moteur/emprunt.ts).
   for (const [id, x] of Object.entries(C.raccords.emprunt)) out.push([id, 'reussie', x.tient]);
   return out;
@@ -515,7 +546,7 @@ function replacer(e: EtatTapis, ev: Evenement[], duSol = false, sol: Qui | null 
   const marques: [Point, Point] = sol === null ? MARQUES() : [{ x: -0.45, z: 0 }, { x: 0.45, z: 0 }];
   ecarter(e, [true, true], duSol ? POS.ecartLeverM : undefined); // ils se relèvent face à face, pas l'un dans l'autre
   const inverse = e.l[0].pos.x > e.l[1].pos.x, surLeDos = e.sol?.corps?.pos === 'dos' || (e.scene?.suite.type === 'sol' && !!e.scene.suite.dos), leve = duSol ? (surLeDos ? C.replacement.leverDosS : C.replacement.leverS) : 0;
-  e.phase = 'replace'; e.scene = null; e.sol = null; e.choix = null; repos(e);
+  e.phase = 'replace'; e.scene = null; e.sol = null; e.choix = null; delete e.accroche; repos(e);
   e.replace = { cibles: inverse ? [marques[1], marques[0]] : marques, attente: duSol ? leve : C.replacement.attenteS, ...(duSol ? { leve } : {}), signal: C.replacement.signalS, arrives: false, sol, ...(reprise ? { reprise } : {}) };
   ev.push({ type: 'centre' });
 }
@@ -583,9 +614,9 @@ function bordScene(e: EtatTapis, h: Hasard, ev: Evenement[]): boolean {
 function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
   const a = e.l[j], o = autre(j), d = e.l[o], g = a.geste!, rx = e.mode === 'reflexe'; let A = ATT[g.id];
   a.geste = null; a.recharge = C.recharges.attaque;
-  if (distance(e) > distanceEntree(g.id) + C.entree.margeM) { perdre(a, C.equilibre.rateeVide); a.fige = C.recharges.vide; eclat(ev, j, 'rouge'); dire(ev, 'Dans le vide', '', tonDe(j, 'rouge', 'bleu'), j); return; }
+  if (!g.acquis && distance(e) > distanceEntree(g.id) + C.entree.margeM) { perdre(a, C.equilibre.rateeVide); a.fige = C.recharges.vide; eclat(ev, j, 'rouge'); dire(ev, 'Dans le vide', '', tonDe(j, 'rouge', 'bleu'), j); return; }
   // `danse` : partie pendant sa provocation, elle passe à coup sûr même si la danse vient de finir.
-  const chance = g.danse ? 1 : chanceAttaque(e, j, g.id), r = g.reaction, jambes = A.famille === 'jambes', contre = C.contres.includes(g.id), defenseAuto = rx && !g.danse ? chanceDefenseAuto(e, o) : 0;
+  const chance = g.danse || g.acquis ? 1 : chanceAttaque(e, j, g.id), r = g.reaction, jambes = A.famille === 'jambes', contre = C.contres.includes(g.id), defenseAuto = rx && !g.danse && !g.acquis ? chanceDefenseAuto(e, o) : 0;
   // Sans défense à la main : l'attaque passe selon sa chance ; sinon le défenseur la bloque, l'écrase (jambes) ou la contre.
   const auto = (p: number): Version => {
     if (h() < p) return 'reussie';
@@ -593,7 +624,7 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     return contre && x < C.auto.contre * (d.equilibre / C.equilibre.max) ? 'contree' : jambes && x < C.auto.contre + C.auto.ecrasee ? 'ecrasee' : 'bloquee';
   };
   let version: Version, parfait = false, sansPunir = false, sprawle = false; // `sprawle` : arrêtée par un sprawl, sans que le défenseur passe derrière
-  if (g.grande) version = 'reussie';
+  if (g.grande || g.acquis) { version = 'reussie'; if (g.acquis && e.manuel[o]) dire(ev, 'Accroché', aLui(e, o, 'Dégage-toi dès qu’il te tient'), tonDe(o, 'rouge', 'bleu'), o); }
   else if (rx) {
     // Style Réflexe : l'attaque passe si l'autre ne l'a pas défendue. À la main : le bon bouton dans la fenêtre du signal (elle
     // rétrécit quand sa barre baisse). L'ordinateur : selon sa chance. Le défenseur lit pourquoi il a pris l'attaque.
@@ -649,7 +680,7 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     else if (e.manuel[o] && r) dire(ev, 'Défendu', '', tonDe(o, 'or', 'bleu'), o);
   }
   if (!g.grande && A.famille === 'projection') a.rang++;
-  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : (rx ? RX.noms[g.id] : undefined) ?? A.nom, points, suite, de: debutScene(g.id, action) });
+  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : (rx ? RX.noms[g.id] : undefined) ?? A.nom, points, suite, de: g.tenait !== undefined && version === 'reussie' ? tenueDe(g.id)!.deS : debutScene(g.id, action) });
 }
 /** L'autre est « ouvert » : il a mordu à la feinte, son bras a été tiré, ou sa tête claquée. */
 function ouvrir(e: EtatTapis, ev: Evenement[], j: Qui, id: Preparation, equilibre: number, dos = id === 'tirade') {
@@ -676,23 +707,61 @@ function resoudrePreparer(e: EtatTapis, ev: Evenement[], j: Qui, id: Preparation
   lancerScene(e, ev, { action: S.action, version: 'reussie', meneur: j, titre: id === 'snap' && e.mode === 'reflexe' ? RX.noms.snap : C.preparer[id].nom, points: null, suite: { type: 'debout' }, de: S.deS, jusqua: S.jusquaS });
 }
 
-/** Style Réflexe : un contrôle (jambe, nuque) arrive au bout de son élan. Réussi : l'autre est tenu, la prise qui suit passe mieux. */
-function resoudreControle(e: EtatTapis, ev: Evenement[], j: Qui, id: string, h: Hasard) {
-  const l = e.l[j], o = autre(j), lui = e.l[o], K = RX.controles[id];
+/** Style Réflexe : un contrôle (jambe, nuque) arrive au bout de son élan. Au contact, il prend toujours, sauf si l'autre attaque : les deux
+ *  sont accrochés (Corentin, 25/12/2026 ; avant : une chance sur deux ou trois, et l'autre tenu deux secondes). */
+function resoudreControle(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
+  const l = e.l[j], o = autre(j), lui = e.l[o], K = RX.controles[id], defendu = !!l.geste?.reaction || lui.geste?.id === 'sprawl' || lui.geste?.id === 'post';
   l.geste = null; l.recharge = C.recharges.defense;
-  const chance = borne((K.chance * effet(l) * e.atouts[j].attaque) / e.atouts[o].defense, 0.05, 0.95);
-  if (distance(e) > K.portee + 0.4 || (lui.geste && ATT[lui.geste.id]) || h() >= chance) {
+  if (distance(e) > K.portee + 0.4 || (lui.geste && ATT[lui.geste.id])) {
     // Raté : il s'est découvert. Il reste ouvert et ne peut plus attaquer un moment.
     perdre(l, C.equilibre.prepRatee); l.ouvert = RX.puni.ouvertS * RX.puni.controleRate; l.ouvertPar = null; l.dos = false; l.repli = RX.puni.repliS * RX.puni.controleRate;
     eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', tonDe(j, 'rouge', 'bleu'), j); return;
   }
-  perdre(lui, K.equilibre); lui.ouvert = K.tenuS; lui.ouvertPar = id; lui.dos = false; lui.fige = Math.max(lui.fige, K.figeS); lui.geste = null;
+  // En ligne, le retard du réseau est rendu à celui qui est tenu : l'autre attend d'autant avant d'attaquer.
+  l.recharge += e.fenetrePlus?.[o] ?? 0;
+  perdre(lui, K.equilibre); lui.ouvert = K.tenuS; lui.ouvertPar = id; lui.dos = false; lui.fige = 0; lui.recharge = 0; lui.geste = null;
+  e.accroche = { qui: j, par: id, age: 0, effort: defendu ? 0 : null };
   monter(l, C.grande.preparer); eclat(ev, j, 'or'); eclat(ev, o, 'rouge');
-  dire(ev, K.nom, vu(j, id === 'controle-nuque' ? 'Tu le tiens : Hanché !' : 'Tu tiens sa jambe : attaque !', 'Il te tient : dégage-toi'), tonDe(j, 'or', 'rouge'), j);
+  dire(ev, K.nom, vu(j, K.contre ? 'Tu le tiens : Hanché !' : 'Tu tiens sa jambe : Single leg !', 'Il te tient : dégage-toi'), tonDe(j, 'or', 'rouge'), j);
+}
+/** L'accrochage s'arrête : l'autre s'est dégagé, ou personne n'a rien fait. Les deux s'écartent d'un pas, sans sortir du tapis. */
+function lacher(e: EtatTapis, ev: Evenement[], degage: boolean) {
+  const { qui: j } = e.accroche!, o = autre(j), l = e.l[j], lui = e.l[o]; delete e.accroche;
+  lui.ouvert = 0; lui.ouvertPar = null; l.recharge = lui.recharge = C.recharges.defense;
+  for (const k of [j, o]) {
+    const cap = capVers(e, k), p = e.l[k].pos, q = { x: p.x - Math.sin(cap) * RX.accroche.ecarteM, z: p.z - Math.cos(cap) * RX.accroche.ecarteM };
+    if (margeBord({ pos: q } as Lutteur) > 0.1) e.l[k].pos = q;
+  }
+  if (degage) { l.repli = RX.accroche.repliS; l.ouvert = RX.accroche.ouvertS; l.ouvertPar = null; l.dos = false; eclat(ev, o, 'bleu'); dire(ev, 'Dégagé !', '', tonDe(o, 'or', 'bleu'), o); } else dire(ev, 'Lâché', '');
+}
+/** Accrochés : la jambe tenue, celui qui tient emmène les deux ; à la nuque, les deux poussent, et le plus endurant pousse plus fort. */
+function pasAccroche(e: EtatTapis, ev: Evenement[], dt: number, cmds: readonly [Commande, Commande]) {
+  const a = e.accroche!, j = a.qui, o = autre(j), K = RX.controles[a.par], X = RX.accroche, lui = e.l[o];
+  a.age += dt; if (a.effort !== null) a.effort += dt;
+  // Dès qu'il se dégage, il retrouve sa défense entière : la prise se défend comme d'habitude.
+  lui.ouvert = a.effort === null ? K.tenuS : 0; lui.ouvertPar = a.effort === null ? a.par : null;
+  if (a.effort !== null && a.effort >= X.effortS) return lacher(e, ev, true);
+  if (a.age >= X.dureeS) return lacher(e, ev, false);
+  let x = 0, z = 0;
+  for (const k of [j, o]) {
+    const c = cmds[k], n = Math.max(1, Math.hypot(c.x, c.z)), ecart = (e.l[k].endurance - e.l[autre(k)].endurance) / C.endurance.max;
+    const force = K.contre ? borne(0.5 + ecart * X.parEndurance, X.forceMin, 1) : k === j ? 1 : 0;
+    x += (c.x / n) * force; z += (c.z / n) * force;
+    e.l[k].endurance = Math.max(0, e.l[k].endurance - (force ? Math.min(1, Math.hypot(c.x, c.z)) * X.coutParS * dt : 0));
+  }
+  const v = Math.hypot(x, z), caps = [capVers(e, 0), capVers(e, 1)], serre = borne(distance(e) - K.tientM, -X.serreMS * dt, X.serreMS * dt) / 2;
+  for (const k of [0, 1] as Qui[]) {
+    const l = e.l[k], s = Math.sin(caps[k]), c = Math.cos(caps[k]);
+    l.pos = { x: l.pos.x + x * X.vitesseMS * dt + s * serre, z: l.pos.z + z * X.vitesseMS * dt + c * serre };
+    l.allure = v < 0.05 ? 0 : Math.min(1, v) * X.allure; l.vers = v < 0.05 ? 0 : (x * s + z * c) * X.allure;
+  }
 }
 /** Style Réflexe : pourquoi ce geste ne part pas (rien à dire s'il est seulement occupé). */
 export function pourquoiPas(e: EtatTapis, j: Qui, id: string): { titre: string; conseil: string } | null {
-  if (e.phase !== 'debout' || !libre(e.l[j]) || e.l[j].repli > 0) return null;
+  if (e.phase !== 'debout' || !libre(e.l[j])) return null;
+  if (e.accroche?.qui === j) return ATT[id] ? null : { titre: 'Tu le tiens', conseil: RX.controles[e.accroche.par].contre ? 'Lance ton Hanché' : 'Single leg, ou emmène-le dehors' };
+  if (e.accroche) return e.accroche.effort === null ? { titre: 'Il te tient', conseil: `Dégage-toi : ${RX.controles[e.accroche.par].parade === 'nuque' ? 'Contrôle nuque' : 'Sprawl'}` } : null;
+  if (e.l[j].repli > 0) return null;
   const A = ATT[id], d = distance(e), loin = (conseil: string) => ({ titre: 'Trop loin', conseil }), K = RX.controles[id];
   if (K) return d > K.portee ? loin(id === 'controle-nuque' ? 'Viens au contact pour prendre sa nuque' : 'Approche-toi pour attraper sa jambe') : null;
   if (id === 'double-jambe') return d > RX.impactM ? loin('Approche-toi : ton impact n’arrive pas jusqu’à lui') : null;
@@ -711,6 +780,12 @@ export function pourquoiPas(e: EtatTapis, j: Qui, id: string): { titre: string; 
 function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
   // Une autre action pendant sa provocation : il l'interrompt (sans le gain de Grande Prise) et agit.
   if (e.l[j].geste?.id === 'provocation' && id !== 'provocation' && peutLancer(e, j, id)) { e.l[j].geste = null; const g = e.l[autre(j)].geste; if (g) delete g.danse; }
+  const K = e.accroche, tenu = !!K && K.qui !== j;
+  // Tenu à la nuque, il tente son Hanché sans avoir plus d'endurance que l'autre : ça échoue, et il se fatigue.
+  if (tenu && ATT[id]?.famille === 'projection' && RX.controles[K.par].contre && libre(e.l[j]) && !peutContrer(e, j)) {
+    payer(e.l[j], ATT[id].cout); perdre(e.l[j], C.equilibre.projectionBloquee); e.l[j].recharge = RX.accroche.echecS; eclat(ev, j, 'rouge');
+    dire(ev, 'Contre raté', vu(j, 'Il a plus d’endurance que toi', 'Tu as plus d’endurance que lui'), tonDe(j, 'rouge', 'bleu'), j); return;
+  }
   if (!peutLancer(e, j, id)) {
     // Style Réflexe : le jeu dit pourquoi le geste ne part pas.
     const p = e.mode === 'reflexe' && e.erreur[j] <= 0 ? pourquoiPas(e, j, id) : null;
@@ -718,12 +793,16 @@ function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
     return;
   }
   const l = e.l[j], o = autre(j), lui = e.l[o], A = ATT[id];
+  // Accroché, il se dégage : un court effort, pendant lequel l'autre peut encore attaquer, mais plus à coup sûr.
+  if (tenu && !A) { payer(l, C.couts[id as Defense]); K.effort = Math.min(RX.accroche.effortS * 0.6, e.fenetrePlus?.[j] ?? 0); eclat(ev, j, 'bleu'); return; }
+  const acquis = suiteAcquise(e, j, id), tenait = K && !tenu && RX.controles[K.par].suite === id ? RX.controles[K.par].tenue : undefined, tenaitA = tenait ? montee(tenait, K!.age) : 0;
+  if (K && A) { delete e.accroche; if (tenu) { l.ouvert = 0; l.ouvertPar = null; dire(ev, 'Contre !', '', tonDe(j, 'or', 'rouge'), j); } }
   const neuf = (duree: number, grande = false): Geste => ({ id, age: 0, duree, reaction: null, grande });
   if (A) {
     const grande = A.famille === 'projection' && grandePrete(l);
-    l.geste = neuf(A.elanS * e.elan[j] * (e.mode === 'reflexe' ? RX.elan : 1), grande); payer(l, A.cout);
+    l.geste = neuf(A.elanS * e.elan[j] * (e.mode === 'reflexe' && !acquis ? RX.elan : 1), grande); if (acquis) l.geste.acquis = true; if (tenait) l.geste.tenait = tenaitA; payer(l, A.cout);
     // Il fonce vers l'autre pendant son élan, pour arriver là où la scène filmée commence.
-    l.geste.avance = borne((distance(e) - distanceEntree(id)) / l.geste.duree, -C.entree.vitesseMS, C.entree.vitesseMS); l.calme = 0; l.averti = false; l.feinteS = Infinity;
+    l.geste.avance = borne((distance(e) - (tenait ? RX.controles[K!.par].tientM : distanceEntree(id))) / l.geste.duree, -C.entree.vitesseMS, C.entree.vitesseMS); l.calme = 0; l.averti = false; l.feinteS = Infinity;
     if (lui.geste?.id === 'provocation') l.geste.danse = true;
     return;
   }
@@ -737,6 +816,8 @@ function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
   const sien = lui.geste;
   // Il attaque : la défense est notée, l'issue se décide au bout de son élan (une Grande Prise ne se défend pas).
   if (sien && ATT[sien.id]) { if (!sien.reaction) sien.reaction = { id: D, part: sien.age / sien.duree }; return; }
+  // Il vient l'accrocher : la défense est notée, l'effort commencera dès qu'il sera tenu.
+  if (sien && RX.controles[sien.id]) { sien.reaction ??= { id: D, part: sien.age / sien.duree }; return; }
   // Il feintait : on a mordu, à coup sûr.
   if (sien?.id === 'feinte' || (e.mode === 'reflexe' && sien?.id === 'snap' && D === 'sprawl') || lui.feinteS < C.defense.mordS) {
     const duree = l.geste.duree; lui.feinteS = Infinity; if (sien) { lui.geste = null; lui.recharge = C.recharges.defense; }
@@ -764,23 +845,25 @@ function pasDebout(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande]
     const l = e.l[j];
     l.recharge = Math.max(0, l.recharge - dt); l.fige = Math.max(0, l.fige - dt); l.feinteS += dt; e.erreur[j] = Math.max(0, e.erreur[j] - dt); l.repli = Math.max(0, l.repli - dt); l.provoc = Math.max(0, l.provoc - dt);
     if (l.ouvert > 0) { l.ouvert = Math.max(0, l.ouvert - dt); if (l.ouvert <= 0) { l.ouvertPar = null; l.dos = false; } }
-    if (!l.geste) l.equilibre = Math.min(C.equilibre.max, l.equilibre + C.equilibre.remonteParS * dt);
+    if (!l.geste && !estTenu(e, j)) l.equilibre = Math.min(C.equilibre.max, l.equilibre + C.equilibre.remonteParS * dt);
   }
   for (const j of Q) { const g = cmds[j].geste; if (g && e.phase === 'debout') demander(e, ev, j, g); }
   if (e.phase !== 'debout') return;
+  const colles = !!e.accroche; if (colles) pasAccroche(e, ev, dt, cmds);
   const caps = [capVers(e, 0), capVers(e, 1)], loin = distance(e) > C.passivite.loinM;
   // Les pas : pas pendant un geste. On ne se traverse pas ; un pied hors du cercle rouge donne 1 point à l'autre.
   for (const j of Q) {
     const l = e.l[j], c = cmds[j], n = Math.hypot(c.x, c.z);
+    if (colles) continue; // accrochés : ils bougent ensemble (`pasAccroche`)
     l.allure = 0; l.vers = 0;
-    if (l.geste || l.fige > 0 || n < 0.05) { l.endurance = Math.min(C.endurance.max, l.endurance + (l.geste ? 0 : C.endurance.remonteParS * dt)); continue; }
+    if (l.geste || l.fige > 0 || estTenu(e, j) || n < 0.05) { l.endurance = Math.min(C.endurance.max, l.endurance + (l.geste ? 0 : C.endurance.remonteParS * dt)); continue; }
     const k = Math.min(1, n), v = C.vitesseMS * effet(l) * k * dt;
     l.pos = { x: l.pos.x + (c.x / n) * v, z: l.pos.z + (c.z / n) * v }; l.allure = k;
     l.vers = ((c.x / n) * Math.sin(caps[j]) + (c.z / n) * Math.cos(caps[j])) * k;
     l.endurance = borne(l.endurance + (C.endurance.remonteParS * (1 - k) - C.endurance.bougerParS * k) * dt, 0, C.endurance.max);
   }
   // Celui qui avance sur l'autre est arrêté : on ne pousse pas quelqu'un en marchant.
-  ecarter(e, [e.l[0].vers > 0.05, e.l[1].vers > 0.05]);
+  if (!colles) ecarter(e, [e.l[0].vers > 0.05, e.l[1].vers > 0.05]);
   const hors = Q.filter((j) => margeBord(e.l[j]) < 0);
   if (hors.length === 2) { dire(ev, 'Hors du tapis', 'Les deux sont sortis'); return replacer(e, ev); }
   if (hors.length) { sortie(e, ev, hors[0]); return; }
@@ -792,7 +875,7 @@ function pasDebout(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande]
     g.age += dt;
     if (g.age < g.duree) continue;
     if (ATT[g.id]) resoudreAttaque(e, ev, j, h);
-    else if (RX.controles[g.id]) resoudreControle(e, ev, j, g.id, h);
+    else if (RX.controles[g.id]) resoudreControle(e, ev, j, g.id);
     else if (estPreparation(g.id)) resoudrePreparer(e, ev, j, g.id, h);
     else if (g.id === 'provocation') { l.geste = null; l.recharge = C.recharges.defense; monter(l, RX.provocation.grande); eclat(ev, j, 'or'); }
     else { l.geste = null; l.recharge = C.recharges.defense; }
@@ -802,6 +885,7 @@ function pasDebout(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande]
   // après un fuyard n'est pas compté.
   for (const j of Q) {
     const l = e.l[j];
+    if (estTenu(e, j)) continue; // tenu, il ne peut pas attaquer : son temps ne compte pas
     l.calme += dt * (l.vers < -0.3 ? C.passivite.fuite : l.vers > 0.3 && loin ? 0 : 1);
     if (!l.averti && l.calme >= C.passivite.avertiS) { l.averti = true; dire(ev, 'Passivité', vu(j, 'Attaque !', 'Il doit attaquer'), tonDe(j, 'rouge', 'bleu'), j); }
     else if (l.averti && l.calme >= C.passivite.avertiS + C.passivite.pointS) { l.passivites++; l.calme = C.passivite.avertiS - C.passivite.recidiveS / l.passivites; l.averti = false; marquer(e, ev, autre(j), C.points.passivite, 'Passivité'); if (victoire(e, ev)) return; }
@@ -1140,6 +1224,7 @@ export function avancer(e: EtatTapis, dt: number, cmds: readonly [Commande, Comm
   if (e.phase === 'debout') pasDebout(e, dt, cmds, h, ev);
   else if (e.phase === 'scene') pasScene(e, dt, h, ev);
   else if (e.phase === 'sol') pasSol(e, dt, cmds, h, ev);
+  if (e.accroche && (e.phase as Phase) !== 'debout') delete e.accroche;
   if ((e.phase as Phase) === 'fin' || (e.phase as Phase) === 'replace' || (e.phase as Phase) === 'choix' || e.sol?.tombe !== undefined || e.sol?.verdict !== undefined) return ev;
   // Le chrono tourne debout, au sol et pendant une prise ; une scène en cours se termine avant la fin de la période.
   e.temps = Math.max(0, e.temps - dt);

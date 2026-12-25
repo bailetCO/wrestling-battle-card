@@ -4,7 +4,7 @@
 // défense est automatique, comme la sienne. Aucun affichage. Les chiffres : REGLES.combat3d.tapisLibre.niveaux.
 import { REGLES } from './config';
 import type { Hasard } from './hasard';
-import { autre, type Mode, capVers, distance, gesteDuBouton, gesteReflexe, grandePrete, hancheOuvert, margeBord, peutLancer, viseSol, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
+import { autre, type Accroche, type Mode, estTenu, peutContrer, capVers, distance, gesteDuBouton, gesteReflexe, grandePrete, hancheOuvert, margeBord, peutLancer, viseSol, type Atouts, type Bouton, type Commande, type EtatTapis, type Qui } from './tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre;
 export const NIVEAUX_TAPIS = C.niveaux;
@@ -16,6 +16,7 @@ export const niveauxDe = (mode: Mode = 'libre'): readonly Niveau[] => (mode === 
 export interface MemoireIA {
   /** Secondes avant sa prochaine attaque, le bouton qu'il prépare, et s'il a déjà fait sa pré-action. */ attaqueDans: number; projet: Bouton | null; prepare: boolean;
   /** Le sens dans lequel il tourne, et quand il en change. */ sens: 1 | -1; changeDans: number;
+  /** Style Réflexe, accrochés : l'accrochage qu'il a vu, dans combien de secondes il réagit, et s'il va contrer. */ accroche?: Accroche; accrocheDans?: number; contre?: boolean;
   /** Style Réflexe, sur le dos : la flèche qu'il a vue, son temps de réaction, et s'il la suit bien. */ fleche?: object; flecheDans?: number; flecheJuste?: boolean;
   /** Au sol : il était dans sa zone à l'image d'avant, quand il essaiera au hasard, et s'il vise le cœur (Folkstyle : le renversement, la bascule). */ dedans: boolean; solDans: number; coeur: boolean;
   /** Au sol : il a vu le curseur entrer dans sa zone et va appuyer dans ces secondes-là (son temps de réaction) ; null : rien de prévu. */ appuiDans?: number | null; /** Cet appui-là vise le cœur (la bascule du Folkstyle) : il part à son heure, jamais avancé. */ appuiCoeur?: boolean;
@@ -25,6 +26,22 @@ export const memoireIA = (h: Hasard, niveau: number, mode: Mode = 'libre'): Memo
 /** L'élan des attaques de l'ordinateur et ses atouts, selon son niveau (à donner à `tapisNeuf`). */
 export const elanIA = (niveau: number, mode: Mode = 'libre'): number => niveauxDe(mode)[niveau].elan;
 export const atoutsIA = (niveau: number, mode: Mode = 'libre'): Atouts => ({ attaque: niveauxDe(mode)[niveau].attaque, defense: niveauxDe(mode)[niveau].defense });
+
+/** Accrochés (style Réflexe). Il tient : il emmène l'autre vers le bord, puis lance sa prise. Il est tenu : il pousse vers le centre, puis se
+ *  dégage, ou contre s'il est plus endurant. Plus son niveau est haut, plus il réagit vite. */
+function commandeAccroche(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, dt: number, h: Hasard): Commande {
+  const a = e.accroche!, X = C.reflexe.accroche.ia, K = C.reflexe.controles[a.par], t = niveau / (C.reflexe.niveaux.length - 1), de = ([x, y]: readonly number[]) => x + (y - x) * t;
+  if (m.accroche !== a) {
+    m.accroche = a; m.projet = null; m.prepare = false;
+    m.contre = K.contre && h() < de(X.contreP);
+    m.accrocheDans = a.qui === j ? de(X.suiteS) * (0.6 + 0.8 * h()) : entre(h, h() < de(X.vite) ? X.viteS : X.lentS);
+  }
+  m.accrocheDans! -= dt;
+  const p = e.l[j].pos, r = Math.hypot(p.x, p.z) || 1, sens = a.qui === j ? 1 : -1, geste = m.accrocheDans! > 0 ? null : a.qui === j ? K.suite : m.contre && peutContrer(e, j) ? gesteReflexe(e, j, 'hanche') : 'sprawl';
+  // Il ne pousse vers le bord que si c'est l'autre qui sortirait le premier.
+  const cap = capVers(e, j), dehors = Math.sin(cap) * p.x + Math.cos(cap) * p.z > 0 ? 1 : 0, pousse = sens === 1 ? (dehors ? { x: Math.sin(cap), z: Math.cos(cap) } : { x: -p.x / r, z: -p.z / r }) : { x: -p.x / r, z: -p.z / r };
+  return { ...pousse, geste: peutLancer(e, j, geste) ? geste : null };
+}
 
 export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, dt: number, h: Hasard): Commande {
   const N = niveauxDe(e.mode)[niveau], moi = e.l[j], lui = e.l[autre(j)], rien: Commande = { x: 0, z: 0 };
@@ -70,7 +87,10 @@ export function commandeIA(e: EtatTapis, j: Qui, niveau: number, m: MemoireIA, d
     return rien;
   }
   m.dedans = false; m.appuiDans = null;
-  if (e.phase !== 'debout' || moi.geste || moi.fige > 0) return rien;
+  if (e.phase !== 'debout') return rien;
+  if (e.accroche) return commandeAccroche(e, j, niveau, m, dt, h);
+  m.accroche = undefined;
+  if (moi.geste || moi.fige > 0 || estTenu(e, j)) return rien;
 
   const d = distance(e), cap = capVers(e, j), vers = { x: Math.sin(cap), z: Math.cos(cap) }, cote = { x: vers.z * m.sens, z: -vers.x * m.sens };
   m.changeDans -= dt; if (m.changeDans <= 0) { m.changeDans = entre(h, [1.2, 3.2]); if (h() < 0.5) m.sens = m.sens === 1 ? -1 : 1; }

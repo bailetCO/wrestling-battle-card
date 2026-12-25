@@ -30,7 +30,20 @@ const contact = (id: string | null, quand: number, o: Partial<Scenario> = {}): S
       return c;
     } };
 };
+/** L'accrochage (style Olympique, 25/12/2026) : le lutteur 1 prend `id`, puis `suite` décide, selon les secondes d'accrochage. */
+const accroche = (id: string, suite: (a: number, e: EtatTapis) => [Commande, Commande], o: Partial<Scenario> = {}): Scenario => {
+  let fait = false;
+  return { mode: 'reflexe', hasard: 0, sol: true, ...o,
+    depart: (e) => { fait = false; e.l[0].pos = { x: -0.7, z: 0 }; e.l[1].pos = { x: 0.7, z: 0 }; o.depart?.(e); },
+    commandes: (e, t) => { if (e.accroche) return suite(e.accroche.age, e); const c: [Commande, Commande] = [rien(), rien()]; if (!fait && t > 0.8 && peutLancer(e, 0, id)) { c[0].geste = id; fait = true; } return c; } };
+};
+const moi = (geste: string | null, x = 0, z = 0): Commande => ({ x, z, geste });
 export const SCENARIOS: Record<string, Scenario> = {
+  'accroche-jambe': accroche('controle-jambe', (a) => [moi(a > 1.5 ? 'simple-jambe' : null), rien()]),
+  'accroche-sortie': accroche('controle-jambe', () => [moi(null, 1), rien()]),
+  'accroche-degage': accroche('controle-jambe', (a) => [rien(), moi(a > 1.2 ? 'sprawl' : null)]),
+  'accroche-nuque': accroche('controle-nuque', (a) => [moi(a > 2 ? 'tour-de-hanche' : null, 1), moi(null, -0.3, 0.3)]),
+  'accroche-contre': accroche('controle-nuque', (a) => [moi(null, 0.4), moi(a > 1.2 ? 'tour-de-hanche' : null, -1)], { depart: (e) => { e.l[0].endurance = 60; } }),
   // Le contact debout (24/12/2026) : s'accrocher, puis attaquer, feinter ou se lâcher.
   'contact-hanche': contact('tour-de-hanche', 4),
   'contact-souleve': contact('souleve', 4),

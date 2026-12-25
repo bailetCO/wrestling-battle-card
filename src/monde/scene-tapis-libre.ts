@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import type { Version } from '../moteur/clip-a-deux';
 import { REGLES } from '../moteur/config';
-import { TAILLE_M, attaqueDe, autre, capVers, clipPour, elanClip, horlogeScene, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
+import { TAILLE_M, attaqueDe, autre, bassinsClip, capVers, clipPour, elanClip, horlogeScene, montee, tenueDe, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
 import { instantsForts } from '../moteur/impact';
 import { lacherEmprunt, tirageEmprunt } from '../moteur/emprunt';
 import { arriveeSol, doux, subirElan, viserPrise } from '../moteur/raccords';
@@ -202,7 +202,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   const montree: Pick<Scene, 'action' | 'version' | 'meneur' | 'milieu' | 'cap' | 'de'> = { action: '', version: 'reussie', meneur: 0, milieu: { x: 0, z: 0 }, cap: 0, de: 0 };
   const aMontrer = (s: Scene): typeof montree => {
     if (!finitions) return s;
-    montree.action = finitions.clip(s); montree.version = s.version; montree.meneur = s.meneur; montree.milieu = s.milieu; montree.cap = s.cap; montree.de = s.de;
+    montree.action = Object.values(C.reflexe.controles).some((K) => K.tenue?.deS === s.de) ? s.action : finitions.clip(s); /* partie d'une jambe tenue : le même mouvement continue */ montree.version = s.version; montree.meneur = s.meneur; montree.milieu = s.milieu; montree.cap = s.cap; montree.de = s.de;
     return montree;
   };
   /** Le clip choisi pour cette scène, s'il est chargé ; décidé à la première image de la scène : il ne change plus avant la suivante. */
@@ -222,7 +222,18 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
 
   const provocs = [VICTOIRES[0], VICTOIRES[0]];
   /** Accrochés, un matraquage ou un contrôle (style Réflexe) se fait sans lâcher : la garde continue, l'accroche tire. */
-  const tenu = (e: EtatTapis, j: Qui): GesteTenu | null => { const id = e.l[j].geste?.id; return !contact.tient() ? null : id === 'snap' || id === 'controle-nuque' ? 'nuque' : id === 'controle-jambe' ? 'jambe' : null; };
+  /** La jambe tenue dans les bras (accrochage du Contrôle jambe, style Réflexe) : les deux corps viennent du même instant du mouvement de la
+   *  Single leg, qui repart de là. Il respire et tire un peu ; en marchant, il tire davantage. */
+  const jambeTenue = (e: EtatTapis): readonly [Posture, Posture] | null => {
+    if (e.phase !== 'debout') return null;
+    const a = e.accroche, j: Qui | null = a ? a.qui : e.l[0].geste?.tenait !== undefined ? 0 : e.l[1].geste?.tenait !== undefined ? 1 : null; if (j === null) return null;
+    const T = a ? C.reflexe.controles[a.par].tenue : tenueDe(e.l[j].geste!.id); if (!T || !enFichier(T.clip)) return null;
+    const g = a ? null : e.l[j].geste!, marche = Math.min(1, e.l[j].allure * 1.7), k = g ? Math.min(1, g.age / g.duree) : 0;
+    const t = g ? g.tenait! + (T.deS - g.tenait!) * k : montee(T, a!.age) + Math.min(1, a!.age) * (0.03 + 0.2 * marche) * Math.sin(heure * (2.6 + 5 * marche));
+    const [ba, bd] = bassinsClip(T.clip, 'reussie', T.deS), p = e.l[j].pos, q = e.l[autre(j)].pos;
+    return duo({ action: T.clip, version: 'reussie', meneur: j, milieu: { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 }, cap: Math.atan2(q.x - p.x, q.z - p.z) - Math.atan2(bd.x - ba.x, bd.z - ba.z), de: t }, t);
+  };
+  const tenu = (e: EtatTapis, j: Qui): GesteTenu | null => { const id = e.accroche?.qui === j ? e.accroche.par : e.l[j].geste?.id; return !contact.tient() ? null : id === 'snap' || id === 'controle-nuque' ? 'nuque' : id === 'controle-jambe' ? 'jambe' : null; };
   const poseGeste = (e: EtatTapis, j: Qui): { p: Posture | null; cle: string; fondu: number } | null => {
     const l = e.l[j], g = l.geste, cap = capVers(e, j); if (!g) return null;
     const part = Math.min(1, g.age / g.duree);
@@ -447,7 +458,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       but = { ...but, hauteur: 0.4, loin: (6.4 * m + ecart * 0.7) * large() };
     } else {
       // Debout : chacun en garde là où il est, tourné vers l'autre ; il marche s'il se déplace ; ses gestes par-dessus.
+      const tenue = jambeTenue(e);
       for (const j of [0, 1] as Qui[]) {
+        if (tenue) { poser(j, tenue[j], 'jambe-tenue', 0.28); continue; }
         const l = e.l[j], g = poseGeste(e, j);
         const releve = sol.debout(e, j, montre, heure);
         if (g && !tenu(e, j)) { poser(j, g.p, g.cle, g.fondu); continue; }
