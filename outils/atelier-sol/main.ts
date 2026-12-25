@@ -57,4 +57,19 @@ function pas(dt: number): Record<string, unknown> {
   S!.montrer(e, dt);
   return { t: horloge, phase: e.phase, score: e.score, dits, pos: e.l.map((l) => [l.pos.x, l.pos.z]), sol: e.sol };
 }
-Object.assign(window, { __atelier: { planche, ouvrir, avancer: pas, etat: () => e, TAILLE_M, qui: 0 as Qui } });
+// Les vrais os des modèles, pour mesurer leurs sauts (cm par image) : la dernière scène créée.
+let monde: THREE.Scene | null = null; const ajouter = THREE.Object3D.prototype.add;
+THREE.Object3D.prototype.add = function (...o: THREE.Object3D[]) { if ((this as THREE.Scene).isScene) monde = this as THREE.Scene; return ajouter.apply(this, o); };
+const OS = ['LeftForeArm', 'LeftHand', 'RightForeArm', 'RightHand', 'Head'];
+/** Joue `duree` secondes sans photo : le plus grand saut de chaque os des deux lutteurs, et quand. */
+function sauts(duree: number, m: number) {
+  const pire: Record<string, [number, number]> = {}; let avant: THREE.Vector3[] = []; const v = () => new THREE.Vector3();
+  for (let i = 0; i < duree * 60; i++) {
+    const x = pas(PAS); monde!.updateMatrixWorld(true); const os: [string, THREE.Vector3][] = [];
+    for (const n of OS) { let k = 0; monde!.traverse((o) => { if ((o as THREE.Bone).isBone && o.name === n && k < 8) os.push([`${n}.${k++}`, o.getWorldPosition(v())]); }); }
+    if (avant.length === os.length) os.forEach(([n, p], j) => { const d = p.distanceTo(avant[j]) * 100 / m; if (d > (pire[n]?.[0] ?? 0)) pire[n] = [d, x.t as number]; });
+    avant = os.map(([, p]) => p);
+  }
+  return pire;
+}
+Object.assign(window, { __atelier: { sauts, planche, ouvrir, avancer: pas, etat: () => e, TAILLE_M, qui: 0 as Qui } });

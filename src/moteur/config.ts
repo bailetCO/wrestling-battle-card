@@ -3759,6 +3759,9 @@ export const REGLES = {
       // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre. Un pied hors du
       // cercle rouge (le bassin à moins de `piedM` du bord) : 1 point pour l'autre.
       tapis: { rayonM: 4.5, zoneRougeM: 1, centreM: 0.5, piedM: 0.2 },
+      // Le bord pendant une prise (Corentin, 24/12/2026) : si celui qui la subit a déjà les pieds en l'air, elle va au bout et compte. Ses deux
+      // pieds sont montés d'au moins `airM` (m) ; un appui de moins de `toucheS` (s de clip) avant la chute ne compte pas. `pasS` : le pas du calcul.
+      porte: { airM: 0.04, toucheS: 0.15, pasS: 0.05 },
       depart: { ecartM: 2.2 },
       // Le replacement (sortie, arbitre qui relève, nouvelle période) : le chrono s'arrête, les deux reviennent au centre en marchant
       // (`leverS` : le temps de se relever du sol d'abord), l'arbitre fait signe (`signalS`), puis le chrono et les boutons repartent.
@@ -3863,6 +3866,32 @@ export const REGLES = {
       // la scène filmée commence (au plus `vitesseMS`) ; la prise part de là, sans saut. Si l'autre s'est écarté de plus de
       // `margeM` au-delà de cette distance, l'attaque tombe dans le vide.
       entree: { vitesseMS: 5, margeM: 0.7 },
+      // D'un seul tenant (Corentin, 24/12/2026 ; src/moteur/raccords.ts, src/monde/fondus.ts) : affichage seulement. `gardeElanS` : de la garde
+      // à l'élan ; `elanPriseS` : de l'élan à sa prise (c'est la même scène qui continue). Le défenseur entre dans la prise quand l'autre
+      // est à `entreM` mètres au plus de la distance où elle commence, étalé sur la part `part` de l'élan qui reste (`fonduMinS` au moins) ; devant une
+      // feinte, il suit la double jambe jusqu'à sa seconde `feinteS`, comme celui qui la fait. Les contrôles du style Réflexe : le début de la
+      // poussée à la tête jusqu'à `nuqueS`, celui de la simple jambe jusqu'à `jambeS`. `lancee` : la posture que l'on quitte continue sur sa vitesse, freinée (`frein`, par
+      // seconde) ; un membre au plus à `maxRadS` (rad/s) ; plus vite que `sautMS` (m/s) ou `sautRadS`, ou après un trou de `trouS` secondes, c'est un saut : on l'ignore.
+      raccords: { gardeElanS: 0.2, elanPriseS: 0.1, entreM: 1.3, sortM: 0.1, part: 0.9, fonduMinS: 0.12, feinteS: 0.55, nuqueS: 0.4, jambeS: 0.6, lancee: { frein: 8, sautMS: 7, maxRadS: 3, sautRadS: 25, trouS: 0.12 } },
+      // Le contact debout (Corentin, 24/12/2026 ; src/moteur/contact-debout.ts, src/monde/contact-debout.ts) : affichage seulement. De près, en
+      // garde, les deux s'accrochent : une main sur la nuque de l'autre, l'autre main sur son bras, les têtes collées. `prendM` : ils se
+      // prennent à cette distance (m, entre les bassins) tenue `delaiS` secondes, en `prendS` ; ils se lâchent au-delà de `lacheM`, ou dès
+      // que l'un des deux fait un geste, en `lacheS`. Les corps se penchent de `min` à `max` (radians) pour que les têtes se touchent à `jeuM`
+      // près ; `videM` : pareil sans s'accrocher (ils ne se traversent jamais), `videS` : en combien de temps cela s'installe ; `vite` : jamais plus vite que cela (radians par seconde) ; `regard` : la part que la tête
+      // compense. `tendu` : un bras ne se tend jamais plus que cette part ; `brasVite` : il ne
+      // tourne jamais plus vite (radians par seconde). `perso` : la part d'une garde
+      // personnelle qui disparaît ; `bas` : le bassin descend (m). `nuque` : où va la main droite [depuis le cou, en tailles de corps] ; `biceps` : où va la gauche (`part` :
+      // entre l'épaule et le coude) ; `coude` : de quel côté part le coude [dehors, haut, avant] ; `mains` : doigts fermés et poignet plié [gauche, droite]. `lutte` : ils se
+      // poussent (penchés de `penche`, tournés de `tourne`, bassin de `haut` mètres), chacun son tour. `front` : front contre
+      // front, menton rentré (`tete`), la tête un peu sur le côté (radians). `gestes` : les gestes faits sans lâcher (matraquage et contrôles du
+      // Réflexe) : [penche, bassin en mètres, tête] de celui qui tire et de l'autre ; au contrôle jambe, la main gauche va à la `cuisse`.
+      contact: {
+        prendM: 1.22, lacheM: 1.36, delaiS: 0.1, prendS: 0.35, lacheS: 0.3, tendu: 0.97, brasVite: 11, coude: [0.5, -1, -0.2], min: -0.7, max: 0.3, jeuM: 0.01, videM: 0.005, videS: 0.12, regard: 0.5, vite: 3.5, bas: 0.02, perso: 0.7,
+        nuque: { x: 0.075, y: -0.01, z: -0.03 }, biceps: { part: 0.6, jeu: 0.018, dessous: 0.017 }, mains: { doigts: [0.55, 0.45], poignet: [0.1, 0.35] },
+        lutte: { penche: 0.035, tourne: 0.07, haut: 0.012, hz: [0.45, 0.31] },
+        front: { tete: 0.3, cote: 0.2, tourne: 0.25 }, cuisse: { part: 0.75, jeu: 0.012, vaS: 0.3 },
+        gestes: { vif: 16, nuque: { moi: [-0.1, -0.05, 0], lui: [0.22, -0.04, 0.35] }, jambe: { moi: [0.12, -0.13, -0.15], lui: [0.04, 0, 0.1] } },
+      },
       // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
       elan: { part: 0.7, maxS: 0.9 },
       // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
@@ -3889,12 +3918,11 @@ export const REGLES = {
         gouttes: [0, 14, 30, 48], projecteur: [false, false, true, true], tourDeg: [0, 0, 26, 48],
       },
       // La sensation de vitesse d'une prise (essai n° 3, Corentin, 23/12/2026 ; src/moteur/vitesse-geste.ts et src/monde/vitesse-geste.ts) :
-      // geste normal, traînée ou étirement, à comparer. Affichage seulement ; éteint par défaut, réservé à l'administrateur
-      // (src/page/anim-option.ts). Mesuré le 24/12/2026 sur la séquence ?mesure : en garde et en marche, le point le plus rapide du
+      // geste normal, traînée ou étirement. Affichage seulement ; la traînée pour tous (src/page/anim-option.ts). Mesuré le 24/12/2026 sur la séquence ?mesure : en garde et en marche, le point le plus rapide du
       // corps reste sous 1,5 m/s 95 % du temps ; dans la double jambe, le corps entre à 2 à 2,5 m/s et le pied passe à 5,6 m/s.
       vitesseGeste: {
-        // Le réglage gardé sur l'appareil, et ses textes (Réglages › Jeu).
-        option: { cle: 'wbc-vitesse-geste', ligne: 'Vitesse des gestes (essai)', normal: 'Normal', noms: { trainee: 'Traînée', etirement: 'Étirement' } },
+        // L'effet de tous les joueurs (Corentin, 24/12/2026, après essai des trois : « Traînée »).
+        joueurs: 'trainee' as 'trainee' | 'etirement',
         // L'effet commence à `seuilMS` (m/s), il est plein à `pleinMS` ; la vitesse est lissée sur `lissageS` ; la force retombe en
         // `retombeS`. Un point qui saute de plus de `sautM` d'un coup (ou va plus vite que `sautMS`) a été replacé : on repart à zéro.
         seuilMS: 0.9, pleinMS: 2.4, lissageS: 0.03, retombeS: 0.15, sautM: 0.5, sautMS: 15,

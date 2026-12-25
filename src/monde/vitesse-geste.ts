@@ -1,6 +1,6 @@
 // La sensation de vitesse d'un geste rapide du Tapis Libre (Corentin, 23/12/2026 : essai n° 3 de la page « Vidéo Vision IA pour WBC ») :
-// geste normal, traînée ou étirement, à comparer sur une prise. Affichage seulement, éteint par défaut (src/page/anim-option.ts : la
-// scène reçoit l'effet choisi, ou rien). Les nombres : src/moteur/vitesse-geste.ts ; les chiffres : REGLES.combat3d.tapisLibre.vitesseGeste.
+// geste normal, traînée ou étirement. Affichage seulement ; la traînée pour tous les joueurs (24/12/2026 ; src/page/anim-option.ts : la
+// scène reçoit l'effet, ou rien). Les nombres : src/moteur/vitesse-geste.ts ; les chiffres : REGLES.combat3d.tapisLibre.vitesseGeste.
 // - La traînée : le flou d'une photo prise pendant le mouvement. Quelques copies transparentes du corps, dessinées en une seule fois
 //   entre sa pose et celle d'il y a un instant, par la carte graphique : chaque point de la peau file là où IL était, à sa propre
 //   vitesse. Une main rapide laisse une traînée, le pied posé aucune ; les couleurs et la lumière sont celles du corps.

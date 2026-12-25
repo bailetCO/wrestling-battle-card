@@ -9,10 +9,11 @@
 //
 // `avancer` modifie l'état sur place (un combat simulé fait des milliers de pas) : pour garder un instant, le copier avant.
 import { avanceesAction } from './action-monde';
-import { BASSINS_CUITS } from './bassins-cuits';
+import { BASSINS_CUITS, PORTES_CUITES } from './bassins-cuits';
 import { dureeClip, imageClip, versionsDe, VERSIONS, type Version } from './clip-a-deux';
 import { ACTIONS } from './clips-releves';
 import { REGLES } from './config';
+import { boudins } from './corps-solides';
 import type { Hasard } from './hasard';
 import { instantsForts } from './impact';
 import { avancerMouvement, cheminScene, instantsDuSol, mouvoir, placeApresScene, placeDepuis, placesSol, positionAVenir, type CorpsSol } from './sol-positions';
@@ -337,6 +338,23 @@ export const elanClip = (id: string): number => Math.min(C.elan.maxS, (ACTIONS[i
 export const debutScene = (id: string, action: string): number => (action === id || action === POS.ventre[id] ? elanClip(id) : 0);
 /** L'instant du clip où le corps tombe (le dernier choc), pour les issues où quelqu'un va au sol. */
 export const chuteDe = (action: string, version: Version): number | null => (version === 'bloquee' ? null : instantsForts(action, version).at(-1) ?? null);
+/** L'instant du clip où celui qui subit la prise (celui qui ne marque pas) a les deux pieds en l'air, jusqu'à sa chute : calculé à l'avance. */
+export const instantPorte = (action: string, version: Version): number => PORTES_CUITES[`${action}|${version}`] ?? porteCalcule(action, version);
+/** Le même, calculé (l'outil des clips le range dans la table) : on remonte depuis la chute tant qu'aucun pied ne se repose vraiment. */
+export function porteCalcule(action: string, version: Version): number {
+  const P = C.porte, chute = chuteDe(action, version) ?? dureeClip(action, version), qui = version === 'contree' ? 'attaquant' : 'defenseur';
+  const bas = (t: number) => { const p = imageClip(action, version, t, F.ecartDepart)!; return Math.min(...boudins(p[qui], 0, 0, G).filter((b) => b.nom.startsWith('tibia')).flatMap((b) => [b.a[1], b.b[1]])) * TAILLE_M; };
+  const sol = Math.min(...[0, P.pasS, 2 * P.pasS].map(bas)); let porte = chute, touche = 0;
+  for (let t = chute; t > 0 && touche <= P.toucheS + 1e-9; t -= P.pasS) if (bas(t) > sol + P.airM) { porte = t; touche = 0; } else touche += P.pasS;
+  return Math.round(porte * 100) / 100;
+}
+/** Les prises qui marquent des points (celles dont l'instant ci-dessus sert). */
+export function prisesQuiMarquent(): [string, Version][] {
+  const out = new Map<string, [string, Version]>(), mettre = (a: string, v: Version) => { if (versionsDe(a).includes(v)) out.set(`${a}|${v}`, [a, v]); };
+  for (const id of ATTAQUES) { mettre(clipPour(id, 'reussie'), 'reussie'); mettre(clipPour(id, 'contree'), 'contree'); }
+  for (const a of Object.values(POS.ventre)) mettre(a, 'reussie');
+  return [...out.values()];
+}
 /** Les tranches d'une scène : [début, fin, vitesse], en secondes de clip. 20 % plus vite que la vidéo, et un ralenti sur la chute. */
 function tranches(action: string, version: Version, de: number, jusqua: number, lent = true): [number, number, number][] {
   const c = chuteDe(action, version), V = C.vitesse;
@@ -527,16 +545,19 @@ function siffler(e: EtatTapis, ev: Evenement[], j: Qui) {
 /** Un pied hors du cercle rouge : l'arbitre siffle, puis on revient au centre. */
 function sortie(e: EtatTapis, ev: Evenement[], j: Qui) { siffler(e, ev, j); if (!victoire(e, ev)) replacer(e, ev); }
 const dehors = (pos: Point): boolean => margeBord({ pos } as Lutteur) < 0;
-/** Le bord pendant une prise lancée debout (Corentin, 24/12/2026) : si elle fait sortir quelqu'un avant ses points, elle est arrêtée et
- *  ses points ne comptent pas ; 1 point pour celui qui est encore dans le cercle (les deux dehors en même temps : personne). Si un corps est déjà
- *  porté ou couché, il finit sa chute, puis on revient au centre. Une fois au sol, une sortie ne donne rien (`pasCorps`).
+/** Le bord pendant une prise lancée debout (Corentin, 24/12/2026). Celui qui la subit a déjà les pieds en l'air (`instantPorte`) : elle va au
+ *  bout, ses points comptent, puis on revient au centre. Sinon elle est arrêtée et ses points ne comptent pas ; 1 point pour celui qui est
+ *  encore dans le cercle (les deux dehors en même temps : personne) ; un corps déjà penché ou couché finit sa chute. Une fois au sol, une
+ *  sortie ne donne rien (`pasCorps`).
  *  Rend vrai si la scène s'arrête tout de suite. */
 function bordScene(e: EtatTapis, h: Hasard, ev: Evenement[]): boolean {
   const s = e.scene!, chute = chuteDe(s.action, s.version);
   if (s.hors || s.age >= (s.points ? s.points.a : chute === null || s.suite.type === 'debout' ? s.duree : tempsReel(s.action, s.version, chute, s.de, s.jusqua, s.lent))) return false;
   const c = cheminScene(s), [a, b] = c.places.map(dehors);
   if (!a && !b) return false;
-  s.hors = true; s.points = null;
+  s.hors = true;
+  if (s.points && horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false).tClip >= instantPorte(s.action, s.version)) return false;
+  s.points = null;
   if (a !== b) siffler(e, ev, a ? 0 : 1); else dire(ev, 'Hors du tapis', 'Les deux sont sortis');
   if (!c.debout) return false;
   [e.l[0].pos, e.l[1].pos] = c.places;
@@ -769,7 +790,7 @@ function pasScene(e: EtatTapis, dt: number, h: Hasard, ev: Evenement[]) {
   e.l[0].pos = a; e.l[1].pos = b;
   // Le temps est écoulé : la scène est allée au bout, la période se termine.
   if (e.temps <= 0) return finDePeriode(e, ev, h, s.suite.type === 'sol');
-  if (s.hors) return replacer(e, ev, s.suite.type === 'sol');
+  if (s.hors) { if (s.points) dire(ev, 'Hors du tapis', 'La prise compte, retour au centre'); return replacer(e, ev, s.suite.type === 'sol'); }
   // Le sol en option (style Réflexe) : après des points, on revient au centre ; sinon on reprend debout, là où l'on est.
   if (s.suite.type === 'sol' && !e.solActif) { if (s.points) replacer(e, ev, true); else debout(e, ev); return; }
   if (s.suite.type === 'sol') {

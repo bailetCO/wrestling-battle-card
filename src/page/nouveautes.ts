@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.138.1';
+export const VERSION = '0.139.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.139.0',
+    date: '2026-12-24',
+    lignes: [
+      'Tapis Libre : de près, les lutteurs s\'accrochent pour de vrai. Une main sur la nuque, l\'autre sur le bras, front contre front.',
+      'Les attaques partent d\'un seul mouvement : ton adversaire entre dans la prise en même temps que toi.',
+      'Style Réflexe : le Contrôle nuque et le Contrôle jambe ont enfin leur vrai geste.',
+      'Bord du tapis : si tu as déjà soulevé ton adversaire, la prise va au bout et tes points comptent. S\'il esquive et sort, 1 point pour toi (en Folkstyle, un avertissement d\'abord).',
+      'Les gestes rapides laissent une traînée.',
+    ],
+  },
   {
     version: '0.138.1',
     date: '2026-12-24',

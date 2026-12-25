@@ -3309,9 +3309,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     à égalité, la plus grosse prise, puis le dernier point ; à 0-0, **point en or**. Un **tombé** : victoire.
   - **Se déplacer** : un joystick (à gauche). Les deux lutteurs se font toujours face ; on ne se traverse pas, et l'on ne pousse pas
     l'autre en marchant sur lui. Le tapis : 9 m, zone rouge de 1 m, cercle d'or au centre.
-  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre**. **Pendant une prise** (Corentin, 24/12/2026) : si elle fait
-    sortir quelqu'un avant d'avoir marqué, elle est arrêtée et ses points ne comptent pas ; 1 point pour celui qui est encore dans le
-    cercle (les deux dehors en même temps : personne) ; un corps déjà porté finit sa chute. **Au sol**, sortir ne donne aucun point : on
+  - **La sortie** : un pied hors du cercle rouge : **1 point pour l'autre**. **Pendant une prise** (Corentin, 24/12/2026, QCM du soir) : celui qui
+    la subit a **déjà les deux pieds en l'air** : elle va au bout, **ses points comptent**, puis retour au centre, même si l'attaquant a mis un
+    pied dehors. **Sinon** elle est arrêtée et ses points ne comptent pas : 1 point pour celui qui est encore dans le cercle (le défenseur qui
+    esquive et sort : 1 point pour l'attaquant ; les deux dehors en même temps : personne). L'instant où les pieds quittent le tapis est calculé
+    à l'avance pour chaque prise (`porteCalcule`, `REGLES.combat3d.tapisLibre.porte`) ; à la simple jambe, il garde un pied au sol jusqu'à la
+    chute. Un contre suit la même règle. **Au sol**, sortir ne donne aucun point : on
     reprend debout, au centre. En Folkstyle, la fuite du tapis garde sa règle (avertissement, puis 1 point).
   - **Le replacement** (sortie, arbitre qui relève les lutteurs, nouvelle période, scène finie trop près du bord) : **le chrono s'arrête**,
     les deux **reviennent au centre en marchant** (jamais de téléportation ; du sol, ils se relèvent d'abord), **l'arbitre fait signe de
@@ -3519,9 +3522,19 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     `src/monde/gardes-perso.ts`, `REGLES.combat3d.tapisLibre.gardesPerso`) : trois lutteurs se tiennent chacun à leur façon, **Cocoach
     haute** (droit, patient, les mains hautes), **Pedro basse** (genoux fléchis, prêt à bondir), **le Rival mobile** (sur la pointe des
     pieds). Les pieds restent posés sur le tapis. Les autres gardent la garde commune ; mêmes règles, mêmes distances.
-    **La vitesse d'un geste** (essai n° 3, 24/12/2026 ; éteint pour les joueurs ; `src/moteur/vitesse-geste.ts`,
-    `REGLES.combat3d.tapisLibre.vitesseGeste`) : Réglages › Jeu, ligne « Vitesse des gestes (essai) », pour l'administrateur : Normal,
-    Traînée (un flou suit le corps pendant un geste rapide) ou Étirement (8 % au plus). Corentin choisit ; rien ne change en garde.
+    **La vitesse d'un geste** (24/12/2026 ; `src/moteur/vitesse-geste.ts`, `REGLES.combat3d.tapisLibre.vitesseGeste`) : la **Traînée** pour
+    tous les joueurs (choix de Corentin après essai) : un flou suit le corps pendant un geste rapide ; rien en garde, ni avec « réduire les
+    animations ». Le réglage d'essai à trois positions a disparu.
+    **L'attaque d'un seul tenant** (Corentin, 24/12/2026 : « l'enchaînement des prises » ; affichage seulement ; `src/moteur/raccords.ts`,
+    `src/monde/fondus.ts`, `REGLES.combat3d.tapisLibre.raccords`) : l'élan finit exactement là où la prise commence, et l'adversaire y entre en même
+    temps que l'attaquant (il se figeait, puis sautait d'environ 60 cm). Une feinte le fait réagir comme une vraie attaque, et l'issue
+    (réussie, bloquée, écrasée, contrée) n'est jamais annoncée. S'il recule assez pour que l'attaque tombe dans le vide, il revient en garde.
+    **Le contact debout** (même message : « mains au cou, poignets tenus, têtes collées » ; affichage seulement ; `src/moteur/contact-debout.ts`,
+    `src/monde/contact-debout.ts`, `REGLES.combat3d.tapisLibre.contact`) : à **1,22 m** ou moins, tous les deux en garde, ils **s'accrochent** (une main
+    sur la nuque de l'autre, l'autre main sur son bras, front contre front) et se poussent ; ils se lâchent au-delà de **1,36 m** ou dès qu'un geste
+    part. Les têtes ne se traversent plus. L'accroche ne donne aucun avantage : mêmes points, mêmes chances, mêmes distances.
+    Accrochés, le Matraquage et les contrôles du style Réflexe se font **sans lâcher** : la nuque est tirée vers le bas, ou une main descend sur la
+    cuisse. De plus loin, le Contrôle nuque et le Contrôle jambe ont leur geste (on voyait un sprawl à la place).
     **Jamais sans sortie** (WBC-05, Corentin, 22/12/2026 ; `REGLES.combat3d.tapisLibre.chargement`, `src/page/tapis-libre/garde-chargement.ts`) :
     au bout de **10 s** encore en chargement (`sortieS`), un bouton « Retour » apparaît sous « Le tapis se déroule… » (le
     chargement continue). Si la 3D ne démarre pas (téléphone qui refuse WebGL, scène en erreur), le texte devient « Le tapis ne

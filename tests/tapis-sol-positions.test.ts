@@ -10,8 +10,8 @@ import { dureeFichier, imageFichier, type FichierClip } from '../src/moteur/clip
 import { boudins } from '../src/moteur/corps-solides';
 import type { PosePantin } from '../src/moteur/action-monde';
 import type { Hasard } from '../src/moteur/hasard';
-import { avancerMouvement, clipsEfforts, clipSol, dureePassage, mouvoir, placeDepuis, placesSol, positionAVenir, type CorpsSol, type MouvementSol } from '../src/moteur/sol-positions';
-import { avancer, distance, horlogeScene, margeBord, peutLancer, tapisNeuf, TAILLE_M, viseSol, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui } from '../src/moteur/tapis-libre';
+import { avancerMouvement, cheminScene, clipsEfforts, clipSol, dureePassage, mouvoir, placeDepuis, placesSol, positionAVenir, type CorpsSol, type MouvementSol } from '../src/moteur/sol-positions';
+import { avancer, clipPour, distance, horlogeScene, instantPorte, margeBord, peutLancer, tapisNeuf, TAILLE_M, viseSol, type Commande, type EtatTapis, type Evenement, type Mode, type Point, type Qui } from '../src/moteur/tapis-libre';
 import { etatLisible, miroir } from '../src/moteur/tapis-libre-ligne';
 
 const C = REGLES.combat3d.tapisLibre, P = C.solPositions, PAS = 1 / 60, RIEN: Commande = { x: 0, z: 0 }, toujours = (v: number): Hasard => () => v;
@@ -86,18 +86,51 @@ test('Folkstyle : la bascule met sur le dos, se dégager le ramène à plat vent
 
 // ---------- La sortie du tapis ----------
 describe('la sortie du tapis (Corentin, 24/12/2026)', () => {
-  /** Une double jambe réussie qui pousse le défenseur dehors : il est à `marge` mètres du bord. */
+  /** Une prise aux jambes réussie qui pousse le défenseur dehors : il est à `marge` mètres du bord. */
   const auBord = (marge: number, id = 'double-jambe') => { const e = face(1.45), R = e.l[1].pos.x + margeBord(e.l[1]); e.l[1].pos = { x: R - marge, z: 0 }; e.l[0].pos = { x: R - marge - 1.45, z: 0 }; const h = toujours(0), ev = pas(e, h, { ...RIEN, geste: id }); return { e, h, ev }; };
   it('debout : la prise fait sortir l’un des deux, elle s’arrête, 1 point à celui qui est encore dans le cercle, puis retour au centre debout', () => {
-    const { e, h, ev } = auBord(0.1); ev.push(...jusqua(e, h, (x) => x.phase === 'replace'));
+    const { e, h, ev } = auBord(0.1, 'simple-jambe'); ev.push(...jusqua(e, h, (x) => x.phase === 'replace'));
     assert.deepEqual(points(ev), ['0+1 Sortie du tapis'], 'le point de sortie, pas ceux de la prise'); assert.deepEqual(e.score, [1, 0]);
     jusqua(e, h, (x) => x.phase === 'debout', 12); assert.ok(Math.abs(e.l[0].pos.x + e.l[1].pos.x) < 0.2 && Math.abs(distance(e) - C.depart.ecartM) < 0.1, 'au centre');
+  });
+  /** La prise `id` avance jusqu'à la seconde `t` du clip, loin du bord ; puis tout le tapis glisse : le lutteur le plus à droite est dehors. */
+  const horsA = (id: string, t: number, qui: 0 | 1, mode: 'libre' | 'folk' = 'libre') => {
+    const e = face(C.attaques[id].famille === 'jambes' ? 1.45 : 1.2, mode), h = toujours(0), ev = pas(e, h, { ...RIEN, geste: id }); ev.push(...jusqua(e, h, (x) => x.phase === 'scene'));
+    const s = e.scene!, clip = () => horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent).tClip;
+    ev.push(...jusqua(e, h, () => clip() >= t, 8)); assert.equal(e.phase, 'scene');
+    // Le bord est mis juste entre les deux du bon côté.
+    const [a, b] = cheminScene(s).places, L = Math.hypot(b.x - a.x, b.z - a.z), R = C.tapis.rayonM, u = qui === 0 ? { x: (a.x - b.x) / L, z: (a.z - b.z) / L } : { x: (b.x - a.x) / L, z: (b.z - a.z) / L };
+    const cible = R - C.tapis.piedM + 0.06, p = qui === 0 ? a : b, dx = u.x * cible - p.x, dz = u.z * cible - p.z; s.milieu = { x: s.milieu.x + dx, z: s.milieu.z + dz };
+    const avant = [...e.score]; ev.length = 0; ev.push(...jusqua(e, h, (x) => x.phase === 'replace', 6));
+    return { e, ev, gain: e.score.map((x, i) => x - avant[i]) };
+  };
+  it('l’attaquant sort alors que l’autre a déjà les pieds en l’air, puis le jette : la prise compte, puis retour au centre', () => {
+    for (const id of ['souleve', 'tour-de-hanche', 'double-jambe']) {
+      const { ev, gain, e } = horsA(id, instantPorte(clipPour(id, 'reussie'), 'reussie') + 0.1, 0); const n = C.attaques[id].points;
+      assert.deepEqual(gain, [n, 0], id); assert.ok(!points(ev).some((x) => x.includes('Sortie')), id); assert.ok(textes(ev).includes('Hors du tapis'), id); assert.equal(e.phase, 'replace', id);
+    }
+  });
+  it('en Folkstyle aussi, la prise compte (3 points) ; et si c’est celui qui est porté qui sort, pareil', () => {
+    assert.deepEqual(horsA('tour-de-hanche', instantPorte('tour-de-hanche', 'reussie') + 0.1, 0, 'folk').gain, [3, 0]);
+    assert.deepEqual(horsA('tour-de-hanche', instantPorte('tour-de-hanche', 'reussie') + 0.1, 1).gain, [4, 0]);
+  });
+  it('l’attaquant sort avant d’avoir soulevé l’autre : la prise ne compte pas, 1 point pour le défenseur', () => {
+    const { gain, ev } = horsA('tour-de-hanche', 1.3, 0); assert.deepEqual(gain, [0, 1]); assert.deepEqual(points(ev), ['1+1 Sortie du tapis']);
+  });
+  it('le défenseur esquive ou recule et met un pied dehors, les pieds au sol : l’action s’arrête, 1 point pour l’attaquant', () => {
+    const { gain, ev } = horsA('tour-de-hanche', 1.3, 1); assert.deepEqual(gain, [1, 0]); assert.deepEqual(points(ev), ['0+1 Sortie du tapis']);
+  });
+  it('à la simple jambe, il saute sur un pied : il sort, la prise s’arrête, 1 point pour l’attaquant (pas 2)', () => {
+    assert.deepEqual(horsA('simple-jambe', 3, 1).gain, [1, 0]);
+  });
+  it('au bord, la double jambe soulève l’autre avant qu’il ne sorte : 2 points, puis retour au centre', () => {
+    const { e, h, ev } = auBord(0.1); ev.push(...jusqua(e, h, (x) => x.phase === 'replace')); assert.deepEqual(points(ev), ['0+2 Amenée au sol']); assert.deepEqual(e.score, [2, 0]);
   });
   it('loin du bord, la même prise donne ses points et continue au sol', () => {
     const { e, h, ev } = auBord(3); ev.push(...jusqua(e, h, (x) => x.phase !== 'debout' && x.phase !== 'scene')); assert.deepEqual(points(ev), ['0+2 Amenée au sol']); assert.equal(e.phase, 'sol');
   });
   it('une sortie sifflée quand le temps est déjà écoulé : la période finit tout de suite, sans « Luttez ! » à 0:00', () => {
-    const { e, h, ev } = auBord(0.1); ev.push(...jusqua(e, h, (x) => x.phase === 'scene')); e.temps = 0.05; ev.push(...jusqua(e, h, (x) => x.phase === 'replace')); assert.deepEqual(points(ev), ['0+1 Sortie du tapis']);
+    const { e, h, ev } = auBord(0.1, 'simple-jambe'); ev.push(...jusqua(e, h, (x) => x.phase === 'scene')); e.temps = 0.05; ev.push(...jusqua(e, h, (x) => x.phase === 'replace')); assert.deepEqual(points(ev), ['0+1 Sortie du tapis']);
     assert.equal(e.periode, 2); assert.ok(e.temps > 0); assert.ok(!jusqua(e, h, (x) => x.phase === 'debout', 12).some((x) => /période/.test(x.texte ?? '')), 'une seule annonce');
   });
   it('une prise où personne ne tombe (tête claquée) : le bord compte jusqu’à la fin du geste', () => {
