@@ -2,11 +2,22 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.146.0';
+export const VERSION = '0.147.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.147.0',
+    date: '2026-12-25',
+    lignes: [
+      'Tes cartes entrent sur le tapis : gagne la carte d’une personne réelle, porte son skin et lutte avec elle dans « Lutter en solo », dans les trois styles.',
+      'À l’ouverture d’un booster, le jeu te dit quand un skin est à toi : touche « Le porter ».',
+      'Dans Cartes, sur la fiche d’une personne réelle : « Lutter avec… » te mène droit au tapis.',
+      'Un skin change ton apparence, jamais ta force.',
+      'Réparé : un combat pouvait se fermer tout seul juste après son ouverture.',
+    ],
+  },
   {
     version: '0.146.0',
     date: '2026-12-25',

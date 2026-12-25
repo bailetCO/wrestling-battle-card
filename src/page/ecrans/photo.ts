@@ -240,7 +240,7 @@ async function demanderRenvoi(quandLibre: () => Promise<boolean>) {
 
 // Redessine l'écran affiché quand la photo de ma carte change (hors combat et hors jeu en ligne).
 export function redessinerSiPossible() {
-  if (S.partie || S.mode === 'ligne' || S.tuto || document.querySelector('.voile, .scene-dialogue')) return;
+  if (S.partie || S.mode === 'ligne' || S.tuto || S.tapisLigne || document.querySelector('.voile, .scene-dialogue')) return; // tapisLigne : un combat 3D en cours, l'écran redessiné l'effaçait (25/12/2026)
   if (['', '#', '#menu', '#accueil', '#personnage', '#collection', '#profil'].includes(location.hash)) route();
 }
 
