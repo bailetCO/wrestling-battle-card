@@ -7,7 +7,8 @@ import type { Version } from '../moteur/clip-a-deux';
 import { REGLES } from '../moteur/config';
 import { TAILLE_M, attaqueDe, autre, capVers, clipPour, elanClip, horlogeScene, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
 import { instantsForts } from '../moteur/impact';
-import { doux, subirElan, viserPrise } from '../moteur/raccords';
+import { lacherEmprunt, tirageEmprunt } from '../moteur/emprunt';
+import { arriveeSol, doux, subirElan, viserPrise } from '../moteur/raccords';
 import { animateurDe, type Animateur } from './animations';
 import { creerCouches, creerSondePieds } from './anim-couches';
 import { clipsDesFinitions, creerFinitions } from '../moteur/finitions';
@@ -228,6 +229,10 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   };
   const poser = (j: number, p: Posture | null, c: string, fondu: number) => {
     if (!p) return;
+    // Une provocation coupée par un geste : ses bras sont levés, ils prennent le temps de redescendre.
+    if (cle[j] === 'provocation' && c !== cle[j]) fondu = Math.max(fondu, RACCORDS.provocS);
+    // Il lâche une prise bloquée (src/moteur/emprunt.ts) : les bras se desserrent, ils ne sautent pas en garde.
+    const lache = c !== cle[j] ? Object.keys(RACCORDS.emprunt).find((id) => cle[j].startsWith(`scene-${id}-bloquee-`)) : undefined; if (lache) fondu = Math.max(fondu, RACCORDS.emprunt[lache].desserreS);
     montre[j] = fondus[j].poser(p, c, fondu, heure); cle[j] = c;
   };
 
@@ -358,7 +363,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     const x = (dx / d) * manque, z = (dz / d) * manque; return { ...e, l: [{ ...e.l[0], pos: { x: a.x - x, z: a.z - z } }, { ...e.l[1], pos: { x: b.x + x, z: b.z + z } }] };
   };
   const image = (etat: EtatTapis, dt: number) => {
-    heure += dt; const e = ecarter(etat);
+    heure += dt; const e = ecarter(enFichier('souleve') ? lacherEmprunt(etat) : etat);
     const a = e.l[0].pos, b = e.l[1].pos, milieu = { x: ((a.x + b.x) / 2) * m, z: ((a.z + b.z) / 2) * m }, ecart = Math.hypot(b.x - a.x, b.z - a.z) * m;
     // Debout, la caméra tourne doucement autour des deux pour les garder côte à côte, un peu de trois quarts (le joystick suit toujours
     // le sens de l'écran). Tant que l'un est devant l'autre, elle monte : celui de devant ne cache pas celui de derrière.
@@ -368,7 +373,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     let but = { azimut: ecart > 0.3 * m && Math.abs(dAz) > ZONE_MORTE ? voulu - Math.sign(dAz) * ZONE_MORTE : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
     const marche = [false, false];
     if (finitions && e.phase !== 'scene') finitions.hors();
-    if (e.phase === 'scene' || e.phase === 'fin') sol.hors();
+    const arrive = finDepuis < 0 ? arriveeSol(e) : null; if ((e.phase === 'scene' && !arrive) || e.phase === 'fin') sol.hors();
     if (couches) { actifs[0] = actifs[1] = false; dureesGardes[0] = dureeDe(GARDES[0], 'reussie'); dureesGardes[1] = dureeDe(GARDES[1], 'reussie'); }
     if (finDepuis >= 0) {
       // La fin : au centre, face à la caméra ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.
@@ -383,8 +388,12 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       poserLutteur(arbitre, droit({ x: -Math.sin(face) * 0.35, z: -Math.cos(face) * 0.35 }, face, t > 1 && t < 3.4 ? { ...baisses, ...bras(dedans(autre(gagnant))) } : baisses));
       but = { azimut: face, hauteur: 0.16, loin: 6.2 * m * large(), x: 0, z: 0, y: 0.95 * m, zoom: 1 };
     } else if (e.phase === 'scene' && e.scene) {
-      const s = e.scene, h = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false), aVoir = aMontrer(s), deux = duo(aVoir, h.tClip);
-      if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${s.action}-${s.version}-${s.meneur}`, s.de > 0 && ((j === s.meneur && cle[j] === `elan-${s.action}`) || cle[j] === `subit-${clipPour(s.action, 'reussie')}`) ? RACCORDS.elanPriseS : 0.22);
+      const s = e.scene, h = horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false), aVoir = aMontrer(s), auSol = arrive && sol.sol(e, montre, heure, arrive);
+      // Une prise bloquée sans scène à elle : on montre la vraie prise, qui ne monte pas (src/moteur/emprunt.ts).
+      const tire = tirageEmprunt(s), tirage = tire && enFichier(tire.action) ? tire : null, deux = auSol ? null : tirage ? duo(tirage, tirage.t) : duo(aVoir, h.tClip), jouee = tirage?.action ?? s.action;
+      // Il est tombé : ils partent tout de suite vers leur position au sol, sur la lancée de la prise.
+      if (auSol) for (const j of [0, 1]) poser(j, auSol[j], 'sol', RACCORDS.arriveeFonduS);
+      if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${jouee}-${s.version}-${s.meneur}`, (s.de > 0 || tirage) && ((j === s.meneur && cle[j] === `elan-${jouee}`) || cle[j] === `subit-${clipPour(jouee, 'reussie')}`) ? RACCORDS.elanPriseS : 0.22);
       // La caméra passe de côté, plus près ; pendant le ralenti de la chute, au ras du tapis.
       // La caméra reste large et à sa place pendant une prise ordinaire ; pour une grosse prise (4 points, contre, Grande Prise), elle
       // passe de côté, plus près, et au ras du tapis pendant le ralenti de la chute.

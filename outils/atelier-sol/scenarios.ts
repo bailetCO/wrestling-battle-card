@@ -36,6 +36,7 @@ export const SCENARIOS: Record<string, Scenario> = {
   'contact-souleve': contact('souleve', 4),
   'contact-jambe': contact('double-jambe', 4),
   'contact-rate': contact('double-jambe', 4, { hasard: 0.999 }),
+  'souleve-bloque': prise('souleve', 1.3, { hasard: 0.999 }), 'contact-souleve-bloque': contact('souleve', 4, { hasard: 0.999 }),
   'contact-recul': contact(null, 4),
   'contact-nuque': contact('controle-nuque', 3, { mode: 'reflexe', sol: false }),
   'contact-cuisse': contact('controle-jambe', 3, { mode: 'reflexe', sol: false }),

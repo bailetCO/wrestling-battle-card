@@ -416,6 +416,8 @@ export function instantsDesScenes(): [string, Version, number][] {
   for (const [id, a] of Object.entries(POS.ventre)) out.push([a, 'reussie', debutScene(id, a)], [a, 'reussie', dureeClip(a, 'reussie')]);
   out.push(...instantsDuSol());
   for (const id of PREPARATIONS) { const P = C.preparer[id]; if ('scene' in P) out.push([P.scene.action, 'reussie', P.scene.deS], [P.scene.action, 'reussie', P.scene.jusquaS]); }
+  // La saisie des prises bloquées sans scène à elles (src/moteur/emprunt.ts).
+  for (const [id, x] of Object.entries(C.raccords.emprunt)) out.push([id, 'reussie', x.tient]);
   return out;
 }
 

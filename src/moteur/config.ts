@@ -3810,7 +3810,7 @@ export const REGLES = {
         // reprend tout de suite (une attaque écrasée), un corps encore au tapis (avant l'étape `deboutDe`) se relève en `deboutS` secondes. `tombeCamera` : la vue pendant le tombé (`hauteur` : devant, derrière) ; `coucheT` : un bassin plus bas que cette
         // part de la taille, à la fin du combat, est encore au tapis.
         // `force` : de combien un lutteur épuisé, puis un lutteur frais, pousse (part du mouvement de la scène).
-        affichage: { force: [0.55, 1], fonduS: 0.16, fonduParM: 0.4, fonduParRad: 0.16, fonduMaxS: 0.85, contourM: 0.25, pasM: 0.45, pasRad: 0.3, parT: 1.65, parDe: 0.9, parS: 0.75, genoux: [0.35, 0.55], etapes: [0, 0.3, 0.6, 0.95, 1.3, 1.65, 2, 2.28, 2.6], tourneDe: 0.35, leverRythme: 0.88, leverMS: 2, deboutS: 0.8, deboutDe: 2, tombeCamera: { hauteur: [0.28, 0.8] as [number, number], loin: 3.7, y: 0.3 }, coucheT: 0.35 },
+        affichage: { force: [0.55, 1], fonduS: 0.16, fonduParM: 0.4, fonduParRad: 0.16, fonduParMembre: 0.22, fonduMaxS: 0.85, contourM: 0.25, pasM: 0.45, pasRad: 0.3, parT: 1.65, parDe: 0.9, parS: 0.75, genoux: [0.35, 0.55], etapes: [0, 0.3, 0.6, 0.95, 1.3, 1.65, 2, 2.28, 2.6], tourneDe: 0.35, leverRythme: 0.88, leverMS: 2, deboutS: 0.8, deboutDe: 2, tombeCamera: { hauteur: [0.28, 0.8] as [number, number], loin: 3.7, y: 0.3 }, coucheT: 0.35 },
       },
       // Le corps : on ne se traverse pas ; on court moins vite fatigué.
       distance: { minM: 0.95, maxM: 7 }, vitesseMS: 1.9, recul: { postM: 0.55 },
@@ -3872,7 +3872,19 @@ export const REGLES = {
       // feinte, il suit la double jambe jusqu'à sa seconde `feinteS`, comme celui qui la fait. Les contrôles du style Réflexe : le début de la
       // poussée à la tête jusqu'à `nuqueS`, celui de la simple jambe jusqu'à `jambeS`. `lancee` : la posture que l'on quitte continue sur sa vitesse, freinée (`frein`, par
       // seconde) ; un membre au plus à `maxRadS` (rad/s) ; plus vite que `sautMS` (m/s) ou `sautRadS`, ou après un trou de `trouS` secondes, c'est un saut : on l'ignore.
-      raccords: { gardeElanS: 0.2, elanPriseS: 0.1, entreM: 1.3, sortM: 0.1, part: 0.9, fonduMinS: 0.12, feinteS: 0.55, nuqueS: 0.4, jambeS: 0.6, lancee: { frein: 8, sautMS: 7, maxRadS: 3, sautRadS: 25, trouS: 0.12 } },
+      raccords: {
+        // La prise mène au sol sans temps mort : `arrivee` : combien de secondes de clip après la chute les corps partent vers leur position au sol
+        // (une prise absente attend la fin de sa scène). Chaque instant est mesuré, au milieu d'une plage où les corps ne se traversent pas :
+        // tests/tapis-arrivee-sol.test.ts. `arriveeFonduS` : en combien de temps ils quittent le mouvement de la prise.
+        arrivee: {
+          'tour-de-hanche|reussie': 0.2, 'bras-roule|reussie': 1, 'souleve|reussie': 0.45, 'arrache|reussie': 0.9, 'ceinture-arriere|reussie': 1.05, 'double-jambe|reussie': 0.95,
+          'simple-jambe-ventre|reussie': 0.42, 'double-jambe-ventre|reussie': 0.25, 'simple-jambe|ecrasee': 0.5, 'double-jambe|ecrasee': 0.35, 'simple-jambe|contree': 0.6, 'arrache|contree': 0.5,
+        } as Record<string, number>, arriveeFonduS: 0.3,
+        // Une prise bloquée sans scène à elle (src/moteur/emprunt.ts) : il serre en `serreS` secondes jusqu'à la seconde `tient` de sa prise, tire
+        // `essais` fois (`monte` secondes de clip de plus), puis lâche à `lacheS` et recule en garde : ses bras se
+        // desserrent en `desserreS` secondes ; `elan` : la part du recul faite d'emblée (0 : il démarre lentement, 1 : il part à pleine vitesse).
+        emprunt: { souleve: { tient: 1, monte: 0.07, serreS: 0.6, essais: 2, lacheS: 1.75, desserreS: 0.6, elan: 1 } } as Record<string, { tient: number; monte: number; serreS: number; essais: number; lacheS: number; desserreS: number; elan: number }>,
+        gardeElanS: 0.2, elanPriseS: 0.1, entreM: 1.3, sortM: 0.1, part: 0.9, fonduMinS: 0.12, feinteS: 0.55, nuqueS: 0.4, jambeS: 0.6, provocS: 0.42, lancee: { frein: 8, sautMS: 7, maxRadS: 3, sautRadS: 25, trouS: 0.12 } },
       // Le contact debout (Corentin, 24/12/2026 ; src/moteur/contact-debout.ts, src/monde/contact-debout.ts) : affichage seulement. De près, en
       // garde, les deux s'accrochent : une main sur la nuque de l'autre, l'autre main sur son bras, les têtes collées. `prendM` : ils se
       // prennent à cette distance (m, entre les bassins) tenue `delaiS` secondes, en `prendS` ; ils se lâchent au-delà de `lacheM`, ou dès
