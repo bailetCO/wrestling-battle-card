@@ -5,10 +5,10 @@
 import * as THREE from 'three';
 import type { Version } from '../moteur/clip-a-deux';
 import { REGLES } from '../moteur/config';
-import { TAILLE_M, attaqueDe, autre, bassinsClip, capVers, clipPour, elanClip, horlogeScene, montee, tenueDe, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
+import { TAILLE_M, attaqueDe, autre, capVers, clipPour, elanClip, horlogeScene, montee, tenueDe, type EtatTapis, type Qui, type Scene } from '../moteur/tapis-libre';
 import { instantsForts } from '../moteur/impact';
 import { lacherEmprunt, tirageEmprunt } from '../moteur/emprunt';
-import { arriveeSol, doux, subirElan, viserPrise } from '../moteur/raccords';
+import { arriveeSol, doux, entreeDe, subirElan, viserPrise } from '../moteur/raccords';
 import { animateurDe, type Animateur } from './animations';
 import { creerCouches, creerSondePieds } from './anim-couches';
 import { clipsDesFinitions, creerFinitions } from '../moteur/finitions';
@@ -202,7 +202,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   const montree: Pick<Scene, 'action' | 'version' | 'meneur' | 'milieu' | 'cap' | 'de'> = { action: '', version: 'reussie', meneur: 0, milieu: { x: 0, z: 0 }, cap: 0, de: 0 };
   const aMontrer = (s: Scene): typeof montree => {
     if (!finitions) return s;
-    montree.action = Object.values(C.reflexe.controles).some((K) => K.tenue?.deS === s.de) ? s.action : finitions.clip(s); /* partie d'une jambe tenue : le même mouvement continue */ montree.version = s.version; montree.meneur = s.meneur; montree.milieu = s.milieu; montree.cap = s.cap; montree.de = s.de;
+    montree.action = s.tenue ? s.action : finitions.clip(s); /* partie d'une jambe tenue : le même mouvement continue */ montree.version = s.version; montree.meneur = s.meneur; montree.milieu = s.milieu; montree.cap = s.cap; montree.de = s.de;
     return montree;
   };
   /** Le clip choisi pour cette scène, s'il est chargé ; décidé à la première image de la scène : il ne change plus avant la suivante. */
@@ -222,26 +222,35 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
 
   const provocs = [VICTOIRES[0], VICTOIRES[0]];
   /** Accrochés, un matraquage ou un contrôle (style Réflexe) se fait sans lâcher : la garde continue, l'accroche tire. */
-  /** La jambe tenue dans les bras (accrochage du Contrôle jambe, style Réflexe) : les deux corps viennent du même instant du mouvement de la
-   *  Single leg, qui repart de là. Il respire et tire un peu ; en marchant, il tire davantage. */
+  /** La jambe tenue (accrochage du Contrôle jambe, style Réflexe) : il l'attrape, se relève et la garde entre ses jambes ; les deux corps
+   *  viennent du même instant du même clip. Il plie un peu sur place, davantage en marchant. La prise qui part de là (Single leg, Impact) finit
+   *  de le relever, puis joue sa suite, sans jamais lâcher la jambe. */
   const jambeTenue = (e: EtatTapis): readonly [Posture, Posture] | null => {
     if (e.phase !== 'debout') return null;
     const a = e.accroche, j: Qui | null = a ? a.qui : e.l[0].geste?.tenait !== undefined ? 0 : e.l[1].geste?.tenait !== undefined ? 1 : null; if (j === null) return null;
     const T = a ? C.reflexe.controles[a.par].tenue : tenueDe(e.l[j].geste!.id); if (!T || !enFichier(T.clip)) return null;
     const g = a ? null : e.l[j].geste!, marche = Math.min(1, e.l[j].allure * 1.7), k = g ? Math.min(1, g.age / g.duree) : 0;
-    const t = g ? g.tenait! + (T.deS - g.tenait!) * k : montee(T, a!.age) + Math.min(1, a!.age) * (0.03 + 0.2 * marche) * Math.sin(heure * (2.6 + 5 * marche));
-    const [ba, bd] = bassinsClip(T.clip, 'reussie', T.deS), p = e.l[j].pos, q = e.l[autre(j)].pos;
-    return duo({ action: T.clip, version: 'reussie', meneur: j, milieu: { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 }, cap: Math.atan2(q.x - p.x, q.z - p.z) - Math.atan2(bd.x - ba.x, bd.z - ba.z), de: t }, t);
+    let clip = T.clip, t = 0; const S = g ? T.suites[g.id] : null;
+    if (S) { const reste = Math.max(0, T.gardeS - g!.tenait!), x = k * (reste + S.aS); if (x < reste) t = g!.tenait! + x; else { clip = S.clip; t = x - reste; } if (!enFichier(clip)) return null; }
+    else { t = montee(T, a!.age); const pose = Math.min(1, Math.max(0, a!.age - T.prendS / T.vite[0] - (T.gardeS - T.prendS) / T.vite[1]) / 0.5); t -= pose * (T.souffle[0] + (T.souffle[1] - T.souffle[0]) * marche) * (0.5 - 0.5 * Math.cos(heure * (2.6 + 5 * marche))); }
+    const I = instantDe(clip, 'reussie', t); if (!I) return null;
+    const [ba, bd] = I.postures.map(bassinDe), p = e.l[j].pos, q = e.l[autre(j)].pos;
+    const deux = duo({ action: clip, version: 'reussie', meneur: j, milieu: { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 }, cap: Math.atan2(q.x - p.x, q.z - p.z) - Math.atan2(bd.x - ba.x, bd.z - ba.z), de: t }, t);
+    // La scène d'une prise est posée sur celui qui la subit : pendant l'élan, les deux y vont peu à peu.
+    if (deux && S) { const b = bassinDe(deux[autre(j)]), w = doux(k), dx = (q.x * m - b.x) * w, dz = (q.z * m - b.z) * w; for (const x of deux) { x.pos.x += dx; x.pos.z += dz; } }
+    return deux;
   };
-  const tenu = (e: EtatTapis, j: Qui): GesteTenu | null => { const id = e.accroche?.qui === j ? e.accroche.par : e.l[j].geste?.id; return !contact.tient() ? null : id === 'snap' || id === 'controle-nuque' ? 'nuque' : id === 'controle-jambe' ? 'jambe' : null; };
+  const tenu = (e: EtatTapis, j: Qui): GesteTenu | null => { const id = e.accroche?.qui === j ? e.accroche.par : e.l[j].geste?.id; return !contact.tient() ? null : id === 'snap' || id === 'controle-nuque' ? 'nuque'  : id === 'controle-jambe' && !enFichier(C.reflexe.controles[id].tenue!.clip) ? 'jambe' : null; }; // (la jambe : seulement tant que ses mouvements ne sont pas arrivés)
   const poseGeste = (e: EtatTapis, j: Qui): { p: Posture | null; cle: string; fondu: number } | null => {
     const l = e.l[j], g = l.geste, cap = capVers(e, j); if (!g) return null;
     const part = Math.min(1, g.age / g.duree);
     // L'élan : le début de la prise ; c'est la place donnée par les règles qui avance (l'attaquant fonce), pas le clip.
     // Il tourne et s'approche peu à peu, pour finir là où la scène de la prise commence (src/moteur/raccords.ts).
-    if (attaqueDe(g.id)) {
-      const v = viserPrise(e, g.id, part), pos = { x: l.pos.x + Math.sin(cap) * v.avance, z: l.pos.z + Math.cos(cap) * v.avance };
-      return { p: corps(clipPour(g.id, 'reussie'), 'reussie', elanClip(g.id) * part, 0, pos, cap + v.tourne), cle: `elan-${g.id}`, fondu: RACCORDS.gardeElanS };
+    // Le Contrôle jambe entre dans les jambes comme la Single leg (Corentin, 25/12/2026 ; avant : une main sur la cuisse, sans lâcher la garde).
+    const entree = entreeDe(g.id);
+    if (attaqueDe(entree)) {
+      const v = viserPrise(e, entree, part), pos = { x: l.pos.x + Math.sin(cap) * v.avance, z: l.pos.z + Math.cos(cap) * v.avance };
+      return { p: corps(clipPour(entree, 'reussie'), 'reussie', elanClip(entree) * part, 0, pos, cap + v.tourne), cle: `elan-${g.id}`, fondu: RACCORDS.gardeElanS };
     }
     // La Provocation : sa célébration, depuis le début.
     if (g.id === 'provocation') { const de = debutDe(provocs[j]); return { p: corps(provocs[j], 'reussie', Math.min(de + g.age, dureeDe(provocs[j], 'reussie')), 0, l.pos, cap - coteDe(provocs[j]), de), cle: 'provocation', fondu: 0.18 }; }
@@ -249,9 +258,8 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     if (g.id === 'snap') return { p: corps('poussee-bas', 'reussie', 0.45 * part, 0, l.pos, cap, 0), cle: 'snap', fondu: 0.1 };
     if (g.id === 'tirade') return { p: corps('poussee-bras', 'reussie', 0.5 * part, 0, l.pos, cap, 0), cle: 'tirade', fondu: 0.1 };
     if (g.id === 'post') return { p: corps('poussee-repousser', 'reussie', 0.5 + 1.2 * Math.sin(Math.PI * part), 0, l.pos, cap, 0.5), cle: 'post', fondu: 0.1 };
-    // Style Réflexe : il va chercher la nuque, ou la jambe (24/12/2026 : on voyait un sprawl à la place).
+    // Style Réflexe : il va chercher la nuque (24/12/2026 : on voyait un sprawl à la place).
     if (g.id === 'controle-nuque') return { p: corps('poussee-bas', 'reussie', RACCORDS.nuqueS * doux(part * 1.25), 0, l.pos, cap, 0), cle: 'controle-nuque', fondu: 0.12 };
-    if (g.id === 'controle-jambe') return { p: corps('simple-jambe', 'reussie', RACCORDS.jambeS * doux(part * 1.25), 0, l.pos, cap, 0), cle: 'controle-jambe', fondu: 0.12 };
     // Le sprawl : celui qui jette ses hanches en arrière est l'attaquant du clip « sprawl ».
     return { p: corps('sprawl', 'reussie', 0.5 + 0.95 * Math.sin((Math.PI / 2) * Math.min(1, part * 1.6)), 0, l.pos, cap, 0.5), cle: 'sprawl', fondu: 0.1 };
   };
@@ -424,7 +432,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
       const tire = tirageEmprunt(s), tirage = tire && enFichier(tire.action) ? tire : null, deux = auSol ? null : choix ? poserPriseChoisie(choix, s, h.tClip, m) : tirage ? duo(tirage, tirage.t) : duo(aVoir, h.tClip), jouee = choix ?? tirage?.action ?? s.action;
       // Il est tombé : ils partent tout de suite vers leur position au sol, sur la lancée de la prise.
       if (auSol) for (const j of [0, 1]) poser(j, auSol[j], 'sol', RACCORDS.arriveeFonduS);
-      if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${jouee}-${s.version}-${s.meneur}`, choix ? CHOISIES.fonduS : (s.de > 0 || tirage) && ((j === s.meneur && cle[j] === `elan-${jouee}`) || cle[j] === `subit-${clipPour(jouee, 'reussie')}`) ? RACCORDS.elanPriseS : 0.22);
+      if (deux) for (const j of [0, 1]) poser(j, deux[j], `scene-${jouee}-${s.version}-${s.meneur}`, s.tenue ? RACCORDS.elanPriseS : choix ? CHOISIES.fonduS : (s.de > 0 || tirage) && ((j === s.meneur && cle[j] === `elan-${jouee}`) || cle[j] === `subit-${clipPour(jouee, 'reussie')}`) ? RACCORDS.elanPriseS : 0.22);
       // La caméra passe de côté, plus près ; pendant le ralenti de la chute, au ras du tapis.
       // La caméra reste large et à sa place pendant une prise ordinaire ; pour une grosse prise (4 points, contre, Grande Prise), elle
       // passe de côté, plus près, et au ras du tapis pendant le ralenti de la chute.
@@ -509,7 +517,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
   let tout: Promise<unknown> = new Promise(() => undefined);
   return {
-    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled([...charger.map(prechargerPrise), ...(finitions ? clipsDesFinitions().map((x) => prechargerPrise(x).then((oui) => { if (oui) chargees.add(x); })) : []), ...(o.prises ? clipsChoisis(o.prises).map(prechargerPrise) : [])]); }),
+    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled([...charger.map(prechargerPrise), ...(finitions ? clipsDesFinitions().map((x) => prechargerPrise(x).then((oui) => { if (oui) chargees.add(x); })) : []), ...Object.values(C.reflexe.controles).flatMap((K) => (K.tenue ? [K.tenue.clip, ...Object.values(K.tenue.suites).map((x) => x.clip)] : [])).map(prechargerPrise), ...(o.prises ? clipsChoisis(o.prises).map(prechargerPrise) : [])]); }),
     toutCharge: () => tout.then(() => undefined),
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },

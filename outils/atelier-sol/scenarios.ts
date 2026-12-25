@@ -40,6 +40,7 @@ const accroche = (id: string, suite: (a: number, e: EtatTapis) => [Commande, Com
 const moi = (geste: string | null, x = 0, z = 0): Commande => ({ x, z, geste });
 export const SCENARIOS: Record<string, Scenario> = {
   'accroche-jambe': accroche('controle-jambe', (a) => [moi(a > 1.5 ? 'simple-jambe' : null), rien()]),
+  'accroche-impact': accroche('controle-jambe', (a) => [moi(a > 1.5 ? 'double-jambe' : null), rien()], { hasard: 0.9999 }),
   'accroche-sortie': accroche('controle-jambe', () => [moi(null, 1), rien()]),
   'accroche-degage': accroche('controle-jambe', (a) => [rien(), moi(a > 1.2 ? 'sprawl' : null)]),
   'accroche-nuque': accroche('controle-nuque', (a) => [moi(a > 2 ? 'tour-de-hanche' : null, 1), moi(null, -0.3, 0.3)]),

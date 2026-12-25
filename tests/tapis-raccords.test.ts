@@ -79,13 +79,13 @@ test('en ligne, chez l’invité : deux places trop proches pendant le lissage n
   for (const d of [0.7, 0.8, 0.9]) { const e = tapisNeuf({ mode: 'libre' }); S.recommencer(); placer(e, d); for (let i = 0; i < 90; i++) S.montrer(e, PAS); const c = corps(), t = traverse(c[0], c[1]); assert.ok(t.cm <= 3, `à ${d} m : ${t.ou} ${t.cm.toFixed(1)} cm`); assert.equal(e.l[0].pos.x, -d / 2, 'l’état du combat n’est pas touché'); }
 });
 
-test('style Réflexe : chaque geste a son image ; accrochés, un contrôle se fait sans lâcher', () => {
+test('style Réflexe : chaque geste a son image ; accrochés, la nuque et le matraquage se font sans lâcher ; la jambe est une vraie entrée', () => {
   const vu = (id: string, d: number) => {
     const e = tapisNeuf({ mode: 'reflexe', sol: false, manuel: [true, true] }); placer(e, d); S.recommencer(); for (let i = 0; i < 60; i++) { avancer(e, PAS, [RIEN, RIEN], () => 0.5); S.montrer(e, PAS); }
     avancer(e, PAS, [{ ...RIEN, geste: id }, RIEN], () => 0.5); assert.equal(e.l[0].geste?.id, id, `${id} est parti`); S.montrer(e, PAS); return voulues[0].cle;
   };
-  assert.equal(vu('controle-nuque', 1.45), 'controle-nuque'); assert.equal(vu('controle-jambe', 1.75), 'controle-jambe');
-  assert.match(vu('controle-nuque', 1.05), /^garde/); assert.match(vu('controle-jambe', 1.05), /^garde/); assert.match(vu('snap', 1.05), /^garde/);
+  assert.equal(vu('controle-nuque', 1.45), 'controle-nuque'); for (const d of [1.75, 1.05]) assert.equal(vu('controle-jambe', d), 'elan-controle-jambe', 'même accrochés debout, il entre dans les jambes (Corentin, 25/12/2026)');
+  assert.match(vu('controle-nuque', 1.05), /^garde/); assert.match(vu('snap', 1.05), /^garde/);
 });
 
 test('l’accroche : de près et tenue un instant ; un geste ou la distance la défait, sans clignoter entre les deux seuils', () => {

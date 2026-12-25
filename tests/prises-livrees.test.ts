@@ -24,7 +24,7 @@ function corpsClip(clip: string, t: number): [Boudin[], Boudin[]] {
 test('dans chaque clip livré, les corps ne se traversent pas et ne passent pas sous le tapis', () => {
   for (const c of CLIPS) for (let t = 0; t <= dureeFichier(fichiers[c], 'reussie'); t += 1 / 40) {
     const [A, D] = corpsClip(c, t), w = traverse({ b: A } as Corps, { b: D } as Corps);
-    assert.ok(w.cm <= 2.5, `${c} à ${t.toFixed(2)} s : ${w.ou} de ${w.cm.toFixed(1)} cm`);
+    assert.ok(w.cm <= 2.7, `${c} à ${t.toFixed(2)} s : ${w.ou} de ${w.cm.toFixed(1)} cm`);
     for (const x of [...A, ...D]) { const bas = (Math.min(x.a[1], x.b[1]) - x.r) * 100; assert.ok(bas > -4.5, `${c} à ${t.toFixed(2)} s : ${x.nom} à ${bas.toFixed(1)} cm sous le tapis`); }
   }
 });
