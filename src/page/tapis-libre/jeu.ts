@@ -168,7 +168,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     setTimeout(() => { if (n === numeros[qui]) agir(qui, ''); }, duree);
   };
   const FK = C.folk, FINS_FOLK: Record<string, string> = { ecart: '15 points d’écart', criteres: 'À égalité : le temps de contrôle, puis le dernier point', or: 'En mort subite' };
-  const FINS: Record<string, string> = { abandon: 'Sur abandon', coupure: 'Le combat s’arrête là', parti: 'Appli quittée trop longtemps', 'parti-abandon': 'Appli quittée trop longtemps', periodes: 'Deux périodes gagnées', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
+  const FINS: Record<string, string> = { abandon: 'Sur abandon', coupure: 'Le combat s’arrête là', parti: 'Appli quittée trop longtemps', 'parti-abandon': 'Appli quittée trop longtemps', ecart: '10 points d’écart', tombe: 'Par tombé', temps: 'Aux points', criteres: 'À égalité : la plus grosse prise, puis le dernier point', or: 'Au point en or' };
   /** La réponse du défenseur à une prise, selon son issue. */
   const REPONSES: Record<string, [string, string]> = { bloquee: ['Bloque !', 'bleu'], ecrasee: ['Écrase !', 'bleu'], contree: ['Contre !', 'or'] };
   /** Les annonces d'un lutteur écrites sous sa licence : [texte, ton]. Les autres vont au centre. */
@@ -211,13 +211,13 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   function raconter(ev: Evenement[]) {
     // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
     for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
-    for (const x of ev) if (x.type === 'points') vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
+    for (const x of ev) if (x.type === 'points' || (x.type === 'annonce' && x.texte === 'Plaqué !')) vibrer(x.qui === 0 ? 'marque' : 'encaisse'); else if (x.type === 'annonce' && x.texte === 'Tombé !') vibrer('tombe');
     for (const x of ev) if (x.type === 'annonce' && x.texte === 'Raté' && x.qui === 0) rateA = performance.now();
     let dit = false; // une annonce est à l'écran : « Au centre », qui arrive en même temps, ne la cache pas
     for (const x of ev) {
       if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
       else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
-      else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else { dit = true; dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); } }
+      else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); else if (x.texte === 'Plaqué !') frapper(x.qui!, REGLES.combat3d.tapisLibre.points.retournement, ''); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else { dit = true; dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); } }
       else if (x.type === 'centre') { if (!dit) dire('Au centre', '', '', 1400); }
       else if (x.type === 'erreur') { if (x.qui === 0) dire(x.texte ?? '', x.sous ?? '', 'rouge', 1300); }
       else if (x.type === 'effet') scene.effet(x.qui!, x.ton ?? '');
@@ -320,7 +320,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   function afficher() {
     points.forEach((p, i) => { const v = String(e.score[i]); if (p.textContent !== v) { p.textContent = v; p.classList.remove('gagne'); void p.offsetWidth; if (v !== '0') p.classList.add('gagne'); } });
     const s = Math.ceil(e.temps), boite = temps.parentElement!, replace = e.phase === 'replace';
-    ecrire(temps, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); ecrire(periode, replace || e.phase === 'choix' ? 'Chrono arrêté' : e.orPoint ? (e.mode === 'folk' ? 'Mort subite' : 'Point en or') : (e.periode === 1 ? '1re période' : `${e.periode}e période`) + (e.mode === 'reflexe' ? ` · ${e.manches[0]}-${e.manches[1]}` : ''));
+    ecrire(temps, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); ecrire(periode, replace || e.phase === 'choix' ? 'Chrono arrêté' : e.orPoint ? (e.mode === 'folk' ? 'Mort subite' : 'Point en or') : (e.periode === 1 ? '1re période' : `${e.periode}e période`));
     // Folkstyle : le temps de contrôle d'avance, de la couleur de celui qui mène ; le choix de la position ; le décompte du danger.
     const avance = e.controle[0] - e.controle[1], sec = Math.floor(Math.abs(avance));
     ecrire(controle, e.mode === 'folk' && sec >= 1 ? `Contrôle ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : ''); controle.dataset.qui = avance >= 0 ? '0' : '1';
@@ -412,7 +412,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       jauge.classList.toggle('renverse', coeur && pret && dansLeCoeur(e, 0));
       ecrire(bSol.querySelector('span')!, !folk ? (dessus ? (surLeDos ? 'Plaquer' : 'Ceinture') : surLeDos ? 'Sortir' : 'Se relever') : dessus ? (tenu ? 'Tiens !' : dansLeCoeur(e, 0) ? 'Bascule' : 'Ceinture') : tenu ? 'Se dégager' : 'S’échapper');
       const attente = roule || (!pret && e.sol!.age < C.solPositions.installeS) ? '' : !pret && !(folk && dessus && tenu) ? (performance.now() - rateA < 2500 ? 'Raté : attends un instant' : '') : null;
-      ecrire(aide, attente ?? (!folk ? (dessus ? (surLeDos ? 'Il est sur le dos : touche dans le doré pour le plaquer' : 'Tu es dessus : le doré le ceinture et le roule (2)') : surLeDos ? 'Sur le dos : le doré te retourne, le blanc te relève' : 'Tu es dessous : touche dans le doré pour te relever')
+      ecrire(aide, attente ?? (!folk ? (dessus ? (surLeDos ? 'Il est sur le dos : le doré le plaque, pour le tombé' : 'Tu es dessus : le doré le ceinture et le roule (2)') : surLeDos ? 'Sur le dos : le doré te retourne, le blanc te relève' : 'Tu es dessous : touche dans le doré pour te relever')
         : dessus ? (tenu ? 'Tu le tiens : 2, 3, 4 secondes…' : 'Dessus : le doré le ceinture (2), le blanc le met sur le dos') : tenu ? 'En danger : touche dans le doré pour te dégager !' : 'Dessous : le doré t’échappe (1), le blanc le renverse (2)'));
     } else ecrire(aide, guide ? '' : debout || solR ? (KR ? KR.phrase : menace && !expert ? 'Il attaque : écarte-toi, ou tiens bon' : K.phrase) : replace ? (rebours ? '' : 'Retour au centre') : e.phase === 'choix' && e.choix!.qui === 1 ? `${id('nom-lui').textContent || 'Il'} choisit sa position…` : '');
     if (guide && e.phase === 'sol') ecrire(aide, '');
@@ -611,13 +611,13 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     scene.finir(gagnant, gagnant === 0 ? o.celebration : o.ligne?.celebrationAdverse);
     // La musique du combat se tait (le chef d'orchestre lit `tl-combat`) ; le public puis la fanfare pour une victoire.
     page.classList.remove('tl-combat'); sonFin(`tapis-libre-${Date.now()}`, gagnant === 0, raison === 'tombe');
-    const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : undefined) ?? FINS[raison] ?? '';
+    const comment = (e.mode === 'folk' ? FINS_FOLK[raison] : raison === 'criteres' && !e.score[0] && !e.score[1] ? '0 à 0 : la meilleure endurance' : undefined) ?? FINS[raison] ?? '';
     // F3 bis (J8, J9) : ce joueur a quitté l'appli plus de 10 s en plein combat (en classé, combat commencé : un abandon).
     const PARTI = REGLES.combat3d.tapisLibre.ligne.parti, abandonParti = !!o.ligne && raison === 'parti-abandon', parti = abandonParti || (!!o.ligne && raison === 'parti');
     const titre = parti ? (abandonParti ? PARTI.titreClasse : PARTI.titre) : raison === 'coupure' ? 'Connexion perdue' : gagnant === 0 ? 'Victoire !' : 'Défaite';
     dire(titre, comment, gagnant === 0 ? 'or' : 'bleu', 0);
     id('sur').textContent = comment; id('titre').textContent = titre;
-    id('texte').textContent = `${e.mode === 'reflexe' ? `${e.manches[0]} période${e.manches[0] > 1 ? 's' : ''} à ${e.manches[1]}` : `${e.score[0]} à ${e.score[1]}`}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
+    id('texte').textContent = `${e.score[0]} à ${e.score[1]}. ${gagnant === 0 ? 'L’arbitre lève ton bras.' : 'Il lève le bras de ton adversaire. Demande ta revanche.'}`;
     if (o.ligne && raison === 'abandon') id('texte').textContent = gagnant === 0 ? `${o.ligne.nomAdverse} a quitté le combat.` : 'Tu as quitté le combat.';
     if (o.ligne && raison === 'coupure') id('texte').textContent = `${o.ligne.nomAdverse} ne répond plus.`;
     if (parti) id('texte').textContent = abandonParti ? PARTI.texteClasse : PARTI.texte;
@@ -640,7 +640,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   const TEXTES: Record<Mode, string> = {
     libre: 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
     folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
-    reflexe: 'Fais baisser sa barre, puis attaque. Défends au signal « Maintenant ». 10 points pour gagner une période, 2 périodes sur 3 pour gagner.',
+    reflexe: 'Fais baisser sa barre, puis attaque. Défends au signal « Maintenant ». 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
   };
   let texteFixe = false, gagneImpose = false;
   // Style Réflexe : pas d'entraînement guidé (le bouton « Prises » le remplace), « Lutter » est le bouton orange.

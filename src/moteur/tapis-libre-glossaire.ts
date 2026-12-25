@@ -43,7 +43,7 @@ export const FICHES: readonly Fiche[] = [
   { id: 'impact', nom: 'Échapper', theme: 'sol', sol: 'dessous', resume: 'Dessous, tu te relèves et tu refais face. Aucun point, mais tu n’es plus dessous.',
     etapes: ['Feinte d’abord : s’il mord, il est ouvert.', 'Touche Échapper (le gros bouton).', 'S’il ne te retient pas au signal, tu es debout.'],
     defendre: 'Dessus : Retenir au signal « Maintenant ». Ne mords pas à sa Feinte.' },
-  { id: 'matraquage', nom: 'Switch', theme: 'sol', sol: 'dessous', resume: 'Dessous, tu passes derrière lui et tu prends le dessus : 2 points.',
+  { id: 'matraquage', nom: 'Switch', theme: 'sol', sol: 'dessous', resume: 'Dessous, tu passes derrière lui et tu prends le dessus : 1 point.',
     etapes: ['Attends que sa barre baisse, ou feinte d’abord.', 'Touche Switch.', 'S’il ne recule pas ses hanches au signal, tu es dessus.'],
     defendre: 'Dessus : Recul au signal « Maintenant ».' },
   { id: 'feinte', nom: 'Feinte', theme: 'sol', sol: 'dessous', resume: 'Dessous, tu fais mine de te relever : son signal « Retenir » s’allume pour rien.',
@@ -96,4 +96,4 @@ export function commandePartenaireEssai(e: EtatTapis, j: Qui, f: Fiche, m: { dan
 /** À chaque pas d'un essai : pas de score, pas de fin de période, la barre du partenaire remonte : on recommence autant qu'on veut. */
 /** Une fiche du sol : dès qu'on se retrouve debout (échappée, arbitre), on revient au sol à la même place. */
 export function entretenirEssaiSol(e: EtatTapis, f: Fiche, h: Hasard): void { if (f.sol && e.phase === 'debout') mettreAuSol(e, f.sol === 'dessus' ? 0 : 1, h); if (e.sol) e.sol.sansAction = 0; }
-export function entretenirEssai(e: EtatTapis): void { e.score = [0, 0]; e.manches = [0, 0]; e.temps = RX.periodesS[0]; e.periode = 1; e.orPoint = false; for (const l of e.l) { l.endurance = REGLES.combat3d.tapisLibre.endurance.max; l.provoc = 0; } }
+export function entretenirEssai(e: EtatTapis): void { e.score = [0, 0]; e.temps = RX.periodesS[0]; e.periode = 1; e.orPoint = false; for (const l of e.l) { l.endurance = REGLES.combat3d.tapisLibre.endurance.max; l.provoc = 0; } }

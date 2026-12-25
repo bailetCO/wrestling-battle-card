@@ -13,7 +13,7 @@ export interface ReglagesEntrainement {
   /** Lutte libre et Folkstyle : la défense à la main (sinon automatique). */ defenseMain: boolean;
   /** Lutte libre : l'entraînement guidé par Cocoach au lieu du combat. */ guide: boolean;
   /** Réflexe : de 0 à 12. */ reflexeNiveau: number;
-  /** Réflexe : avec la lutte au sol. */ reflexeSol: boolean;
+  /** Olympique : avec la lutte au sol. Allumée par défaut depuis le 25/12/2026 ; l'ancien réglage (« reflexeSol », éteint d'office) n'est plus lu. */ solOlympique: boolean;
   /** Lutte de plage : le personnage du sable. */ plageAdversaire: string;
   /** Lutte de plage : 0 facile, 1 normal, 2 fort. */ plageNiveau: number;
   /** Étape 2 : la durée choisie (rang dans REGLES.primeTime.entrainement.durees / dureesPlage ; 0 : l'officielle). */
@@ -29,7 +29,7 @@ const PLAGE = REGLES.primeTime.entrainement.plage.map(([id]) => id);
 
 export const REGLAGES_DEPART: ReglagesEntrainement = {
   style: 'cartes', adversaireCartes: null, tapisNiveau: 0, defenseMain: false, guide: false,
-  reflexeNiveau: T.reflexe.niveauDepart, reflexeSol: T.reflexe.sol, plageAdversaire: PLAGE[0], plageNiveau: 1,
+  reflexeNiveau: T.reflexe.niveauDepart, solOlympique: T.reflexe.sol, plageAdversaire: PLAGE[0], plageNiveau: 1,
   dureeLibre: 0, dureeFolk: 0, dureeReflexe: 0, dureePlage: 0, conseils: false, aideSignal: false, adversaireTapis: '',
 };
 const EN = REGLES.primeTime.entrainement;
@@ -49,7 +49,7 @@ export function lireReglagesEntrainement(brut: unknown): ReglagesEntrainement {
     defenseMain: booleen(b.defenseMain, d.defenseMain),
     guide: booleen(b.guide, d.guide),
     reflexeNiveau: entier(b.reflexeNiveau, 0, NB_REFLEXE - 1, d.reflexeNiveau),
-    reflexeSol: booleen(b.reflexeSol, d.reflexeSol),
+    solOlympique: booleen(b.solOlympique, d.solOlympique),
     plageAdversaire: PLAGE.includes(b.plageAdversaire as string) ? (b.plageAdversaire as string) : d.plageAdversaire,
     plageNiveau: entier(b.plageNiveau, 0, REGLES.combat3d.duel.niveaux.length - 1, d.plageNiveau),
     dureeLibre: entier(b.dureeLibre, 0, EN.durees.libre.length - 1, 0),
@@ -79,7 +79,7 @@ export function lancementEntrainement(r: ReglagesEntrainement): LancementEntrain
   return {
     type: 'tapis', mode: r.style, niveau: reflexe ? r.reflexeNiveau : r.tapisNiveau,
     // Réflexe : la défense est toujours à la main ; l'entraînement guidé n'existe qu'en lutte libre.
-    defenseMain: reflexe || r.defenseMain, sol: reflexe ? r.reflexeSol : true, guide: r.style === 'libre' && r.guide,
+    defenseMain: reflexe || r.defenseMain, sol: reflexe ? r.solOlympique : true, guide: r.style === 'libre' && r.guide,
     periodesS: EN.durees[r.style][rang][1], aideSignal: reflexe && r.aideSignal ? EN.aideSignal : 1,
     adversaire: adv ? { modele: adv[0], nom: adv[1] } : null,
   };

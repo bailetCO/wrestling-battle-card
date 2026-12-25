@@ -67,7 +67,7 @@ let retourSalon: () => void = () => { location.hash = TL.adresse; };
 export function ecranSalonTapisLibre(retour?: () => void, message = ''): void {
   enCours?.arreter();
   if (retour) retourSalon = retour;
-  let mode: Mode = 'libre', sol = false;
+  let mode: Mode = 'libre', sol: boolean = REGLES.combat3d.tapisLibre.reflexe.sol;
   const ailleurs = acces() === 'ailleurs';
   app.innerHTML = `<main class="pt-menu pt-ecran-aventure pt-ecran-tapis pt-ecran tll" aria-label="Tapis Libre entre amis">
     <header class="pt-entete">
@@ -82,7 +82,7 @@ export function ecranSalonTapisLibre(retour?: () => void, message = ''): void {
         <h2 class="pt-titre">Créer une salle</h2>
         <p>Choisis le style, puis donne le code à ton ami.</p>
         <div class="tll-choix" role="group" aria-label="Le style">${(Object.keys(NOMS_MODES) as Mode[]).map((m) => `<button type="button" data-mode="${m}" aria-pressed="${m === mode}">${NOMS_MODES[m]}</button>`).join('')}</div>
-        <label class="tll-sol" hidden><input type="checkbox" data-tll="sol"> Le combat continue au sol</label>
+        <label class="tll-sol" hidden><input type="checkbox" data-tll="sol"${sol ? ' checked' : ''}> Le combat continue au sol</label>
         <button type="button" class="pt-titre pt-vif-bouton" data-tll="creer"${ailleurs ? ' disabled' : ''}>Créer ▸</button>
       </section>
       <section class="pt-av-carte" style="--pt-img:url(${IMG}${cheminImage('prime-time/carte-duel-ligne')})" aria-label="Rejoindre une salle">

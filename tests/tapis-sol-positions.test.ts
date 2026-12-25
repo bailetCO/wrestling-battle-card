@@ -2,6 +2,7 @@
 // rester dans la dernière pose. 4 points : sur le dos, plaqué en travers ; 2 points : à plat ventre, tenu sur le côté ; la roulade
 // ceinturée fait vraiment traverser le tapis ; on se relève par étapes ; et la sortie du tapis (debout : 1 point, prise arrêtée ; au
 // sol : rien, on reprend au centre).
+import { sonsDe } from '../src/moteur/tapis-libre-sons';
 import { describe, it, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,9 +66,12 @@ test('sur le dos : celui du dessous sort en roulant à plat ventre et ça contin
   const f = auSolPar('tour-de-hanche').e, ev2 = toucher(f, 1, true); assert.ok(textes(ev2).includes('Debout !')); assert.equal(f.sol!.corps!.mouv!.type, 'lever');
   assert.ok(Math.abs(f.sol!.corps!.mouv!.duree - P.leverS.dos) < 1e-9); jusqua(f, h, (x) => x.phase === 'debout', 4); assert.ok(distance(f) >= P.ecartLeverM - 0.01, `${distance(f)}`); assert.deepEqual(f.score, [4, 0]);
 });
-test('sur le dos : celui du dessus écrase le pont (2 points) et le garde sur le dos', () => {
-  const { e } = auSolPar('souleve'), ev = toucher(e, 0, false); assert.deepEqual(points(ev), ['0+2 Mise en danger']);
-  const c = e.sol!.corps!; assert.equal(c.mouv!.type, 'ecraser'); jusqua(e, toujours(0.5), () => !c.mouv, 3); assert.equal(c.pos, 'dos', 'puis l’arbitre les relève');
+test('sur le dos, lutte libre : le plaquer ne rapporte rien (la projection a déjà compté) ; pas de tombé : il revient à plat ventre, et ça continue (Corentin, 25/12/2026)', () => {
+  const { e } = auSolPar('souleve'), h = toujours(0.5), jauge = e.l[0].grande, ev = toucher(e, 0, false); assert.deepEqual(points(ev), []); assert.deepEqual(e.score, [4, 0]); assert.ok(textes(ev).includes('Plaqué !')); assert.ok(e.l[0].grande > jauge);
+  assert.deepEqual([sonsDe(ev, 0), sonsDe(ev, 1)].map((s) => s.map((x) => x.nom)), [['marque'], ['encaisse']], 'il s’entend');
+  const c = e.sol!.corps!; assert.equal(c.mouv!.type, 'ecraser'); assert.ok(!peutLancer(e, 0, 'sol') && !peutLancer(e, 1, 'sol'));
+  const suite = jusqua(e, h, (x) => x.sol?.corps?.mouv?.type === 'sortie', 4); assert.ok(e.sol!.age < C.sol.maxS); assert.ok(textes(suite).includes('À plat ventre'));
+  assert.deepEqual(points(toucher(e, 0, false)), ['0+2 Ceinture']); assert.deepEqual(e.score, [6, 0]);
 });
 test('à plat ventre : la ceinture en pont le fait passer par-dessus lui, en avançant peu, puis il le tient de l’autre côté', () => {
   const { e } = auSolPar('simple-jambe'), h = toujours(0.5), c = e.sol!.corps!, avant = { ...c.place }, ev = toucher(e, 0, false);
@@ -92,7 +96,7 @@ test('Folkstyle : la bascule (au cœur de la zone) met sur le dos, se dégager l
   const { e: f } = auSolPar('double-jambe', 'folk'); f.sol!.age = 4; assert.deepEqual(points(toucher(f, 1, true)), ['1+2 Renversement']); assert.equal(f.sol!.corps!.mouv!.type, 'switch'); assert.equal(f.sol!.dessus, 1);
 });
 
-test('lutte libre : projeté sur le dos et pas plaqué à temps, il revient à plat ventre, sans point ; plaqué, il y reste', () => {
+test('lutte libre : projeté sur le dos et pas plaqué à temps, il revient à plat ventre, sans point', () => {
   const { e } = auSolPar('tour-de-hanche'), h = toujours(0.5), score = [...e.score], ev = jusqua(e, h, (x) => x.sol?.corps?.mouv?.type === 'sortie', 6);
   assert.ok(Math.abs(e.sol!.age - P.retourVentreS) < 0.05); assert.ok(textes(ev).includes('À plat ventre')); assert.deepEqual(points(ev), []); assert.deepEqual(e.score, score);
   jusqua(e, h, (x) => !x.sol!.corps!.mouv, 3); assert.equal(e.sol!.corps!.pos, 'ventre'); assert.equal(e.sol!.dessus, 0);
@@ -100,13 +104,15 @@ test('lutte libre : projeté sur le dos et pas plaqué à temps, il revient à p
 });
 
 // ---------- La sortie du tapis ----------
-describe('la sortie du tapis (Corentin, 24/12/2026)', () => {
+describe('la sortie du tapis (Corentin, 24 et 25/12/2026)', () => {
   /** Une prise aux jambes réussie qui pousse le défenseur dehors : il est à `marge` mètres du bord. */
   const auBord = (marge: number, id = 'double-jambe') => { const e = face(1.45), R = e.l[1].pos.x + margeBord(e.l[1]); e.l[1].pos = { x: R - marge, z: 0 }; e.l[0].pos = { x: R - marge - 1.45, z: 0 }; const h = toujours(0), ev = pas(e, h, { ...RIEN, geste: id }); return { e, h, ev }; };
-  it('debout : la prise fait sortir l’un des deux, elle s’arrête, 1 point à celui qui est encore dans le cercle, puis retour au centre debout', () => {
-    const { e, h, ev } = auBord(0.1, 'simple-jambe'); ev.push(...jusqua(e, h, (x) => x.phase === 'replace'));
-    assert.deepEqual(points(ev), ['0+1 Sortie du tapis'], 'le point de sortie, pas ceux de la prise'); assert.deepEqual(e.score, [1, 0]);
-    jusqua(e, h, (x) => x.phase === 'debout', 12); assert.ok(Math.abs(e.l[0].pos.x + e.l[1].pos.x) < 0.2 && Math.abs(distance(e) - C.depart.ecartM) < 0.1, 'au centre');
+  it('debout, tout au bord : la prise lancée dedans fait sortir l’un des deux, elle compte, puis retour au centre debout (Corentin, 25/12/2026)', () => {
+    for (const id of ['simple-jambe', 'double-jambe']) {
+      const { e, h, ev } = auBord(0.1, id); ev.push(...jusqua(e, h, (x) => x.phase === 'replace'));
+      assert.deepEqual(points(ev), ['0+2 Amenée au sol'], 'les points de la prise, pas celui de la sortie'); assert.deepEqual(e.score, [2, 0]); assert.ok(textes(ev).includes('Hors du tapis'));
+      jusqua(e, h, (x) => x.phase === 'debout', 12); assert.ok(Math.abs(e.l[0].pos.x + e.l[1].pos.x) < 0.2 && Math.abs(distance(e) - C.depart.ecartM) < 0.1, 'au centre');
+    }
   });
   /** La prise `id` avance jusqu'à la seconde `t` du clip, loin du bord ; puis tout le tapis glisse : le lutteur le plus à droite est dehors. */
   const horsA = (id: string, t: number, qui: 0 | 1, mode: 'libre' | 'folk' = 'libre') => {
@@ -119,33 +125,27 @@ describe('la sortie du tapis (Corentin, 24/12/2026)', () => {
     const avant = [...e.score]; ev.length = 0; ev.push(...jusqua(e, h, (x) => x.phase === 'replace', 6));
     return { e, ev, gain: e.score.map((x, i) => x - avant[i]) };
   };
-  it('l’attaquant sort alors que l’autre a déjà les pieds en l’air, puis le jette : la prise compte, puis retour au centre', () => {
-    for (const id of ['souleve', 'tour-de-hanche', 'double-jambe']) {
-      const { ev, gain, e } = horsA(id, instantPorte(clipPour(id, 'reussie'), 'reussie') + 0.1, 0); const n = C.attaques[id].points;
-      assert.deepEqual(gain, [n, 0], id); assert.ok(!points(ev).some((x) => x.includes('Sortie')), id); assert.ok(textes(ev).includes('Hors du tapis'), id); assert.equal(e.phase, 'replace', id);
+  it('une prise réussie compte, quel que soit l’instant de la sortie et celui qui sort', () => {
+    for (const id of ['souleve', 'tour-de-hanche', 'double-jambe', 'simple-jambe']) for (const qui of [0, 1] as const) for (const t of [1.3, instantPorte(clipPour(id, 'reussie'), 'reussie') + 0.1]) {
+      const { ev, gain, e } = horsA(id, t, qui), nom = `${id}, ${qui} sort à ${t}`;
+      assert.deepEqual(gain, [C.attaques[id].points, 0], nom); assert.ok(!points(ev).some((x) => x.includes('Sortie')), nom); assert.ok(textes(ev).includes('Hors du tapis'), nom); assert.equal(e.phase, 'replace', nom); assert.equal(e.replace!.sol, null, nom);
     }
   });
-  it('en Folkstyle aussi, la prise compte (3 points) ; et si c’est celui qui est porté qui sort, pareil', () => {
-    assert.deepEqual(horsA('tour-de-hanche', instantPorte('tour-de-hanche', 'reussie') + 0.1, 0, 'folk').gain, [3, 0]);
-    assert.deepEqual(horsA('tour-de-hanche', instantPorte('tour-de-hanche', 'reussie') + 0.1, 1).gain, [4, 0]);
+  it('en Folkstyle aussi, la prise compte (3 points), et l’on reprend au sol, celui qui l’a réussie dessus', () => {
+    const { gain, e } = horsA('tour-de-hanche', 1.3, 0, 'folk'); assert.deepEqual(gain, [3, 0]); assert.equal(e.replace!.sol, 0);
   });
-  it('l’attaquant sort avant d’avoir soulevé l’autre : la prise ne compte pas, 1 point pour le défenseur', () => {
-    const { gain, ev } = horsA('tour-de-hanche', 1.3, 0); assert.deepEqual(gain, [0, 1]); assert.deepEqual(points(ev), ['1+1 Sortie du tapis']);
-  });
-  it('le défenseur esquive ou recule et met un pied dehors, les pieds au sol : l’action s’arrête, 1 point pour l’attaquant', () => {
-    const { gain, ev } = horsA('tour-de-hanche', 1.3, 1); assert.deepEqual(gain, [1, 0]); assert.deepEqual(points(ev), ['0+1 Sortie du tapis']);
-  });
-  it('à la simple jambe, il saute sur un pied : il sort, la prise s’arrête, 1 point pour l’attaquant (pas 2)', () => {
-    assert.deepEqual(horsA('simple-jambe', 3, 1).gain, [1, 0]);
-  });
-  it('au bord, la double jambe soulève l’autre avant qu’il ne sorte : 2 points, puis retour au centre', () => {
-    const { e, h, ev } = auBord(0.1); ev.push(...jusqua(e, h, (x) => x.phase === 'replace')); assert.deepEqual(points(ev), ['0+2 Amenée au sol']); assert.deepEqual(e.score, [2, 0]);
+  it('une attaque arrêtée garde la règle du 24/12 : celui qui sort donne 1 point, et le passage derrière ne compte pas', () => {
+    for (const [tirages, version] of [[[0.99, 0.99], 'bloquee'], [[0.99, C.auto.contre + 0.01], 'ecrasee']] as const) for (const qui of [0, 1] as const) {
+      const e = face(1.45), L = [...tirages], h = () => L.shift() ?? 0.5, ev = pas(e, h, { ...RIEN, geste: 'double-jambe' }); ev.push(...jusqua(e, h, (x) => x.phase === 'scene')); const s = e.scene!; assert.equal(s.version, version);
+      const p = cheminScene(s).places[qui], R = C.tapis.rayonM - C.tapis.piedM + 0.06; s.milieu = { x: s.milieu.x + (qui === 0 ? -R : R) - p.x, z: s.milieu.z - p.z };
+      ev.push(...jusqua(e, h, (x) => x.phase === 'replace', 6)); assert.deepEqual(points(ev), [`${1 - qui}+1 Sortie du tapis`], `${version}, ${qui} sort`);
+    }
   });
   it('loin du bord, la même prise donne ses points et continue au sol', () => {
     const { e, h, ev } = auBord(3); ev.push(...jusqua(e, h, (x) => x.phase !== 'debout' && x.phase !== 'scene')); assert.deepEqual(points(ev), ['0+2 Amenée au sol']); assert.equal(e.phase, 'sol');
   });
-  it('une sortie sifflée quand le temps est déjà écoulé : la période finit tout de suite, sans « Luttez ! » à 0:00', () => {
-    const { e, h, ev } = auBord(0.1, 'simple-jambe'); ev.push(...jusqua(e, h, (x) => x.phase === 'scene')); e.temps = 0.05; ev.push(...jusqua(e, h, (x) => x.phase === 'replace')); assert.deepEqual(points(ev), ['0+1 Sortie du tapis']);
+  it('une prise qui sort quand le temps est déjà écoulé compte, et la période finit tout de suite, sans « Luttez ! » à 0:00', () => {
+    const { e, h, ev } = auBord(0.1, 'simple-jambe'); ev.push(...jusqua(e, h, (x) => x.phase === 'scene')); e.temps = 0.05; ev.push(...jusqua(e, h, (x) => x.phase === 'replace')); assert.deepEqual(points(ev), ['0+2 Amenée au sol']);
     assert.equal(e.periode, 2); assert.ok(e.temps > 0); assert.ok(!jusqua(e, h, (x) => x.phase === 'debout', 12).some((x) => /période/.test(x.texte ?? '')), 'une seule annonce');
   });
   it('une prise où personne ne tombe (tête claquée) : le bord compte jusqu’à la fin du geste', () => {
@@ -224,7 +224,7 @@ test('l’écran annonce la position qui vient : « Plaquer » seulement s’il 
 });
 
 test('le tombé : basculé sur le dos s’il était à plat ventre, tenu le temps que l’arbitre compte, chrono arrêté, puis c’est fini', () => {
-  for (const [prise, mode, points] of [['simple-jambe', 'libre', 4], ['tour-de-hanche', 'libre', 6], ['simple-jambe', 'folk', 7]] as const) {
+  for (const [prise, mode, points] of [['simple-jambe', 'libre', 4], ['tour-de-hanche', 'libre', 4], ['simple-jambe', 'folk', 7]] as const) {
     const { e } = auSolPar(prise, mode), h = toujours(0), nom = `${prise}, ${mode}`, ev: Evenement[] = [];
     for (let t = 0; t < 15 && e.sol?.tombe === undefined; t += PAS) { e.l[1].endurance = 1; ev.push(...pas(e, h, peutLancer(e, 0, 'sol') ? { ...RIEN, geste: 'sol', vise: mode === 'folk' ? 'coeur' : 'zone' } : RIEN)); }
     assert.ok(e.sol?.tombe !== undefined, `${nom} : pas de tombé`);

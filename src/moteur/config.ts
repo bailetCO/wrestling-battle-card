@@ -3752,7 +3752,9 @@ export const REGLES = {
         // Le numéro du dialogue entre les deux téléphones. À augmenter dès que l'état du combat change de forme ou qu'une prise change de
         // nom : deux jeux de versions différentes ne lancent pas le combat, ils le disent. 1 : jusqu'à la 0.137.25 (sans numéro) ;
         // 2 (0.138.0, 24/12/2026) : les positions au sol, les prises qui finissent à plat ventre, le tombé tenu.
-        protocole: 3, // 3 (25/12/2026) : la Ceinture en Olympique, l'équité entre l'hôte et l'invité ; une version plus ancienne lit « pas la même version »
+        // 3 (0.143.0, 25/12/2026) : la Ceinture en Olympique, l'équité entre l'hôte et l'invité ; 4 (0.144.0) : le combat Olympique en deux
+        // périodes, la reprise au sol du Folkstyle. Une version plus ancienne lit « pas la même version ».
+        protocole: 4,
         autreVersion: 'Vos deux jeux n’ont pas la même version. Fermez-les et rouvrez-les tous les deux, puis recommencez.',
         envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
         // Messages de l'invité par seconde (son joystick, ses boutons). 15 jusqu'au 23/12/2026 : broker.emqx.io, le premier relais du
@@ -3803,8 +3805,8 @@ export const REGLES = {
       // Le tapis : un cercle de 9 m (la zone rouge de passivité fait 1 m de large), le petit cercle d'or au centre. Un pied hors du
       // cercle rouge (le bassin à moins de `piedM` du bord) : 1 point pour l'autre.
       tapis: { rayonM: 4.5, zoneRougeM: 1, centreM: 0.5, piedM: 0.2 },
-      // Le bord pendant une prise (Corentin, 24/12/2026) : si celui qui la subit a déjà les pieds en l'air, elle va au bout et compte. Ses deux
-      // pieds sont montés d'au moins `airM` (m) ; un appui de moins de `toucheS` (s de clip) avant la chute ne compte pas. `pasS` : le pas du calcul.
+      // Le bord pendant une prise : toute prise réussie ou contrée, lancée dans le cercle, compte (Corentin, 25/12/2026). `porte` ne sert donc
+      // plus au combat, seulement à l'outil des clips et aux tests : l'instant où celui qui la subit a les pieds en l'air. Ses deux pieds sont montés d'au moins `airM` (m) ; un appui de moins de `toucheS` (s de clip) avant la chute ne compte pas. `pasS` : le pas du calcul.
       porte: { airM: 0.04, toucheS: 0.15, pasS: 0.05 },
       depart: { ecartM: 2.2 },
       // Le replacement (sortie, arbitre qui relève, nouvelle période) : le chrono s'arrête, les deux reviennent au centre en marchant
@@ -3957,12 +3959,13 @@ export const REGLES = {
       },
       // Pendant l'élan, l'attaquant joue le début de sa prise (`part` du tronc commun des issues, `maxS` secondes de clip au plus).
       elan: { part: 0.7, maxS: 0.9 },
-      // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Retournement au sol (exposition) : 2.
+      // Les points de la lutte libre. Contre : 2. Grande Prise : 5. Sortie du tapis : 1. Ceinture au sol (`retournement`) : 2. Plaquer celui
+      // qu'on vient de projeter sur le dos ne rapporte rien : la projection a déjà compté la mise en danger (Corentin, 25/12/2026).
       points: { contre: 2, passage: 2, grande: 5, sortie: 1, retournement: 2, passivite: 1 },
       // Au sol : une jauge, un curseur qui va et vient (`vitesse` : allers par seconde), une zone dorée par lutteur. Toucher quand le
-      // curseur est dans sa zone : celui du dessus retourne l'autre (2 points), celui du dessous se relève. La zone s'élargit quand
+      // curseur est dans sa zone : celui du dessus ceinture l'autre (2 points) ou le plaque, celui du dessous se relève. La zone s'élargit quand
       // l'autre est déséquilibré, rétrécit avec la fatigue ; celle du dessous grandit avec le temps. Raté : `rateS` d'attente.
-      // Sans rien, l'arbitre relève les lutteurs après `maxS`. Tombé : un retournement sur un lutteur dans le rouge d'endurance.
+      // Sans rien, l'arbitre relève les lutteurs après `maxS`. Tombé : une ceinture ou un plaquage sur un lutteur dans le rouge d'endurance.
       // `reactionIAS` (Corentin, QCM du 23/12/2026, « temps humain, partout ») : au sol, l'ordinateur voit le curseur entrer dans sa
       // zone, puis appuie ce temps-là plus tard, comme un joueur ; trop tard, c'est raté. Avant : il appuyait à l'instant même.
       sol: { maxS: 9, vitesse: 0.95, largeur: { dessus: 0.16, dessous: 0.22 }, releverParS: 0.015, parEquilibre: 0.5, apresRetournement: 0.7, min: 0.07, max: 0.5, rateS: 0.9, tombe: 0.3, retournementsMax: 1, reactionIAS: 0.2, auBordIA: true },
@@ -4027,14 +4030,14 @@ export const REGLES = {
       //   (figé `figeS` ; il ne peut plus attaquer pendant `repliS`, mais il peut défendre), et l'ordinateur en profite plus ou moins
       //   vite selon son niveau (`niveaux[].punit`). Un contrôle raté se paie aussi, `controleRate` fois moins longtemps. Défense parfaite : `parfaitS`, `parfaitEquilibre`.
       // - `seuilBas` : sous cet équilibre, le conseil dit d'attaquer. `erreurS` : un message d'échec au plus toutes les `erreurS`.
-      //   `reboursS` : le compte à rebours du départ. `sol` : le sol est en option (éteint : après une amenée, retour au centre).
+      //   `reboursS` : le compte à rebours du départ. `sol` : le combat continue au sol, sauf si le joueur l'éteint (après une amenée, retour au centre).
       // Plus tard (Corentin, 18/12) : d'autres prises se débloquent avec le niveau du joueur, qui pourra changer ses touches (même
       // action, autre animation).
       reflexe: {
-        // Les périodes (Corentin, 18/12/2026) : le premier à `pointsPeriode` points gagne la période ; à la fin du temps, celui qui
-        // mène la gagne ; à égalité, `orS` secondes où le premier point la donne (puis la meilleure endurance). Les scores repartent
-        // de zéro à chaque période. `periodesGagnantes` périodes gagnées : le combat est gagné (2 sur 3).
-        periodesS: [120, 120, 120], pointsPeriode: 10, periodesGagnantes: 2, orS: 30, sol: false, reboursS: 3,
+        // Les vraies règles (Corentin, 25/12/2026 ; avant : des périodes gagnées à 10 points) : deux périodes de 3 minutes, un seul score,
+        // victoire à 10 points d'écart (`STYLES_LUTTE`, comme en lutte libre). À égalité : la plus grosse prise, puis le dernier point ; à
+        // 0-0, `orS` secondes de point en or, puis la meilleure endurance.
+        periodesS: [180, 180], orS: 30, sol: true, reboursS: 3,
         elan: 1.5, fenetreS: 0.45, fenetreMin: 0.4, parfait: 0.4, sprawlDos: 0.5, impactM: 2.9, seuilBas: 60, erreurS: 0.8, contactM: 1.25,
         // Les points propres à ce style : l'Impact 2 jambes renverse l'autre sur le dos, 4 points (Corentin, 18/12/2026).
         points: { 'double-jambe': 4 } as Record<string, number>,
@@ -4067,7 +4070,8 @@ export const REGLES = {
         solBoutons: {
           maxS: 12, elanS: { 'sol-echapper': 0.8, 'sol-switch': 0.75, 'sol-bascule': 0.85, 'sol-ceinture': 0.8, 'sol-feinte': 0.35, 'sol-pression': 0.4 } as Record<string, number>,
           cout: { 'sol-echapper': 8, 'sol-switch': 10, 'sol-bascule': 11, 'sol-ceinture': 10, 'sol-feinte': 3, 'sol-pression': 5 } as Record<string, number>,
-          points: { switch: 2, bascule: 2, ceinture: 2 }, ceintureMax: 2, pression: { chance: 0.65, equilibre: -30, figeS: 0.5 }, feinte: { ouvertS: 1.8, equilibre: -22 },
+          points: { switch: 1, bascule: 2, ceinture: 2 }, // le Switch : 1 point, comme en vrai (2 en Folkstyle ; Corentin, 25/12/2026)
+          ceintureMax: 2, pression: { chance: 0.65, equilibre: -30, figeS: 0.5 }, feinte: { ouvertS: 1.8, equilibre: -22 },
           videS: 0.5, videEquilibre: -8, puniS: 1.6,
           flecheS: 0.9, viseCos: 0.6, tombeS: 2.6, tenirSans: 0.1, pontS: 0.8, dangerMaxS: 5,
           noms: { 'sol-echapper': 'Échapper', 'sol-switch': 'Switch', 'sol-feinte': 'Feinte', 'sol-verrou': 'Verrou', 'sol-bascule': 'Bascule', 'sol-ceinture': 'Ceinture', 'sol-pression': 'Pression', 'sol-recul': 'Recul', 'sol-retenir': 'Retenir' } as Record<string, string>,
@@ -5119,7 +5123,7 @@ export const REGLES = {
           // Le Tapis Libre (lot 5, sur main le 17/12/2026) : contre l'ordinateur, en lutte libre ou en Folkstyle. Ouvert à tous
           // (Corentin, 17/12/2026). `reserve: true` sur un mode le réserverait à l'administrateur et à l'aperçu d'essai.
           { id: 'nexus-stand-tapis-libre', nom: 'Tapis Libre', sur: 'Stand · Lutte en 3D', x: -14, z: -23, image: 'stand-tapis-libre', chemin: 'tapis',
-            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Trois styles : la lutte libre, le Folkstyle, et l’Olympique, où tu défends toi-même au signal. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'lutte libre'], ['3', 'périodes en Folkstyle'], ['10 pts', 'la période en Olympique']] as [string, string][],
+            texte: 'Déplace ton lutteur sur le tapis, prépare, attaque, lutte au sol. Trois styles : la lutte libre, le Folkstyle, et l’Olympique, où tu défends toi-même au signal. Contre l’ordinateur, téléphone à l’horizontale.', chiffres: [['2 × 3 min', 'libre et Olympique'], ['3', 'périodes en Folkstyle'], ['10 pts', 'd’écart (15 en Folkstyle)']] as [string, string][],
             modes: [
               { id: 'libre', titre: 'Lutte libre', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'libre' },
               { id: 'folk', titre: 'Folkstyle', ecran: null as string | null, direct: false, lance: 'tapisLibre', arg: 'folk' },
@@ -5730,7 +5734,7 @@ export const REGLES = {
       regles: {
         libre: ['Deux périodes de 3 minutes ; 10 points d’écart ou un tombé : victoire.', 'Jambes : 2 points. Projection : 4 points, presque jamais sans pré-action.', 'Pré-action (feinte, tirade de bras, tête claquée) : il est ouvert, attaque !', 'Un pied hors du cercle rouge : 1 point pour l’autre.'],
         folk: ['Trois périodes : 1 min 30, 1 min, 1 min ; 15 points d’écart ou un tombé.', 'Amener au sol : toujours 3 points.', 'Dessous : t’échapper, 1 point ; le renverser, 2 points.', 'Le temps passé dessus compte : 30 secondes de plus, 1 point.'],
-        reflexe: ['Le premier à 10 points gagne la période ; 2 périodes sur 3 pour gagner.', 'Une attaque passe si l’autre ne l’a pas défendue.', 'Tu défends toi-même : Sprawl au signal « Maintenant ».', 'Plus le niveau monte, plus son signal de défense est bon.'],
+        reflexe: ['Deux périodes de 3 minutes ; 10 points d’écart ou un tombé : victoire.', 'Une attaque passe si l’autre ne l’a pas défendue.', 'Tu défends toi-même : Sprawl au signal « Maintenant ».', 'Plus le niveau monte, plus son signal de défense est bon.'],
         plage: ['Un combat court dans un cercle de sable.', 'Attaque quand sa zone devient dorée ; brillante, elle passe à coup sûr.', 'Le sortir du cercle ou le faire tomber : des points.', 'Choisis ton style sur la carte du combat avant de lutter.'],
       } as Record<'libre' | 'folk' | 'reflexe' | 'plage', readonly string[]>,
       libelles: {
@@ -5751,7 +5755,7 @@ export const REGLES = {
       durees: {
         libre: [['2 × 3 min', null], ['1 × 3 min', [180]], ['Sprint · 1 min', [60]]],
         folk: [['3 périodes', null], ['3 × 1 min', [60, 60, 60]], ['1 × 2 min', [120]]],
-        reflexe: [['2 manches sur 3', null], ['1 manche', [120]]],
+        reflexe: [['2 × 3 min', null], ['1 × 3 min', [180]], ['Sprint · 1 min', [60]]],
       } as Record<'libre' | 'folk' | 'reflexe', readonly (readonly [string, readonly number[] | null])[]>,
       dureesPlage: [['45 s', null], ['1 min 30', 90], ['3 min', 180]] as readonly (readonly [string, number | null])[],
       aideSignal: 1.6,

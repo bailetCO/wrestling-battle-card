@@ -20,16 +20,16 @@ test('Entraînement : une sauvegarde vide ou abîmée reprend les réglages de d
 });
 
 test('Entraînement : les réglages valides sont gardés', () => {
-  const r = lireReglagesEntrainement({ style: 'reflexe', reflexeNiveau: 7, reflexeSol: true, adversaireCartes: 'x', plageAdversaire: 'rival-sable' });
+  const r = lireReglagesEntrainement({ style: 'reflexe', reflexeNiveau: 7, solOlympique: true, adversaireCartes: 'x', plageAdversaire: 'rival-sable' });
   assert.equal(r.style, 'reflexe');
   assert.equal(r.reflexeNiveau, 7);
-  assert.equal(r.reflexeSol, true);
+  assert.equal(r.solOlympique, true);
   assert.equal(r.adversaireCartes, 'x');
   assert.equal(r.plageAdversaire, 'rival-sable');
 });
 
 test('Entraînement : ce que « Combattre » lance pour chaque style', () => {
-  const r = { ...REGLAGES_DEPART, tapisNiveau: 2, defenseMain: false, guide: true, reflexeNiveau: 5, reflexeSol: false };
+  const r = { ...REGLAGES_DEPART, tapisNiveau: 2, defenseMain: false, guide: true, reflexeNiveau: 5, solOlympique: false };
   assert.deepEqual(lancementEntrainement({ ...r, style: 'cartes', adversaireCartes: 'a' }), { type: 'cartes', adversaire: 'a', conseils: false });
   assert.deepEqual(lancementEntrainement({ ...r, style: 'libre' }), { type: 'tapis', mode: 'libre', niveau: 2, defenseMain: false, sol: true, guide: true, periodesS: null, aideSignal: 1, adversaire: null });
   // Le guide n'existe qu'en lutte libre ; le Réflexe se défend toujours à la main, avec son propre niveau.

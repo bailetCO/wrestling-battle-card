@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 // Le Tapis Libre (combats 3D, lot 5 ; Corentin, 17/12/2026 ; version 2 après son essai sur iPhone) : la lutte libre en déplacement
 // libre, trois boutons, défense automatique, jauge au sol, sortie du tapis et replacement en marchant. Une règle, un test.
+import { etatLisible } from '../src/moteur/tapis-libre-ligne';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
@@ -526,6 +527,21 @@ test('Folkstyle : sans choix de position après dix secondes, on reprend debout 
 test('Folkstyle, au sol : les secondes de mise en danger déjà tenues comptent, même si l’on sort du tapis', () => {
   const e = folkAuSol(), h = toujours(0.5); viserFolk(e, 0, 'coeur'); geste(e, 0, 'sol', h); jusqua(e, h, (x) => x.sol!.danger! >= 2.2, 4);
   const c = e.sol!.corps!; c.place = { ...c.place, x: C.tapis.rayonM + 0.2 }; assert.deepEqual(points(pas(e, h)), ['0+2 Mise en danger']); assert.equal(e.phase, 'replace');
+  assert.equal(e.replace!.sol, 0, 'on reprend au sol'); jusqua(e, h, (x) => x.phase === 'sol'); assert.equal(e.sol!.dangers, 1, 'cette mise en danger est comptée : sa zone a rétréci'); assert.equal(e.sol!.danger, null);
+});
+test('Folkstyle, au sol : sortis du tapis, on reprend au sol, au centre, dans la même position, et le travail reprend où il en était (Corentin, 25/12/2026)', () => {
+  for (const dessus of [0, 1] as const) {
+    const e = folkAuSol(), h = toujours(0.5), dessous = dessus === 0 ? 1 : 0; e.sol!.dessus = dessus; e.sol!.age = 6; e.sol!.dangers = 1; e.sol!.calme = 3; e.controle = [4, 2];
+    pas(e, h); const sous = e.sol!.age - e.sol!.depuis, zone = zoneSol(e, dessous).largeur, c = e.sol!.corps!, score = [...e.score], temps = e.temps;
+    c.place = { ...c.place, x: C.tapis.rayonM + 0.2 }; const ev = pas(e, h); assert.deepEqual(points(ev), []); assert.ok(ev.some((x) => x.texte === 'Hors du tapis' && x.sous === 'On reprend au sol, au centre'));
+    assert.equal(e.phase, 'replace'); assert.ok(etatLisible(JSON.parse(JSON.stringify(e)))); const controle = [...e.controle];
+    jusqua(e, h, (x) => x.phase === 'sol'); assert.equal(e.sol!.dessus, dessus); assert.deepEqual(e.score, score); assert.equal(e.temps, temps, 'chrono arrêté'); assert.deepEqual(e.controle, controle, 'ni temps de contrôle');
+    assert.ok(Math.abs(e.sol!.age - e.sol!.depuis - sous) < 0.05); assert.equal(e.sol!.dangers, 1); assert.ok(Math.abs(e.sol!.calme - 3) < 0.05); assert.ok(Math.abs(zoneSol(e, dessous).largeur - zone) < 0.02, 'sa zone n’est pas repartie de zéro');
+    assert.ok(e.l.every((l) => Math.hypot(l.pos.x, l.pos.z) < 0.6), 'au centre');
+  }
+  // Une amenée qui finit dehors : les 3 points, puis au sol, au centre, celui qui l'a réussie dessus.
+  const a = folk(), h = toujours(0); a.l[1].pos = { x: C.tapis.rayonM - C.tapis.piedM - 0.05, z: 0 }; a.l[0].pos = { x: a.l[1].pos.x - 1.6, z: 0 }; echange(a, 'simple-jambe', h); finScene(a, h);
+  assert.deepEqual(a.score, [3, 0]); assert.equal(a.phase, 'replace'); assert.equal(a.replace!.sol, 0);
 });
 test('Folkstyle, au sol : au cœur de sa zone, celui du dessus bascule l’autre ; tenu 2, 3 ou 4 secondes : 2, 3 ou 4 points', () => {
   assert.deepEqual([0, 1.9, 2, 2.9, 3, 3.9, 4, 9].map(pointsDanger), [0, 0, 2, 2, 3, 3, 4, 4]);
@@ -650,17 +666,17 @@ test('Tapis Libre, sons : une prise part, une prise est arrêtée, une prise est
 // ---------- Le style Réflexe (Corentin, 18/12/2026 ; étape 1 : le combat debout, boutons revus après essai sur iPhone) ----------
 const RX = C.reflexe;
 /** Deux lutteurs face à face en style Réflexe ; le lutteur 1 défend à la main. */
-const faceR = (d = 1.6, o: Parameters<typeof tapisNeuf>[0] = {}): EtatTapis => { const e = tapisNeuf({ mode: 'reflexe', manuel: [false, true], ...o }); e.l[0].pos = { x: -d / 2, z: 0 }; e.l[1].pos = { x: d / 2, z: 0 }; return e; };
+const faceR = (d = 1.6, o: Parameters<typeof tapisNeuf>[0] = {}): EtatTapis => { const e = tapisNeuf({ mode: 'reflexe', manuel: [false, true], sol: false, ...o }); e.l[0].pos = { x: -d / 2, z: 0 }; e.l[1].pos = { x: d / 2, z: 0 }; return e; };
 const annonces = (ev: Evenement[]) => ev.filter((x) => x.type === 'annonce').map((x) => x.texte);
 /** La part de l'élan où la fenêtre de défense du lutteur 1 est ouverte (à `k` de sa largeur avant la fin). */
 const dansFenetre = (e: EtatTapis, id: string, k: number) => 1 - (fenetreDefense(e, 1) / (C.attaques[id].elanS * RX.elan)) * k;
 /** Le lutteur 1 est contrôlé à la nuque : le hanché peut partir. */
 const tenu = (e: EtatTapis) => { e.l[1].ouvert = 5; e.l[1].ouvertPar = 'controle-nuque'; return e; };
 
-test('Réflexe : un troisième style ; des périodes de 2 minutes, pas d’écart de points, le sol éteint par défaut', () => {
+test('Réflexe : un troisième style ; deux périodes de 3 minutes, 10 points d’écart, le sol allumé par défaut (Corentin, 25/12/2026)', () => {
   const e = tapisNeuf({ mode: 'reflexe' });
-  assert.deepEqual([...periodesDe('reflexe')], [120, 120, 120]); assert.equal(e.temps, 120); assert.equal(ecartDe('reflexe'), null); assert.equal(e.solActif, false); assert.deepEqual(e.manches, [0, 0]);
-  assert.equal(tapisNeuf({ mode: 'reflexe', sol: true }).solActif, true);
+  assert.deepEqual([...periodesDe('reflexe')], [180, 180]); assert.equal(e.temps, 180); assert.equal(ecartDe('reflexe'), 10); assert.equal(e.solActif, true);
+  assert.equal(tapisNeuf({ mode: 'reflexe', sol: false }).solActif, false);
   // La lutte libre et le Folkstyle ne changent pas.
   assert.equal(tapisNeuf().solActif, true); assert.equal(tapisNeuf().temps, 180); assert.equal(tapisNeuf({ mode: 'folk' }).temps, C.folk.periodesS[0]);
 });
@@ -678,7 +694,7 @@ test('Réflexe : le compte à rebours du départ dure 3 secondes, boutons étein
   const e = tapisNeuf({ mode: 'reflexe' }), h = toujours(0.5);
   coupDEnvoi(e); assert.equal(e.replace!.rebours, true); assert.equal(e.replace!.signal, RX.reboursS); assert.ok(!peutLancer(e, 0, 'double-jambe'));
   for (let t = 0; t < RX.reboursS - 0.1; t += PAS) pas(e, h);
-  assert.equal(e.phase, 'replace'); jusqua(e, h, (x) => x.phase === 'debout', 1); assert.equal(e.temps, 120);
+  assert.equal(e.phase, 'replace'); jusqua(e, h, (x) => x.phase === 'debout', 1); assert.equal(e.temps, 180);
   const l = tapisNeuf(); coupDEnvoi(l); assert.ok(!l.replace!.rebours);
 });
 test('Réflexe : l’Impact 2 jambes part de près comme de loin ; trop loin, le jeu le dit (pas plus d’une fois par seconde) ; rien en lutte libre', () => {
@@ -798,7 +814,7 @@ test('Réflexe : l’ordinateur joue ce style avec ses boutons, et punit une att
   const h = toujours(0.5), envie = (e: EtatTapis) => { e.l[0].ouvert = 1; const m = memoireIA(h, 2); m.attaqueDans = 30; commandeIA(e, 1, 2, m, 0.1, h); return 30 - m.attaqueDans; };
   const r = envie(faceR(4)), l = envie(face(4));
   assert.ok(Math.abs(r / l - RX.niveaux[2].punit * RX.niveaux[2].rythme) < 1e-6, `${r} / ${l}`);
-  assert.equal(combatRobot('reflexeBon', 1, 3, 1 / 20, 'reflexe').fin, 'periodes');
+  const b = combatRobot('reflexeBon', 1, 3, 1 / 20, 'reflexe', false); assert.equal(b.fin, 'ecart'); assert.ok(b.score[0] - b.score[1] >= 10);
 });
 test('Réflexe : l’ordinateur a 13 niveaux, de 0 à 12, une phrase chacun ; il défend et attaque de mieux en mieux', () => {
   const N = NIVEAUX_REFLEXE;
@@ -815,41 +831,42 @@ test('Réflexe : l’ordinateur a 13 niveaux, de 0 à 12, une phrase chacun ; il
   assert.ok(N[0].rythme < N[1].rythme / 2);
 });
 test('Réflexe, robots : préparer, attaquer et défendre au signal gagne ; une seule touche sans arrêt, ne faire que défendre ou défendre trop tôt ne gagne pas', () => {
-  const N = 24, S = (nom: string, niveau: number) => serie(nom, niveau, N, 1, 'reflexe').victoires;
+  const N = 24, S = (nom: string, niveau: number, sol = false) => serie(nom, niveau, N, 1, 'reflexe', sol).victoires;
   assert.ok(S('reflexeDebutant', 0) >= 0.9, 'un débutant bat le niveau 0'); assert.ok(S('reflexeDebutant', 1) >= 0.5, 'et le niveau 1 au moins une fois sur deux'); assert.ok(S('reflexeDebutant', 12) <= 0.2, 'pas le niveau 12');
   assert.ok(S('reflexeBon', 2) >= 0.75); assert.ok(S('reflexeBon', 6) >= 0.6); assert.ok(S('reflexeBon', 12) <= 0.85, 'le niveau 12 résiste même à un très bon joueur');
+  // Avec le sol (le réglage par défaut depuis le 25/12/2026) : les petits niveaux restent faciles, les grands sont plus durs.
+  assert.ok(S('reflexeDebutant', 0, true) >= 0.9 && S('reflexeDebutant', 1, true) >= 0.5 && S('reflexeDebutant', 12, true) <= 0.2); assert.ok(S('reflexeBon', 2, true) >= 0.75 && S('reflexeBon', 6, true) >= 0.45 && S('reflexeBon', 12, true) <= 0.5);
   assert.ok(S('reflexeImpactSansArret', 6) <= 0.55); assert.ok(S('reflexeImpactSansArret', 10) <= 0.3);
   assert.ok(S('reflexeHanche', 6) <= 0.5); assert.ok(S('reflexeHanche', 10) <= 0.3);
   for (const nom of ['reflexeMur', 'reflexeTropTot', 'reflexeMatraquageSansArret', 'reflexeControleSansArret']) for (const niveau of [3, 6, 12]) assert.ok(S(nom, niveau) <= 0.2, `${nom}, niveau ${niveau}`);
+  // Avec le sol aussi. Pas `reflexeMur` : son Sprawl parfait à chaque fois lui donne le passage derrière (2 points), il gagne 7 à 8 combats
+  // sur 10 sans attaquer (déjà vrai en 0.143.0, sol allumé). Un joueur n'a pas ce temps de machine ; réglage à décider par Corentin.
+  for (const nom of ['reflexeTropTot', 'reflexeMatraquageSansArret', 'reflexeControleSansArret']) for (const niveau of [3, 6, 12]) assert.ok(S(nom, niveau, true) <= 0.2, `${nom}, niveau ${niveau}, avec le sol`);
   // Les niveaux montent : pour un joueur moyen ou débutant, le 2 est nettement plus facile que le 6 et que le 10.
-  for (const nom of ['reflexeMoyen', 'reflexeDebutant']) { const m = [2, 6, 10].map((n) => S(nom, n)); assert.ok(m[0] > m[1] + 0.2 && m[0] > m[2] + 0.3, `${nom} ${m}`); }
+  // (60 combats par niveau : à 24, le hasard déplace la moyenne de plus de 10 points sur 100.)
+  for (const nom of ['reflexeMoyen', 'reflexeDebutant']) { const m = [2, 6, 10].map((n) => serie(nom, n, 60, 1, 'reflexe', false).victoires); assert.ok(m[0] > m[1] + 0.2 && m[0] > m[2] + 0.3, `${nom} ${m}`); }
   // Un combat se termine toujours.
   for (const nom of Object.keys(ROBOTS).filter((x) => x.startsWith('reflexe'))) { const b = combatRobot(nom, 6, 5, 1 / 20, 'reflexe'); assert.ok(b.dureeS < 900, nom); }
 });
-test('Réflexe : le premier à 10 points gagne la période ; les scores repartent de zéro ; deux périodes gagnées sur trois : le combat est gagné', () => {
+test('Olympique, les vraies règles (Corentin, 25/12/2026) : un seul score sur deux périodes, 10 points d’écart donnent la victoire, pas 10 points', () => {
   const h = toujours(0.99), e = faceR(1.6, { manuel: [false, false] });
-  e.score = [RX.pointsPeriode - 4, 3];
-  const ev = [...echange(e, 'double-jambe', h), ...finScene(e, h)];
-  assert.deepEqual(e.manches, [1, 0]); assert.deepEqual(e.score, [0, 0]); assert.equal(e.periode, 2); assert.equal(e.temps, 120); assert.equal(e.phase, 'replace');
-  assert.ok(annonces(ev).includes('Période gagnée !')); assert.equal(ev.find((x) => x.texte === 'Période gagnée !')!.sous, '2e période · 1 à 0');
-  // 9 points ne suffisent pas ; l'écart ne compte pas.
-  const n = faceR(1.6, { manuel: [false, false] }); n.score = [5, 0]; echange(n, 'double-jambe', h); finScene(n, h); assert.deepEqual(n.manches, [0, 0]); assert.deepEqual(n.score, [9, 0]);
-  // La deuxième période gagnée finit le combat.
-  jusqua(e, h, (x) => x.phase === 'debout'); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 }; e.score = [8, 9];
-  const fin = [...echange(e, 'double-jambe', h), ...finScene(e, h)];
-  assert.equal(e.phase, 'fin'); assert.equal(e.gagnant, 0); assert.equal(e.fin, 'periodes'); assert.deepEqual(e.manches, [2, 0]); assert.ok(fin.some((x) => x.type === 'fin'));
-});
-test('Réflexe : à la fin du temps, celui qui mène gagne la période ; à égalité, le premier point la donne ; à une période partout, la troisième décide', () => {
-  const h = toujours(0.5), e = faceR(3, { manuel: [false, false] });
-  e.score = [2, 4]; e.temps = 0.01; pas(e, h);
-  assert.deepEqual(e.manches, [0, 1]); assert.equal(e.periode, 2); assert.deepEqual(e.score, [0, 0]);
+  // 10 points marqués, mais 7 d'écart : le combat continue, le score reste.
+  e.score = [6, 3]; echange(e, 'double-jambe', h); finScene(e, h); assert.deepEqual(e.score, [10, 3]); assert.equal(e.phase, 'replace'); assert.equal(e.periode, 1);
   jusqua(e, h, (x) => x.phase === 'debout'); e.temps = 0.01; const ev = pas(e, h);
-  assert.ok(annonces(ev).includes('Point en or')); assert.equal(e.orPoint, true); assert.equal(e.temps, RX.orS); assert.deepEqual(e.manches, [0, 1]);
+  assert.ok(annonces(ev).includes('2e période')); assert.equal(e.periode, 2); assert.equal(e.temps, 180); assert.deepEqual(e.score, [10, 3], 'le score continue');
   jusqua(e, h, (x) => x.phase === 'debout'); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 };
-  echange(e, 'double-jambe', toujours(0.99)); finScene(e, toujours(0.99));
-  assert.deepEqual(e.manches, [1, 1]); assert.equal(e.periode, 3); assert.equal(e.orPoint, false); assert.equal(e.phase, 'replace');
-  jusqua(e, h, (x) => x.phase === 'debout'); e.score = [1, 0]; e.temps = 0.01; pas(e, h);
-  assert.equal(e.phase, 'fin'); assert.equal(e.gagnant, 0); assert.deepEqual(e.manches, [2, 1]);
+  const fin = [...echange(e, 'double-jambe', h), ...finScene(e, h)];
+  assert.equal(e.phase, 'fin'); assert.equal(e.gagnant, 0); assert.equal(e.fin, 'ecart'); assert.deepEqual(e.score, [14, 3]); assert.ok(fin.some((x) => x.type === 'fin'));
+});
+test('Olympique : à la fin du temps, celui qui mène gagne ; à égalité, la plus grosse prise puis le dernier point ; à 0-0, 30 secondes de point en or', () => {
+  const h = toujours(0.5), fin = (o: Partial<EtatTapis>) => { const e = faceR(3, { manuel: [false, false] }); Object.assign(e, { periode: 2, temps: 0.01 }, o); const ev = pas(e, h); return { e, ev }; };
+  const a = fin({ score: [2, 4] }).e; assert.deepEqual([a.phase, a.gagnant, a.fin], ['fin', 1, 'temps']);
+  const b = fin({ score: [4, 4], plusGrosse: [2, 4], dernier: 0 }).e; assert.deepEqual([b.gagnant, b.fin], [1, 'criteres'], 'la plus grosse prise');
+  const c = fin({ score: [4, 4], plusGrosse: [2, 2], dernier: 0 }).e; assert.deepEqual([c.gagnant, c.fin], [0, 'criteres'], 'le dernier point');
+  const { e, ev } = fin({}); assert.ok(annonces(ev).includes('Point en or')); assert.equal(e.orPoint, true); assert.equal(e.temps, RX.orS);
+  jusqua(e, h, (x) => x.phase === 'debout'); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 };
+  echange(e, 'double-jambe', toujours(0.99)); finScene(e, toujours(0.99)); assert.deepEqual([e.phase, e.gagnant, e.fin], ['fin', 0, 'or']);
+  const d = fin({ orPoint: true }).e; assert.deepEqual([d.phase, d.fin], ['fin', 'criteres'], 'personne ne marque : la meilleure endurance');
 });
 test('Réflexe : la Provocation joue la célébration, sans défense ; menée au bout, la Grande Prise monte ; pas deux de suite', () => {
   const P = RX.provocation, h = toujours(0.5), e = faceR(3);
@@ -905,13 +922,13 @@ test('Glossaire, l’essai : le partenaire ne défend presque pas ; ni score, ni
   const { commandePartenaireEssai, entretenirEssai, essaiNeuf, ficheDe } = await import('../src/moteur/tapis-libre-glossaire');
   const e = essaiNeuf(), h = toujours(0.5);
   assert.equal(e.mode, 'reflexe'); assert.deepEqual(e.manuel, [true, false]); assert.ok(chanceDefenseAuto(e, 1) < 0.05);
-  // Trois Impacts de suite : toujours 0 à 0, toujours 2 minutes, jamais de fin.
+  // Trois Impacts de suite : toujours 0 à 0, toujours 3 minutes, jamais de fin.
   for (let n = 0; n < 3; n++) {
     e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 }; e.l[0].recharge = 0; e.l[0].repli = 0;
     geste(e, 0, 'double-jambe', h); let vu = false;
     for (let t = 0; t < 16 && !(vu && e.phase === 'debout'); t += PAS) { pas(e, h); entretenirEssai(e); if (e.phase === 'scene') vu = true; }
     assert.ok(vu, 'l’Impact est passé');
-    assert.equal(e.phase, 'debout', `essai ${n}`); assert.deepEqual(e.score, [0, 0]); assert.deepEqual(e.manches, [0, 0]); assert.equal(e.temps, 120);
+    assert.equal(e.phase, 'debout', `essai ${n}`); assert.deepEqual(e.score, [0, 0]); assert.equal(e.temps, 180);
   }
   // Immobile dans une fiche d'attaque ; dans celle du Sprawl, il s'approche puis attaque les jambes, et recommence.
   const m = { dans: 0 }, loin = essaiNeuf(); loin.l[0].pos = { x: -2, z: 0 }; loin.l[1].pos = { x: 2, z: 0 };
@@ -950,7 +967,7 @@ test('Fluidité : le ralenti sur la chute est réservé aux grosses prises (4 po
   assert.equal(C.effets.arretS[1], 0); assert.ok(C.effets.arretS[2] > 0);
 });
 test('Réflexe : une autre action interrompt la Provocation ; un Sprawl touché au signal défend, mais la Grande Prise ne monte pas', () => {
-  const h = toujours(0), e = tapisNeuf({ mode: 'reflexe', manuel: [true, false] }); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 };
+  const h = toujours(0), e = tapisNeuf({ mode: 'reflexe', manuel: [true, false], sol: false }); e.l[0].pos = { x: -0.8, z: 0 }; e.l[1].pos = { x: 0.8, z: 0 };
   geste(e, 0, 'provocation', h); assert.ok(peutLancer(e, 0, 'sprawl'), 'il peut l’interrompre');
   // L'autre attaque pendant la provocation : sans rien faire, l'attaque passe ; avec un Sprawl au signal, elle est arrêtée.
   geste(e, 1, 'double-jambe', h); const g = e.l[1].geste!;
@@ -1003,9 +1020,9 @@ test('Sol aux boutons : Échapper sans être retenu, on se relève, aucun point 
   const t = solR(0, { manuel: [true, false] }), ev3 = echangeSol(t, 1, 'sol-echapper', h, 'sol-retenir', 3); assert.equal(leve(t), 'debout'); assert.ok(annonces(ev3).includes('Trop tôt'));
   const f = solR(0, { manuel: [true, false] }), ev4 = echangeSol(f, 1, 'sol-echapper', h, 'sol-recul'); assert.equal(leve(f), 'debout'); assert.ok(annonces(ev4).includes('Mauvais bouton'));
 });
-test('Sol aux boutons : le Switch fait passer dessus, 2 points ; le Recul au signal l’arrête', () => {
+test('Sol aux boutons : le Switch fait passer dessus, 1 point (2 en Folkstyle ; Corentin, 25/12/2026) ; le Recul au signal l’arrête', () => {
   const h = toujours(0.99), e = solR(0), ev = echangeSol(e, 1, 'sol-switch', h);
-  assert.deepEqual(points(ev), ['1+2 Switch']); assert.equal(e.sol!.dessus, 1); assert.equal(e.phase, 'sol'); assert.ok(peutLancer(e, 0, 'sol-echapper') || e.l[0].recharge > 0);
+  assert.deepEqual(points(ev), ['1+1 Switch']); assert.equal(e.sol!.dessus, 1); assert.equal(e.phase, 'sol'); assert.ok(peutLancer(e, 0, 'sol-echapper') || e.l[0].recharge > 0);
   const r = solR(0, { manuel: [true, false] }), ev2 = echangeSol(r, 1, 'sol-switch', h, 'sol-recul');
   assert.deepEqual(points(ev2), []); assert.equal(r.sol!.dessus, 0); assert.ok(annonces(ev2).includes('Recul'));
 });
@@ -1076,12 +1093,11 @@ test('Sol aux boutons : sans rien tenter, l’arbitre relève les lutteurs ; le 
   c.l[1].equilibre = 30; assert.equal(conseilReflexe(c, 0).bouton, 'hanche'); c.l[0].equilibre = 30; assert.equal(conseilReflexe(c, 1).bouton, 'impact');
   geste(c, 1, 'sol-switch', h); assert.equal(conseilReflexe(c, 0).bouton, 'sprawl'); assert.match(conseilReflexe(c, 0).phrase, /Recul au signal/);
 });
-test('Sol aux boutons, robots : les combats se terminent, par les périodes ou par un tombé ; les niveaux montent toujours', () => {
-  const fins = new Set<string>(); for (const nom of ['reflexeBon', 'reflexeDebutant', 'reflexeImpactSansArret', 'reflexeMur']) for (const g of [1, 2, 3]) { const b = combatRobot(nom, 6, g, 1 / 20, 'reflexe', true); assert.ok(b.dureeS < 900, nom); fins.add(b.fin); }
-  for (const f of fins) assert.ok(f === 'periodes' || f === 'tombe', f);
+test('Sol aux boutons, robots : les combats se terminent, aux points ou par un tombé ; les niveaux montent toujours', () => {
+  for (const nom of ['reflexeBon', 'reflexeDebutant', 'reflexeImpactSansArret', 'reflexeMur']) for (const g of [1, 2, 3]) { const b = combatRobot(nom, 6, g, 1 / 20, 'reflexe', true); assert.ok(b.dureeS < 900, nom); }
   assert.ok(serie('reflexeDebutant', 1, 20, 1, 'reflexe', true).victoires > serie('reflexeDebutant', 10, 20, 1, 'reflexe', true).victoires + 0.3);
-  // Le tombé ne décide pas de tout : face au niveau 6, un bon joueur finit le plus souvent aux périodes.
-  assert.ok((serie('reflexeBon', 6, 20, 1, 'reflexe', true).fins.periodes ?? 0) >= 12);
+  // Le tombé ne décide pas de tout : face au niveau 6, un bon joueur finit le plus souvent aux points.
+  assert.ok((serie('reflexeBon', 6, 20, 1, 'reflexe', true).fins.tombe ?? 0) <= 8);
 });
 test('Glossaire, le sol : neuf fiches (quatre dessous, cinq dessus) ; l’essai commence au sol à la bonne place et y revient', async () => {
   const { FICHES, commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, ficheDe } = await import('../src/moteur/tapis-libre-glossaire');

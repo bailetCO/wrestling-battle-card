@@ -84,13 +84,16 @@ export interface Sol {
    *  celui du dessus et celles de pont de celui du dessous. `sansAction` : secondes sans rien tenter (l'arbitre relève). */
   fleches?: [Point, Point]; flecheDans?: number; tenu?: number; pont?: number; sansAction?: number;
   /** Où sont les corps : la position, sa place sur le tapis et le passage en cours (sol-positions.ts). */ corps?: CorpsSol;
+  /** Lutte libre : il a déjà été plaqué sur le dos ; il revient à plat ventre. */ plaque?: boolean;
   /** Le tombé est donné : les secondes où celui du dessus le tient encore sur le dos, avant la fin du combat (chrono arrêté). */ tombe?: number;
   /** Un geste au sol vient de gagner la période ou le combat : les secondes où on le regarde finir, avant l'annonce (chrono arrêté). */ verdict?: number;
 }
 /** Le replacement : chrono arrêté, les deux marchent vers leur marque ; puis l'arbitre fait signe (`signal` : secondes qui restent). */
-export interface Replace { cibles: [Point, Point]; attente: number; /** Le temps donné pour se relever du sol, au départ de l'attente. */ leve?: number; signal: number; arrives: boolean; /** Style Réflexe : le compte à rebours du départ. */ rebours?: boolean; /** Folkstyle : on reprend au sol, dans la position choisie. */ sol: Qui | null }
+export interface Replace { cibles: [Point, Point]; attente: number; /** Le temps donné pour se relever du sol, au départ de l'attente. */ leve?: number; signal: number; arrives: boolean; /** Style Réflexe : le compte à rebours du départ. */ rebours?: boolean; /** Folkstyle : on reprend au sol, dans la position choisie, ou dans la même après une sortie. */ sol: Qui | null; /** Folkstyle : ce que le travail au sol garde après une sortie du tapis. */ reprise?: Reprise }
+/** Folkstyle, une sortie du tapis au sol : le travail reprend où il en était (`sous` : secondes déjà passées dessous). */
+export interface Reprise { sous: number; dangers: number; calme: number; averti: boolean }
 export type Phase = 'debout' | 'scene' | 'sol' | 'replace' | 'choix' | 'fin';
-export type RaisonFin = 'ecart' | 'tombe' | 'temps' | 'criteres' | 'or' | 'periodes';
+export type RaisonFin = 'ecart' | 'tombe' | 'temps' | 'criteres' | 'or';
 export type Ton = 'or' | 'rouge' | 'bleu' | '';
 /** Ce qui vient de se passer. `effet` : un éclat sur un lutteur (or : réussi ; rouge : raté ou subi ; bleu : bloqué). `signal` : l'arbitre fait signe de lutter. `scene` : une prise part (`texte` : son nom, `qui` : celui qui la lance, `sous` : son issue). */
 export interface Evenement { type: 'annonce' | 'points' | 'fin' | 'scene' | 'centre' | 'effet' | 'signal' | 'erreur'; texte?: string; sous?: string; qui?: Qui; n?: number; ton?: Ton; /** Le ton de l'annonce vu par le lutteur 1 (à deux en ligne), s'il diffère. */ ton1?: Ton; /** Pareil pour le texte et la ligne du dessous. */ texte1?: string; sous1?: string }
@@ -109,8 +112,7 @@ export interface EtatTapis {
   /** L'élan des attaques de chacun, multiplié (l'ordinateur débutant attaque plus lentement : on peut le lire). */ elan: [number, number];
   atouts: [Atouts, Atouts];
   /** Qui défend à la main (réglage « expert ») : il ne mord à une feinte que s'il défend dessus. */ manuel: [boolean, boolean];
-  /** Le combat continue au sol après une amenée (style Réflexe : en option). `erreur` : secondes avant le prochain message d'erreur de chacun. */ solActif: boolean; erreur: [number, number];
-  /** Style Réflexe : les périodes gagnées par chacun (2 sur 3 pour gagner le combat). */ manches: [number, number];
+  /** Le combat continue au sol après une amenée (style Réflexe : le joueur peut l'éteindre). `erreur` : secondes avant le prochain message d'erreur de chacun. */ solActif: boolean; erreur: [number, number];
 }
 
 const lutteurNeuf = (x: number): Lutteur => ({ pos: { x, z: 0 }, equilibre: C.equilibre.max, endurance: C.endurance.max, grande: 0, geste: null, fige: 0, recharge: 0, feinteS: Infinity, ouvert: 0, ouvertPar: null, dos: false, calme: 0, averti: false, passivites: 0, fuites: 0, allure: 0, vers: 0, rang: 0, repli: 0, provoc: 0 });
@@ -121,7 +123,7 @@ export function tapisNeuf(o: { elan?: [number, number]; atouts?: [Atouts, Atouts
   return {
     ...(periodesS ? { periodesS } : {}), ...(o.aideSignal && o.aideSignal > 1 ? { aideSignal: o.aideSignal } : {}),
     mode, controle: [0, 0], choix: null, choisi: null, compte: false,
-    solActif: o.sol ?? (mode === 'reflexe' ? RX.sol : true), erreur: [0, 0], manches: [0, 0],
+    solActif: o.sol ?? (mode === 'reflexe' ? RX.sol : true), erreur: [0, 0],
     phase: 'debout', temps: (periodesS ?? periodesDe(mode))[0], periode: 1, orPoint: false, score: [0, 0], plusGrosse: [0, 0], dernier: null,
     l: [lutteurNeuf(a.x), lutteurNeuf(b.x)], scene: null, sol: null, replace: null, gagnant: null, fin: null, elan: o.elan ?? [1, 1],
     atouts: o.atouts ?? [{ attaque: 1, defense: 1 }, { attaque: 1, defense: 1 }], manuel: o.manuel ?? [false, false],
@@ -145,7 +147,7 @@ export const grandePrete = (l: Lutteur) => l.grande >= C.grande.max;
 /** Les durées des périodes de ce combat : celles choisies à l'Entraînement, sinon celles du style. */
 export const periodesDuCombat = (e: Pick<EtatTapis, 'mode' | 'periodesS'>): readonly number[] => e.periodesS ?? periodesDe(e.mode);
 export function periodesDe(mode: Mode): readonly number[] { return mode === 'folk' ? FK.periodesS : mode === 'reflexe' ? RX.periodesS : Array.from({ length: C.periodes }, () => C.periodeS); }
-export const ecartDe = (mode: Mode): number | null => (mode === 'folk' ? FK.ecart : mode === 'reflexe' ? null : STYLE.ecart);
+export const ecartDe = (mode: Mode): number => (mode === 'folk' ? FK.ecart : STYLE.ecart!);
 const borne = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 // Une provocation s'interrompt par n'importe quelle autre action (Corentin, 18/12/2026) : pendant qu'il la joue, il reste libre d'agir.
 const libre = (l: Lutteur) => (!l.geste || l.geste.id === 'provocation') && l.fige <= 0 && l.recharge <= 0;
@@ -484,7 +486,7 @@ function marquer(e: EtatTapis, ev: Evenement[], qui: Qui, n: number, raison: str
   e.score[qui] += n; e.plusGrosse[qui] = Math.max(e.plusGrosse[qui], n); e.dernier = qui;
   ev.push({ type: 'points', qui, n, texte: raison }); eclat(ev, qui, 'or'); eclat(ev, autre(qui), 'rouge');
 }
-/** Après des points : la victoire par l'écart, ou le point en or. Rend vrai si le combat (ou la période) est fini. Au sol, le geste qui
+/** Après des points : la victoire par l'écart, ou le point en or. Rend vrai si le combat est fini. Au sol, le geste qui
  *  gagne se voit d'abord en entier (`verdict`, Corentin, 25/12/2026) : l'annonce vient après. */
 function victoire(e: EtatTapis, ev: Evenement[]): boolean {
   if (e.phase !== 'sol' || !e.sol || e.temps <= 0 || !gagnee(e)) return conclure(e, ev);
@@ -492,11 +494,8 @@ function victoire(e: EtatTapis, ev: Evenement[]): boolean {
   e.sol.danger = null; e.sol.fleches = undefined; e.sol.roule = 0;
   e.sol.verdict = POS.verdictS + (m ? m.duree - m.age : 0); return true;
 }
-/** Le score donne-t-il la période ou le combat ? */
-const gagnee = (e: EtatTapis): boolean => {
-  const max = ecartDe(e.mode);
-  return (e.orPoint && e.score[0] !== e.score[1]) || (e.mode === 'reflexe' ? Math.max(...e.score) >= RX.pointsPeriode : max !== null && Math.abs(e.score[0] - e.score[1]) >= max);
-};
+/** Le score donne-t-il le combat ? */
+const gagnee = (e: EtatTapis): boolean => (e.orPoint && e.score[0] !== e.score[1]) || Math.abs(e.score[0] - e.score[1]) >= ecartDe(e.mode);
 /** Pendant que le geste qui gagne se finit : plus personne ne peut rien faire. */
 function pasVerdict(e: EtatTapis, dt: number, ev: Evenement[]) {
   const s = e.sol!, c = corpsDuSol(e);
@@ -506,35 +505,18 @@ function pasVerdict(e: EtatTapis, dt: number, ev: Evenement[]) {
   if (leve || s.verdict! <= 1e-9) { delete s.verdict; conclure(e, ev); }
 }
 function conclure(e: EtatTapis, ev: Evenement[]): boolean {
-  const ecart = e.score[0] - e.score[1], max = ecartDe(e.mode);
-  // Style Réflexe : le premier à 10 points gagne la période (ou le premier point, à égalité à la fin du temps).
-  if (e.mode === 'reflexe') {
-    const q = e.score[0] >= RX.pointsPeriode ? 0 : e.score[1] >= RX.pointsPeriode ? 1 : e.orPoint && ecart !== 0 ? (ecart > 0 ? 0 : 1) : null;
-    if (q === null) return false;
-    gagnerPeriode(e, ev, q); return true;
-  }
-  if (max !== null && Math.abs(ecart) >= max) { finir(e, ev, ecart > 0 ? 0 : 1, 'ecart'); return true; }
-  if (e.orPoint && ecart !== 0) { finir(e, ev, ecart > 0 ? 0 : 1, 'or'); return true; }
-  return false;
-}
-/** Style Réflexe : `q` gagne la période. Deux périodes gagnées : le combat est fini ; sinon la suivante repart de 0 à 0, au centre. */
-function gagnerPeriode(e: EtatTapis, ev: Evenement[], q: Qui) {
-  e.manches[q]++;
-  if (e.manches[q] >= RX.periodesGagnantes || e.periode >= periodesDuCombat(e).length) return finir(e, ev, e.manches[0] !== e.manches[1] ? (e.manches[0] > e.manches[1] ? 0 : 1) : q, 'periodes');
-  const duSol = e.phase === 'sol';
-  e.periode++; e.temps = periodesDuCombat(e)[e.periode - 1]; e.score = [0, 0]; e.plusGrosse = [0, 0]; e.orPoint = false;
-  for (const l of e.l) { l.calme = 0; l.averti = false; }
-  dire(ev, vu(q, 'Période gagnée !', 'Période perdue'), vu(0, `${e.periode}e période · ${e.manches[0]} à ${e.manches[1]}`, `${e.periode}e période · ${e.manches[1]} à ${e.manches[0]}`), tonDe(q, 'or', 'bleu'));
-  replacer(e, ev, duSol);
+  if (!gagnee(e)) return false;
+  const ecart = e.score[0] - e.score[1];
+  finir(e, ev, ecart > 0 ? 0 : 1, Math.abs(ecart) >= ecartDe(e.mode) ? 'ecart' : 'or'); return true;
 }
 /** Le chrono s'arrête : les deux reviennent au centre en marchant (chacun vers la marque de son côté), puis l'arbitre fait signe. */
-function replacer(e: EtatTapis, ev: Evenement[], duSol = false, sol: Qui | null = null) {
+function replacer(e: EtatTapis, ev: Evenement[], duSol = false, sol: Qui | null = null, reprise?: Reprise) {
   // Folkstyle, reprise au sol : les deux se rejoignent au centre, dans la position de l'arbitre.
   const marques: [Point, Point] = sol === null ? MARQUES() : [{ x: -0.45, z: 0 }, { x: 0.45, z: 0 }];
   ecarter(e, [true, true], duSol ? POS.ecartLeverM : undefined); // ils se relèvent face à face, pas l'un dans l'autre
   const inverse = e.l[0].pos.x > e.l[1].pos.x, surLeDos = e.sol?.corps?.pos === 'dos' || (e.scene?.suite.type === 'sol' && !!e.scene.suite.dos), leve = duSol ? (surLeDos ? C.replacement.leverDosS : C.replacement.leverS) : 0;
   e.phase = 'replace'; e.scene = null; e.sol = null; e.choix = null; repos(e);
-  e.replace = { cibles: inverse ? [marques[1], marques[0]] : marques, attente: duSol ? leve : C.replacement.attenteS, ...(duSol ? { leve } : {}), signal: C.replacement.signalS, arrives: false, sol };
+  e.replace = { cibles: inverse ? [marques[1], marques[0]] : marques, attente: duSol ? leve : C.replacement.attenteS, ...(duSol ? { leve } : {}), signal: C.replacement.signalS, arrives: false, sol, ...(reprise ? { reprise } : {}) };
   ev.push({ type: 'centre' });
 }
 /** On reprend debout, là où l'on est (on s'écarte seulement si l'on se touche). Trop près du bord : au centre, en marchant. */
@@ -576,10 +558,10 @@ function siffler(e: EtatTapis, ev: Evenement[], j: Qui) {
 /** Un pied hors du cercle rouge : l'arbitre siffle, puis on revient au centre. */
 function sortie(e: EtatTapis, ev: Evenement[], j: Qui) { siffler(e, ev, j); if (!victoire(e, ev)) replacer(e, ev); }
 const dehors = (pos: Point): boolean => margeBord({ pos } as Lutteur) < 0;
-/** Le bord pendant une prise lancée debout (Corentin, 24/12/2026). Celui qui la subit a déjà les pieds en l'air (`instantPorte`) : elle va au
- *  bout, ses points comptent, puis on revient au centre. Sinon elle est arrêtée et ses points ne comptent pas ; 1 point pour celui qui est
- *  encore dans le cercle (les deux dehors en même temps : personne) ; un corps déjà penché ou couché finit sa chute. Une fois au sol, une
- *  sortie ne donne rien (`pasCorps`).
+/** Le bord pendant une prise lancée debout. Réussie ou contrée, elle est partie dans le cercle : elle va au bout, ses points comptent, puis
+ *  on revient au centre (Corentin, 25/12/2026 ; avant : seulement si celui qui la subit avait déjà les pieds en l'air). Une attaque arrêtée
+ *  (bloquée, écrasée) garde la règle du 24/12/2026 : 1 point pour celui qui est encore dans le cercle (les deux dehors en même temps :
+ *  personne) ; un corps déjà penché ou couché finit sa chute. Une fois au sol, une sortie ne donne rien (`pasCorps`).
  *  Rend vrai si la scène s'arrête tout de suite. */
 function bordScene(e: EtatTapis, h: Hasard, ev: Evenement[]): boolean {
   const s = e.scene!, chute = chuteDe(s.action, s.version);
@@ -587,7 +569,7 @@ function bordScene(e: EtatTapis, h: Hasard, ev: Evenement[]): boolean {
   const c = cheminScene(s), [a, b] = c.places.map(dehors);
   if (!a && !b) return false;
   s.hors = true;
-  if (s.points && s.version !== 'ecrasee' && horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false).tClip >= instantPorte(s.action, s.version)) return false;
+  if (s.points && s.version !== 'ecrasee') return false;
   s.points = null;
   if (a !== b) siffler(e, ev, a ? 0 : 1); else dire(ev, 'Hors du tapis', 'Les deux sont sortis');
   if (!c.debout) return false;
@@ -838,12 +820,16 @@ function pasScene(e: EtatTapis, dt: number, h: Hasard, ev: Evenement[]) {
   e.l[0].pos = a; e.l[1].pos = b;
   // Le temps est écoulé : la scène est allée au bout, la période se termine.
   if (e.temps <= 0) return finDePeriode(e, ev, h, s.suite.type === 'sol');
-  if (s.hors) { if (s.points) dire(ev, 'Hors du tapis', 'La prise compte, retour au centre'); return replacer(e, ev, s.suite.type === 'sol'); }
+  if (s.hors) {
+    if (s.points && s.suite.type === 'sol') return sortieAuSol(e, ev, s.suite.dessus, 'La prise compte, retour au centre');
+    if (s.points) dire(ev, 'Hors du tapis', 'La prise compte, retour au centre');
+    return replacer(e, ev, s.suite.type === 'sol');
+  }
   // Le sol en option (style Réflexe) : après des points, on revient au centre ; sinon on reprend debout, là où l'on est.
   if (s.suite.type === 'sol' && !e.solActif) { if (s.points) replacer(e, ev, true); else debout(e, ev); return; }
   if (s.suite.type === 'sol') {
     const danger = s.suite.danger ?? null, { dessus, dos } = s.suite;
-    if (e.l.some((l) => dehors(l.pos))) { dire(ev, 'Hors du tapis', 'On reprend debout, au centre'); return replacer(e, ev, true); }
+    if (e.l.some((l) => dehors(l.pos))) return sortieAuSol(e, ev, dessus);
     e.phase = 'sol'; e.sol = solNeuf(dessus, h, danger);
     // Celui du dessous reste où il est tombé ; l'autre s'installe : en travers s'il est sur le dos, à côté s'il est à plat ventre.
     e.sol.corps = { pos: dos ? 'dos' : 'ventre', place: placeApresScene(s, dessus, [a, b]), mouv: null };
@@ -858,13 +844,20 @@ function pasScene(e: EtatTapis, dt: number, h: Hasard, ev: Evenement[]) {
   } else debout(e, ev);
 }
 
+/** Sortis du cercle au sol : on revient au centre. Folkstyle : la même position au sol, et le travail reprend où il en était (Corentin,
+ *  25/12/2026) ; lutte libre et Olympique : debout. */
+function sortieAuSol(e: EtatTapis, ev: Evenement[], dessus: Qui, texte?: string, reprise?: Reprise) {
+  const folk = e.mode === 'folk';
+  dire(ev, 'Hors du tapis', texte ?? (folk ? 'On reprend au sol, au centre' : 'On reprend debout, au centre'));
+  replacer(e, ev, true, folk ? dessus : null, folk ? reprise : undefined);
+}
 /** Où sont les corps au sol. Sans scène avant (position de l'arbitre, essai du glossaire) : côte à côte, comme ils sont. */
 function corpsDuSol(e: EtatTapis): CorpsSol {
   const s = e.sol!;
   return (s.corps ??= { pos: s.depart ? 'quatre' : 'ventre', place: placeDepuis([e.l[0].pos, e.l[1].pos], s.dessus, capVers(e, autre(s.dessus)) + Math.PI / 2), mouv: null });
 }
 /** Au sol, les corps bougent avec leurs passages. Rend vrai si le travail au sol est fini : ils sont debout, ou l'un est sorti du cercle
- *  (pas de point au sol : on reprend debout, au centre ; un passage en cours va au bout). */
+ *  (pas de point au sol : retour au centre, `sortieAuSol` ; un passage en cours va au bout). */
 function pasCorps(e: EtatTapis, dt: number, ev: Evenement[]): boolean {
   const s = e.sol!, c = corpsDuSol(e);
   if (avancerMouvement(c, dt) === 'lever') { debout(e, ev); return true; }
@@ -874,7 +867,7 @@ function pasCorps(e: EtatTapis, dt: number, ev: Evenement[]): boolean {
   // Folkstyle : les secondes de mise en danger déjà tenues comptent (elles étaient perdues jusqu'au 25/12/2026).
   const n = e.mode === 'folk' ? pointsDanger(s.danger ?? 0) : 0;
   if (n) { marquer(e, ev, s.dessus, n, 'Mise en danger'); if (victoire(e, ev)) return true; }
-  dire(ev, 'Hors du tapis', 'On reprend debout, au centre'); replacer(e, ev, true); return true;
+  sortieAuSol(e, ev, s.dessus, undefined, { sous: s.age - s.depuis, dangers: s.dangers + (s.danger !== null ? 1 : 0), calme: s.danger !== null ? 0 : s.calme, averti: s.danger === null && s.averti }); return true;
 }
 /** Ils se relèvent là où ils sont : personne ne peut rien lancer, puis on reprend debout. */
 function seLever(e: EtatTapis) { ecarter(e, [true, true], C.solPositions.ecartLeverM); e.sol!.roule = mouvoir(corpsDuSol(e), 'lever'); }
@@ -1044,12 +1037,14 @@ function pasSol(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande], h
     if (!touche) { l.recharge = K.rateS; eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', tonDe(j, 'rouge', 'bleu'), j); continue; }
     if (dessus) {
       // À plat ventre : il le ceinture et roule avec lui. Sur le dos : il écrase son pont et le tient, les épaules vers le tapis.
-      s.retournements++; monter(l, C.grande.retournement);
-      marquer(e, ev, j, C.points.retournement, dos ? 'Mise en danger' : 'Ceinture');
+      // Le plaquage ne rapporte rien (la projection a déjà compté) : il cherche le tombé, une fois ; sinon l'autre revient à plat ventre.
+      monter(l, C.grande.retournement);
+      if (dos) s.plaque = true; else { s.retournements++; marquer(e, ev, j, C.points.retournement, 'Ceinture'); }
       const tombe = !gagnee(e) && zoneEndurance(e.l[o].endurance) === 'rouge' && h() < K.tombe;
       if (dos || !tombe) l.recharge = s.roule = mouvoir(s.corps!, dos ? 'ecraser' : 'ceinture');
-      if (victoire(e, ev)) return;
-      if (tombe) tomber(e, ev); // à plat ventre, il est basculé sur le dos au lieu de rouler
+      if (!dos && victoire(e, ev)) return;
+      if (tombe) return tomber(e, ev); // à plat ventre, il est basculé sur le dos au lieu de rouler
+      if (dos) { eclat(ev, j, 'or'); eclat(ev, o, 'rouge'); dire(ev, 'Plaqué !', vu(j, 'Il résiste : pas de tombé', 'Tu résistes : pas de tombé'), tonDe(j, 'or', 'rouge'), j); }
       return;
     }
     eclat(ev, j, 'or');
@@ -1062,7 +1057,7 @@ function pasSol(e: EtatTapis, dt: number, cmds: readonly [Commande, Commande], h
   }
   if (s.age >= K.maxS) { dire(ev, 'Debout !', 'L’arbitre relève les lutteurs'); return replacer(e, ev, true); }
   // Projeté sur le dos et pas plaqué à temps : il revient à plat ventre (même règle dans les trois styles ; Corentin, 25/12/2026).
-  if (s.corps?.pos === 'dos' && !s.corps.mouv && s.age >= POS.retourVentreS) {
+  if (s.corps?.pos === 'dos' && !s.corps.mouv && (s.plaque || s.age >= POS.retourVentreS)) {
     const o = autre(s.dessus); s.roule = mouvoir(s.corps, 'sortie') + POS.suiteS;
     dire(ev, 'À plat ventre', vu(o, 'Relève-toi !', 'Il est revenu : ceinture-le !'), tonDe(o, 'or', 'bleu'), o);
   }
@@ -1083,8 +1078,8 @@ function pasReplace(e: EtatTapis, dt: number, h: Hasard, ev: Evenement[]) {
   r.signal -= dt;
   if (r.signal > 0) return;
   for (const l of e.l) { l.equilibre = Math.max(l.equilibre, C.equilibre.max * 0.6); l.fige = 0; l.recharge = 0; l.ouvert = 0; l.ouvertPar = null; l.dos = false; l.allure = 0; }
-  // Folkstyle : la période commence au sol, dans la position choisie.
-  if (r.sol !== null) { e.phase = 'sol'; e.replace = null; e.sol = solNeuf(r.sol, h, null, true); for (const l of e.l) l.recharge = 0.5; dire(ev, 'Luttez !', vu(r.sol, 'Tu es dessus', 'Tu es dessous'), 'or'); return; }
+  // Folkstyle : la période commence au sol, dans la position choisie ; après une sortie, on y revient.
+  if (r.sol !== null) { e.phase = 'sol'; e.replace = null; e.sol = solNeuf(r.sol, h, null, true); if (r.reprise) { const { sous, ...garde } = r.reprise; Object.assign(e.sol, garde, { depuis: -sous }); } for (const l of e.l) l.recharge = 0.5; dire(ev, 'Luttez !', vu(r.sol, 'Tu es dessus', 'Tu es dessous'), 'or'); return; }
   e.phase = 'debout'; e.replace = null; dire(ev, 'Luttez !', '', 'or');
 }
 
@@ -1121,13 +1116,6 @@ function finDePeriodeFolk(e: EtatTapis, ev: Evenement[], h: Hasard) {
 /** La fin d'une période : la suivante, ou la décision. À égalité : la plus grosse prise, puis le dernier point ; à 0-0, le point en or. */
 function finDePeriode(e: EtatTapis, ev: Evenement[], h: Hasard, duSol = e.phase === 'sol') {
   if (e.mode === 'folk') return finDePeriodeFolk(e, ev, h);
-  // Style Réflexe : à la fin du temps, celui qui mène gagne la période ; à égalité, le premier point la donne, puis la meilleure endurance.
-  if (e.mode === 'reflexe') {
-    const [a, b] = e.score;
-    if (a !== b) return gagnerPeriode(e, ev, a > b ? 0 : 1);
-    if (e.orPoint) return gagnerPeriode(e, ev, auSouffle(e, h));
-    e.orPoint = true; e.temps = RX.orS; dire(ev, 'Point en or', 'Le premier qui marque gagne la période', 'or'); return replacer(e, ev, duSol);
-  }
   const P = periodesDuCombat(e);
   if (e.periode < P.length) {
     e.periode++; e.temps = P[e.periode - 1];
@@ -1138,7 +1126,7 @@ function finDePeriode(e: EtatTapis, ev: Evenement[], h: Hasard, duSol = e.phase 
   if (a !== b) return finir(e, ev, a > b ? 0 : 1, 'temps');
   if (e.orPoint) return finir(e, ev, auSouffle(e, h), 'criteres');
   if (a > 0) return finir(e, ev, e.plusGrosse[0] !== e.plusGrosse[1] ? (e.plusGrosse[0] > e.plusGrosse[1] ? 0 : 1) : e.dernier ?? 0, 'criteres');
-  e.orPoint = true; e.temps = 60; dire(ev, 'Point en or', 'Le premier qui marque gagne', 'or'); replacer(e, ev, duSol);
+  e.orPoint = true; e.temps = e.mode === 'reflexe' ? RX.orS : 60; dire(ev, 'Point en or', 'Le premier qui marque gagne', 'or'); replacer(e, ev, duSol);
 }
 
 /** Avance le combat de `dt` secondes avec les demandes des deux lutteurs. Modifie `e` ; rend ce qui vient de se passer. */

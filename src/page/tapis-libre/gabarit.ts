@@ -118,15 +118,16 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Jambes.</b> Double jambe de près, simple jambe de plus loin : 2 points.</li>
       <li><b>Projection.</b> De près : 4 points. Elle ne passe presque jamais sans pré-action.</li>
       <li><b>La défense.</b> Elle est automatique : garde ton équilibre et ton endurance. Tu peux aussi t’écarter : il attaque dans le vide.</li>
-      <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : ceinture, tu roules avec lui (2 points) ; s’il est sur le dos, tu le plaques (2 points). Dessous : tu te relèves. Projeté sur le dos et pas plaqué, il revient à plat ventre.</li>
-      <li><b>Sur le dos.</b> Après une projection, il est sur le dos pendant 3 à 4 secondes. Dessus : plaque-le vite (2 points). Dessous : le doré te remet à plat ventre, la bande blanche te relève d’un coup.</li>
-      <li><b>Le tombé.</b> Dessus, retourne un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c’est le tombé. Garde ton souffle pour ne pas te faire plaquer.</li>
-      <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre, et la prise en cours s’arrête ; si elle a déjà soulevé son adversaire, elle va au bout et compte. Au sol, sortir ne donne rien : on reprend debout, au centre. 30 secondes sans attaquer : passivité.</li>
+      <li><b>Au sol.</b> Touche quand le curseur passe dans la zone dorée. Dessus : ceinture, tu roules avec lui (2 points). Dessous : tu te relèves.</li>
+      <li><b>Sur le dos.</b> Après une projection, il est sur le dos pendant 3 à 4 secondes. Dessus : plaque-le pour chercher le tombé (pas de points en plus : ta projection les a déjà donnés). Pas de tombé : il revient à plat ventre. Dessous : le doré te remet à plat ventre, la bande blanche te relève d’un coup.</li>
+      <li><b>Le tombé.</b> Dessus, ceinture ou plaque un adversaire épuisé (souffle dans le rouge) : une fois sur trois, c’est le tombé. Garde ton souffle pour ne pas te faire plaquer.</li>
+      <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre. Une prise réussie, lancée dedans, va au bout et compte, même si elle finit dehors. Au sol, sortir ne donne rien : on reprend debout, au centre. 30 secondes sans attaquer : passivité.</li>
       <li><b>La Grande Prise.</b> Sa jauge monte avec tes réussites. Pleine : ta projection passe à coup sûr, 5 points.</li>
       <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
     </ul>
     <ul id="regles-reflexe" hidden>
-      <li><b>Le combat.</b> Le premier à 10 points gagne la période (2 minutes au plus, sinon celui qui mène). Deux périodes gagnées sur trois : victoire.</li>
+      <li><b>Le combat.</b> Deux périodes de 3 minutes. 10 points d’écart : victoire tout de suite. Un tombé : victoire aussi. À égalité : la plus grosse prise, puis le dernier point. À 0 à 0 : 30 secondes de point en or, puis la meilleure endurance.</li>
+      <li><b>Le tapis.</b> Un pied hors du cercle rouge : 1 point pour l’autre. Une prise réussie, lancée dedans, va au bout et compte. Au sol, sortir ne donne rien : on reprend debout, au centre.</li>
       <li><b>La règle.</b> Une attaque passe si l’autre ne l’a pas défendue. Tout se joue au bon moment.</li>
       <li><b>Impact 2 jambes.</b> De près comme de loin : il tombe sur le dos, 4 points, s’il ne sprawle pas. <b>Single leg</b> : 2 points, d’un peu plus loin.</li>
       <li><b>Sprawl.</b> Il attaque tes jambes : touche Sprawl au signal <em class="o">« Maintenant »</em>. Trop tôt, ça ne marche pas. Avec le sol, un Sprawl parfait te fait passer derrière lui : 2 points.</li>
@@ -134,7 +135,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Matraquage et Feinte.</b> Ils font baisser sa barre et allument son signal de sprawl : s’il sprawle, il a mordu.</li>
       <li><b>Contrôle jambe.</b> Tu tiens sa jambe sans le faire tomber : enchaîne avec une attaque aux jambes.</li>
       <li><b>Contrôle nuque et Hanché.</b> Prends sa nuque, puis Hanché : 4 points. Contre son Hanché : Contrôle nuque au signal (le Sprawl l’empêche aussi, mais il peut passer dans ton dos).</li>
-      <li><b>Le sol, en option.</b> « Le sol : Oui » sur l’accueil. Tes boutons changent de nom. Dessous : Échapper (tu te relèves), Switch (2 points), Feinte, Verrou. Dessus : Ceinture (2 points, il revient à plat ventre), Bascule (2 points, sur le dos), Pression, Recul, Retenir.</li>
+      <li><b>Au sol.</b> Le combat continue après une amenée (« Le sol : Non » sur l’accueil pour l’éteindre). Tes boutons changent de nom. Dessous : Échapper (tu te relèves), Switch (1 point), Feinte, Verrou. Dessus : Ceinture (2 points, il revient à plat ventre), Bascule (2 points, sur le dos), Pression, Recul, Retenir.</li>
       <li><b>Sur le dos.</b> Après une Bascule, ou une projection quand sa barre est basse, une flèche s’affiche : pousse ton joystick dans son sens. Dessus, tu tiens : 2,6 secondes, c’est le tombé, tu gagnes le combat. Dessous, tu fais le pont pour sortir.</li>
       <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
       <li><b>Attaque arrêtée.</b> Celui qui se fait arrêter reste ouvert un instant et ne peut plus attaquer : à l’autre d’en profiter.</li>
@@ -148,7 +149,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <li><b>Le temps de contrôle.</b> Le temps passé dessus est compté. 30 secondes de plus que l’autre : 1 point à la fin.</li>
       <li><b>La position.</b> Avant la 2e période, un tirage au sort dit qui choisit : debout, dessus ou dessous. L’autre choisit avant la 3e.</li>
       <li><b>On ne relève pas.</b> Au sol, l’arbitre laisse lutter. Dessus sans rien tenter : avertissement, puis 1 point pour l’autre.</li>
-      <li><b>Le tapis.</b> Sortir ne donne pas de point : un avertissement, puis 1 point à chaque fois. À égalité à la fin : mort subite.</li>
+      <li><b>Le tapis.</b> Sortir debout : un avertissement, puis 1 point pour l’autre à chaque fois. Une prise réussie, lancée dedans, compte. Sortir au sol : rien, on reprend au centre dans la même position. À égalité à la fin : mort subite.</li>
       <li><b>Provocation.</b> Le bouton sous ta licence : tu joues ta célébration. Tu ne défends pas pendant ce temps, sauf si tu touches une autre action : elle l’interrompt. Au bout, ta Grande Prise monte.</li>
     </ul>
     <button type="button" class="tl-gemme" id="fermer-regles">Compris</button>

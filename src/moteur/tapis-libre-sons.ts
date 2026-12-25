@@ -26,6 +26,7 @@ export function sonsDe(ev: readonly Evenement[], moi: Qui = 0): SonJoue[] {
       if (n >= 2) un('foule', 0.15); // le public réagit aux belles prises (4 points, contre, grande prise)
       if (n >= 3) un('tombe');
     } else if (x.type === 'annonce') {
+      if (x.texte === 'Plaqué !') un(x.qui === moi ? 'marque' : 'encaisse'); // sans point, mais le geste est réussi
       const a = ANNONCES[x.texte ?? ''];
       if (a) un(a);
       if (x.texte === 'Tombé !') un('foule', 0.15);
