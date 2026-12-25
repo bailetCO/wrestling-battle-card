@@ -3754,7 +3754,8 @@ export const REGLES = {
         // 2 (0.138.0, 24/12/2026) : les positions au sol, les prises qui finissent à plat ventre, le tombé tenu.
         // 3 (0.143.0, 25/12/2026) : la Ceinture en Olympique, l'équité entre l'hôte et l'invité ; 4 (0.144.0) : le combat Olympique en deux
         // périodes, la reprise au sol du Folkstyle. Une version plus ancienne lit « pas la même version ».
-        protocole: 4,
+        // 5 (0.146.0) : l'accrochage du Contrôle nuque et du Contrôle jambe.
+        protocole: 5,
         autreVersion: 'Vos deux jeux n’ont pas la même version. Fermez-les et rouvrez-les tous les deux, puis recommencez.',
         envoiHoteHz: 10, // états du combat envoyés par seconde à l'invité
         // Messages de l'invité par seconde (son joystick, ses boutons). 15 jusqu'au 23/12/2026 : broker.emqx.io, le premier relais du
@@ -4022,8 +4023,8 @@ export const REGLES = {
       // - L'Impact 2 jambes part de près comme de loin (`impactM` : sa portée) ; plus loin, le jeu répond « Trop loin ».
       // - Le Hanché ne part que sur un adversaire contrôlé à la nuque (ou dans son dos, ou avec la Grande Prise) : « Pas de contrôle ».
       // - Les contrôles (`controles`) ne marquent pas : le Contrôle jambe (on tient sa jambe) prépare les attaques aux jambes, le
-      //   Contrôle nuque (une main sur la nuque, l'autre sur le poignet) prépare le haut du corps. `portee`, `elanS`, `chance`,
-      //   `tenuS` : le temps où l'autre reste contrôlé, `figeS`, `cout`, `equilibre` : ce qu'il perd.
+      //   Contrôle nuque (une main sur la nuque, l'autre sur le poignet) prépare le haut du corps. `portee`, `elanS`, `cout`,
+      //   `equilibre` : ce que l'autre perd, `tenuS` : le temps où il reste ouvert après une autre attaque que la suite (voir `accroche`).
       // - Le Matraquage (tête et bras tirés fort vers le bas, au contact) et la Feinte allument le signal de sprawl chez
       //   l'adversaire, comme une vraie attaque : s'il sprawle, il a mordu (on peut passer dans son dos).
       // - Les élans sont plus longs (`elan`). Une attaque arrêtée se paie (`puni`) : l'attaquant reste ouvert `ouvertS` secondes
@@ -4102,9 +4103,27 @@ export const REGLES = {
         ],
         noms: { 'double-jambe': 'Impact 2 jambes', 'simple-jambe': 'Single leg', 'tour-de-hanche': 'Hanché', snap: 'Matraquage', feinte: 'Feinte', 'controle-jambe': 'Contrôle jambe', 'controle-nuque': 'Contrôle nuque', sprawl: 'Sprawl' } as Record<string, string>,
         controles: {
-          'controle-jambe': { nom: 'Contrôle jambe', portee: 2.3, elanS: 0.4, chance: 0.55, tenuS: 2.2, figeS: 0.55, cout: 6, equilibre: -16 },
-          'controle-nuque': { nom: 'Contrôle nuque', portee: 1.5, elanS: 0.36, chance: 0.45, tenuS: 1.9, figeS: 0.5, cout: 5, equilibre: -14 },
-        } as Record<string, { nom: string; portee: number; elanS: number; chance: number; tenuS: number; figeS: number; cout: number; equilibre: number }>,
+          'controle-jambe': { nom: 'Contrôle jambe', portee: 1.8, elanS: 0.4, tenuS: 2.2, cout: 6, equilibre: -16, suite: 'simple-jambe', parade: 'sprawl', contre: false, tientM: 0.9, tenue: { clip: 'simple-jambe', prendS: 2, vite: 1.9, gardeS: 3.35, deS: 3.5 } },
+          'controle-nuque': { nom: 'Contrôle nuque', portee: 1.5, elanS: 0.36, tenuS: 1.9, cout: 5, equilibre: -14, suite: 'tour-de-hanche', parade: 'nuque', contre: true, tientM: 1.15 },
+        } as Record<string, { nom: string; portee: number; elanS: number; tenuS: number; cout: number; equilibre: number; suite: string; parade: 'sprawl' | 'nuque'; contre: boolean; tientM: number; tenue?: { clip: string; prendS: number; vite: number; gardeS: number; deS: number } }>,
+        // L'accrochage (Corentin, 25/12/2026) : un contrôle au contact prend toujours, sauf si l'autre attaque. Il tient jusqu'à la prise,
+        // jusqu'à ce que l'autre se dégage (Sprawl ou Contrôle nuque : `effortS` secondes d'effort), ou `dureeS` secondes au plus.
+        // - La prise du contrôle (`suite` : Hanché à la nuque, Single leg à la jambe) passe à coup sûr si l'autre n'a pas défendu ;
+        //   pendant son effort, elle se défend comme d'habitude. Dégagé : celui qui tenait n'attaque plus pendant `repliS` et
+        //   reste ouvert `ouvertS`.
+        // - Jambe tenue : celui qui tient emmène les deux, jusqu'à la sortie (`vitesseMS`). À la nuque (`contre`), les deux poussent :
+        //   0,5 à endurance égale, plus ou moins `parEndurance` × l'écart d'endurance (de `forceMin` à 1) ; pousser coûte `coutParS`.
+        // - Tenu à la nuque, il contre avec son Hanché s'il a plus d'endurance ; sinon il échoue et attend `echecS`.
+        // - `tientM` : la distance où ils se tiennent, rejointe à `serreMS` ; `ecarteM` : le pas de recul de chacun à la fin ; `allure` :
+        //   le pas montré à l'écran.
+        // - `tenue` (jambe) : la jambe verrouillée dans les bras, prise dans le mouvement de la Single leg : on l'attrape à
+        //   l'instant `prendS`, on la monte (`vite` : secondes de clip par seconde) jusqu'à `gardeS`, on la tient là, et la prise réussie repart de `deS` (`tientM` : l'écart des bassins à cet instant).
+        // - L'ordinateur, du niveau 0 au 12 : `vite` : la part des fois où il se dégage tout de suite (après `viteS`, sinon `lentS`) ;
+        //   `suiteS` : le temps avant sa prise quand il tient ; `contreP` : la part des fois où il contre, s'il est plus endurant.
+        accroche: {
+          dureeS: 5, effortS: 0.5, repliS: 1.3, ouvertS: 1, echecS: 0.6, vitesseMS: 1.1, parEndurance: 1.5, forceMin: 0.1, coutParS: 3, serreMS: 1.6, ecarteM: 0.3, allure: 0.6,
+          ia: { vite: [0.6, 1], viteS: [0, 0.22], lentS: [0.8, 2.4], suiteS: [2, 0.45], contreP: [0, 0.7] },
+        },
       },
       // Le Folkstyle (lutte universitaire des États-Unis ; Corentin, 17/12/2026) : le même combat, les mêmes boutons, d'autres règles.
       // Trois périodes courtes (`periodesS`) ; 15 points d'écart ; à égalité, une mort subite de `mortSubiteS` secondes.

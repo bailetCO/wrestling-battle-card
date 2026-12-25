@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES } from '../src/moteur/config';
 import { creerHasard, type Hasard } from '../src/moteur/hasard';
-import { distance, peutLancer, signalDefense, viseSol, type EtatTapis, type Evenement, type Mode } from '../src/moteur/tapis-libre';
+import { avancer, distance, peutLancer, tapisNeuf, signalDefense, viseSol, type EtatTapis, type Evenement, type Mode } from '../src/moteur/tapis-libre';
 import {
   CLE_REVANCHE, cleValide, commandeDeCle, encoderLigne, etatLisible, faitInvite, HoteLibre, InviteLibre, lireMessageHoteLibre, lireMessageInviteLibre, miroir, textePropre,
   type Profil,
@@ -399,5 +399,17 @@ test('à l’écran de l’invité, personne ne traverse l’autre, même collé
       hote.avancer(t, { x: 0, z: 0, touches: [] }); const mh = hote.message(t); if (mh) { dI = Math.max(dI, t + delai + gigue * bruit()); versInvite.push({ a: dI, texte: encoderLigne(mh) }); }
     }
     assert.ok(images > 300, String(images)); assert.ok(pire < 0.15, `retard ${delai} s : un bond de ${pire.toFixed(2)} m`);
+  }
+});
+test('Accrochage en ligne (0.146.0) : chacun voit le bon lutteur tenu, et un état mal formé est refusé', () => {
+  for (const [id, prise, d] of [['controle-nuque', 'tour-de-hanche', 1.2], ['controle-jambe', 'simple-jambe', 1.7]] as const) {
+    const e = tapisNeuf({ mode: 'reflexe', manuel: [true, true] }), h = () => 0.5, rien = { x: 0, z: 0 };
+    e.l[0].pos = { x: -d / 2, z: 0 }; e.l[1].pos = { x: d / 2, z: 0 };
+    avancer(e, 1 / 60, [{ ...rien, geste: id }, rien], h); for (let i = 0; i < 90 && !e.accroche; i++) avancer(e, 1 / 60, [rien, rien], h);
+    assert.equal(e.accroche?.qui, 0); assert.ok(etatLisible(e));
+    const m = miroir(e); assert.equal(m.accroche?.qui, 1); assert.equal(signalDefense(m, 0)!.maintenant, true, 'l’invité tenu voit son bouton de défense'); assert.deepEqual(miroir(m).accroche, e.accroche);
+    for (const faux of [null, {}, { ...e.accroche, qui: 2 }, { ...e.accroche, par: 'toString' }, { ...e.accroche, age: 'x' }, { ...e.accroche, effort: 'x' }]) assert.equal(etatLisible({ ...e, accroche: faux } as unknown as EtatTapis), false, JSON.stringify(faux));
+    e.l[0].recharge = 0; avancer(e, 1 / 60, [{ ...rien, geste: prise }, rien], h); assert.ok(e.l[0].geste!.acquis); assert.ok(etatLisible(e)); assert.deepEqual(miroir(miroir(e)).l[0].geste, e.l[0].geste);
+    if (id === 'controle-jambe') { assert.equal(typeof e.l[0].geste!.tenait, 'number'); (e.l[0].geste as unknown as { tenait: unknown }).tenait = 'x'; assert.equal(etatLisible(e), false); }
   }
 });

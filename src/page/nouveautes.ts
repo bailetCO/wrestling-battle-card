@@ -2,11 +2,21 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.145.1';
+export const VERSION = '0.146.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.146.0',
+    date: '2026-12-25',
+    lignes: [
+      'Tapis Libre, style Olympique : Contrôle nuque et Contrôle jambe accrochent vraiment l’adversaire, jusqu’à ta prise ou jusqu’à ce qu’il se dégage (5 secondes au plus).',
+      'S’il ne s’est pas dégagé, ton Hanché (nuque) ou ta Single leg (jambe) passe à coup sûr.',
+      'Jambe tenue : c’est toi qui diriges, tu peux l’emmener hors du tapis. Accrochés à la nuque : le plus endurant pousse plus fort.',
+      'Tu es tenu ? Touche Sprawl ou Contrôle nuque pour te dégager. À la nuque, avec plus d’endurance que lui, tu peux contrer avec ton Hanché.',
+    ],
+  },
   {
     version: '0.145.1',
     date: '2026-12-25',

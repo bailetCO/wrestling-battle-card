@@ -387,7 +387,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       if (r !== 'hanche' || solR) ecrire(b.querySelector('span')!, solR ? SBn[g] ?? '' : b.dataset.nom);
       // Un bouton hors de portée reste touchable : le jeu répond « Trop loin ». Il ne s'éteint que quand le lutteur est occupé.
       b.disabled = !actif || (solR && (g === 'rien' || dos)) || (!!moi.geste && moi.geste.id !== 'provocation') || moi.fige > 0 || (!defense && moi.repli > 0);
-      const p = !ok || defense ? -1 : solR ? (g === 'sol-pression' ? C.reflexe.solBoutons.pression.chance : g === 'sol-feinte' ? 0.6 : chanceAttaque(e, 0, g)) : A ? (r === 'hanche' && prete ? 1 : chanceAttaque(e, 0, g)) : C.reflexe.controles[g] ? C.reflexe.controles[g].chance : chancePreparer(e, 0, g as 'feinte');
+      const p = !ok || defense ? -1 : solR ? (g === 'sol-pression' ? C.reflexe.solBoutons.pression.chance : g === 'sol-feinte' ? 0.6 : chanceAttaque(e, 0, g)) : A ? (r === 'hanche' && prete ? 1 : chanceAttaque(e, 0, g)) : C.reflexe.controles[g] ? 1 : chancePreparer(e, 0, g as 'feinte');
       b.dataset.couleur = p < 0 ? 'gris' : p >= C.conseil.vert ? 'vert' : p >= C.conseil.orange ? 'orange' : 'rouge';
       b.classList.toggle('appel', !!S && S.bouton === r); b.classList.toggle('dore', !!S && S.bouton === r && S.maintenant);
       b.classList.toggle('conseil', !S && KR!.bouton === r);

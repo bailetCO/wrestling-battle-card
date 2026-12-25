@@ -67,6 +67,7 @@ export function miroir(e: EtatTapis): EtatTapis {
     score: inv(e.score), plusGrosse: inv(e.plusGrosse), dernier: qui(e.dernier), gagnant: qui(e.gagnant), choisi: qui(e.choisi),
     controle: inv(e.controle), elan: inv(e.elan), atouts: inv(e.atouts), manuel: inv(e.manuel), erreur: inv(e.erreur),
     choix: e.choix ? { ...e.choix, qui: autre(e.choix.qui) } : null,
+    ...(e.accroche ? { accroche: { ...e.accroche, qui: autre(e.accroche.qui) } } : {}),
     l: inv([0, 1].map((j) => { const l = e.l[j]; return { ...l, pos: pt(l.pos), geste: l.geste ? { ...l.geste, reaction: l.geste.reaction ? { ...l.geste.reaction } : null } : null }; }) as [EtatTapis['l'][0], EtatTapis['l'][1]]),
     scene: e.scene ? {
       ...e.scene, meneur: autre(e.scene.meneur), milieu: pt(e.scene.milieu), cap: e.scene.cap > 0 ? e.scene.cap - Math.PI : e.scene.cap + Math.PI,
@@ -159,13 +160,14 @@ export function etatLisible(x: unknown): x is EtatTapis {
   if (!e || !PHASES_TAPIS.includes(e.phase as string) || !MODES.includes(e.mode as Mode) || !nombre(e.temps) || !nombre(e.periode)) return false;
   for (const p of [e.score, e.plusGrosse, e.controle, e.elan, e.erreur]) if (!paire(p, nombre)) return false;
   if (!paire(e.manuel, (v) => typeof v === 'boolean') || !paire(e.atouts, (a) => nombre((a as { attaque?: unknown })?.attaque) && nombre((a as { defense?: unknown })?.defense))) return false;
-  if (!paire(e.l, (l) => { const v = l as EtatTapis['l'][0] | null; return !!v && point(v.pos) && [v.equilibre, v.endurance, v.grande, v.fige, v.recharge, v.ouvert, v.allure, v.vers, v.repli, v.provoc].every(nombre) && (v.geste === null || (typeof v.geste?.id === 'string' && nombre(v.geste.age) && nombre(v.geste.duree))); })) return false;
+  if (!paire(e.l, (l) => { const v = l as EtatTapis['l'][0] | null; return !!v && point(v.pos) && [v.equilibre, v.endurance, v.grande, v.fige, v.recharge, v.ouvert, v.allure, v.vers, v.repli, v.provoc].every(nombre) && (v.geste === null || (typeof v.geste?.id === 'string' && nombre(v.geste.age) && nombre(v.geste.duree) && (v.geste.tenait === undefined || nombre(v.geste.tenait)))); })) return false;
   if (e.scene !== null && !(e.scene && typeof e.scene.action === 'string' && typeof e.scene.version === 'string' && point(e.scene.milieu) && [e.scene.cap, e.scene.de, e.scene.jusqua, e.scene.age, e.scene.duree].every(nombre) && e.scene.suite && (e.scene.meneur === 0 || e.scene.meneur === 1))) return false;
   if (e.sol?.corps !== undefined && !corpsLisible(e.sol.corps)) return false;
   if (e.sol?.tombe !== undefined && !nombre(e.sol.tombe)) return false;
   if (e.sol?.verdict !== undefined && !nombre(e.sol.verdict)) return false;
   if (e.sol !== null && !(e.sol && (e.sol.dessus === 0 || e.sol.dessus === 1) && nombre(e.sol.age) && paire(e.sol.centres, nombre) && (e.sol.fleches === undefined || paire(e.sol.fleches, point)))) return false;
   if (e.replace !== null && !(e.replace && paire(e.replace.cibles, point) && nombre(e.replace.signal) && nombre(e.replace.attente) && (e.replace.leve === undefined || (nombre(e.replace.leve) && e.replace.leve >= 0)) && (e.replace.reprise === undefined || (nombre(e.replace.reprise?.sous) && nombre(e.replace.reprise.dangers))))) return false;
+  if (e.accroche !== undefined && !(e.accroche && (e.accroche.qui === 0 || e.accroche.qui === 1) && Object.hasOwn(C.reflexe.controles, e.accroche.par) && nombre(e.accroche.age) && (e.accroche.effort === null || nombre(e.accroche.effort)))) return false;
   if (e.choix !== null && !(e.choix && (e.choix.qui === 0 || e.choix.qui === 1) && nombre(e.choix.age))) return false;
   return (e.gagnant === null || e.gagnant === 0 || e.gagnant === 1) && (e.fenetrePlus === undefined || paire(e.fenetrePlus, nombre)) && (e.periodesS === undefined || (Array.isArray(e.periodesS) && e.periodesS.every(nombre)));
 }
@@ -456,8 +458,9 @@ export class InviteLibre {
   places(e: EtatTapis, maintenant: number, dt: number, moi: Point): Places {
     if (this.phase !== 'combat' || (e.phase !== 'debout' && e.phase !== 'replace')) { this.affiche = null; this.cible = null; this.elanAff = [{ x: 0, z: 0 }, { x: 0, z: 0 }]; this.pas = []; return [e.l[0].pos, e.l[1].pos]; }
     if (this.affiche && !(dt > 1e-4)) return this.affiche; // deux images au même instant : rien n'a bougé
-    const l = e.l[0], n = Math.hypot(moi.x, moi.z), marche = e.phase === 'debout' && this.trajet !== null && !l.geste && l.fige <= 0 && n >= 0.05;
+    const l = e.l[0], n = Math.hypot(moi.x, moi.z), marche = e.phase === 'debout' && this.trajet !== null && !l.geste && l.fige <= 0 && !e.accroche && n >= 0.05; // accrochés, ils bougent ensemble : l'hôte seul le calcule
     const v = marche ? C.vitesseMS * C.endurance.effet[zoneEndurance(l.endurance)] * Math.min(1, n) * dt : 0; this.pas.push({ t: maintenant, x: v ? (moi.x / n) * v : 0, z: v ? (moi.z / n) * v : 0 });
+    if (e.accroche) this.pas = [];
     const age = this.age(maintenant), W = Math.min(0.9, age + (this.trajet ?? 0) + 0.04); while (this.pas.length && this.pas[0].t <= maintenant - W) this.pas.shift();
     let lui: Point = { x: e.l[1].pos.x + this.vites[1].x * age, z: e.l[1].pos.z + this.vites[1].z * age };
     // Personne ne traverse l'autre : ni lui en avançant vers moi, ni moi pas après pas (comme chez l'hôte : ils se poussent, sans se croiser).

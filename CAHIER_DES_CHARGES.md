@@ -3443,15 +3443,26 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       - **Sprawl** : il arrête une attaque aux jambes, touché au signal. Sur un Hanché, touché au signal, il l'empêche aussi (le défenseur
         est trop bas), sans punir l'attaquant ; mais une fois sur deux celui-ci passe dans le dos (ceinture arrière, 2 points).
       - **Single leg** : la simple jambe, d'un peu plus loin, 2 points.
-      - **Contrôle jambe** : on attrape la jambe et on la tient sans faire tomber ; aucun point ; l'autre est tenu 2,2 s, il défend
-        moins bien : on enchaîne avec une attaque aux jambes.
+      - **Contrôle jambe** : on verrouille la jambe dans ses bras sans faire tomber (voir « L'accrochage ») ; la suite : Single leg.
       - **Matraquage** (au contact) : on s'accroche à la tête et au bras et on tire fort vers le bas ; sa barre baisse beaucoup.
       - **Feinte** : sa barre baisse s'il mord. Le Matraquage et la Feinte **allument le signal de sprawl chez l'adversaire**, comme
         une vraie attaque : s'il sprawle, il a mordu, et on peut passer dans son dos.
-      - **Contrôle nuque** : une main sur la nuque, l'autre sur le poignet ; aucun point ; il prépare le haut du corps (l'autre est
-        tenu 1,9 s). **Il défend aussi** : touché au signal pendant le Hanché de l'autre, il le bloque.
+      - **Contrôle nuque** : une main sur la nuque, l'autre sur le poignet (voir « L'accrochage ») ; la suite : Hanché. **Il défend aussi** : touché au signal pendant le Hanché de l'autre, il le bloque.
       - **Hanché** (le tour de hanche, 4 points) : il ne part que sur un adversaire contrôlé à la nuque (« Pas de contrôle »), dans son
         dos (la ceinture arrière) ou avec la Grande Prise.
+    - **L'accrochage** (Corentin, message et QCM du 25/12/2026 ; `reflexe.accroche`). Avant, un contrôle réussissait une fois sur deux ou
+      trois : il en fallait souvent 3 à 5 avant un Hanché.
+      - Au contact, un Contrôle nuque ou un Contrôle jambe prend toujours, sauf si l'autre est en train d'attaquer. Il tient jusqu'à la
+        prise, jusqu'à ce que l'autre se dégage, ou 5 secondes au plus.
+      - **Se dégager** : Sprawl ou Contrôle nuque, dès que l'autre vient ou qu'il tient ; un effort d'une demi-seconde. Celui qui tenait
+        n'attaque plus pendant 1,3 s et reste ouvert 1 s.
+      - **La prise qui suit** (nuque : Hanché, 4 points ; jambe : Single leg, 2 points) passe à coup sûr si l'autre n'a pas défendu
+        l'accrochage. Lancée pendant son effort, elle se défend au signal, comme d'habitude.
+      - **Jambe tenue** : celui qui tient dirige les deux avec son joystick ; il peut emmener l'autre hors du tapis (1 point).
+      - **Accrochés à la nuque** : les deux poussent avec leur joystick ; le plus endurant pousse plus fort. Pousser fatigue.
+      - **Le contre** : tenu à la nuque, on lance son propre Hanché seulement si on a plus d'endurance que l'autre (il peut le défendre au
+        signal) ; sinon il échoue et fatigue. Pas de contre quand la jambe est tenue.
+      - L'ordinateur se dégage tout de suite 6 fois sur 10 au niveau 0, toujours au niveau 12, et enchaîne en 2 s à 0,45 s.
     - **La barre d'équilibre ralentit la défense** : le signal « Maintenant » dure 0,45 s barre pleine, et jusqu'à 0,18 s barre vide.
       On fait baisser sa barre (Matraquage, Feinte, contrôles), puis on attaque.
     - **Le signal** : quand il attaque, le bon bouton s'entoure de blanc, puis « Maintenant » s'allume. Trop tôt, mauvais bouton ou rien :
