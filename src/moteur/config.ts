@@ -3878,7 +3878,7 @@ export const REGLES = {
         // tests/tapis-arrivee-sol.test.ts. `arriveeFonduS` : en combien de temps ils quittent le mouvement de la prise.
         arrivee: {
           'tour-de-hanche|reussie': 0.2, 'bras-roule|reussie': 1, 'souleve|reussie': 0.45, 'arrache|reussie': 0.9, 'ceinture-arriere|reussie': 1.05, 'double-jambe|reussie': 0.95,
-          'simple-jambe-ventre|reussie': 0.42, 'double-jambe-ventre|reussie': 0.25, 'simple-jambe|ecrasee': 0.5, 'double-jambe|ecrasee': 0.35, 'simple-jambe|contree': 0.6, 'arrache|contree': 0.5,
+          'simple-jambe-ventre|reussie': 0.42, 'simple-jambe-tourner-ventre|reussie': 0.42, 'double-jambe-ventre|reussie': 0.25, 'simple-jambe|ecrasee': 0.5, 'double-jambe|ecrasee': 0.35, 'simple-jambe|contree': 0.6, 'arrache|contree': 0.5,
         } as Record<string, number>, arriveeFonduS: 0.3,
         // Une prise bloquée sans scène à elle (src/moteur/emprunt.ts) : il serre en `serreS` secondes jusqu'à la seconde `tient` de sa prise, tire
         // `essais` fois (`monte` secondes de clip de plus), puis lâche à `lacheS` et recule en garde : ses bras se

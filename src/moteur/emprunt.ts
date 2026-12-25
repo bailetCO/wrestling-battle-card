@@ -4,7 +4,7 @@
 // s'alourdit, il tire encore, puis il lâche et recule en garde jusqu'à sa place. Nombres seulement, tirés de l'état du combat (l'invité
 // en ligne voit la même chose). Chiffres : REGLES.combat3d.tapisLibre.raccords.emprunt.
 import { REGLES } from './config';
-import { autre, bassinsClip, distanceEntree, elanClip, placesScene, type EtatTapis, type Point, type Scene } from './tapis-libre';
+import { autre, bassinsClip, distanceEntree, elanClip, placesFin, placesScene, type EtatTapis, type Point, type Scene } from './tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre, K = C.raccords.emprunt;
 type Empruntee = Pick<Scene, 'action' | 'version' | 'meneur' | 'milieu' | 'cap' | 'de' | 'jusqua' | 'age' | 'duree' | 'lent'>;
@@ -39,7 +39,7 @@ function depart(s: Empruntee): [Point, Point] {
 }
 /** Où ils sont vraiment pendant une scène empruntée (lutteur 0, puis 1) : au contact, puis chacun rejoint sa place. `vite` : leur vitesse (m/s). */
 export function placesEmprunt(s: Empruntee): { places: [Point, Point]; vite: [number, number] } {
-  const id = empruntDe(s)!, k = K[id], [a, d] = bassinsTirage(s, id, Math.min(s.age, k.lacheS)), fin = placesScene(s as Scene, s.duree), T = Math.max(0.1, s.duree - k.lacheS), x = Math.min(1, Math.max(0, (s.age - k.lacheS) / T)), v = k.elan, w = v * x * (2 - x) + (1 - v) * x * x * (3 - 2 * x), dw = v * 2 * (1 - x) + (1 - v) * 6 * x * (1 - x);
+  const id = empruntDe(s)!, k = K[id], [a, d] = bassinsTirage(s, id, Math.min(s.age, k.lacheS)), fin = placesFin(s as Scene), T = Math.max(0.1, s.duree - k.lacheS), x = Math.min(1, Math.max(0, (s.age - k.lacheS) / T)), v = k.elan, w = v * x * (2 - x) + (1 - v) * x * x * (3 - 2 * x), dw = v * 2 * (1 - x) + (1 - v) * 6 * x * (1 - x);
   const un = (p: Point, q: Point): [Point, number] => [{ x: p.x + (q.x - p.x) * w, z: p.z + (q.z - p.z) * w }, s.age < k.lacheS ? 0 : (Math.hypot(q.x - p.x, q.z - p.z) * dw) / T];
   const A = un(a, fin[s.meneur]), D = un(d, fin[autre(s.meneur)]), l = s.meneur === 0 ? [A, D] : [D, A];
   return { places: [l[0][0], l[1][0]], vite: [l[0][1], l[1][1]] };

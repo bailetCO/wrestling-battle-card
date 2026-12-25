@@ -3536,6 +3536,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     part. Les têtes ne se traversent plus. L'accroche ne donne aucun avantage : mêmes points, mêmes chances, mêmes distances.
     Accrochés, le Matraquage et les contrôles du style Réflexe se font **sans lâcher** : la nuque est tirée vers le bas, ou une main descend sur la
     cuisse. De plus loin, le Contrôle nuque et le Contrôle jambe ont leur geste (on voyait un sprawl à la place).
+    **De la prise au sol, d'un seul tenant** (Corentin, 24/12/2026, même message ; affichage seulement ; `arriveeSol` dans `src/moteur/raccords.ts`,
+    `raccords.arrivee`) : une fois l'autre tombé, les deux corps partent vers leur position au sol sans attendre la fin de la scène, chacun à l'instant
+    réglé pour sa prise ; ils ne se traversent plus (13 cm avant, 3 cm au plus). Points, chances et durées ne changent pas.
+    **Le Soulevé bloqué** (`src/moteur/emprunt.ts`, `raccords.emprunt`) : dans les règles, il garde la durée et les places finales de la double jambe
+    bloquée, mais on voit la vraie prise : il serre, tire deux fois, lâche et recule. La sortie du tapis s'y juge sur les places que l'on voit.
+    **Une célébration coupée par un geste** (style Réflexe) : les bras redescendent en 0,42 s (`raccords.provocS`).
     **Jamais sans sortie** (WBC-05, Corentin, 22/12/2026 ; `REGLES.combat3d.tapisLibre.chargement`, `src/page/tapis-libre/garde-chargement.ts`) :
     au bout de **10 s** encore en chargement (`sortieS`), un bouton « Retour » apparaît sous « Le tapis se déroule… » (le
     chargement continue). Si la 3D ne démarre pas (téléphone qui refuse WebGL, scène en erreur), le texte devient « Le tapis ne

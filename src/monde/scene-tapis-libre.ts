@@ -18,7 +18,7 @@ import { creerFondu } from './fondus';
 import { creerGardesPerso } from './gardes-perso';
 import { creerVitesseGeste, type EffetVitesse } from './vitesse-geste';
 import { creerSolPositions } from './sol-positions';
-import { clipsEfforts } from '../moteur/sol-positions';
+import { clipSol, clipsEfforts } from '../moteur/sol-positions';
 import { bassinDe, creerLutteur, creerPoussiere, dureeDe, enFichier, gardeDans, instantDe, mesuresPrises, poserLutteur, prechargerPrise, rendeur, viderScene, type Lutteur3D, type Posture } from './lutteurs3d';
 import type { BilanPrises } from '../moteur/clip-fichier';
 
@@ -373,7 +373,9 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
     let but = { azimut: ecart > 0.3 * m && Math.abs(dAz) > ZONE_MORTE ? voulu - Math.sign(dAz) * ZONE_MORTE : vue.azimut, hauteur: 0.44 + 0.3 * enFile * enFile, loin: (5.5 * m + ecart * 0.9) * large(), x: milieu.x * 0.9, z: milieu.z * 0.9, y: 0.7 * m, zoom: 1 }, force = 0, tChoc = 0;
     const marche = [false, false];
     if (finitions && e.phase !== 'scene') finitions.hors();
-    const arrive = finDepuis < 0 ? arriveeSol(e) : null; if ((e.phase === 'scene' && !arrive) || e.phase === 'fin') sol.hors();
+    // (Le clip du sol n'est pas encore arrivé : la prise va au bout de sa scène, on ne calcule rien en plus pendant qu'elle se joue.)
+    let arrive = finDepuis < 0 && e.phase === 'scene' && e.scene ? arriveeSol(e, aMontrer(e.scene).action) : null; if (arrive && !enFichier(clipSol(arrive.corps))) arrive = null;
+    if ((e.phase === 'scene' && !arrive) || e.phase === 'fin') sol.hors();
     if (couches) { actifs[0] = actifs[1] = false; dureesGardes[0] = dureeDe(GARDES[0], 'reussie'); dureesGardes[1] = dureeDe(GARDES[1], 'reussie'); }
     if (finDepuis >= 0) {
       // La fin : au centre, face à la caméra ; l'arbitre entre les deux lève le bras du gagnant, puis chacun sa scène.

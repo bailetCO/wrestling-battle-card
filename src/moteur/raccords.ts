@@ -6,7 +6,7 @@
 // Chiffres : REGLES.combat3d.tapisLibre.raccords. Affichage : src/monde/scene-tapis-libre.ts et src/monde/fondus.ts.
 import { REGLES } from './config';
 import { placeApresScene, type CorpsSol } from './sol-positions';
-import { attaqueDe, autre, bassinsClip, chuteDe, clipPour, distance, distanceEntree, elanClip, horlogeScene, placesScene, type EtatTapis, type Qui, type Sol } from './tapis-libre';
+import { attaqueDe, autre, bassinsClip, chuteDe, clipPour, distance, distanceEntree, elanClip, horlogeScene, placesFin, type EtatTapis, type Qui, type Sol } from './tapis-libre';
 
 const C = REGLES.combat3d.tapisLibre, K = C.raccords;
 export const doux = (k: number): number => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x); };
@@ -44,11 +44,11 @@ export function subirElan(e: EtatTapis, j: Qui, deja: boolean): Subi | null {
 
 /** La fin d'une prise qui met au sol : dès que celui du dessous est tombé, les deux corps partent vers leur position au sol, sans attendre
  *  la fin de la scène (les règles, elles, l'attendent : mêmes durées, mêmes points). Rend le sol tel qu'il sera, ou `null` : trop tôt, ou la
- *  scène ne finit pas au sol. */
-export function arriveeSol(e: Pick<EtatTapis, 'phase' | 'scene' | 'solActif'>): (Pick<Sol, 'dessus'> & { corps: CorpsSol }) | null {
+ *  scène ne finit pas au sol. `clip` : la prise que l'on voit (une finition a son propre instant, ou aucun : elle va alors au bout). */
+export function arriveeSol(e: Pick<EtatTapis, 'phase' | 'scene' | 'solActif'>, clip = e.scene?.action ?? ''): (Pick<Sol, 'dessus'> & { corps: CorpsSol }) | null {
   const s = e.scene; if (e.phase !== 'scene' || !s || s.suite.type !== 'sol' || !e.solActif || s.hors) return null;
-  const apres = K.arrivee[`${s.action}|${s.version}`], chute = chuteDe(s.action, s.version);
+  const apres = K.arrivee[`${clip}|${s.version}`], chute = chuteDe(s.action, s.version);
   if (apres === undefined || chute === null || horlogeScene(s.action, s.version, s.age, s.de, s.jusqua, s.lent !== false).tClip < chute + apres) return null;
   const { dessus, dos } = s.suite;
-  return { dessus, corps: { pos: dos ? 'dos' : 'ventre', place: placeApresScene(s, dessus, placesScene(s, s.duree)), mouv: null } };
+  return { dessus, corps: { pos: dos ? 'dos' : 'ventre', place: placeApresScene(s, dessus, placesFin(s)), mouv: null } };
 }

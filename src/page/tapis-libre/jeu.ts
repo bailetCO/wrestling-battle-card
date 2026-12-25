@@ -17,7 +17,7 @@ import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, saute
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { positionAVenir } from '../../moteur/sol-positions';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
-import { CLE_REVANCHE, commandeDeCle, type PhaseLigne } from '../../moteur/tapis-libre-ligne';
+import { CLE_REVANCHE, commandeDeCle, lisserPlaces, type PhaseLigne, type Places } from '../../moteur/tapis-libre-ligne';
 import { deplacer, lacher, mancheNeuf, neutre, poser } from './manche';
 import { auPlus } from './attente';
 import { surAppui } from '../appui-fiable';
@@ -562,7 +562,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
   }
   // ---------- À deux, en ligne : l'écran suit le meneur ----------
-  let partieLigne = -1, muetVu = false, lisse: [{ x: number; z: number }, { x: number; z: number }] | null = null;
+  let partieLigne = -1, muetVu = false, lisse: Places | null = null;
   /** La phase de la salle à la dernière image (compteur de performances : à deux, seul le combat se mesure). */
   let phaseLigneVue: PhaseLigne | '' = '';
   /** Un nouveau combat dans la salle (le premier, ou une revanche) : l'écran repart de zéro. */
@@ -577,10 +577,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (r.partie !== partieLigne && r.phase !== 'attente') { partieLigne = r.partie; departLigne(); }
     if (r.etat && !M.invite) e = r.etat;
     else if (r.etat) {
-      // L'invité reçoit l'état dix fois par seconde : debout, les lutteurs glissent vers la place reçue au lieu de sauter.
-      const k = Math.min(1, dt * 14), libre = r.etat.phase === 'debout' || r.etat.phase === 'replace';
-      lisse = r.etat.l.map((l, j) => { const d = lisse?.[j], p = l.pos; return !d || !libre || Math.hypot(p.x - d.x, p.z - d.z) > 1.2 ? p : { x: d.x + (p.x - d.x) * k, z: d.z + (p.z - d.z) * k }; }) as typeof lisse;
-      e = { ...r.etat, l: [{ ...r.etat.l[0], pos: lisse![0] }, { ...r.etat.l[1], pos: lisse![1] }] };
+      const g = lisserPlaces(lisse, r.etat, dt); lisse = g.garde;
+      e = { ...r.etat, l: [{ ...r.etat.l[0], pos: g.places[0] }, { ...r.etat.l[1], pos: g.places[1] }] };
     }
     raconter(r.faits);
     // Le compte à rebours de la salle, au centre.
