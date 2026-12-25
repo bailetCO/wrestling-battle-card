@@ -1,0 +1,33 @@
+// Une prise réussie montrée avec une autre animation (plan « Nouvelles prises et danses » ; Corentin, 25/12/2026 : « le choix ne change que
+// l'apparence »). Les règles n'en savent rien : même prise, mêmes chances, mêmes points, mêmes secondes, même place à la fin. Une attaque qui
+// ne passe pas garde l'animation d'aujourd'hui (seules les réussites sont livrées), et l'élan aussi : l'autre lit la même attaque.
+// Sans aucun code d'affichage (la pose : src/monde/prise-montree.ts). Chiffres : REGLES.combat3d.prisesChoisies.
+import { REGLES } from './config';
+import type { Mode, Scene } from './tapis-libre';
+import { chuteDe } from './tapis-libre';
+
+const P = REGLES.combat3d.prisesChoisies;
+/** L'animation choisie pour chaque bouton (absent : celle d'aujourd'hui). `grande` : l'Impact lancé avec la Grande Prise. */
+export interface ChoixPrises { impact?: string; grande?: string }
+/** Le choix de l'essai (étape 1) : les deux premières prises livrées. */
+export const CHOIX_ESSAI: ChoixPrises = P.essai;
+/** Tous les fichiers à charger pour ces choix. */
+export const clipsChoisis = (c: ChoixPrises): string[] => [...new Set([c.impact, c.grande].filter((x): x is string => !!x && x in P.clips))];
+
+/** Le clip à montrer pour cette scène ; `null` : la prise des règles. */
+export function clipChoisi(c: ChoixPrises | null | undefined, mode: Mode, s: Pick<Scene, 'action' | 'version' | 'titre'>): string | null {
+  if (!c || s.version !== 'reussie') return null;
+  const x = s.titre === P.titreGrande ? c.grande : s.action === P.impact[mode] ? c.impact : undefined;
+  return x && x in P.clips ? x : null;
+}
+/** Le nom annoncé à l'écran. */
+export const nomPrise = (clip: string): string => P.clips[clip].nom;
+
+/** La seconde du clip choisi quand la prise des règles en est à `t` : les deux commencent, tombent et finissent ensemble. */
+export function secondeChoisie(clip: string, duree: number, s: Pick<Scene, 'action' | 'version' | 'de' | 'jusqua'>, t: number): number {
+  const chute = chuteDe(s.action, s.version) ?? s.jusqua, { choc } = P.clips[clip];
+  if (t <= chute) return Math.max(0, (t - s.de) / Math.max(1e-6, chute - s.de)) * choc;
+  return Math.min(duree, choc + (t - chute) * P.apres);
+}
+/** Combien de secondes (de la prise des règles) après la chute les corps partent vers leur position au sol. */
+export const arriveeChoisie = (clip: string): number | undefined => P.clips[clip]?.arrivee;

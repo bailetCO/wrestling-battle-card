@@ -13,7 +13,7 @@ import { S, app } from './commun';
 import { ecranMonde, majAffichageMonde } from './monde';
 import { ouvrirPause } from '../pause';
 import { diagnosticPause } from '../diagnostic-pause';
-import { optionsAnim } from '../anim-option';
+import { optionsAnim, prisesMontrees } from '../anim-option';
 
 export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: OptionsScene) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
@@ -72,7 +72,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   const garde = garderChargement(page, { retour: rentrer, reessayer: () => ouvrirTapisLibre(mode, contre, retour, guideDirect, reglages) });
   void charger().then((m) => {
     if (ferme) return;
-    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, { ...(contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}), ...(contre.coach ? { coach: contre.coach } : {}) } : {}), ...optionsAnim() }), mode, quitter: rentrer,
+    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, { ...(contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}), ...(contre.coach ? { coach: contre.coach } : {}) } : {}), ...optionsAnim(), ...prisesMontrees() }), ...prisesMontrees(), mode, quitter: rentrer,
       // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.

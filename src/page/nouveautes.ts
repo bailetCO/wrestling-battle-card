@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.144.0';
+export const VERSION = '0.145.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.145.0',
+    date: '2026-12-25',
+    lignes: [
+      'Mon lutteur › Célébrations : la danse du laamb a sa vraie illustration.',
+      'Coulisses : deux nouvelles prises 3D, le renversement arrière et le suplex, sont en essai, cachées derrière une option éteinte ; rien ne change pour toi.',
+      'Bientôt : choisir dans Mon lutteur l’animation de tes prises. L’apparence seulement : mêmes points, mêmes chances.',
+    ],
+  },
   {
     version: '0.144.0',
     date: '2026-12-25',

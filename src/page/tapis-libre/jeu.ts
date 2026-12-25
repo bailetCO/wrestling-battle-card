@@ -14,6 +14,7 @@ import {
 } from '../../moteur/tapis-libre';
 import { atoutsIA, commandeIA, elanIA, memoireIA, NIVEAUX_REFLEXE, NIVEAUX_TAPIS, type MemoireIA } from '../../moteur/tapis-libre-ia';
 import { avancerGuide, commandePartenaire, ETAPES, guideNeuf, hasardGuide, sauterEtape, texteEtape, type Guide } from '../../moteur/tapis-libre-guide';
+import { clipChoisi, nomPrise, type ChoixPrises } from '../../moteur/prises-choisies';
 import { sonsDe } from '../../moteur/tapis-libre-sons';
 import { positionAVenir } from '../../moteur/sol-positions';
 import { commandePartenaireEssai, entretenirEssai, entretenirEssaiSol, essaiNeuf, FICHES, THEMES, type Fiche } from '../../moteur/tapis-libre-glossaire';
@@ -96,6 +97,8 @@ export interface OptionsTapis {
   tag?: { badge: string; couleur: string };
   /** La célébration du joueur, jouée à sa victoire et par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
   celebration?: string;
+  /** Les animations choisies (à l'essai, src/page/anim-option.ts) : la prise est annoncée sous son vrai nom ; à l'essai du Hanché, la Grande Prise est toujours prête. */
+  prises?: ChoixPrises;
   /** Un combat du monde (D1, 22/12/2026) : les atouts de mon lutteur en combat (le petit avantage de son niveau,
    *  src/moteur/tapis-monde.ts) ; absents : neutres (1), comme partout ailleurs. L'entraînement reste neutre. */
   atoutsJoueur?: Atouts;
@@ -208,6 +211,8 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
       ], { duration: 1150 + 220 * n, easing: 'ease-in-out' }); });
     }
   }
+  /** Le nom de la prise que l'on voit : celui des règles, ou celui de l'animation choisie. */
+  const nomVu = (texte: string): string => { const s = e.scene, c = s && s.titre === texte ? clipChoisi(o.prises, e.mode, s) : null; return c ? nomPrise(c) : texte; };
   function raconter(ev: Evenement[]) {
     // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
     for (const x of sonsDe(ev)) jouer(x.nom, x.apres);
@@ -215,7 +220,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     for (const x of ev) if (x.type === 'annonce' && x.texte === 'Raté' && x.qui === 0) rateA = performance.now();
     let dit = false; // une annonce est à l'écran : « Au centre », qui arrive en même temps, ne la cache pas
     for (const x of ev) {
-      if (x.type === 'scene') { agir(x.qui!, x.texte ?? '', '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
+      if (x.type === 'scene') { agir(x.qui!, nomVu(x.texte ?? ''), '', '', 2200); const r = REPONSES[x.sous ?? '']; if (r) agir(x.qui === 0 ? 1 : 0, r[0], r[1], '', 2200); }
       else if (x.type === 'points') { agir(x.qui!, `+${x.n}`, 'points', x.texte ?? '', 2600); frapper(x.qui!, x.n ?? 0, x.texte ?? ''); }
       else if (x.type === 'annonce') { if (x.texte === 'Tombé !') frapper(x.qui!, 0, 'Tombé'); else if (x.texte === 'Plaqué !') frapper(x.qui!, REGLES.combat3d.tapisLibre.points.retournement, ''); const s = x.qui !== undefined ? SOUS_LICENCE[x.texte ?? ''] : undefined; if (s) agir(x.qui!, s[0], s[1]); else { dit = true; dire(x.texte ?? '', x.sous ?? '', x.ton ?? '', 1500); } }
       else if (x.type === 'centre') { if (!dit) dire('Au centre', '', '', 1400); }
@@ -544,7 +549,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
           // L'entraînement : le partenaire suit l'étape, les gestes du joueur passent à coup sûr.
           const ev = avancer(e, PAS, [commandeJoueur(), commandePartenaire(guide, e)], hasardGuide(guide)); raconter(ev);
           if (avancerGuide(guide, e, ev, PAS)) { if (guide.fini) { finGuide(); break; } bulle(); }
-        } else if (ficheEssai) { raconter(avancer(e, PAS, [commandeJoueur(), commandePartenaireEssai(e, 1, ficheEssai, memoireEssai, PAS)], hasard)); if (ficheEssai) { entretenirEssai(e); entretenirEssaiSol(e, ficheEssai, hasard); } }
+        } else if (ficheEssai) { raconter(avancer(e, PAS, [commandeJoueur(), commandePartenaireEssai(e, 1, ficheEssai, memoireEssai, PAS)], hasard)); if (ficheEssai) { entretenirEssai(e); if (o.prises?.grande && ficheEssai.id === 'hanche' && !ficheEssai.sol) e.l[0].grande = C.grande.max; entretenirEssaiSol(e, ficheEssai, hasard); } }
         else raconter(avancer(e, PAS, [commandeJoueur(), essai.ia ? commandeIA(e, 1, niv(e.mode), memoire, PAS, hasard) : { x: 0, z: 0 }], hasard));
       }
     }
