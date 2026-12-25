@@ -114,8 +114,7 @@ export function combatRobot(nom: string, niveau: number, graine: number, pas = 1
   const mr: MemoireRobot = { dans: 1, rang: 0, vu: null, reponse: null, dedans: false }, mi = memoireIA(h, niveau, mode);
   let t = 0;
   while (e.phase !== 'fin' && t < 1500) { avancer(e, pas, [commandeRobot(e, 0, R, mr, pas, h), commandeIA(e, 1, niveau, mi, pas, h)], h); t += pas; }
-  // Style Réflexe : le score est celui des périodes gagnées.
-  return { gagnant: e.gagnant ?? 1, fin: e.fin ?? 'temps', score: mode === 'reflexe' ? e.manches : e.score, dureeS: t };
+  return { gagnant: e.gagnant ?? 1, fin: e.fin ?? 'temps', score: e.score, dureeS: t };
 }
 /** Sur `n` combats : la part de victoires du robot, la durée moyenne, les points moyens, et comment ils finissent. */
 export function serie(nom: string, niveau: number, n: number, graine = 1, mode: Mode = 'libre', sol?: boolean) {

@@ -70,7 +70,7 @@ export function reglages3D(): string {
     `<p class="ent-phrase">${echap(NIVEAUX_REFLEXE[r.reflexeNiveau].nom)} · ${echap(NIVEAUX_REFLEXE[r.reflexeNiveau].phrase ?? '')}</p>`,
     duree('dureeReflexe', 'reflexe'),
     advTapis,
-    ligne(L.sol, 'reflexeSol', L.sols.map((t, i) => [i === 1, t] as const)),
+    ligne(L.sol, 'solOlympique', L.sols.map((t, i) => [i === 1, t] as const)),
     ligne(L.aide, 'aideSignal', L.aidesReflexe.map((t, i) => [i === 1, t] as const)),
   ].join('');
   if (r.style === 'plage') return [

@@ -19,6 +19,24 @@ d'exister. Les fichiers du jeu sont dans l'application, qui s'ouvre donc sans at
 4. **Statut de commerçant** en Europe (loi DSA) : Apple le demande, et affiche alors des coordonnées sur la page du jeu. À décider avec
    sa micro-entreprise.
 
+## Ouvrir le compte développeur, pas à pas (vérifié chez Apple le 25/12/2026)
+
+Téléphone ou ordinateur : les deux marchent ([Apple](https://developer.apple.com/help/account/membership/program-enrollment/)). Conseillé :
+l'iPhone, avec l'app gratuite « Apple Developer », parce qu'il faut photographier sa pièce d'identité. Garder le même appareil du début à la fin.
+
+1. Avant : identification à deux facteurs active, iCloud connecté, et nom, prénom, adresse et téléphone exacts dans le compte Apple (pas de
+   surnom ni de nom de marque : cela retarde l'accord ; pas de boîte postale).
+2. App « Apple Developer » → « Compte » → se connecter → « S'inscrire ».
+3. Nom légal, photo de la pièce d'identité, type « Individuel », puis lire et accepter le contrat.
+4. Payer l'abonnement d'un an (99 $, prix local affiché), renouvelé tout seul ; il s'annule dans Réglages.
+
+- **Individuel** : c'est le cas prévu pour une entreprise d'une seule personne. Le nom légal est affiché comme vendeur sur l'App Store.
+- **Organisation** : il faut une société avec un numéro D-U-N-S, un site et un e-mail à son nom ; Apple refuse les simples noms commerciaux.
+- **Le bon** : le solde des cartes cadeaux Apple ne paie pas cette adhésion
+  ([Apple](https://developer.apple.com/help/account/membership/enrolling-in-the-app/)). Pour un autre bon, demander à Apple avant de payer.
+- **À vérifier** : Apple écrit que l'inscription par l'app peut manquer dans certaines régions, sans liste. Si elle est refusée depuis
+  Saint-Barthélemy, passer par le [site](https://developer.apple.com/programs/enroll/).
+
 ## Ce que le jeu doit changer
 
 | Sujet | Aujourd'hui | Règle d'Apple | Travail |

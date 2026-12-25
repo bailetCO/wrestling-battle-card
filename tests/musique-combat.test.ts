@@ -39,18 +39,15 @@ test('point en or : tension pleine, la musique d’origine', () => {
 });
 
 test('l’écart est rapporté à celui qui donne la victoire dans le style', () => {
-  const fin = (mode: 'libre' | 'folk') => tensionDuCombat(etat({ mode, periode: mode === 'folk' ? 3 : 2, temps: 0, score: [ecartDe(mode)! - 1, 0] }));
-  assert.ok(Math.abs(fin('libre') - M.avantLaFin * (M.sensUnique + (1 - M.sensUnique) / ecartDe('libre')!)) < 1e-9);
+  const fin = (mode: 'libre' | 'folk') => tensionDuCombat(etat({ mode, periode: mode === 'folk' ? 3 : 2, temps: 0, score: [ecartDe(mode) - 1, 0] }));
+  assert.ok(Math.abs(fin('libre') - M.avantLaFin * (M.sensUnique + (1 - M.sensUnique) / ecartDe('libre'))) < 1e-9);
   assert.ok(fin('folk') < fin('libre')); // 14 points d'avance sur 15 : encore plus loin d'un combat serré que 9 sur 10
 });
 
-test('style Réflexe : une période qui peut finir le combat a sa montée finale', () => {
-  const P = REGLES.combat3d.tapisLibre.reflexe.periodesS;
-  const e = (manches: [number, number], score: [number, number]) => tensionDuCombat(etat({ mode: 'reflexe', periode: 2, temps: 5, manches, score }));
-  assert.ok(P.length === 3);
-  assert.equal(e([1, 0], [4, 5]), 1);
-  assert.ok(e([0, 0], [4, 5]) < 0.75);
-  assert.ok(e([1, 0], [9, 0]) < 0.3);
+test('style Olympique : la montée finale arrive dans la dernière période, comme en lutte libre', () => {
+  const e = (periode: number, score: [number, number]) => tensionDuCombat(etat({ mode: 'reflexe', periode, temps: 5, score }));
+  assert.equal(REGLES.combat3d.tapisLibre.reflexe.periodesS.length, 2);
+  assert.equal(e(2, [4, 5]), 1); assert.ok(e(1, [4, 5]) < 0.75); assert.ok(e(2, [9, 0]) < 0.75);
 });
 
 test('des périodes choisies à l’Entraînement comptent pour la durée', () => {
