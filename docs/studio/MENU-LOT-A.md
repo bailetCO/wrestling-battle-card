@@ -3,7 +3,7 @@
 > **Depuis la 0.141.0 (25/12/2026), c'est le menu de tous** (Corentin : « Oui pour tous », sans attendre l'essai à l'aveugle).
 > Le réglage local `wbc-accueil-nouveau` ne sert plus qu'à retenir le **menu classique** (« 0 ») : Profil › Menu classique, ou
 > `?accueil=ancien`. Retour : Réglages › Jeu › « Menu simplifié » (visible par tous), ou `?accueil=nouveau`. Pour refaire du
-> classique le menu de tous : `optionAllumee` dans `src/moteur/accueil-nouveau.ts`. La suite raconte la nuit du 23/12.
+> classique le menu de tous : `nouveauMenuChoisi` dans `src/moteur/accueil-nouveau.ts`. La suite raconte la nuit du 23/12.
 
 Source : dossier `WBC-Menu/Pour-Claude/` (00-POUR-CLAUDE.md, 01-Navigation.md, 03-Recette.md, écrans 01 à 17, prototype).
 Accord de Corentin (QCM du 23/12, 1 h 45) : « Lot A derrière une option », « Lot A par rapport à D1 : En parallèle ».

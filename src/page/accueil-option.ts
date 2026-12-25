@@ -3,7 +3,7 @@
 // seul chemin pour revenir au nouveau depuis le classique. Réglage local, rien dans la sauvegarde ni sur le serveur.
 // `?accueil=ancien` et `?accueil=nouveau` dans l'adresse font la même chose ; le mot est retiré aussitôt lu.
 import { REGLES } from '../moteur/config';
-import { demandeAccueil, memoriserDemande, optionAllumee } from '../moteur/accueil-nouveau';
+import { demandeAccueil, memoriserDemande, nouveauMenuChoisi } from '../moteur/accueil-nouveau';
 
 const N = REGLES.primeTime.accueilNouveau;
 
@@ -21,7 +21,7 @@ export function lireOptionAccueil(): void {
 
 /** Le nouvel accueil est-il allumé sur cet appareil ? Oui par défaut. */
 export function accueilNouveauActif(): boolean {
-  try { return optionAllumee(localStorage.getItem(N.cle)); } catch { return optionAllumee(null); }
+  try { return nouveauMenuChoisi(localStorage.getItem(N.cle)); } catch { return nouveauMenuChoisi(null); }
 }
 
 /** Allume ou éteint le nouvel accueil sur cet appareil ; rend le nouvel état. */

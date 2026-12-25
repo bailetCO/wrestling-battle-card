@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { REGLES } from '../src/moteur/config';
-import { ACTIONS_ACCUEIL, demandeAccueil, estRubrique, lireCible, memoriserDemande, optionAllumee, rubriqueDe } from '../src/moteur/accueil-nouveau';
+import { ACTIONS_ACCUEIL, demandeAccueil, estRubrique, lireCible, memoriserDemande, nouveauMenuChoisi, rubriqueDe } from '../src/moteur/accueil-nouveau';
 import { adresseDuRetour, baseApres, estBase } from '../src/moteur/menu-principal';
 import { fondDe } from '../src/page/fonds';
 
@@ -23,10 +23,10 @@ function adressesConnues(): Set<string> {
 }
 
 test('le nouveau menu est celui de tous : seul le réglage « 0 » (menu classique choisi) l’éteint', () => {
-  assert.equal(optionAllumee(null), true, 'un joueur qui n’a rien choisi');
-  assert.equal(optionAllumee(undefined), true);
-  for (const v of ['1', '', 'true', 'nouveau']) assert.equal(optionAllumee(v), true, `« ${v} » : l’essai d’avant (« 1 ») reste allumé`);
-  assert.equal(optionAllumee('0'), false);
+  assert.equal(nouveauMenuChoisi(null), true, 'un joueur qui n’a rien choisi');
+  assert.equal(nouveauMenuChoisi(undefined), true);
+  for (const v of ['1', '', 'true', 'nouveau']) assert.equal(nouveauMenuChoisi(v), true, `« ${v} » : l’essai d’avant (« 1 ») reste allumé`);
+  assert.equal(nouveauMenuChoisi('0'), false);
 });
 
 test('?accueil=ancien donne le menu classique, ?accueil=nouveau ramène au nouveau, le reste ne change rien', () => {
@@ -36,8 +36,8 @@ test('?accueil=ancien donne le menu classique, ?accueil=nouveau ramène au nouve
   for (const r of ['', '?', '?accueil=', '?accueil=oui', '?salle=abcde', '?mesure']) assert.equal(demandeAccueil(r), null, r);
   assert.equal(memoriserDemande('nouveau'), null, 'le menu par défaut : rien à retenir');
   assert.equal(memoriserDemande('ancien'), '0');
-  assert.equal(optionAllumee(memoriserDemande('nouveau')), true);
-  assert.equal(optionAllumee(memoriserDemande('ancien')), false);
+  assert.equal(nouveauMenuChoisi(memoriserDemande('nouveau')), true);
+  assert.equal(nouveauMenuChoisi(memoriserDemande('ancien')), false);
 });
 
 test('l’option suit l’adresse sur l’appareil et le mot quitte l’adresse', async () => {

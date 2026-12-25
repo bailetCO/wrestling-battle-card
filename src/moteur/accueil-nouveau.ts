@@ -22,7 +22,7 @@ export function demandeAccueil(recherche: string): 'nouveau' | 'ancien' | null {
 }
 
 /** Le nouvel accueil, sauf si le joueur a choisi le menu classique sur cet appareil (réglage local « 0 »). */
-export const optionAllumee = (memorise: string | null | undefined): boolean => memorise !== '0';
+export const nouveauMenuChoisi = (memorise: string | null | undefined): boolean => memorise !== '0';
 
 /** Le réglage local à garder après une demande (null : l'effacer, le menu par défaut suffit). */
 export const memoriserDemande = (demande: 'nouveau' | 'ancien'): string | null => (demande === 'ancien' ? '0' : null);
