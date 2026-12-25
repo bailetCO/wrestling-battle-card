@@ -1,0 +1,19 @@
+{
+  "name": "wbc-app-iphone",
+  "private": true,
+  "version": "0.0.1",
+  "description": "L'application iPhone de Wrestling Battle Card : le même jeu, enfermé dans une application (Capacitor)",
+  "type": "module",
+  "scripts": {
+    "jeu": "cd .. && npx vite build --outDir app-iphone/www --emptyOutDir",
+    "copier": "cap sync ios",
+    "preparer": "npm run jeu && npm run copier"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
