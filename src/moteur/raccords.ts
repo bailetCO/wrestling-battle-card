@@ -30,11 +30,13 @@ export interface Subi { clip: string; t: number; tourne: number; fondu: number }
 /** `deja` : il est déjà entré dans cette prise. `null` : il reste en garde (il fait un geste, l'attaque est encore loin, ou elle ira dans le vide). */
 export function subirElan(e: EtatTapis, j: Qui, deja: boolean): Subi | null {
   const g = e.l[autre(j)].geste; if (!g || e.l[j].geste) return null;
-  // Une feinte commence comme une double jambe : il plie pareil, puis revient en garde.
-  if (g.id === 'feinte') return distance(e) - distanceEntree('double-jambe') <= K.entreM ? { clip: 'double-jambe', t: K.feinteS * Math.sin(Math.PI * Math.min(1, g.age / g.duree)), tourne: 0, fondu: K.part * C.attaques['double-jambe'].elanS * e.elan[autre(j)] * (e.mode === 'reflexe' ? C.reflexe.elan : 1) } : null;
-  if (!attaqueDe(g.id)) return null;
-  const reste = Math.max(0, g.duree - g.age), part = Math.min(1, g.age / g.duree), trop = distance(e) - distanceEntree(g.id);
+  // Une feinte commence comme une double jambe : il réagit comme si c'en était une (même durée, même avancée de l'autre), puis revient en garde.
+  const feinte = g.id === 'feinte', id = feinte ? 'double-jambe' : g.id; if (!attaqueDe(id)) return null;
+  const duree = feinte ? C.attaques[id].elanS * e.elan[autre(j)] * (e.mode === 'reflexe' ? C.reflexe.elan : 1) : g.duree, reste = Math.max(0, duree - g.age), part = Math.min(1, g.age / g.duree);
+  let trop = distance(e) - distanceEntree(id), avance = g.avance ?? 0;
+  if (feinte) { avance = Math.min(C.entree.vitesseMS, Math.max(-C.entree.vitesseMS, trop / duree)); trop -= avance * g.age; }
   // Il s'écarte assez pour que l'attaque tombe dans le vide : il revient en garde (avec un peu de marge : il n'hésite pas entre les deux).
-  if ((!deja && trop > K.entreM) || trop - (g.avance ?? 0) * reste > C.entree.margeM + (deja ? K.sortM : 0)) return null;
-  return { clip: clipPour(g.id, 'reussie'), t: elanClip(g.id) * part, tourne: -anglePrise(g.id) * doux(part), fondu: Math.max(K.fonduMinS, K.part * reste) };
+  if ((!deja && trop > K.entreM) || trop - avance * reste > C.entree.margeM + (deja ? K.sortM : 0)) return null;
+  if (feinte) return { clip: 'double-jambe', t: K.feinteS * Math.sin(Math.PI * part), tourne: 0, fondu: Math.max(K.fonduMinS, K.part * reste) };
+  return { clip: clipPour(id, 'reussie'), t: elanClip(id) * part, tourne: -anglePrise(id) * doux(part), fondu: Math.max(K.fonduMinS, K.part * reste) };
 }

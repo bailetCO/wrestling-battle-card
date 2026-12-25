@@ -116,9 +116,11 @@ function ecrireBras(p: CorpsPose, cote: 0 | 1, q: Q4): void {
   p.pieces[N.bras] = -(droit ? Math.atan2(2 * (y * z + x * w), 1 - 2 * (x * x + z * z)) : Math.atan2(-2 * (y * z - x * w), 1 - 2 * (x * x + y * y)));
   p.pieces[N.vrille] = droit ? sx * Math.atan2(2 * (x * z + y * w), 1 - 2 * (y * y + z * z)) : 0;
 }
-/** De `a` vers `b` (`k` de 0 à 1), par le chemin le plus court. */
+const memeSens = (a: Q4, b: Q4) => a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+const retourner = (q: Q4) => { q.x = -q.x; q.y = -q.y; q.z = -q.z; q.w = -q.w; };
+/** De `a` vers `b` (`k` de 0 à 1), du côté que disent leurs signes (le plus court quand `memeSens` est positif). */
 function versQ(a: Q4, b: Q4, k: number, s: Q4): void {
-  let c = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w; const n = c < 0 ? -1 : 1; c = Math.min(1, c * n);
+  let c = memeSens(a, b); const n = c < -0.9999 ? -1 : 1; c = Math.min(1, c * n);
   const o = Math.acos(c), si = Math.sin(o), ka = si < 1e-5 ? 1 - k : Math.sin((1 - k) * o) / si, kb = (si < 1e-5 ? k : Math.sin(k * o) / si) * n;
   const x = a.x * ka + b.x * kb, y = a.y * ka + b.y * kb, z = a.z * ka + b.z * kb, w = a.w * ka + b.w * kb, l = Math.hypot(x, y, z, w) || 1; s.x = x / l; s.y = y / l; s.z = z / l; s.w = w / l;
 }
@@ -150,19 +152,26 @@ function viserBras(p: CorpsPose, H: MesuresHaut, cote: 0 | 1, ou: V3, q: Q4): nu
   return pli;
 }
 /** Ce que visaient les quatre bras à l'image d'avant (rotation et pli). Un bras ne tourne jamais de plus de `pas` par image : il ne claque pas quand
- *  les corps se rapprochent vite. `neuf` : l'accroche commence. */
-export interface SensBras { vise: Float64Array; neuf: boolean; pas: number }
-export const sensNeuf = (): SensBras => ({ vise: new Float64Array(20), neuf: true, pas: Infinity });
+ *  les corps se rapprochent vite. `garde` : la rotation de chaque bras en garde, à l'image d'avant : le chemin de la garde à la prise reste du même
+ *  côté tant que l'accroche dure (rechoisi au plus court à chaque image, à un demi-tour d'écart, le bras passait d'un coup de l'autre côté).
+ *  `neuf` : l'accroche commence. */
+export interface SensBras { vise: Float64Array; garde: Float64Array; neuf: boolean; pas: number }
+export const sensNeuf = (): SensBras => ({ vise: new Float64Array(20), garde: new Float64Array(16), neuf: true, pas: Infinity });
 /** Amène la paume du bras `cote` en `ou` (`w` : 0, le corps tel quel ; 1 : la prise). `n` : la place de ce bras dans `sens`. */
 export function amenerBras(p: CorpsPose, H: MesuresHaut, cote: 0 | 1, ou: V3, w: number, sens: SensBras, n: number): void {
-  let pli = viserBras(p, H, cote, ou, viseQ); const V = sens.vise, i = n * 5, N = NOMS[cote];
+  let pli = viserBras(p, H, cote, ou, viseQ); const V = sens.vise, W = sens.garde, i = n * 5, g = n * 4, N = NOMS[cote]; lireBras(p, cote, gardeQ);
   if (!sens.neuf) {
     avantQ.x = V[i]; avantQ.y = V[i + 1]; avantQ.z = V[i + 2]; avantQ.w = V[i + 3];
+    if (memeSens(avantQ, viseQ) < 0) retourner(viseQ);
     const ecart = 2 * Math.acos(Math.min(1, Math.abs(avantQ.x * viseQ.x + avantQ.y * viseQ.y + avantQ.z * viseQ.z + avantQ.w * viseQ.w)));
     if (ecart > sens.pas) versQ(avantQ, viseQ, sens.pas / ecart, viseQ); pli = borne(pli, V[i + 4] - sens.pas, V[i + 4] + sens.pas);
   }
   V[i] = viseQ.x; V[i + 1] = viseQ.y; V[i + 2] = viseQ.z; V[i + 3] = viseQ.w; V[i + 4] = pli;
-  lireBras(p, cote, gardeQ); versQ(gardeQ, viseQ, w, viseQ); ecrireBras(p, cote, viseQ);
+  avantQ.x = W[g]; avantQ.y = W[g + 1]; avantQ.z = W[g + 2]; avantQ.w = W[g + 3];
+  // Le côté se choisit au début, ou quand la prise est complète (la garde ne se voit plus) ; sinon il ne change pas.
+  if (memeSens(gardeQ, sens.neuf || w >= 1 ? viseQ : avantQ) < 0) retourner(gardeQ);
+  W[g] = gardeQ.x; W[g + 1] = gardeQ.y; W[g + 2] = gardeQ.z; W[g + 3] = gardeQ.w;
+  versQ(gardeQ, viseQ, w, viseQ); ecrireBras(p, cote, viseQ);
   const y = p.pieces[N.pli] ?? 0; p.pieces[N.pli] = y + (pli - y) * w;
 }
 /** Un point du bras (entre l'épaule et le coude : `part`), pour la pose telle qu'elle est (scène). */

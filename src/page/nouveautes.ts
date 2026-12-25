@@ -14,7 +14,7 @@ export const NOUVEAUTES: Nouveautes[] = [
       'Tapis Libre : de près, les lutteurs s\'accrochent pour de vrai. Une main sur la nuque, l\'autre sur le bras, front contre front.',
       'Les attaques partent d\'un seul mouvement : ton adversaire entre dans la prise en même temps que toi.',
       'Style Réflexe : le Contrôle nuque et le Contrôle jambe ont enfin leur vrai geste.',
-      'Bord du tapis : si tu as déjà soulevé ton adversaire, la prise va au bout et tes points comptent. S\'il esquive et sort, 1 point pour toi.',
+      'Bord du tapis : si tu as déjà soulevé ton adversaire, la prise va au bout et tes points comptent. S\'il esquive et sort, 1 point pour toi (en Folkstyle, un avertissement d\'abord).',
       'Les gestes rapides laissent une traînée.',
     ],
   },

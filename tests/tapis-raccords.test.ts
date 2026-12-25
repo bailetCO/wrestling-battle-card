@@ -124,11 +124,39 @@ test('un bras suit une cible qui bouge sans jamais claquer, où qu’elle passe 
   }
 });
 
+test('de la garde à la prise, un bras ne passe jamais d’un coup de l’autre côté, même à un demi-tour d’écart', () => {
+  const T = 1.7, H = hautGabarit(T), but = { x: 0, y: 0, z: 0 }; let pire = 0, demiTours = 0;
+  for (const cote of [0, 1] as const) for (const w of [0.3, 0.5, 0.7]) for (let v0 = -3; v0 <= 3; v0 += 0.25) {
+    const sens = sensNeuf(), n = cote ? 'Droit' : 'Gauche'; let avant: ReturnType<typeof paume> | null = null;
+    for (let i = 0; i < 120; i++) {
+      // La garde tourne peu à peu (le bras en arrière, puis vrillé) : elle passe à un demi-tour de la prise.
+      const p: CorpsPose = { pos: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 }, pieces: { [`bras${n}`]: -1.2 - i * 0.012, [`vrilleBras${n}`]: v0 + i * 0.02, [`avantBras${n}`]: 0.8 } }, e = H.bras[cote].epaule;
+      busteVersScene(p, H, { x: e.x, y: e.y + 0.1, z: e.z + 0.32 }, but); const c0 = Math.sign(sens.garde.reduce((s, x, k) => s + (k < 4 ? x * sens.vise[k] : 0), 0));
+      amenerBras(p, H, cote, but, w, sens, 0); if (!sens.neuf && c0 !== Math.sign(sens.garde.reduce((s, x, k) => s + (k < 4 ? x * sens.vise[k] : 0), 0))) demiTours++;
+      sens.neuf = false; const vu = paume(p, H, cote); if (avant) pire = Math.max(pire, loin(vu, avant)); avant = vu;
+    }
+  }
+  assert.ok(demiTours > 0, 'le cas du demi-tour n’est jamais passé'); assert.ok(pire < 0.06, `${(pire * 100).toFixed(1)} cm en une image`);
+});
+
+test('les deux lancent la même prise : celui qui la subit a le temps d’y entrer', () => {
+  for (const id of ['tour-de-hanche', 'bras-roule', 'simple-jambe']) {
+    const e = tapisNeuf({ mode: 'libre', manuel: [true, true] }); placer(e, 1.1); S.recommencer(); let avant: Corps[] = [], pire = 0, scene = 0;
+    for (let i = 0; i < 160 && scene < 14; i++) { avancer(e, PAS, [i === 50 ? { ...RIEN, geste: id } : RIEN, i === 54 ? { ...RIEN, geste: id } : RIEN], () => 0.1); S.montrer(e, PAS); const c = corps(); if (e.scene) { scene++; pire = Math.max(pire, ecartMax(avant[1 - e.scene.meneur], c[1 - e.scene.meneur]).cm); } avant = c; }
+    assert.ok(scene > 0 && pire < 13, `${id} : ${pire.toFixed(1)} cm en une image`);
+  }
+});
+
 test('un défenseur qui recule hors de portée revient en garde ; une feinte le fait plier au même rythme que la vraie attaque', () => {
   const e = tapisNeuf({ mode: 'reflexe', manuel: [true, true] }); placer(e, 1.8); const pose = () => e.l[0].geste ? subirElan(e, 1, vu) : null; let vu = false, pris = 0, revenu = false;
   avancer(e, PAS, [{ ...RIEN, geste: 'double-jambe' }, RIEN], () => 0.5);
   for (let i = 0; i < 80 && e.phase === 'debout'; i++) { avancer(e, PAS, [RIEN, { x: 1, z: 0 }], () => 0.5); const s = pose(); if (s) pris++; else if (vu && e.l[0].geste) revenu = true; vu = !!s; }
   assert.equal(e.phase, 'debout'); assert.ok(pris > 0 && revenu, `pris ${pris} images, revenu en garde : ${revenu}`);
+  // Même de loin, en Réflexe : il entre à la même image devant les deux.
+  for (const d of [2.6, 2.7, 2.8]) {
+    const quand = (id: string) => { const f = tapisNeuf({ mode: 'reflexe', manuel: [true, true] }); placer(f, d); avancer(f, PAS, [{ ...RIEN, geste: id }, RIEN], () => 0.5); assert.equal(f.l[0].geste?.id, id); for (let i = 0; i < 16; i++) { if (subirElan(f, 1, false)) return i; avancer(f, PAS, [RIEN, RIEN], () => 0.5); } return -1; };
+    assert.ok(Math.abs(quand('feinte') - quand('double-jambe')) <= 1, `à ${d} m : ${quand('feinte')} et ${quand('double-jambe')}`);
+  }
   for (const mode of ['libre', 'reflexe'] as const) {
     const fondu = (id: string) => { const f = tapisNeuf({ mode, manuel: [true, true] }); placer(f, 1.4); avancer(f, PAS, [{ ...RIEN, geste: id }, RIEN], () => 0.5); return subirElan(f, 1, false)!; };
     const a = fondu('feinte'), b = fondu('double-jambe'); assert.equal(a.clip, b.clip); assert.ok(Math.abs(a.fondu - b.fondu) < 0.04, `${mode} : ${a.fondu} et ${b.fondu}`);

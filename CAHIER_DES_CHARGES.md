@@ -3527,8 +3527,8 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
     animations ». Le réglage d'essai à trois positions a disparu.
     **L'attaque d'un seul tenant** (Corentin, 24/12/2026 : « l'enchaînement des prises » ; affichage seulement ; `src/moteur/raccords.ts`,
     `src/monde/fondus.ts`, `REGLES.combat3d.tapisLibre.raccords`) : l'élan finit exactement là où la prise commence, et l'adversaire y entre en même
-    temps que l'attaquant (il se figeait, puis sautait d'environ 60 cm). Une feinte le fait réagir comme une vraie attaque, et une attaque
-    trop loin ne le fait pas bouger : rien n'annonce le résultat.
+    temps que l'attaquant (il se figeait, puis sautait d'environ 60 cm). Une feinte le fait réagir comme une vraie attaque, et l'issue
+    (réussie, bloquée, écrasée, contrée) n'est jamais annoncée. S'il recule assez pour que l'attaque tombe dans le vide, il revient en garde.
     **Le contact debout** (même message : « mains au cou, poignets tenus, têtes collées » ; affichage seulement ; `src/moteur/contact-debout.ts`,
     `src/monde/contact-debout.ts`, `REGLES.combat3d.tapisLibre.contact`) : à **1,22 m** ou moins, tous les deux en garde, ils **s'accrochent** (une main
     sur la nuque de l'autre, l'autre main sur son bras, front contre front) et se poussent ; ils se lâchent au-delà de **1,36 m** ou dès qu'un geste
