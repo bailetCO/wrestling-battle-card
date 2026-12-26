@@ -7,8 +7,9 @@ import type { Mode, Scene } from './tapis-libre';
 import { chuteDe } from './tapis-libre';
 
 const P = REGLES.combat3d.prisesChoisies;
-/** L'animation choisie pour chaque bouton (absent : celle d'aujourd'hui). `grande` : l'Impact lancé avec la Grande Prise. */
-export interface ChoixPrises { impact?: string; grande?: string }
+/** L'animation choisie pour chaque bouton (absent : celle d'aujourd'hui). `simple` : l'attaque aux jambes à 2 points ; `grande` : l'Impact
+ *  lancé avec la Grande Prise. */
+export interface ChoixPrises { simple?: string; impact?: string; grande?: string }
 export type BoutonPrise = keyof typeof P.boutons;
 export const BOUTONS_PRISES = Object.keys(P.boutons) as BoutonPrise[];
 /** Le clip choisi pour ce bouton, s'il est bien de sa catégorie ; sinon `undefined` : le mouvement d'origine. */
@@ -34,7 +35,7 @@ export const clipsChoisis = (c: ChoixPrises): string[] => [...new Set(BOUTONS_PR
 export function clipChoisi(c: ChoixPrises | null | undefined, mode: Mode, s: Pick<Scene, 'action' | 'version' | 'titre' | 'tenue'>): string | null {
   if (s.tenue && s.version === 'reussie') return P.depuisTenue[s.action] ?? null; // il tenait déjà la jambe : la prise continue de là, quel que soit le choix
   if (!c || s.version !== 'reussie') return null;
-  return (s.titre === P.titreGrande ? prisePour(c, 'grande') : s.action === P.impact[mode] ? prisePour(c, 'impact') : undefined) ?? null;
+  return (s.titre === P.titreGrande ? prisePour(c, 'grande') : s.action === P.impact[mode] ? prisePour(c, 'impact') : P.simple.includes(s.action) ? prisePour(c, 'simple') : undefined) ?? null;
 }
 /** Le nom de la prise que l'on voit (Corentin, 25/12/2026 : le mouvement change, son nom change avec lui, même à points égaux) ; `sinon` : celui
  *  des règles, quand l'animation est celle d'aujourd'hui. Tout ce qui nomme une prise à l'écran passe par ici. */

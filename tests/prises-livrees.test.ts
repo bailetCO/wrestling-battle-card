@@ -33,6 +33,8 @@ test('dans chaque clip livré, les corps ne se traversent pas et ne passent pas 
 
 test('raccourcies : l’autre est en l’air avant le choc, le haut du dos au tapis juste après, et tout tient dans la prise des règles', () => {
   for (const c of CLIPS) {
+    // À 2 points, il ne tombe pas de haut : il pose les mains au tapis.
+    if (P.boutons.simple.clips.includes(c)) { const { choc } = P.clips[c], mains = (t: number) => Math.min(...corpsClip(c, t)[1].filter((b) => b.nom.startsWith('avantBras')).map((b) => b.b[1])); assert.ok(mains(choc + 0.1) < 0.12, `${c} : les mains à ${mains(choc + 0.1).toFixed(2)} m après le choc`); assert.ok(mains(choc - 0.6) > 0.25, `${c} : ${mains(choc - 0.6).toFixed(2)} m avant`); assert.ok(dureeFichier(fichiers[c], 'reussie') < 5, c); continue; }
     const { choc } = P.clips[c], dos = (t: number) => { const D = corpsClip(c, t)[1]; return c === 'bras-tete' ? D.find((b) => b.nom === 'bassin')!.a[1] : D.find((b) => b.nom === 'buste')!.b[1]; }; // (bras-tête : il tombe sur le bassin, les épaules tenues sur le buste de l'autre)
     assert.ok(dos(choc + 0.1) < 0.3, `${c} : le dos à ${dos(choc + 0.1).toFixed(2)} m après le choc`); assert.ok(dos(choc - 0.5) > 0.6, `${c} : ${dos(choc - 0.5).toFixed(2)} m avant le choc`);
     assert.ok(dureeFichier(fichiers[c], 'reussie') < 5, c);
@@ -49,6 +51,10 @@ test('le choix ne change que la réussite du bon bouton ; sans choix, rien ne ch
   }
   // Une double jambe à 2 ou 3 points (à plat ventre) n'est jamais montrée comme une prise à 4 points.
   assert.equal(clipChoisi(CHOIX_ESSAI, 'libre', s('double-jambe-ventre')), null); assert.equal(clipChoisi(CHOIX_ESSAI, 'folk', s('double-jambe-ventre')), null);
+  // L'attaque simple, elle, ne change que les amenées à 2 points ; l'Impact du style Olympique garde la sienne, et la jambe déjà tenue aussi.
+  const D = { simple: 'double-jambe-derriere' };
+  for (const [mode, a] of [['reflexe', 'simple-jambe-ventre'], ['libre', 'simple-jambe-ventre'], ['libre', 'double-jambe-ventre'], ['folk', 'double-jambe-ventre']] as [Mode, string][]) { assert.equal(clipChoisi(D, mode, s(a)), D.simple); assert.equal(clipChoisi(D, mode, s(a, 'ecrasee')), null); }
+  assert.equal(clipChoisi(D, 'reflexe', s('double-jambe')), null); assert.equal(clipChoisi(D, 'libre', s('tour-de-hanche')), null); assert.equal(clipChoisi(D, 'reflexe', { ...s('simple-jambe-ventre'), tenue: true }), null); assert.equal(clipChoisi({ simple: 'suplex' }, 'libre', s('double-jambe-ventre')), null);
 });
 
 test('le mouvement change, son nom change avec lui (Corentin, 25/12/2026) : annonce, points et bouton', () => {
@@ -85,14 +91,15 @@ function jouer(X: Awaited<ReturnType<typeof lancerSansEcran>>, id: string, mode:
 }
 // (La dernière lancée est celle dont on lit les clés.)
 const sans = await lancerSansEcran(), avec = await lancerSansEcran({ prises: CHOIX_ESSAI, prisesAdverses: CHOIX_ESSAI });
-// Les prises suivantes, une par une (étape 3) : celles du bouton Impact, puis celles de la Grande Prise.
-const SUITE = [...P.boutons.impact.clips, ...P.boutons.grande.clips].filter((c) => !clipsChoisis(CHOIX_ESSAI).includes(c)), GRANDE = (c: string) => P.boutons.grande.clips.includes(c);
-const TOUS: typeof CAS = [...CAS, ...SUITE.flatMap((c) => CAS.filter((x) => x[2] === GRANDE(c)).map(([id, m, g]) => [id, m, g, c] as (typeof CAS)[number]))];
+// Les prises suivantes, une par une (étape 3) : celles du bouton Impact, celles de la Grande Prise, et l'attaque simple.
+const SUITE = BOUTONS_PRISES.flatMap((b) => P.boutons[b].clips).filter((c) => !clipsChoisis(CHOIX_ESSAI).includes(c)), BOUTON = (c: string) => BOUTONS_PRISES.find((b) => P.boutons[b].clips.includes(c))!;
+const SIMPLES: typeof CAS = [['simple-jambe', 'reflexe', false, ''], ['simple-jambe', 'libre', false, ''], ['double-jambe', 'libre', false, ''], ['double-jambe', 'folk', false, '']];
+const TOUS: typeof CAS = [...CAS, ...SUITE.flatMap((c) => (BOUTON(c) === 'simple' ? SIMPLES : CAS.filter((x) => x[2] === (BOUTON(c) === 'grande'))).map(([id, m, g]) => [id, m, g, c] as (typeof CAS)[number]))];
 
 test('en combat, dans les trois styles : la bonne animation, sans corps qui se traversent ni membre qui claque, jusqu’au sol', async () => {
   let X = avec, choix = '';
   for (const [id, mode, grande, clip] of TOUS) for (const pas of [1 / 60, 1 / 30]) for (const cap of [0.4, 2.3]) for (const qui of [0, 1] as const) {
-    if (SUITE.includes(clip) && choix !== clip) { const p = GRANDE(clip) ? { grande: clip } : { impact: clip }; X = await lancerSansEcran({ prises: p, prisesAdverses: p }); choix = clip; }
+    if (SUITE.includes(clip) && choix !== clip) { const p = { [BOUTON(clip)]: clip }; X = await lancerSansEcran({ prises: p, prisesAdverses: p }); choix = clip; }
     const v = jouer(X, id, mode, grande, pas, cap, qui), nom = `${clip} ${mode} à ${Math.round(1 / pas)} images/s, lutteur ${qui}`; let avant: [Corps, Corps] | null = null;
     assert.ok(v.images.some((x) => x.cle.startsWith(`scene-${clip}-`)), `${nom} : pas montrée`);
     for (const x of v.images) {
