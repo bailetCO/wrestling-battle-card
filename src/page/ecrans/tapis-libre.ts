@@ -14,6 +14,8 @@ import { ecranMonde, majAffichageMonde } from './monde';
 import { ouvrirPause } from '../pause';
 import { diagnosticPause } from '../diagnostic-pause';
 import { optionsAnim, prisesMontrees } from '../anim-option';
+import { coachTapisMonde } from '../../moteur/tapis-monde';
+import { modeleJoueurTapis, photoJoueurTapis } from './skins';
 
 export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: OptionsScene) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
@@ -32,7 +34,7 @@ export function tagLicence(): { tag?: { badge: string; couleur: string } } {
 
 /** Un adversaire choisi (un coach du Nexus) : son modèle 3D, son nom, son niveau, et ce que la fin du combat lui fait dire. */
 export interface AdversaireTapis { modele: string; nom: string; niveau: number; fin: (gagne: boolean, raison?: string, score?: [number, number]) => string;
-  /** Le modèle 3D de mon lutteur (classé sur le tapis, 19/12/2026) ; absent : le lutteur par défaut du Tapis Libre. */
+  /** Le modèle 3D de mon lutteur (classé sur le tapis, 19/12/2026) ; absent : le skin ou la tenue choisis dans Mon lutteur. */
   joueur?: string;
   /** Un combat du monde (D1, 22/12/2026) : les atouts de mon lutteur (le petit avantage de son niveau) ; absents : neutres. */
   atouts?: Atouts;
@@ -70,9 +72,14 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   window.addEventListener('hashchange', sortir);
   // WBC-05 : jamais sans sortie (« Retour » après 10 s de chargement ; si la 3D ne démarre pas, « Réessayer » et « Retour »).
   const garde = garderChargement(page, { retour: rentrer, reessayer: () => ouvrirTapisLibre(mode, contre, retour, guideDirect, reglages) });
+  // Mon lutteur, dans les trois modes (Corentin, 25/12/2026 : les cartes gagnées servent au Tapis Libre) : le skin porté, sinon ma
+  // tenue. La séquence de mesure garde le lutteur par défaut : deux téléphones se comparent sur la même scène.
+  const joueur = contre?.joueur ?? (reglages?.mesure ? undefined : modeleJoueurTapis());
+  // Je porte le skin de Cocoach : un autre coach au bord du tapis, pas deux Cocoach.
+  const coach = contre?.coach ?? (joueur === 'cocoach' ? coachTapisMonde('cocoach') : undefined);
   void charger().then((m) => {
     if (ferme) return;
-    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), scene: (c) => m.lancerTapisLibre(c, { ...(contre ? { adversaire: contre.modele, ...(contre.joueur ? { joueur: contre.joueur } : {}), ...(contre.coach ? { coach: contre.coach } : {}) } : {}), ...optionsAnim(), ...prisesMontrees() }), ...prisesMontrees(), mode, quitter: rentrer,
+    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), ...(joueur ? { photo: photoJoueurTapis() } : {}), scene: (c) => m.lancerTapisLibre(c, { ...(contre ? { adversaire: contre.modele } : {}), ...(joueur ? { joueur } : {}), ...(coach ? { coach } : {}), ...optionsAnim(), ...prisesMontrees() }), ...prisesMontrees(), mode, quitter: rentrer,
       // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.

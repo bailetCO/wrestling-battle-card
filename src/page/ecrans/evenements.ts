@@ -28,7 +28,7 @@ let derniereLecture = 0;
 const dejaDemandes = new Map<string, number>();
 const REDEMANDE_MS = 120_000;
 
-const surAccueil = () => ['', '#', '#menu', '#accueil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue');
+const surAccueil = () => !S.tapisLigne && ['', '#', '#menu', '#accueil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue');
 const signature = () => evenementsEnCours(liste).map((e) => `${e.id}:${statutCadeau(S.collection, e, !!compteActuel())}`).join(',');
 
 // Lit les événements (au plus une fois par minute) et demande les cadeaux pas encore reçus.

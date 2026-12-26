@@ -95,6 +95,8 @@ export interface OptionsTapis {
   sol?: boolean;
   /** Mon lutteur, étape 7 : le tag de Mon Club sur ta licence (badge déjà prêt) et la couleur de son liseré. */
   tag?: { badge: string; couleur: string };
+  /** La photo de ta licence : la personne du skin porté, ou ton personnage (absente : l'image par défaut). */
+  photo?: string;
   /** La célébration du joueur, jouée à sa victoire et par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
   celebration?: string;
   /** Les animations choisies (à l'essai, src/page/anim-option.ts) : la prise est annoncée sous son vrai nom ; à l'essai du Hanché, la Grande Prise est toujours prête. */
@@ -782,6 +784,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     bEtape.hidden = false; id('guide-passer').textContent = 'Passer le tuto';
     surAppui(bEtape, () => { if (!guide) return; sauterEtape(guide); if (guide.fini) finGuide(); else bulle(); });
   }
+  if (o.photo) page.querySelector<HTMLElement>('.tl-toi .tl-photo')!.style.backgroundImage = `url("${o.photo}")`;
   if (o.tag) { id('nom-toi').innerHTML = `${o.tag.badge}Toi`; page.style.setProperty('--licence-club', o.tag.couleur); page.classList.add('avec-club'); }
   // J11 (Corentin, 22/12/2026) : « Le tapis se déroule… » attend aussi les 39 prises (aucune n'arrive en plein combat), au plus
   // `prisesMaxS` de plus ; au-delà, le combat s'ouvre et les prises manquantes continuent d'arriver en fond.

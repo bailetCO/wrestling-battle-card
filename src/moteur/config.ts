@@ -1626,12 +1626,17 @@ export const REGLES = {
       { id: 'yanis', personne: 'yanis', modele: 'yanis', sexe: 'lutteur', nom: 'Yanis' },
     ] as { id: string; personne: string; modele: string; sexe: 'lutteur' | 'lutteuse'; nom: string }[],
     sansSkin: ['teamwarrior'],
+    // Au Tapis Libre contre l'ordinateur, sans skin ni tenue choisie : la tenue de sport du casier (Corentin, 25/12/2026).
+    tenueTapis: 'sport',
     // L'image du skin à l'écran (dossier public) : le visage de la carte Classique de la personne, sauf exception.
     image: 'createurs/{personne}/classique/visage.webp',
     images: { stickiflo: 'createurs/stickiflo/noel/visage.webp', marwan: 'createurs/marwan/noel/visage.webp', johnny: 'createurs/johnny/noel/visage.webp',
       yalouz: 'createurs/yalouz/noel/visage.webp', yanis: 'createurs/yanis/noel/visage.webp' } as Record<string, string>, // Yalouz et Yanis : leur carte Noël (14/12/2026)
     textes: { titre: 'Skins', aide: 'Tu possèdes la carte : le skin est à toi.', mettre: 'Mettre', porte: 'Porté', aucun: 'Mon personnage',
-      fiche: 'Skin du monde · tu as cette carte : ton personnage peut prendre son apparence dans le monde.', porter: 'Porter le skin', enlever: 'Reprendre mon personnage' },
+      fiche: 'Skin · tu as cette carte : ton lutteur peut prendre son apparence, au Tapis Libre et dans le monde.', porter: 'Porter le skin', enlever: 'Reprendre mon personnage',
+      // Corentin, 25/12/2026 : le skin annoncé à l'ouverture d'un booster, et le combat lancé depuis la fiche de la carte.
+      annonce: '{nom} : son skin est à toi', lePorter: 'Le porter', estPorte: 'Skin porté : {nom} ✓', lutter: 'Lutter avec {nom} ▸',
+      autrePersonnage: { lutteur: 'Son skin se porte avec le lutteur : change de personnage dans Mon lutteur, onglet Apparence.', lutteuse: 'Son skin se porte avec la lutteuse : change de personnage dans Mon lutteur, onglet Apparence.' } },
     cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
   },
   // « Mon lutteur » dans le monde ouvert (Corentin, 10/12/2026 ; règles dans src/moteur/mon-lutteur.ts). Dans le monde,
@@ -5654,7 +5659,7 @@ export const REGLES = {
       },
       conditionSkin: 'Tu as sa carte',
       porte: 'Porté', gagne: 'Gagné', bloque: 'À gagner', mettre: 'Mettre',
-      aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D dans le monde.',
+      aideSkins: 'Un skin de personne réelle se gagne avec une de ses cartes. Il change ton lutteur en 3D, au Tapis Libre et dans le monde.',
       // Les gestes de victoire déjà animés dans le Tapis Libre (src/monde/scene-tapis-libre.ts, VICTOIRES) : les premières célébrations.
       celebrations: [
         { id: 'victoire-poings', nom: 'Les poings serrés', texte: 'Les deux poings levés, tu cries ta joie.' },

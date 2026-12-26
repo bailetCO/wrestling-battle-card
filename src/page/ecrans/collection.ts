@@ -38,6 +38,7 @@ import { S, app, echap, enTete, portrait, vignette } from './commun';
 import { blocSkinsCarte, brancherSkinsCarte } from './skins';
 import { boutonAide, pastilles } from './aide-ecran';
 import { revelerPaquet } from './fin';
+import { ouvrirTapisLibre } from './tapis-libre';
 import { route } from './navigation';
 import { histoire, quete } from './progression';
 import { icone } from './icones';
@@ -928,7 +929,7 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
     ${blocStyleSerie(def)}
     ${blocStyles(def)}
     ${blocCadres(def)}
-    ${blocSkinsCarte(def)}
+    ${blocSkinsCarte(def, !monde)}
     ${blocBuffs(def)}
     ${blocObjets(def)}
     ${blocEquipeCarte(def)}
@@ -943,7 +944,8 @@ export function fenetreCarteCollection(def: DefLutteur, monde?: FicheMonde) {
   brancherObjets(f2, def, () => { refaire(); fenetreCarteCollection(def, monde); });
   brancherEquipeCarte(f2, () => { refaire(); fenetreCarteCollection(def, monde); }, monde?.changer ?? commencerEchange, monde?.utiliser ?? commencerUtilisation);
   brancherReglagesCarte(f2, def, refaire, () => fenetreCarteCollection(def, monde));
-  brancherSkinsCarte(f2, () => fenetreCarteCollection(def, monde));
+  // « Lutter avec Malik » : le skin est mis, le combat s'ouvre ; en le quittant, on revient à la Collection.
+  brancherSkinsCarte(f2, () => fenetreCarteCollection(def, monde), () => { fermerFenetre(); ouvrirTapisLibre('libre', undefined, () => { if (location.hash === '#collection') ecranCollection(); else location.hash = '#collection'; }); });
 }
 
 /** Les réglages d'une carte (style de série, buffs, cadre, illustration, style de Champion) : leurs boutons.

@@ -445,6 +445,12 @@ QCM de Corentin : les médailles vont avec les pièces ; tout le reste (styles, 
   revenir à la boîte entre deux, puis un seul résumé ; « Continuer » ramène à la page d'avant. Vide : le cadeau, « RIEN À
   OUVRIR », une phrase et « JOUER ▸ ».
 
+### Le skin gagné avec une carte (25/12/2026)
+- **À la révélation et dans le résumé d'un booster** : une plaque `.bouton-skin` sous la carte (44 px au moins, panneau encre,
+  bord blanc 2 px, texte 13 px) : « Malik : son skin est à toi » et, à droite, « Le porter » en orange. Portée : « Skin porté :
+  Malik ✓ », bord gris, on n'y touche plus. Dans le monde (Or & Émail) : même plaque, bord or, coins de 12 px.
+- **Sur la fiche de la carte** : les gélules du skin, puis un bouton secondaire en pleine largeur « Lutter avec Malik ▸ ».
+
 ### Mon lutteur (`#lutteur`, étape 1, 18/12/2026, maquette validée par Corentin)
 Maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf. On l'ouvre en touchant le rond du coach dans l'en-tête du menu.
 - Couché, en-tête Prime Time (« ‹ Retour », « MON LUTTEUR », pièces). Deux colonnes (0,95 / 2).

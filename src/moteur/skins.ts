@@ -11,6 +11,7 @@
 import { REGLES } from './config';
 import { personneDe } from './cartes-niveaux';
 import { modeleAventurier } from './modeles-monde';
+import { imageJoueur, type Tenue } from './tenues';
 import type { Avatar } from './monde';
 
 const S = REGLES.skins;
@@ -64,6 +65,30 @@ export function porterSkin(sauve: string | undefined, id: string | null, c: Cont
  */
 export const modeleDuJoueur = (sauve: string | undefined, c: ContexteSkins, carte?: string | null, casier?: string | null): string =>
   skinPorte(sauve, c)?.modele ?? modeleAventurier(c.avatar, carte, casier);
+
+/**
+ * Le modèle 3D du joueur au Tapis Libre contre l'ordinateur (Corentin, 25/12/2026 : « relier les cartes gagnées avec les skins
+ * joués ») : son skin, sinon sa tenue du casier, sinon la tenue de sport (rien choisi : on lutte en tenue de lutte).
+ */
+export const modeleTapisSolo = (sauve: string | undefined, c: ContexteSkins, casier?: string | null): string =>
+  skinPorte(sauve, c)?.modele ?? modeleAventurier(c.avatar, null, tenueSolo(casier));
+
+/** La tenue avec laquelle on lutte sans skin : celle du casier, sinon la tenue de sport. */
+const tenueSolo = (casier?: string | null): string => (casier && casier in REGLES.monde.modeles.tenueDuCasier ? casier : S.tenueTapis);
+
+/** La photo de sa licence au Tapis Libre (dossier public) : la personne du skin porté, sinon son personnage dans sa tenue. */
+export function photoTapisSolo(sauve: string | undefined, c: ContexteSkins, casier?: string | null): string {
+  const s = skinPorte(sauve, c);
+  return s ? imageSkin(s) : imageJoueur(c.avatar ?? 'lutteur', tenueSolo(casier) as Tenue);
+}
+
+/**
+ * Les skins à annoncer quand on ouvre des cartes (Corentin, 25/12/2026) : ceux qu'une NOUVELLE carte permet de porter tout de
+ * suite, chacun une fois. Un double n'annonce rien, ni un skin sans modèle 3D ou réservé à l'autre personnage.
+ */
+export function skinsAnnonces(cartes: readonly { id: string; nouvelle: boolean }[], c: ContexteSkins): Skin[] {
+  return S.liste.filter((s) => cartes.some((x) => x.nouvelle && carteDeLaPersonne(x.id, s.personne)) && refusSkin(s, c) === null);
+}
 
 /** L'image du skin à l'écran (dossier public) : le visage peint de la personne. */
 export const imageSkin = (s: Skin): string => S.images[s.personne] ?? S.image.replace('{personne}', s.personne);

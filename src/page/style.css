@@ -1642,6 +1642,16 @@ b.moi { color: #ff8a95; }
   background: var(--orange); color: var(--encre); border-color: var(--encre); box-shadow: 3px 3px 0 var(--encre), 0 0 24px rgba(255, 215, 106, .6);
 }
 
+/* Le skin gagné avec une carte de personne réelle (Corentin, 25/12/2026) : à l'ouverture d'un booster et dans son résumé. */
+.bouton-skin { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin: 0 0 8px; padding: 8px 14px; border: 2px solid var(--or, #d9a441); border-radius: 12px;
+  background: var(--nuit, #0d1a33); color: #fff; font-size: 14px; line-height: 1.2; }
+.bouton-skin b { padding: 4px 10px; border-radius: 8px; background: var(--orange); color: var(--encre); white-space: nowrap; }
+.bouton-skin:disabled { opacity: 1; border-color: #7fd18b; }
+.rev-skins { position: fixed; z-index: 31; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 6px; width: max-content; max-width: 92%; }
+.rev-skins .bouton-skin { margin: 0; }
+.rv-phase-0 .rev-skins, .rv-phase-1 .rev-skins { visibility: hidden; }
+.skins-carte .secondaire { width: calc(100% - 32px); margin: 0 16px 10px; }
+
 /* ---------- Compte joueur ---------- */
 .bandeau-compte { margin: 0 16px 14px; padding: 12px 14px; border-radius: 14px; border: 2px solid #7fd18b; background: rgba(127, 209, 139, .12); }
 .bandeau-compte p { margin: 0 0 8px; }

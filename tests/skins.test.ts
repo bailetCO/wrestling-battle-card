@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { REGLES, CARTES_SPECIALES, CARTES_NOEL, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTES_MARQUES, CARTES_BEACH, LUTTEURS, CHAMPIONS,
-  carteDeLaPersonne, lireSkin, modeleDuJoueur, porterSkin, refusSkin, skinPorte, skinsDeLaCarte, skinsProposes, trouverSkin, type ContexteSkins } from '../src/moteur';
+  carteDeLaPersonne, lireSkin, modeleDuJoueur, modeleTapisSolo, photoTapisSolo, skinsAnnonces, porterSkin, refusSkin, skinPorte, skinsDeLaCarte, skinsProposes, trouverSkin, type ContexteSkins } from '../src/moteur';
 import { depuisSauvegarde, nouvelleCollection } from '../src/page/collection';
 
 const S = REGLES.skins;
@@ -121,4 +121,34 @@ test('skins : chaque skin qui a une carte a son image à l’écran', async () =
 
 test('Skins : un skin est le personnage entier, tête comprise (Corentin, 11/12/2026 : les modèles à squelette n’ont plus de tête détachable)', () => {
   assert.equal(REGLES.skins.tete, 'skin');
+});
+
+test('Tapis Libre contre l’ordinateur : le skin porté, sinon la tenue choisie, sinon la tenue de sport', () => {
+  const c = ctx('lutteur', ['classique-tony'], FICHIERS);
+  assert.equal(modeleTapisSolo('tony', c), 'tony');
+  assert.equal(modeleTapisSolo('tony', c, 'beach'), 'tony', 'le skin passe avant la tenue');
+  assert.equal(modeleTapisSolo(undefined, c), 'aventurier-sport', 'rien choisi : comme avant');
+  assert.equal(modeleTapisSolo(undefined, c, 'aventure'), 'aventurier-sport', 'la tenue d’aventure veut dire rien choisi');
+  assert.equal(modeleTapisSolo(undefined, c, 'beach'), 'aventurier-beach');
+  assert.equal(modeleTapisSolo('tony', ctx('lutteuse', ['classique-tony'], FICHIERS)), 'aventuriere-sport', 'skin plus permis : sa lutteuse');
+  // La photo de la licence suit le lutteur que l'on voit.
+  assert.equal(photoTapisSolo('tony', c), 'createurs/tony/classique/visage.webp');
+  assert.equal(photoTapisSolo(undefined, c), 'ui/joueur-lutteur-sport.webp');
+  assert.equal(photoTapisSolo(undefined, ctx('lutteuse', [], FICHIERS), 'beach'), 'ui/joueur-lutteuse-beach.webp');
+});
+
+test('ouvrir un booster annonce le skin d’une nouvelle carte, une fois, jamais pour un double ni un skin impossible à porter', () => {
+  const noms = (l: { id: string; nouvelle: boolean }[], c: ContexteSkins) => skinsAnnonces(l, c).map((s) => s.id);
+  const c = ctx('lutteur', ['classique-tony', 'classique-malik', 'noel-malik', 'classique-jo', 'classique-rifat', 'usa-1'], FICHIERS);
+  assert.deepEqual(noms([{ id: 'classique-tony', nouvelle: true }, { id: 'usa-1', nouvelle: true }], c), ['tony']);
+  assert.deepEqual(noms([{ id: 'classique-malik', nouvelle: true }, { id: 'noel-malik', nouvelle: true }], c), ['malik'], 'une seule fois');
+  assert.deepEqual(noms([{ id: 'classique-tony', nouvelle: false }], c), [], 'un double');
+  assert.deepEqual(noms([{ id: 'classique-jo', nouvelle: true }], c), [], 'réservé à la lutteuse');
+  assert.deepEqual(noms([{ id: 'classique-rifat', nouvelle: true }], { ...c, fichiers: FICHIERS.filter((f) => f !== 'rifat') }), [], 'pas de modèle 3D');
+});
+
+test('un combat 3D en cours n’est jamais effacé par un écran qui se redessine tout seul', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lire = (f: string) => readFileSync(new URL(`../src/page/ecrans/${f}.ts`, import.meta.url), 'utf8');
+  for (const f of ['photo', 'compte', 'portefeuille', 'evenements']) assert.match(lire(f), /S\.tapisLigne/, `${f}.ts regarde si un combat est en cours`);
 });

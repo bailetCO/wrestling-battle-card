@@ -53,7 +53,7 @@ async function synchroniser(connexion: boolean, dejaLu?: SauvegardeEnLigne | nul
   else try { enLigne = await lireEnLigne(); } catch {
     // Hors ligne ou session expirée : l'accueil et le profil proposent « Recharger ma progression ».
     etatSynchro = 'echec';
-    if (['', '#', '#menu', '#accueil', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route();
+    if (!S.tapisLigne && ['', '#', '#menu', '#accueil', '#profil'].includes(location.hash) && !document.querySelector('.voile, .scene-dialogue')) route(); // jamais par-dessus un combat 3D (25/12/2026)
     return;
   }
   etatSynchro = 'ok';
@@ -97,7 +97,7 @@ async function reprendre(enLigne: SauvegardeEnLigne) {
   S.collection = c;
   sauver(S.collection);
   noterSynchro(enLigne.code);
-  route();
+  if (!S.tapisLigne) route(); // un combat 3D en cours : l'écran se redessine en le quittant
 }
 
 function fenetreChoix(enLigne: SauvegardeEnLigne) {
