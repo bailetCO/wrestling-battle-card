@@ -52,7 +52,8 @@ test('le choix ne change que la réussite du bon bouton ; sans choix, rien ne ch
 });
 
 test('le mouvement change, son nom change avec lui (Corentin, 25/12/2026) : annonce, points et bouton', () => {
-  const C = REGLES.combat3d.tapisLibre, pris = new Set([...Object.values(C.attaques).map((a) => a.nom), ...Object.values(C.reflexe.noms), P.titreGrande]), noms = CLIPS.map((c) => P.clips[c].nom);
+  const C = REGLES.combat3d.tapisLibre, pris = new Set([...Object.values(C.attaques).map((a) => a.nom), ...Object.values(C.reflexe.noms), P.titreGrande]), noms = CLIPS.filter((c) => !Object.values(P.depuisTenue).includes(c)).map((c) => P.clips[c].nom); // (partie de la jambe tenue ou lancée de loin, la double jambe soulevée est le même mouvement : un seul nom)
+  assert.equal(P.clips['double-jambe-entree'].nom, P.clips['double-jambe-soulevee'].nom);
   for (const n of noms) assert.ok(n && !pris.has(n), `« ${n} » est déjà le nom d'un autre mouvement`); assert.equal(new Set(noms).size, noms.length);
   const s = (action: string, version: string, titre: string) => ({ action, version, titre }) as Pick<Scene, 'action' | 'version' | 'titre'>;
   assert.equal(nomVu(CHOIX_ESSAI, 'reflexe', s('arrache', 'reussie', P.titreGrande), 'Grande Prise'), 'Suplex'); assert.equal(nomVu(CHOIX_ESSAI, 'libre', s('tour-de-hanche', 'reussie', 'Hanché'), 'Projection'), 'Renversement arrière');
@@ -84,10 +85,14 @@ function jouer(X: Awaited<ReturnType<typeof lancerSansEcran>>, id: string, mode:
 }
 // (La dernière lancée est celle dont on lit les clés.)
 const sans = await lancerSansEcran(), avec = await lancerSansEcran({ prises: CHOIX_ESSAI, prisesAdverses: CHOIX_ESSAI });
+// Les prises suivantes du bouton Impact, une par une (étape 3).
+const SUITE = ['double-jambe-entree'], TOUS: typeof CAS = [...CAS, ...SUITE.flatMap((c) => CAS.filter((x) => x[3] === 'renversement-arriere').map(([id, m, g]) => [id, m, g, c] as (typeof CAS)[number]))];
 
-test('en combat, dans les trois styles : la bonne animation, sans corps qui se traversent ni membre qui claque, jusqu’au sol', () => {
-  for (const [id, mode, grande, clip] of CAS) for (const pas of [1 / 60, 1 / 30]) for (const cap of [0.4, 2.3]) for (const qui of [0, 1] as const) {
-    const v = jouer(avec, id, mode, grande, pas, cap, qui), nom = `${clip} ${mode} à ${Math.round(1 / pas)} images/s, lutteur ${qui}`; let avant: [Corps, Corps] | null = null;
+test('en combat, dans les trois styles : la bonne animation, sans corps qui se traversent ni membre qui claque, jusqu’au sol', async () => {
+  let X = avec, choix = '';
+  for (const [id, mode, grande, clip] of TOUS) for (const pas of [1 / 60, 1 / 30]) for (const cap of [0.4, 2.3]) for (const qui of [0, 1] as const) {
+    if (SUITE.includes(clip) && choix !== clip) { X = await lancerSansEcran({ prises: { impact: clip }, prisesAdverses: { impact: clip } }); choix = clip; }
+    const v = jouer(X, id, mode, grande, pas, cap, qui), nom = `${clip} ${mode} à ${Math.round(1 / pas)} images/s, lutteur ${qui}`; let avant: [Corps, Corps] | null = null;
     assert.ok(v.images.some((x) => x.cle.startsWith(`scene-${clip}-`)), `${nom} : pas montrée`);
     for (const x of v.images) {
       const w = traverse(x.c[0], x.c[1]); assert.ok(w.cm <= 3.7, `${nom} : ${w.ou} de ${w.cm.toFixed(1)} cm à ${x.tClip.toFixed(2)}`);
