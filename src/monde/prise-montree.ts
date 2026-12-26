@@ -1,7 +1,7 @@
 // La pose d'une prise choisie (src/moteur/prises-choisies.ts) : son clip est posé d'un seul bloc (les deux corps ensemble : ils gardent leurs
 // contacts) là où la prise des règles commence, et arrive là où elle finit. Le défenseur part de sa place, l'attaquant vient à lui.
 import * as THREE from 'three';
-import { secondeChoisie } from '../moteur/prises-choisies';
+import { departChoisi, secondeChoisie } from '../moteur/prises-choisies';
 import { doux } from '../moteur/raccords';
 import { placeApresScene, placeDepuis } from '../moteur/sol-positions';
 import { autre, chuteDe, placesFin, placesScene, type Scene } from '../moteur/tapis-libre';
@@ -15,7 +15,7 @@ const versTete = (p: Posture) => { const u = new THREE.Vector3(0, 1, 0).applyQua
 
 /** Les deux corps, dans l'ordre des lutteurs (0 puis 1), à la seconde `tClip` de la prise des règles. `m` : unités de la scène par mètre. */
 export function poserPriseChoisie(clip: string, s: Scene, tClip: number, m: number): [Posture, Posture] | null {
-  const duree = dureeDe(clip, 'reussie'), I0 = instantDe(clip, 'reussie', secondeChoisie(clip, duree, s, tClip)), D0 = instantDe(clip, 'reussie', 0), F0 = instantDe(clip, 'reussie', duree);
+  const duree = dureeDe(clip, 'reussie'), I0 = instantDe(clip, 'reussie', secondeChoisie(clip, duree, s, tClip)), D0 = instantDe(clip, 'reussie', departChoisi(clip)), F0 = instantDe(clip, 'reussie', duree);
   if (!I0 || !D0 || !F0) return null;
   const q = autre(s.meneur), depart = placesScene(s, 0), fin = placesFin(s), place = placeApresScene(s, s.meneur, fin);
   // L'attaquant finit du côté où les règles le mettent : sinon, la prise est montrée dans un miroir.

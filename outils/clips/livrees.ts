@@ -49,6 +49,20 @@ const PRISES: Record<string, Prise> = {
   suplex: { source: 'techniques_lutte3d_jeu.glb', technique: 'suplex', temps: [[0, 0.25], [1.1, 0.62], [2.0, 1.15], [2.65, 1.8], [3.2, 2.2], [4.7, 2.6]], serre: { a: [[0, 2.9]], d: [[0, 1.2]] }, sol: { de: 2.7, a: 4.7, cote: -1, par: ['renversement-arriere', 2.8] }, entre: { m: 0.12, a: 0.8 } },
 };
 
+/** Plusieurs mouvements mis bout à bout (l'accrochage du Contrôle jambe ; Corentin, 25/12/2026) : chaque morceau joue `source` de la seconde
+ *  `s[0]` à `s[1]`, de `de` à `a` (secondes du clip) ; entre deux morceaux, les corps passent de l'un à l'autre. `source` : une technique
+ *  livrée, « jeu:<prise> » (une prise du jeu, reprise telle quelle : la suite ou le début s'y raccorde sans saut), ou « tenue » (`tenueDebout`). */
+interface Montage { morceaux: { de: number; a: number; source: string; s: [number, number] }[]; serre: Prise['serre']; sol?: Prise['sol'] }
+const GLB = 'techniques_lutte3d_jeu.glb';
+const MONTAGES: Record<string, Montage> = {
+  // Il est entré dans les jambes (le début de la simple jambe) : il attrape la jambe à genoux, se relève et la garde entre ses jambes.
+  'jambe-tenue': { morceaux: [{ de: 0, a: 0.25, source: 'jeu:simple-jambe', s: [0.9, 1.35] }, { de: 0.55, a: 0.6, source: 'libre', s: [0.5, 0.55] }, { de: 1.1, a: 1.4, source: 'tenue', s: [0, 0] }], serre: { a: [[0.2, 1.4]], d: [] } },
+  // Single leg : il sort la jambe d'entre les siennes et la monte ; la simple jambe du jeu continue de là.
+  'jambe-tenue-single': { morceaux: [{ de: 0, a: 0.05, source: 'tenue', s: [0, 0] }, { de: 0.6, a: 0.6, source: 'jeu:simple-jambe', s: [3.5, 3.5] }], serre: { a: [[0, 0.6]], d: [] } },
+  // Impact : il attrape la deuxième jambe, le soulève et le met sur le dos.
+  'double-jambe-soulevee': { morceaux: [{ de: 0, a: 0.05, source: 'tenue', s: [0, 0] }, { de: 0.6, a: 3.4, source: 'jambes', s: [0.72, 2.6] }], serre: { a: [[0, 3.4]], d: [] }, sol: { de: 2.4, a: 3.4, cote: 1 } },
+};
+
 // ---------- Le calcul : suivre la livraison, sans se traverser ----------
 const jambe = (n: string) => /^(cuisse|tibia|pied)/.test(n), bras = (n: string) => n.includes('ras');
 /** Le poids de chaque bout de pièce dans « suivre la livraison » : le bassin, les mains et les pieds d'abord. */
@@ -72,14 +86,16 @@ const melange = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + 
 const K = { tours: 70, contact: 0.002, brasDedans: 0.016, doux: 0.05, doux2: 0.35, calme: 3, garde: 0.012, borne: 3, sol: 25, solide: [2, 4, 8, 12], jambes: 0.45, bras: 0.6 };
 
 /** `calme` : à partir de cette image (le passage au sol, inventé et non filmé), les corrections coulent davantage : aucun pied ne claque. */
-export function suivre(cibles: [Corps, Corps][], calme = Infinity): [Corps, Corps][] {
-  const n = cibles.length, X = cibles.map((c) => c.map((x) => [...x]) as [Corps, Corps]), buts = cibles.map((c) => [formes(c[0], 0), formes(c[1], 1)]);
+/** `fixes` : ces images-là ne bougent pas (elles sont celles d'un autre clip, qui se raccorde ici). `vise` : change les points à suivre. */
+export function suivre(cibles: [Corps, Corps][], calme = Infinity, fixes: ReadonlySet<number> = new Set(), vise: (buts: Boudin[], image: number, qui: number) => Boudin[] = (b) => b): [Corps, Corps][] {
+  const n = cibles.length, X = cibles.map((c) => c.map((x) => [...x]) as [Corps, Corps]), buts = cibles.map((c, i) => [vise(formes(c[0], 0), i, 0), vise(formes(c[1], 1), i, 1)]);
   // Les angles qui font de grands tours restent continus d'une image à l'autre.
   for (let i = 1; i < n; i++) for (const q of [0, 1]) for (const k of [3, 4, 5]) for (const L of [X, cibles]) { const d = L[i][q][k] - L[i - 1][q][k]; L[i][q][k] -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); }
   const PAS = 1e-4, M = 2 * N;
   for (let tour = 0; tour < K.tours; tour++) {
     const S = K.solide[Math.min(K.solide.length - 1, Math.floor((tour / K.tours) * K.solide.length * 1.4))];
     for (let pair = 0; pair < 2; pair++) for (let i = pair; i < n; i += 2) {
+      if (fixes.has(i)) continue;
       // Les écarts propres à un corps (suivre, sol, bornes, douceur), puis ceux des deux ensemble (contacts).
       const D1 = K.doux * (i >= calme ? K.calme : 1), D2 = K.doux2 * (i >= calme ? K.calme : 1);
       const seul = (c: Corps, q: number, f: Boudin[]): number[] => {
@@ -165,13 +181,59 @@ function fabriquer(nom: string, dossier: string): FichierClip {
   const par = P.sol.par ? poserSur(clipJeu(...P.sol.par), a0, d0, 1) : null, but = poserSur(clipJeu(REGLES.combat3d.tapisLibre.solPositions.boucles.dos, 0), par?.[0] ?? a0, par?.[1] ?? d0, P.sol.cote), pas = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
   for (let i = iF; i < n; i++) { const k = pas((i / IPS - P.sol.de) / (P.sol.a - P.sol.de)); cibles[i] = cibles[i].map((c, q) => (par ? meler(meler(c, but[q], k ** 3 / (k ** 3 + (1 - k) ** 3), q), par[q], 3 * k * (1 - k), q) : meler(c, but[q], k, q))) as [Corps, Corps]; }
   if (P.entre) for (let i = 0; i < P.entre.a * IPS; i++) cibles[i][0][I.z] -= P.entre.m * (1 - pas(i / IPS / P.entre.a));
-  const X = suivre(cibles, iF);
+  return ranger(nom, suivre(cibles, iF), P.serre);
+}
+
+// ---------- L'accrochage : plusieurs mouvements bout à bout ----------
+/** Debout, la jambe de l'autre entre les siennes : le bas du corps de la double jambe soulevée (jambes écartées), le haut du corps et l'autre
+ *  lutteur de la simple jambe tenue. Les livraisons prennent la jambe gauche ; le jeu, la droite : tout est retourné (`miroir`). */
+function tenueDebout(dossier: string): [Corps, Corps] {
+  const im = (t: string, s: number) => { const L = lireGlb(join(dossier, GLB), t, NOMS); return L.images[Math.round(s * L.ips)]; }, [la, ld] = im('libre', 1.3), [ja] = im('jambes', 1.33);
+  const a = ja.map((v, i) => (i > 5 && !/^(ecarteJambe|jambe|vrilleJambe|tibia|pied|tournePied|roulePied)/.test(NOMS[i]) ? la[i] : v)); a[I.z] += TENUE.z; a[I.buste] = TENUE.buste; a[I.tete] = TENUE.tete; // (à genoux, il levait la tête ; debout, il regarde celui qu'il tient)
+  const d = [...ld];
+  // Les mains restent sur la jambe, là où la vidéo les pose (un peu plus haut : il est debout) ; la tête reste au-dessus.
+  const L = formes(la, 0);
+  return suivre([[a, d]], Infinity, new Set(), (b, _, q) => (q ? b : b.map((x, k) => (/^avantBras|^bras/.test(x.nom) ? { ...x, a: [L[k].a[0], L[k].a[1] + TENUE.mains, L[k].a[2]] as V, b: [L[k].b[0], L[k].b[1] + TENUE.mains, L[k].b[2]] as V } : x))))[0].map(miroir) as [Corps, Corps];
+}
+const TENUE = { z: -0.2, mains: 0.04, buste: -0.05, tete: 0.35 };
+function monter(nom: string, dossier: string): FichierClip {
+  const M = MONTAGES[nom], lues = new Map<string, (s: number) => [Corps, Corps]>(), pas = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+  const lire = (source: string) => {
+    if (!lues.has(source)) {
+      const T = source === 'tenue' ? tenueDebout(dossier) : null, jeu = source.startsWith('jeu:'), L = T ? null : jeu ? lireJeu(`public/clips/${source.slice(4)}.json`) : lireGlb(join(dossier, GLB), source, NOMS);
+      lues.set(source, (s) => { if (T) return T; const p = Math.min(L!.images.length - 1, s * L!.ips), i = Math.floor(p), w = p - i, x = L!.images[i], y = L!.images[Math.min(i + 1, L!.images.length - 1)]; return [0, 1].map((q) => { const c = x[q].map((v, j) => v + (y[q][j] - v) * w); return jeu ? c : miroir(c); }) as [Corps, Corps]; });
+    }
+    return lues.get(source)!;
+  };
+  // Chaque morceau est posé sur la fin du précédent : même milieu entre les bassins, même direction de l'un à l'autre.
+  const sens = (p: [Corps, Corps]) => { const a = bassinDe(p[0], 0), d = bassinDe(p[1], 1); return { x: (a[0] + d[0]) / 2, z: (a[2] + d[2]) / 2, cap: Math.atan2(d[0] - a[0], d[2] - a[2]) }; };
+  const poses: ((s: number) => [Corps, Corps])[] = [];
+  M.morceaux.forEach((m, i) => {
+    const f = lire(m.source); if (!i) { poses.push(f); return; }
+    const fin = poses[i - 1](M.morceaux[i - 1].s[1]), u = sens(fin), v0 = f(m.s[0]), v = sens(v0), angle = u.cap - v.cap, t = sens(v0.map((c) => bouger(c, angle, 0, 0)) as [Corps, Corps]);
+    poses.push((s) => f(s).map((c, q) => auPlusPres(bouger(c, angle, u.x - t.x, u.z - t.z), fin[q])) as [Corps, Corps]);
+  });
+  const n = Math.round(M.morceaux.at(-1)!.a * IPS) + 1, fixes = new Set<number>();
+  const cibles = Array.from({ length: n }, (_, k): [Corps, Corps] => {
+    const t = k / IPS, i = M.morceaux.findIndex((m) => t <= m.a + 1e-9), m = M.morceaux[i], en = (m: Montage['morceaux'][number], t: number) => m.s[0] + (m.s[1] - m.s[0]) * (m.a > m.de ? (t - m.de) / (m.a - m.de) : 0);
+    if (t >= m.de - 1e-9) { if (m.source !== 'libre' && m.source !== 'jambes') fixes.add(k); return poses[i](en(m, t)); }
+    const p = M.morceaux[i - 1], w = pas((t - p.a) / (m.de - p.a)), x = poses[i - 1](p.s[1]), y = poses[i](m.s[0]); return [0, 1].map((q) => meler(x[q], y[q], w, q)) as [Corps, Corps];
+  });
+  let calme = Infinity;
+  if (M.sol) {
+    const { de, a, cote } = M.sol, iF = calme = Math.round(de * IPS), [a0, d0] = cibles[iF], c = lireJeu(`public/clips/${REGLES.combat3d.tapisLibre.solPositions.boucles.dos}.json`), but = poserSur(c.images[0], a0, d0, cote);
+    for (let i = iF; i < n; i++) cibles[i] = cibles[i].map((x, q) => meler(x, but[q], pas((i / IPS - de) / (a - de)), q)) as [Corps, Corps];
+  }
+  return ranger(nom, suivre(cibles, calme, fixes), M.serre);
+}
+
+function ranger(nom: string, X: [Corps, Corps][], serre: Prise['serre']): FichierClip {
   // Rangé comme les autres : l'attaquant part de z = 0 ; le milieu des deux bassins à x = 0.
   const b0 = [bassinDe(X[0][0], 0), bassinDe(X[0][1], 1)], dx = (b0[0][0] + b0[1][0]) / 2, dz = (b0[0][2] + b0[1][2]) / 2 - F.ecartDepart / 2;
   const noms = [...PIECES, 'poingGauche', 'poingDroit'].sort(), CORPS = ['haut', 'penche', 'tourne', 'cote', 'roule'], champs = ['ecart', 'recul', ...['a', 'd'].flatMap((w) => [...CORPS, ...noms].map((c) => `${w}.${c}`))];
   const D = REGLES.combat3d.clips.doigts, tient = (f: [number, number][], t: number) => f.reduce((m, [a, b]) => Math.max(m, Math.min(1, Math.max(0, Math.min((t - a) / 0.15 + 1, (b - t) / 0.2 + 1)))), 0);
   const rond = (x: number) => { const r = Math.round(x * 1000) / 1000; return r === 0 ? 0 : r; };
-  const lignes = X.map(([a, d], k) => { const za = a[2] - dz, zd = d[2] - dz, poing = (q: 'a' | 'd') => D.garde + (D.serre - D.garde) * tient(P.serre[q], k / IPS);
+  const lignes = X.map(([a, d], k) => { const za = a[2] - dz, zd = d[2] - dz, poing = (q: 'a' | 'd') => D.garde + (D.serre - D.garde) * tient(serre[q], k / IPS);
     return [zd - za, zd - F.ecartDepart, ...([[a, 'a'], [d, 'd']] as [Corps, 'a' | 'd'][]).flatMap(([c, q]) => [c[1], c[4], c[3], c[0] - dx, c[5], ...noms.map((x) => (x.startsWith('poing') ? poing(q) : c[I[x]]))])].map(rond); });
   return { v: 1, action: nom, ips: IPS, ecartDepart: F.ecartDepart, champs, versions: { reussie: lignes } };
 }
@@ -179,8 +241,8 @@ function fabriquer(nom: string, dossier: string): FichierClip {
 if (process.argv[1]?.endsWith('livrees.ts')) {
   const [dossier, ...voulues] = process.argv.slice(2);
   if (!dossier) throw new Error('usage : npx tsx outils/clips/livrees.ts <dossier des livraisons> [prise…]');
-  for (const nom of Object.keys(PRISES).filter((x) => !voulues.length || voulues.includes(x))) {
-    const texte = JSON.stringify(fabriquer(nom, dossier)) + '\n';
+  for (const nom of [...Object.keys(PRISES), ...Object.keys(MONTAGES)].filter((x) => !voulues.length || voulues.includes(x))) {
+    const texte = JSON.stringify(nom in PRISES ? fabriquer(nom, dossier) : monter(nom, dossier)) + '\n';
     writeFileSync(`public/clips/${nom}.json`, texte); console.log(`${nom} : ${(texte.length / 1024).toFixed(1)} Ko`);
   }
 }

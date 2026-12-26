@@ -12,6 +12,9 @@ import { attaqueDe, autre, bassinsClip, chuteDe, clipPour, distance, distanceEnt
 const C = REGLES.combat3d.tapisLibre, K = C.raccords;
 export const doux = (k: number): number => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x); };
 
+/** L'attaque dont ce geste joue l'entrée : lui-même, ou celle qui suit le contrôle quand il entre dans les jambes. */
+export const entreeDe = (id: string): string => { const X = C.reflexe.controles[id]; return X?.tenue ? X.suite : id; };
+
 const angles = new Map<string, number>();
 /** De combien la ligne entre les deux bassins est tournée, dans le clip, là où la scène de la prise `id` commence (radians). */
 export function anglePrise(id: string): number {
@@ -33,7 +36,8 @@ export interface Subi { clip: string; t: number; tourne: number; fondu: number }
 export function subirElan(e: EtatTapis, j: Qui, deja: boolean): Subi | null {
   const g = e.l[autre(j)].geste; if (!g || e.l[j].geste) return null;
   // Une feinte commence comme une double jambe : il réagit comme si c'en était une (même durée, même avancée de l'autre), puis revient en garde.
-  const feinte = g.id === 'feinte', id = feinte ? 'double-jambe' : g.id; if (!attaqueDe(id)) return null;
+  // Le Contrôle jambe est une vraie entrée dans les jambes : celle de la Single leg (Corentin, 25/12/2026).
+  const feinte = g.id === 'feinte', id = feinte ? 'double-jambe' : entreeDe(g.id); if (!attaqueDe(id)) return null;
   const duree = feinte ? C.attaques[id].elanS * e.elan[autre(j)] * (e.mode === 'reflexe' ? C.reflexe.elan : 1) : g.duree, reste = Math.max(0, duree - g.age), part = Math.min(1, g.age / g.duree);
   let trop = distance(e) - distanceEntree(id), avance = g.avance ?? 0;
   if (feinte) { avance = Math.min(C.entree.vitesseMS, Math.max(-C.entree.vitesseMS, trop / duree)); trop -= avance * g.age; }

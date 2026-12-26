@@ -3444,7 +3444,7 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       - **Sprawl** : il arrête une attaque aux jambes, touché au signal. Sur un Hanché, touché au signal, il l'empêche aussi (le défenseur
         est trop bas), sans punir l'attaquant ; mais une fois sur deux celui-ci passe dans le dos (ceinture arrière, 2 points).
       - **Single leg** : la simple jambe, d'un peu plus loin, 2 points.
-      - **Contrôle jambe** : on verrouille la jambe dans ses bras sans faire tomber (voir « L'accrochage ») ; la suite : Single leg.
+      - **Contrôle jambe** : on entre dans les jambes et on garde la jambe entre les siennes, debout, sans faire tomber (voir « L'accrochage ») ; la suite : Single leg ou Impact.
       - **Matraquage** (au contact) : on s'accroche à la tête et au bras et on tire fort vers le bas ; sa barre baisse beaucoup.
       - **Feinte** : sa barre baisse s'il mord. Le Matraquage et la Feinte **allument le signal de sprawl chez l'adversaire**, comme
         une vraie attaque : s'il sprawle, il a mordu, et on peut passer dans son dos.
@@ -3460,6 +3460,12 @@ Plan : `docs/monde-ouvert/plan-combats-3d.md`. Règles sans affichage : `src/mot
       - **La prise qui suit** (nuque : Hanché, 4 points ; jambe : Single leg, 2 points) passe à coup sûr si l'autre n'a pas défendu
         l'accrochage. Lancée pendant son effort, elle se défend au signal, comme d'habitude.
       - **Jambe tenue** : celui qui tient dirige les deux avec son joystick ; il peut emmener l'autre hors du tapis (1 point).
+        À l'image (Corentin, 25/12/2026, après essai) : une vraie entrée dans les jambes, même quand ils étaient accrochés debout, puis il se
+        relève avec la jambe de l'autre entre les siennes (`controles.controle-jambe.tenue`).
+        - **Single leg** finit l'action : 2 points, à coup sûr si l'autre n'a pas défendu.
+        - **Impact 2 jambes** : il attrape la deuxième jambe, le soulève et le met sur le dos : 4 points. L'autre peut encore l'arrêter au
+          Sprawl, au signal (QCM). Le nom affiché est alors « Double jambe soulevée ».
+        - Dégagé, défendu ou 5 secondes passées : ils reviennent en garde.
       - **Accrochés à la nuque** : les deux poussent avec leur joystick ; le plus endurant pousse plus fort. Pousser fatigue.
       - **Le contre** : tenu à la nuque, on lance son propre Hanché seulement si on a plus d'endurance que l'autre (il peut le défendre au
         signal) ; sinon il échoue et fatigue. Pas de contre quand la jambe est tenue.

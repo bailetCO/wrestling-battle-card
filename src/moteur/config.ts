@@ -3929,7 +3929,7 @@ export const REGLES = {
       // à l'élan ; `elanPriseS` : de l'élan à sa prise (c'est la même scène qui continue). Le défenseur entre dans la prise quand l'autre
       // est à `entreM` mètres au plus de la distance où elle commence, étalé sur la part `part` de l'élan qui reste (`fonduMinS` au moins) ; devant une
       // feinte, il suit la double jambe jusqu'à sa seconde `feinteS`, comme celui qui la fait. Les contrôles du style Réflexe : le début de la
-      // poussée à la tête jusqu'à `nuqueS`, celui de la simple jambe jusqu'à `jambeS`. `lancee` : la posture que l'on quitte continue sur sa vitesse, freinée (`frein`, par
+      // poussée à la tête jusqu'à `nuqueS`. `lancee` : la posture que l'on quitte continue sur sa vitesse, freinée (`frein`, par
       // seconde) ; un membre au plus à `maxRadS` (rad/s) ; plus vite que `sautMS` (m/s) ou `sautRadS`, ou après un trou de `trouS` secondes, c'est un saut : on l'ignore.
       raccords: {
         // La prise mène au sol sans temps mort : `arrivee` : combien de secondes de clip après la chute les corps partent vers leur position au sol
@@ -3943,7 +3943,7 @@ export const REGLES = {
         // `essais` fois (`monte` secondes de clip de plus), puis lâche à `lacheS` et recule en garde : ses bras se
         // desserrent en `desserreS` secondes ; `elan` : la part du recul faite d'emblée (0 : il démarre lentement, 1 : il part à pleine vitesse).
         emprunt: { souleve: { tient: 1, monte: 0.07, serreS: 0.6, essais: 2, lacheS: 1.75, desserreS: 0.6, elan: 1 } } as Record<string, { tient: number; monte: number; serreS: number; essais: number; lacheS: number; desserreS: number; elan: number }>,
-        gardeElanS: 0.2, elanPriseS: 0.1, entreM: 1.3, sortM: 0.1, part: 0.9, fonduMinS: 0.12, feinteS: 0.55, nuqueS: 0.4, jambeS: 0.6, provocS: 0.42, lancee: { frein: 8, sautMS: 7, maxRadS: 3, sautRadS: 25, trouS: 0.12 } },
+        gardeElanS: 0.2, elanPriseS: 0.1, entreM: 1.3, sortM: 0.1, part: 0.9, fonduMinS: 0.12, feinteS: 0.55, nuqueS: 0.4, provocS: 0.42, lancee: { frein: 8, sautMS: 7, maxRadS: 3, sautRadS: 25, trouS: 0.12 } },
       // Le contact debout (Corentin, 24/12/2026 ; src/moteur/contact-debout.ts, src/monde/contact-debout.ts) : affichage seulement. De près, en
       // garde, les deux s'accrochent : une main sur la nuque de l'autre, l'autre main sur son bras, les têtes collées. `prendM` : ils se
       // prennent à cette distance (m, entre les bassins) tenue `delaiS` secondes, en `prendS` ; ils se lâchent au-delà de `lacheM`, ou dès
@@ -4108,9 +4108,10 @@ export const REGLES = {
         ],
         noms: { 'double-jambe': 'Impact 2 jambes', 'simple-jambe': 'Single leg', 'tour-de-hanche': 'Hanché', snap: 'Matraquage', feinte: 'Feinte', 'controle-jambe': 'Contrôle jambe', 'controle-nuque': 'Contrôle nuque', sprawl: 'Sprawl' } as Record<string, string>,
         controles: {
-          'controle-jambe': { nom: 'Contrôle jambe', portee: 1.8, elanS: 0.4, tenuS: 2.2, cout: 6, equilibre: -16, suite: 'simple-jambe', parade: 'sprawl', contre: false, tientM: 0.9, tenue: { clip: 'simple-jambe', prendS: 2, vite: 1.9, gardeS: 3.35, deS: 3.5 } },
+          'controle-jambe': { nom: 'Contrôle jambe', portee: 1.8, elanS: 0.4, tenuS: 2.2, cout: 6, equilibre: -16, suite: 'simple-jambe', parade: 'sprawl', contre: false, tientM: 0.9, 
+            tenue: { clip: 'jambe-tenue', prendS: 0.25, vite: [0.7, 1.7], gardeS: 1.1, souffle: [0.1, 0.25], suites: { 'simple-jambe': { clip: 'jambe-tenue-single', aS: 0.6, sceneS: 3.5 }, 'double-jambe': { clip: 'double-jambe-soulevee', aS: 0.55 } } } },
           'controle-nuque': { nom: 'Contrôle nuque', portee: 1.5, elanS: 0.36, tenuS: 1.9, cout: 5, equilibre: -14, suite: 'tour-de-hanche', parade: 'nuque', contre: true, tientM: 1.15 },
-        } as Record<string, { nom: string; portee: number; elanS: number; tenuS: number; cout: number; equilibre: number; suite: string; parade: 'sprawl' | 'nuque'; contre: boolean; tientM: number; tenue?: { clip: string; prendS: number; vite: number; gardeS: number; deS: number } }>,
+        } as Record<string, { nom: string; portee: number; elanS: number; tenuS: number; cout: number; equilibre: number; suite: string; parade: 'sprawl' | 'nuque'; contre: boolean; tientM: number; tenue?: { clip: string; prendS: number; vite: [number, number]; gardeS: number; souffle: [number, number]; suites: Record<string, { clip: string; aS: number; sceneS?: number }> } }>,
         // L'accrochage (Corentin, 25/12/2026) : un contrôle au contact prend toujours, sauf si l'autre attaque. Il tient jusqu'à la prise,
         // jusqu'à ce que l'autre se dégage (Sprawl ou Contrôle nuque : `effortS` secondes d'effort), ou `dureeS` secondes au plus.
         // - La prise du contrôle (`suite` : Hanché à la nuque, Single leg à la jambe) passe à coup sûr si l'autre n'a pas défendu ;
@@ -4121,8 +4122,11 @@ export const REGLES = {
         // - Tenu à la nuque, il contre avec son Hanché s'il a plus d'endurance ; sinon il échoue et attend `echecS`.
         // - `tientM` : la distance où ils se tiennent, rejointe à `serreMS` ; `ecarteM` : le pas de recul de chacun à la fin ; `allure` :
         //   le pas montré à l'écran.
-        // - `tenue` (jambe) : la jambe verrouillée dans les bras, prise dans le mouvement de la Single leg : on l'attrape à
-        //   l'instant `prendS`, on la monte (`vite` : secondes de clip par seconde) jusqu'à `gardeS`, on la tient là, et la prise réussie repart de `deS` (`tientM` : l'écart des bassins à cet instant).
+        // - `tenue` (jambe ; Corentin, 25/12/2026 : « une rentrée dans les jambes, et je garde la jambe entre mes jambes en étant debout ») :
+        //   l'élan est l'entrée de la Single leg ; puis, dans `clip`, il attrape la jambe à genoux jusqu'à `prendS`, puis se relève jusqu'à
+        //   `gardeS`, la jambe entre les siennes (`vite` : secondes de clip par seconde, avant et après `prendS`). `souffle` : de combien il plie sur place, puis en marchant (secondes de clip).
+        //   `suites` : les prises qui partent de là sans la lâcher. Pendant leur élan, `clip` jusqu'à `aS` ; puis la scène de la prise repart de sa
+        //   seconde `sceneS`, ou (Impact : il attrape la deuxième jambe et le soulève) ce clip continue (`prisesChoisies.tenue`).
         // - L'ordinateur, du niveau 0 au 12 : `vite` : la part des fois où il se dégage tout de suite (après `viteS`, sinon `lentS`) ;
         //   `suiteS` : le temps avant sa prise quand il tient ; `contreP` : la part des fois où il contre, s'il est plus endurant.
         accroche: {
@@ -4539,7 +4543,11 @@ export const REGLES = {
       clips: {
         'renversement-arriere': { nom: 'Renversement arrière', choc: 2.2, arrivee: 0.3 },
         suplex: { nom: 'Suplex', choc: 2.5, arrivee: 2.1 },
-      } as Record<string, { nom: string; choc: number; arrivee: number }>,
+        'double-jambe-soulevee': { nom: 'Double jambe soulevée', choc: 2.35, arrivee: 0.05, depart: 0.55 },
+      } as Record<string, { nom: string; choc: number; arrivee: number; depart?: number }>,
+      // `depuisTenue` : la prise des règles qui, partie d'une jambe déjà tenue (Style Réflexe), se montre toujours avec ce clip, sans option ;
+      // l'élan en a déjà joué le début, jusqu'à `depart`.
+      depuisTenue: { 'double-jambe': 'double-jambe-soulevee' } as Record<string, string>,
       // `apres` : après la chute, une seconde de la prise des règles en montre autant du clip ; `fonduS` : de l'élan à la prise.
       apres: 1, fonduS: 0.3,
     },

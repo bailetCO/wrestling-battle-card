@@ -70,6 +70,7 @@ export interface Scene {
   /** `danger` (Folkstyle) : la prise met tout de suite l'autre en danger ; le décompte part de ces secondes. `dos` : l'autre finit sur le
    *  dos, et il y est tenu, ou il roule aussitôt à plat ventre ; sans rien : il finit à plat ventre. */
   suite: { type: 'debout' } | { type: 'sol'; dessus: Qui; danger?: number; dos?: 'tenu' | 'roule' };
+  /** Style Réflexe : la prise est partie d'une jambe déjà tenue. */ tenue?: boolean;
   /** Quelqu'un est sorti du cercle avant les points : la prise est arrêtée, les corps finissent leur chute, on revient au centre. */ hors?: boolean;
 }
 /** Au sol : le curseur va et vient sur la jauge (sa place se lit avec `curseurSol`) ; chacun a sa zone dorée (`zoneSol`). */
@@ -164,10 +165,10 @@ export const margeBord = (l: Lutteur): number => C.tapis.rayonM - C.tapis.piedM 
 export const estTenu = (e: EtatTapis, j: Qui): boolean => e.phase === 'debout' && ((!!e.accroche && e.accroche.qui !== j) || !!e.l[autre(j)].geste?.acquis);
 /** Tenu à la nuque, il contre avec son propre Hanché seulement s'il a plus d'endurance que celui qui le tient (Corentin, 25/12/2026). */
 export const peutContrer = (e: EtatTapis, j: Qui): boolean => !!e.accroche && e.accroche.qui !== j && RX.controles[e.accroche.par].contre && e.l[j].endurance > e.l[autre(j)].endurance;
-/** La tenue de l'accrochage que cette attaque suit (la jambe dans les bras), s'il y en a une. */
-export const tenueDe = (id: string) => Object.values(RX.controles).find((K) => K.suite === id)?.tenue;
-/** L'instant du clip montré après `age` secondes de tenue : il attrape la jambe, puis il la monte. */
-export const montee = (T: { prendS: number; vite: number; gardeS: number }, age: number): number => Math.min(T.gardeS, T.prendS + age * T.vite);
+/** La tenue de l'accrochage d'où cette attaque peut partir sans lâcher (la jambe entre les siennes), s'il y en a une. */
+export const tenueDe = (id: string) => Object.values(RX.controles).find((K) => K.tenue?.suites[id])?.tenue;
+/** L'instant du clip montré après `age` secondes de tenue : il attrape la jambe à genoux, puis il se relève avec elle. */
+export const montee = (T: { prendS: number; vite: readonly [number, number]; gardeS: number }, age: number): number => Math.min(T.gardeS, age * T.vite[0], T.prendS) + borne((age - T.prendS / T.vite[0]) * T.vite[1], 0, T.gardeS - T.prendS);
 /** L'attaque qui suit l'accrochage : elle passe à coup sûr tant que l'autre n'a pas défendu. */
 const suiteAcquise = (e: EtatTapis, j: Qui, id: string): boolean => !!e.accroche && e.accroche.qui === j && e.accroche.effort === null && RX.controles[e.accroche.par].suite === id;
 
@@ -456,7 +457,7 @@ export function instantsDesScenes(): [string, Version, number][] {
   out.push(...instantsDuSol());
   for (const id of PREPARATIONS) { const P = C.preparer[id]; if ('scene' in P) out.push([P.scene.action, 'reussie', P.scene.deS], [P.scene.action, 'reussie', P.scene.jusquaS]); }
   // La Single leg qui part d'une jambe déjà tenue.
-  for (const K of Object.values(RX.controles)) if (K.tenue) for (const a of [K.tenue.clip, POS.ventre[K.tenue.clip]]) if (a) out.push([a, 'reussie', K.tenue.deS]);
+  for (const K of Object.values(RX.controles)) for (const [id, x] of Object.entries(K.tenue?.suites ?? {})) if (x.sceneS !== undefined) for (const a of [id, POS.ventre[id]]) if (a) out.push([a, 'reussie', x.sceneS]);
   // La saisie des prises bloquées sans scène à elles (src/moteur/emprunt.ts).
   for (const [id, x] of Object.entries(C.raccords.emprunt)) out.push([id, 'reussie', x.tient]);
   return out;
@@ -680,7 +681,8 @@ function resoudreAttaque(e: EtatTapis, ev: Evenement[], j: Qui, h: Hasard) {
     else if (e.manuel[o] && r) dire(ev, 'Défendu', '', tonDe(o, 'or', 'bleu'), o);
   }
   if (!g.grande && A.famille === 'projection') a.rang++;
-  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : (rx ? RX.noms[g.id] : undefined) ?? A.nom, points, suite, de: g.tenait !== undefined && version === 'reussie' ? tenueDe(g.id)!.deS : debutScene(g.id, action) });
+  const tient = g.tenait !== undefined && version === 'reussie'; // il tenait déjà la jambe : la prise continue de là
+  lancerScene(e, ev, { action, version, meneur: j, titre: g.grande ? 'Grande Prise' : (rx ? RX.noms[g.id] : undefined) ?? A.nom, points, suite, de: (tient && tenueDe(g.id)?.suites[g.id].sceneS) || debutScene(g.id, action), ...(tient ? { tenue: true } : {}) });
 }
 /** L'autre est « ouvert » : il a mordu à la feinte, son bras a été tiré, ou sa tête claquée. */
 function ouvrir(e: EtatTapis, ev: Evenement[], j: Qui, id: Preparation, equilibre: number, dos = id === 'tirade') {
@@ -710,9 +712,10 @@ function resoudrePreparer(e: EtatTapis, ev: Evenement[], j: Qui, id: Preparation
 /** Style Réflexe : un contrôle (jambe, nuque) arrive au bout de son élan. Au contact, il prend toujours, sauf si l'autre attaque : les deux
  *  sont accrochés (Corentin, 25/12/2026 ; avant : une chance sur deux ou trois, et l'autre tenu deux secondes). */
 function resoudreControle(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
-  const l = e.l[j], o = autre(j), lui = e.l[o], K = RX.controles[id], defendu = !!l.geste?.reaction || lui.geste?.id === 'sprawl' || lui.geste?.id === 'post';
+  const l = e.l[j], o = autre(j), lui = e.l[o], K = RX.controles[id], defendu = !!l.geste?.reaction || lui.geste?.id === 'sprawl' || lui.geste?.id === 'post', entre = (l.geste?.avance ?? 0) * (l.geste?.duree ?? 0);
   l.geste = null; l.recharge = C.recharges.defense;
-  if (distance(e) > K.portee + 0.4 || (lui.geste && ATT[lui.geste.id])) {
+  // (`entre` : le chemin fait en entrant dans les jambes ; il ne rallonge pas la portée.)
+  if (distance(e) + entre > K.portee + 0.4 || (lui.geste && ATT[lui.geste.id])) {
     // Raté : il s'est découvert. Il reste ouvert et ne peut plus attaquer un moment.
     perdre(l, C.equilibre.prepRatee); l.ouvert = RX.puni.ouvertS * RX.puni.controleRate; l.ouvertPar = null; l.dos = false; l.repli = RX.puni.repliS * RX.puni.controleRate;
     eclat(ev, j, 'rouge'); dire(ev, 'Raté', '', tonDe(j, 'rouge', 'bleu'), j); return;
@@ -795,20 +798,23 @@ function demander(e: EtatTapis, ev: Evenement[], j: Qui, id: string) {
   const l = e.l[j], o = autre(j), lui = e.l[o], A = ATT[id];
   // Accroché, il se dégage : un court effort, pendant lequel l'autre peut encore attaquer, mais plus à coup sûr.
   if (tenu && !A) { payer(l, C.couts[id as Defense]); K.effort = Math.min(RX.accroche.effortS * 0.6, e.fenetrePlus?.[j] ?? 0); eclat(ev, j, 'bleu'); return; }
-  const acquis = suiteAcquise(e, j, id), tenait = K && !tenu && RX.controles[K.par].suite === id ? RX.controles[K.par].tenue : undefined, tenaitA = tenait ? montee(tenait, K!.age) : 0;
+  const acquis = suiteAcquise(e, j, id), tenait = K && !tenu && RX.controles[K.par].tenue?.suites[id] ? RX.controles[K.par].tenue : undefined, tenaitA = tenait ? montee(tenait, K!.age) : 0;
   if (K && A) { delete e.accroche; if (tenu) { l.ouvert = 0; l.ouvertPar = null; dire(ev, 'Contre !', '', tonDe(j, 'or', 'rouge'), j); } }
   const neuf = (duree: number, grande = false): Geste => ({ id, age: 0, duree, reaction: null, grande });
   if (A) {
     const grande = A.famille === 'projection' && grandePrete(l);
     l.geste = neuf(A.elanS * e.elan[j] * (e.mode === 'reflexe' && !acquis ? RX.elan : 1), grande); if (acquis) l.geste.acquis = true; if (tenait) l.geste.tenait = tenaitA; payer(l, A.cout);
     // Il fonce vers l'autre pendant son élan, pour arriver là où la scène filmée commence.
-    l.geste.avance = borne((distance(e) - (tenait ? RX.controles[K!.par].tientM : distanceEntree(id))) / l.geste.duree, -C.entree.vitesseMS, C.entree.vitesseMS); l.calme = 0; l.averti = false; l.feinteS = Infinity;
+    l.geste.avance = borne((distance(e) - (tenait?.suites[id].sceneS ? RX.controles[K!.par].tientM : distanceEntree(id))) / l.geste.duree, -C.entree.vitesseMS, C.entree.vitesseMS); l.calme = 0; l.averti = false; l.feinteS = Infinity;
     if (lui.geste?.id === 'provocation') l.geste.danse = true;
     return;
   }
   // La Provocation : il joue sa célébration, sans défense.
   if (id === 'provocation') { l.geste = neuf(RX.provocation.dureeS); l.provoc = RX.provocation.rechargeS; if (lui.geste && ATT[lui.geste.id]) lui.geste.danse = true; dire(ev, 'Provocation', '', tonDe(j, 'or', 'bleu'), j); return; }
-  if (RX.controles[id]) { const K = RX.controles[id]; l.geste = neuf(K.elanS * e.elan[j]); payer(l, K.cout); l.calme = Math.max(0, l.calme - C.passivite.preparerS); return; }
+  if (RX.controles[id]) { const K = RX.controles[id]; l.geste = neuf(K.elanS * e.elan[j]); payer(l, K.cout);
+    // La jambe : il entre dans les jambes comme pour sa prise, et arrive sur lui.
+    if (K.tenue) l.geste.avance = borne((distance(e) - distanceEntree(K.suite)) / l.geste.duree, 0, C.entree.vitesseMS);
+    l.calme = Math.max(0, l.calme - C.passivite.preparerS); return; }
   if (estPreparation(id)) { l.geste = neuf(C.preparer[id].elanS * e.elan[j]); payer(l, C.preparer[id].cout); l.calme = Math.max(0, l.calme - C.passivite.preparerS); return; }
   // La défense à la main (expert) : sprawl ou bloquer.
   const D = id as Defense;
