@@ -4580,7 +4580,7 @@ export const REGLES = {
       // mouvement d'origine, et les clips que « Voir » enchaîne ; `clips` : les autres, dans l'ordre des cartes.
       boutons: {
         impact: { nom: 'Impact', points: '4 points · 3 en Folkstyle', base: { nom: 'Impact 2 jambes, Hanché', texte: 'Selon ton style de lutte.', clips: ['double-jambe', 'tour-de-hanche'] }, clips: ['renversement-arriere', 'double-jambe-entree', 'bras-volee'] },
-        grande: { nom: 'Grande Prise', points: '5 points · 3 en Folkstyle', base: { nom: 'Arraché', texte: 'Le mouvement d’origine.', clips: ['arrache'] }, clips: ['suplex'] },
+        grande: { nom: 'Grande Prise', points: '5 points · 3 en Folkstyle', base: { nom: 'Arraché', texte: 'Le mouvement d’origine.', clips: ['arrache'] }, clips: ['suplex', 'bras-tete'] },
       } as Record<'impact' | 'grande', { nom: string; points: string; base: { nom: string; texte: string; clips: string[] }; clips: string[] }>,
       textes: { choisie: 'Choisie', choisir: 'Choisir', voir: 'Voir', image: 'ui/prime-time/prise-{id}.webp',
         aide: 'Seul le mouvement change : mêmes points, mêmes chances. Ton adversaire voit la prise que tu as choisie. Une attaque arrêtée garde son mouvement d’origine.',
@@ -4597,6 +4597,7 @@ export const REGLES = {
         'double-jambe-soulevee': { nom: 'Double jambe soulevée', choc: 2.35, arrivee: 0.05, depart: 0.55 },
         'double-jambe-entree': { nom: 'Double jambe soulevée', texte: 'Les deux jambes, puis soulevé.', choc: 2.35, arrivee: 0.05 },
         'bras-volee': { nom: 'Bras à la volée', texte: 'Par-dessus l’épaule.', choc: 2.55, arrivee: 0.3 },
+        'bras-tete': { nom: 'Bras-tête arraché', texte: 'Le pont, puis la bascule.', choc: 2.8, arrivee: 2.1 },
       } as Record<string, { nom: string; texte?: string; choc: number; arrivee: number; depart?: number }>,
       // `depuisTenue` : la prise des règles qui, partie d'une jambe déjà tenue (Style Réflexe), se montre toujours avec ce clip, sans option ;
       // l'élan en a déjà joué le début, jusqu'à `depart`.
