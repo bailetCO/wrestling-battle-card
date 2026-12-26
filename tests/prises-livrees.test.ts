@@ -33,7 +33,7 @@ test('dans chaque clip livré, les corps ne se traversent pas et ne passent pas 
 
 test('raccourcies : l’autre est en l’air avant le choc, le haut du dos au tapis juste après, et tout tient dans la prise des règles', () => {
   for (const c of CLIPS) {
-    const { choc } = P.clips[c], dos = (t: number) => corpsClip(c, t)[1].find((b) => b.nom === 'buste')!.b[1];
+    const { choc } = P.clips[c], dos = (t: number) => { const D = corpsClip(c, t)[1]; return c === 'bras-tete' ? D.find((b) => b.nom === 'bassin')!.a[1] : D.find((b) => b.nom === 'buste')!.b[1]; }; // (bras-tête : il tombe sur le bassin, les épaules tenues sur le buste de l'autre)
     assert.ok(dos(choc + 0.1) < 0.3, `${c} : le dos à ${dos(choc + 0.1).toFixed(2)} m après le choc`); assert.ok(dos(choc - 0.5) > 0.6, `${c} : ${dos(choc - 0.5).toFixed(2)} m avant le choc`);
     assert.ok(dureeFichier(fichiers[c], 'reussie') < 5, c);
   }
@@ -85,13 +85,14 @@ function jouer(X: Awaited<ReturnType<typeof lancerSansEcran>>, id: string, mode:
 }
 // (La dernière lancée est celle dont on lit les clés.)
 const sans = await lancerSansEcran(), avec = await lancerSansEcran({ prises: CHOIX_ESSAI, prisesAdverses: CHOIX_ESSAI });
-// Les prises suivantes du bouton Impact, une par une (étape 3).
-const SUITE = ['double-jambe-entree', 'bras-volee'], TOUS: typeof CAS = [...CAS, ...SUITE.flatMap((c) => CAS.filter((x) => x[3] === 'renversement-arriere').map(([id, m, g]) => [id, m, g, c] as (typeof CAS)[number]))];
+// Les prises suivantes, une par une (étape 3) : celles du bouton Impact, puis celles de la Grande Prise.
+const SUITE = [...P.boutons.impact.clips, ...P.boutons.grande.clips].filter((c) => !clipsChoisis(CHOIX_ESSAI).includes(c)), GRANDE = (c: string) => P.boutons.grande.clips.includes(c);
+const TOUS: typeof CAS = [...CAS, ...SUITE.flatMap((c) => CAS.filter((x) => x[2] === GRANDE(c)).map(([id, m, g]) => [id, m, g, c] as (typeof CAS)[number]))];
 
 test('en combat, dans les trois styles : la bonne animation, sans corps qui se traversent ni membre qui claque, jusqu’au sol', async () => {
   let X = avec, choix = '';
   for (const [id, mode, grande, clip] of TOUS) for (const pas of [1 / 60, 1 / 30]) for (const cap of [0.4, 2.3]) for (const qui of [0, 1] as const) {
-    if (SUITE.includes(clip) && choix !== clip) { X = await lancerSansEcran({ prises: { impact: clip }, prisesAdverses: { impact: clip } }); choix = clip; }
+    if (SUITE.includes(clip) && choix !== clip) { const p = GRANDE(clip) ? { grande: clip } : { impact: clip }; X = await lancerSansEcran({ prises: p, prisesAdverses: p }); choix = clip; }
     const v = jouer(X, id, mode, grande, pas, cap, qui), nom = `${clip} ${mode} à ${Math.round(1 / pas)} images/s, lutteur ${qui}`; let avant: [Corps, Corps] | null = null;
     assert.ok(v.images.some((x) => x.cle.startsWith(`scene-${clip}-`)), `${nom} : pas montrée`);
     for (const x of v.images) {

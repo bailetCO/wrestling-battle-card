@@ -43,14 +43,19 @@ interface Prise { source: string; technique?: string; temps: [number, number][];
    *  règles : placeDepuis ; de l'autre côté, le jeu montre le clip en miroir). */ sol: { de: number; a: number; cote: 1 | -1; /** En passant par la pose d'une prise déjà fabriquée [prise, seconde]. */ par?: [string, number] };
   /** L'attaquant entre dans la prise : il part `m` (tailles de corps) plus loin, et il est à sa place à la seconde `a`. */ entre?: { m: number; a: number };
   /** Celui qui vole passe `x` (tailles de corps) plus sur le côté, de `de` à `a` : les corps du jeu sont plus épais que ceux de la vidéo. */ ecarte?: { x: number; de: number; a: number };
-  /** Ses bras passent derrière lui dans la vidéo, ce que les épaules du jeu ne font pas : entre ces secondes de la livraison, ils restent devant. */ bras?: { de: number; a: number } }
+  /** Ses bras passent derrière lui dans la vidéo, ce que les épaules du jeu ne font pas : entre ces secondes de la livraison, ils restent devant. `qui: 1` : les bras de
+   *  celui qui vole, quand la livraison les change de côté d'un coup. */ bras?: { de: number; a: number; qui?: 0 | 1 }[];
+  /** Dans la livraison, ses jambes sautent d'une place à l'autre : entre ces secondes de la livraison, tout son corps y va d'un trait et s'y pose. */ pose?: { de: number; a: number } }
 const PRISES: Record<string, Prise> = {
   // Bras dessus, bras dessous ; il s'assoit sous l'autre en reculant et le renverse par-dessus lui. (3,2 s livrées.)
   'renversement-arriere': { source: 'cocoach-renversement-arriere.json', temps: [[0, 0.05], [0.9, 0.6], [1.45, 1.1], [1.9, 1.5], [2.5, 2.08], [3.4, 2.7]], serre: { a: [[0, 3.4]], d: [[0, 1.5]] }, sol: { de: 2.35, a: 3.4, cote: -1 } },
   // Il ceinture l'autre au-dessus des bras, se cambre et le jette par-dessus lui. (2,6 s livrées, choc à 1,8 s.)
   suplex: { source: 'techniques_lutte3d_jeu.glb', technique: 'suplex', temps: [[0, 0.25], [1.1, 0.62], [2.0, 1.15], [2.65, 1.8], [3.2, 2.2], [4.7, 2.6]], serre: { a: [[0, 2.9]], d: [[0, 1.2]] }, sol: { de: 2.7, a: 4.7, cote: -1, par: ['renversement-arriere', 2.8] }, entre: { m: 0.12, a: 0.8 } },
   // Il attrape un bras, pivote dos à l'autre, le charge sur ses hanches et le jette par-dessus son épaule. (2,6 s livrées, choc à 1,6 s.)
-  'bras-volee': { source: 'techniques_lutte3d_jeu.glb', technique: 'bras', temps: [[0, 0.03], [0.45, 0.26], [0.9, 0.55], [1.2, 0.72], [2.55, 1.53], [2.9, 1.75], [4.45, 2.2]], serre: { a: [[0.3, 2.9]], d: [] }, sol: { de: 2.9, a: 4.45, cote: -1 }, entre: { m: 0.12, a: 0.6 }, ecarte: { x: -0.04, de: 0.9, a: 1.6 }, bras: { de: 0.2, a: 1.4 } },
+  'bras-volee': { source: 'techniques_lutte3d_jeu.glb', technique: 'bras', temps: [[0, 0.03], [0.45, 0.26], [0.9, 0.55], [1.2, 0.72], [2.55, 1.53], [2.9, 1.75], [4.45, 2.2]], serre: { a: [[0.3, 2.9]], d: [] }, sol: { de: 2.9, a: 4.45, cote: -1 }, entre: { m: 0.12, a: 0.6 }, ecarte: { x: -0.04, de: 0.9, a: 1.6 }, bras: [{ de: 0.2, a: 1.4 }] },
+  // Il enferme le bras et la tête, part en arrière, jette l'autre par-dessus lui, puis bascule pour finir dessus. (6,5 s livrées, choc à 4,5 s.)
+  // Il entre dans la prise en tirant l'autre vers le bas (`entre`) : sinon les deux têtes se cognent.
+  'bras-tete': { source: 'cocoach-bras-tete.json', temps: [[0, 0.4], [0.6, 1.0], [1.05, 2.1], [1.42, 2.95], [1.82, 3.6], [2.06, 3.78], [2.74, 4.47], [3.0, 4.8], [3.8, 5.5], [4.4, 5.95], [4.9, 6.1]], serre: { a: [[0.95, 3.0]], d: [] }, sol: { de: 4.2, a: 4.9, cote: 1 }, entre: { m: 0.27, a: 1.0 }, pose: { de: 5.5, a: 5.9 }, bras: [{ de: 1.9, a: 2.6, qui: 1 }, { de: 3.75, a: 4.2, qui: 1 }] },
 };
 
 /** Plusieurs mouvements mis bout à bout (l'accrochage du Contrôle jambe ; Corentin, 25/12/2026) : chaque morceau joue `source` de la seconde
@@ -176,12 +181,16 @@ function meler(a: Corps, b: Corps, k: number, q: number): Corps {
 function fabriquer(nom: string, dossier: string): FichierClip {
   const P = PRISES[nom], chemin = join(dossier, P.source), L = chemin.endsWith('.glb') ? lireGlb(chemin, P.technique!, NOMS) : lireJeu(chemin);
   for (let i = 1; i < L.images.length; i++) for (const q of [0, 1]) for (const k of [3, 4, 5]) L.images[i][q][k] -= 2 * Math.PI * Math.round((L.images[i][q][k] - L.images[i - 1][q][k]) / (2 * Math.PI));
-  // Les bras de l'attaquant : de la seconde `de` à la seconde `a` de la livraison, droit de l'un à l'autre ; ensuite, au tour que le jeu permet.
-  if (P.bras) {
-    const [i0, i1] = [P.bras.de, P.bras.a].map((s) => Math.round(s * L.ips)), ks = NOMS.flatMap((n, k) => (/ras(Gauche|Droit)$/.test(n) ? [k] : []));
-    for (const im of L.images.slice(i1)) for (const k of ks) if (NOMS[k].startsWith('bras')) im[0][k] -= 2 * Math.PI * Math.round((im[0][k] - (bornes[k][0] + bornes[k][1]) / 2) / (2 * Math.PI));
-    const x = L.images[i0][0], y = L.images[i1][0];
-    for (let i = i0 + 1; i < i1; i++) { const w = (i - i0) / (i1 - i0), u = w * w * (3 - 2 * w); for (const k of ks) L.images[i][0][k] = x[k] + (y[k] - x[k]) * u; }
+  // Les bras (de l'attaquant, sauf `qui`) : de la seconde `de` à la seconde `a` de la livraison, droit de l'un à l'autre ; ensuite, au tour que le jeu permet.
+  for (const B of P.bras ?? []) {
+    const q = B.qui ?? 0, [i0, i1] = [B.de, B.a].map((s) => Math.round(s * L.ips)), ks = NOMS.flatMap((n, k) => (/ras(Gauche|Droit)$/.test(n) ? [k] : []));
+    for (const im of L.images.slice(i1)) for (const k of ks) if (NOMS[k].startsWith('bras')) im[q][k] -= 2 * Math.PI * Math.round((im[q][k] - (bornes[k][0] + bornes[k][1]) / 2) / (2 * Math.PI));
+    const x = L.images[i0][q], y = L.images[i1][q];
+    for (let i = i0 + 1; i < i1; i++) { const w = (i - i0) / (i1 - i0), u = w * w * (3 - 2 * w); for (const k of ks) L.images[i][q][k] = x[k] + (y[k] - x[k]) * u; }
+  }
+  if (P.pose) {
+    const [i0, i1] = [P.pose.de, P.pose.a].map((s) => Math.round(s * L.ips)), x = L.images[i0][0], y = L.images[i1][0];
+    for (let i = i0 + 1; i < i1; i++) { const w = 1 - (i - i0) / (i1 - i0); L.images[i][0] = meler(x, y, 1 - w * w, 0); }
   }
   // Au temps du jeu : une horloge douce entre les repères.
   const T = P.temps, fin = T.at(-1)![0], n = Math.round(fin * IPS) + 1;
