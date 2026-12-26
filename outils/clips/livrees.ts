@@ -40,7 +40,7 @@ function lireJeu(chemin: string): Livraison {
 /** Une prise à fabriquer. `temps` : [seconde du clip, seconde de la livraison]. `serre` : quand chaque main tient (secondes du clip). */
 interface Prise { source: string; technique?: string; temps: [number, number][]; serre: { a: [number, number][]; d: [number, number][] };
   /** De la seconde `de` à la seconde `a` du clip, ils rejoignent la position « sur le dos » du combat au sol, l'attaquant du côté `cote` (celui des
-   *  règles : placeDepuis ; de l'autre côté, le jeu montre le clip en miroir). */ sol: { de: number; a: number; cote: 1 | -1; /** En passant par la pose d'une prise déjà fabriquée [prise, seconde]. */ par?: [string, number] };
+   *  règles : placeDepuis ; de l'autre côté, le jeu montre le clip en miroir). */ sol: { de: number; a: number; cote: 1 | -1; /** Une prise à 2 points : il finit à plat ventre, pas sur le dos. */ ventre?: true; /** En passant par la pose d'une prise déjà fabriquée [prise, seconde]. */ par?: [string, number] };
   /** L'attaquant entre dans la prise : il part `m` (tailles de corps) plus loin, et il est à sa place à la seconde `a`. */ entre?: { m: number; a: number };
   /** Celui qui vole passe `x` (tailles de corps) plus sur le côté, de `de` à `a` : les corps du jeu sont plus épais que ceux de la vidéo. */ ecarte?: { x: number; de: number; a: number };
   /** Ses bras passent derrière lui dans la vidéo, ce que les épaules du jeu ne font pas : entre ces secondes de la livraison, ils restent devant. `qui: 1` : les bras de
@@ -72,6 +72,8 @@ const MONTAGES: Record<string, Montage> = {
   'double-jambe-soulevee': { morceaux: [{ de: 0, a: 0.05, source: 'tenue', s: [0, 0] }, { de: 0.6, a: 3.4, source: 'jambes', s: [0.72, 2.6] }], serre: { a: [[0, 3.4]], d: [] }, sol: { de: 2.4, a: 3.4, cote: 1 } },
   // La même, lancée de loin (au choix sur le bouton Impact) : l'entrée de la double jambe du jeu, là où l'élan la laisse, puis la vidéo.
   'double-jambe-entree': { morceaux: [{ de: 0, a: 0.15, source: 'jeu:double-jambe', s: [0.784, 0.93] }, { de: 0.45, a: 3.25, source: 'jambes', s: [0.62, 2.5] }], serre: { a: [[0.45, 3.4]], d: [] }, sol: { de: 2.4, a: 3.25, cote: 1 } },
+  // Attaque simple (2 points) : l'entrée de la simple jambe du jeu, puis la vidéo : il tient les deux jambes, remonte, passe derrière et l'amène au tapis.
+  'double-jambe-derriere': { morceaux: [{ de: 0, a: 0.4, source: 'jeu:simple-jambe', s: [0.9, 1.3] }, { de: 0.9, a: 1.4, source: 'amene', s: [0.8, 0.88] }, { de: 1.4, a: 2.1, source: 'amene', s: [0.88, 1.07] }, { de: 2.1, a: 2.65, source: 'amene', s: [1.07, 1.36] }, { de: 2.65, a: 3.6, source: 'amene', s: [1.36, 1.8] }], serre: { a: [[0.4, 3.6]], d: [] }, sol: { de: 2.65, a: 3.5, cote: -1, ventre: true } },
 };
 
 // ---------- Le calcul : suivre la livraison, sans se traverser ----------
@@ -166,7 +168,7 @@ function auPlusPres(c: Corps, ref: Corps): Corps {
   const essais = [[c[3], c[4], c[5]], [c[3] + Math.PI, -c[4], c[5] + Math.PI]].map((v) => v.map((x, i) => x - 2 * Math.PI * Math.round((x - ref[3 + i]) / (2 * Math.PI)))), loin = (v: number[]) => v.reduce((t, x, i) => t + Math.abs(x - ref[3 + i]), 0);
   const o = [...c]; [o[3], o[4], o[5]] = essais.sort((x, y) => loin(x) - loin(y))[0]; return o;
 }
-/** Les deux corps `L` (un instant d'un clip du jeu où l'autre est sur le dos), posés là où `d` vient de tomber. */
+/** Les deux corps `L` (un instant d'un clip du jeu où l'autre est au sol), posés là où `d` vient de tomber. */
 function poserSur(L: [Corps, Corps], a: Corps, d: Corps, cote: 1 | -1): [Corps, Corps] {
   const deux = cote === 1 ? L : (L.map(miroir) as [Corps, Corps]);
   const angle = versTete(d, 1) - versTete(deux[1], 1), t = deux.map((c) => bouger(c, angle, 0, 0)), b = bassinDe(t[1], 1), ici = bassinDe(d, 1);
@@ -239,12 +241,12 @@ function monter(nom: string, dossier: string): FichierClip {
   const n = Math.round(M.morceaux.at(-1)!.a * IPS) + 1, fixes = new Set<number>();
   const cibles = Array.from({ length: n }, (_, k): [Corps, Corps] => {
     const t = k / IPS, i = M.morceaux.findIndex((m) => t <= m.a + 1e-9), m = M.morceaux[i], en = (m: Montage['morceaux'][number], t: number) => m.s[0] + (m.s[1] - m.s[0]) * (m.a > m.de ? (t - m.de) / (m.a - m.de) : 0);
-    if (t >= m.de - 1e-9) { if (m.source !== 'libre' && m.source !== 'jambes') fixes.add(k); return poses[i](en(m, t)); }
+    if (t >= m.de - 1e-9) { if (m.source.startsWith('jeu:') || m.source === 'tenue') fixes.add(k); return poses[i](en(m, t)); }
     const p = M.morceaux[i - 1], w = pas((t - p.a) / (m.de - p.a)), x = poses[i - 1](p.s[1]), y = poses[i](m.s[0]); return [0, 1].map((q) => meler(x[q], y[q], w, q)) as [Corps, Corps];
   });
   let calme = Infinity;
   if (M.sol) {
-    const { de, a, cote } = M.sol, iF = calme = Math.round(de * IPS), [a0, d0] = cibles[iF], c = lireJeu(`public/clips/${REGLES.combat3d.tapisLibre.solPositions.boucles.dos}.json`), but = poserSur(c.images[0], a0, d0, cote);
+    const { de, a, cote, ventre } = M.sol, iF = calme = Math.round(de * IPS), [a0, d0] = cibles[iF], c = lireJeu(`public/clips/${REGLES.combat3d.tapisLibre.solPositions.boucles[ventre ? 'ventre' : 'dos']}.json`), but = poserSur(c.images[0], a0, d0, cote);
     for (let i = iF; i < n; i++) cibles[i] = cibles[i].map((x, q) => meler(x, but[q], pas((i / IPS - de) / (a - de)), q)) as [Corps, Corps];
   }
   return ranger(nom, suivre(cibles, calme, fixes), M.serre);

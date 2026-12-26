@@ -4579,9 +4579,10 @@ export const REGLES = {
       // l'administrateur jusqu'au déblocage par niveau (étape 4) ; l'adversaire en ligne, lui, voit toujours la prise choisie. `base` : le
       // mouvement d'origine, et les clips que « Voir » enchaîne ; `clips` : les autres, dans l'ordre des cartes.
       boutons: {
+        simple: { nom: 'Attaque simple', points: '2 points · 3 en Folkstyle', base: { nom: 'Single leg, Double jambe', texte: 'Selon ton style de lutte.', clips: ['simple-jambe-ventre', 'double-jambe-ventre'] }, clips: ['double-jambe-derriere'] },
         impact: { nom: 'Impact', points: '4 points · 3 en Folkstyle', base: { nom: 'Impact 2 jambes, Hanché', texte: 'Selon ton style de lutte.', clips: ['double-jambe', 'tour-de-hanche'] }, clips: ['renversement-arriere', 'double-jambe-entree', 'bras-volee'] },
         grande: { nom: 'Grande Prise', points: '5 points · 3 en Folkstyle', base: { nom: 'Arraché', texte: 'Le mouvement d’origine.', clips: ['arrache'] }, clips: ['suplex', 'bras-tete'] },
-      } as Record<'impact' | 'grande', { nom: string; points: string; base: { nom: string; texte: string; clips: string[] }; clips: string[] }>,
+      } as Record<'simple' | 'impact' | 'grande', { nom: string; points: string; base: { nom: string; texte: string; clips: string[] }; clips: string[] }>,
       textes: { choisie: 'Choisie', choisir: 'Choisir', voir: 'Voir', image: 'ui/prime-time/prise-{id}.webp',
         aide: 'Seul le mouvement change : mêmes points, mêmes chances. Ton adversaire voit la prise que tu as choisie. Une attaque arrêtée garde son mouvement d’origine.',
         bientot: 'Pour toi seul pour l’instant : les joueurs débloqueront ces prises en montant de niveau. D’autres arriveront, une par une.' },
@@ -4589,6 +4590,8 @@ export const REGLES = {
       essai: { impact: 'renversement-arriere', grande: 'suplex' } as { impact?: string; grande?: string },
       // Le bouton Impact de chaque style : la prise des règles qu'une animation choisie remplace. `titreGrande` : la scène d'une Grande Prise.
       impact: { reflexe: 'double-jambe', libre: 'tour-de-hanche', folk: 'tour-de-hanche' } as Record<string, string>, titreGrande: 'Grande Prise',
+      // L'attaque simple : les scènes des règles, à 2 points (3 en Folkstyle), où l'autre finit à plat ventre ; et le geste qui les lance.
+      simple: ['simple-jambe', 'simple-jambe-ventre', 'double-jambe', 'double-jambe-ventre'] as readonly string[],
       // Chaque clip livré (outils/clips/livrees.ts) : la seconde où l'autre tombe (`choc`), et combien de secondes de la prise des règles après
       // la chute les corps partent vers leur position au sol (`arrivee`, mesurée sans corps qui se traversent : tests/prises-livrees.test.ts).
       clips: {
@@ -4598,6 +4601,7 @@ export const REGLES = {
         'double-jambe-entree': { nom: 'Double jambe soulevée', texte: 'Les deux jambes, puis soulevé.', choc: 2.35, arrivee: 0.05 },
         'bras-volee': { nom: 'Bras à la volée', texte: 'Par-dessus l’épaule.', choc: 2.55, arrivee: 0.3 },
         'bras-tete': { nom: 'Bras-tête arraché', texte: 'Le pont, puis la bascule.', choc: 2.8, arrivee: 2.1 },
+        'double-jambe-derriere': { nom: 'Double jambe arrière', texte: 'Les deux jambes, puis le dos.', choc: 2.5, arrivee: 0.85 },
       } as Record<string, { nom: string; texte?: string; choc: number; arrivee: number; depart?: number }>,
       // `depuisTenue` : la prise des règles qui, partie d'une jambe déjà tenue (Style Réflexe), se montre toujours avec ce clip, sans option ;
       // l'élan en a déjà joué le début, jusqu'à `depart`.
