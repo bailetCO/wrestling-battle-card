@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.153.0';
+export const VERSION = '0.154.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.154.0',
+    date: '2026-12-26',
+    lignes: [
+      'Coulisses : une quatrième prise à l’essai pour le bouton Impact, le Bras à la volée. Il pivote, charge l’autre sur son dos et le jette par-dessus l’épaule.',
+      'À deux en ligne, si l’autre l’a choisie, tu la vois, avec son nom.',
+      'Bientôt : débloquer ces prises en montant de niveau. L’apparence seulement : mêmes points, mêmes chances.',
+    ],
+  },
   {
     version: '0.153.0',
     date: '2026-12-25',

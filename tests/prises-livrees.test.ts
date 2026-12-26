@@ -86,7 +86,7 @@ function jouer(X: Awaited<ReturnType<typeof lancerSansEcran>>, id: string, mode:
 // (La dernière lancée est celle dont on lit les clés.)
 const sans = await lancerSansEcran(), avec = await lancerSansEcran({ prises: CHOIX_ESSAI, prisesAdverses: CHOIX_ESSAI });
 // Les prises suivantes du bouton Impact, une par une (étape 3).
-const SUITE = ['double-jambe-entree'], TOUS: typeof CAS = [...CAS, ...SUITE.flatMap((c) => CAS.filter((x) => x[3] === 'renversement-arriere').map(([id, m, g]) => [id, m, g, c] as (typeof CAS)[number]))];
+const SUITE = ['double-jambe-entree', 'bras-volee'], TOUS: typeof CAS = [...CAS, ...SUITE.flatMap((c) => CAS.filter((x) => x[3] === 'renversement-arriere').map(([id, m, g]) => [id, m, g, c] as (typeof CAS)[number]))];
 
 test('en combat, dans les trois styles : la bonne animation, sans corps qui se traversent ni membre qui claque, jusqu’au sol', async () => {
   let X = avec, choix = '';

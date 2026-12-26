@@ -41,12 +41,16 @@ function lireJeu(chemin: string): Livraison {
 interface Prise { source: string; technique?: string; temps: [number, number][]; serre: { a: [number, number][]; d: [number, number][] };
   /** De la seconde `de` à la seconde `a` du clip, ils rejoignent la position « sur le dos » du combat au sol, l'attaquant du côté `cote` (celui des
    *  règles : placeDepuis ; de l'autre côté, le jeu montre le clip en miroir). */ sol: { de: number; a: number; cote: 1 | -1; /** En passant par la pose d'une prise déjà fabriquée [prise, seconde]. */ par?: [string, number] };
-  /** L'attaquant entre dans la prise : il part `m` (tailles de corps) plus loin, et il est à sa place à la seconde `a`. */ entre?: { m: number; a: number } }
+  /** L'attaquant entre dans la prise : il part `m` (tailles de corps) plus loin, et il est à sa place à la seconde `a`. */ entre?: { m: number; a: number };
+  /** Celui qui vole passe `x` (tailles de corps) plus sur le côté, de `de` à `a` : les corps du jeu sont plus épais que ceux de la vidéo. */ ecarte?: { x: number; de: number; a: number };
+  /** Ses bras passent derrière lui dans la vidéo, ce que les épaules du jeu ne font pas : entre ces secondes de la livraison, ils restent devant. */ bras?: { de: number; a: number } }
 const PRISES: Record<string, Prise> = {
   // Bras dessus, bras dessous ; il s'assoit sous l'autre en reculant et le renverse par-dessus lui. (3,2 s livrées.)
   'renversement-arriere': { source: 'cocoach-renversement-arriere.json', temps: [[0, 0.05], [0.9, 0.6], [1.45, 1.1], [1.9, 1.5], [2.5, 2.08], [3.4, 2.7]], serre: { a: [[0, 3.4]], d: [[0, 1.5]] }, sol: { de: 2.35, a: 3.4, cote: -1 } },
   // Il ceinture l'autre au-dessus des bras, se cambre et le jette par-dessus lui. (2,6 s livrées, choc à 1,8 s.)
   suplex: { source: 'techniques_lutte3d_jeu.glb', technique: 'suplex', temps: [[0, 0.25], [1.1, 0.62], [2.0, 1.15], [2.65, 1.8], [3.2, 2.2], [4.7, 2.6]], serre: { a: [[0, 2.9]], d: [[0, 1.2]] }, sol: { de: 2.7, a: 4.7, cote: -1, par: ['renversement-arriere', 2.8] }, entre: { m: 0.12, a: 0.8 } },
+  // Il attrape un bras, pivote dos à l'autre, le charge sur ses hanches et le jette par-dessus son épaule. (2,6 s livrées, choc à 1,6 s.)
+  'bras-volee': { source: 'techniques_lutte3d_jeu.glb', technique: 'bras', temps: [[0, 0.03], [0.45, 0.26], [0.9, 0.55], [1.2, 0.72], [2.55, 1.53], [2.9, 1.75], [4.45, 2.2]], serre: { a: [[0.3, 2.9]], d: [] }, sol: { de: 2.9, a: 4.45, cote: -1 }, entre: { m: 0.12, a: 0.6 }, ecarte: { x: -0.04, de: 0.9, a: 1.6 }, bras: { de: 0.2, a: 1.4 } },
 };
 
 /** Plusieurs mouvements mis bout à bout (l'accrochage du Contrôle jambe ; Corentin, 25/12/2026) : chaque morceau joue `source` de la seconde
@@ -172,12 +176,20 @@ function meler(a: Corps, b: Corps, k: number, q: number): Corps {
 function fabriquer(nom: string, dossier: string): FichierClip {
   const P = PRISES[nom], chemin = join(dossier, P.source), L = chemin.endsWith('.glb') ? lireGlb(chemin, P.technique!, NOMS) : lireJeu(chemin);
   for (let i = 1; i < L.images.length; i++) for (const q of [0, 1]) for (const k of [3, 4, 5]) L.images[i][q][k] -= 2 * Math.PI * Math.round((L.images[i][q][k] - L.images[i - 1][q][k]) / (2 * Math.PI));
+  // Les bras de l'attaquant : de la seconde `de` à la seconde `a` de la livraison, droit de l'un à l'autre ; ensuite, au tour que le jeu permet.
+  if (P.bras) {
+    const [i0, i1] = [P.bras.de, P.bras.a].map((s) => Math.round(s * L.ips)), ks = NOMS.flatMap((n, k) => (/ras(Gauche|Droit)$/.test(n) ? [k] : []));
+    for (const im of L.images.slice(i1)) for (const k of ks) if (NOMS[k].startsWith('bras')) im[0][k] -= 2 * Math.PI * Math.round((im[0][k] - (bornes[k][0] + bornes[k][1]) / 2) / (2 * Math.PI));
+    const x = L.images[i0][0], y = L.images[i1][0];
+    for (let i = i0 + 1; i < i1; i++) { const w = (i - i0) / (i1 - i0), u = w * w * (3 - 2 * w); for (const k of ks) L.images[i][0][k] = x[k] + (y[k] - x[k]) * u; }
+  }
   // Au temps du jeu : une horloge douce entre les repères.
   const T = P.temps, fin = T.at(-1)![0], n = Math.round(fin * IPS) + 1;
   const pente = T.map((_, i) => { if (!i || i === T.length - 1) return 0; const a = (T[i][1] - T[i - 1][1]) / (T[i][0] - T[i - 1][0]), b = (T[i + 1][1] - T[i][1]) / (T[i + 1][0] - T[i][0]); return (2 * a * b) / (a + b || 1); });
   pente[0] = (T[1][1] - T[0][1]) / (T[1][0] - T[0][0]);
   const horloge = (t: number) => { let i = 0; while (i < T.length - 2 && t > T[i + 1][0]) i++; const h = T[i + 1][0] - T[i][0], k = (t - T[i][0]) / h, k2 = k * k, k3 = k2 * k; return T[i][1] * (2 * k3 - 3 * k2 + 1) + h * pente[i] * (k3 - 2 * k2 + k) + T[i + 1][1] * (3 * k2 - 2 * k3) + h * pente[i + 1] * (k3 - k2); };
   const cibles = Array.from({ length: n }, (_, k) => { const p = Math.min(L.images.length - 1, Math.max(0, horloge(k / IPS) * L.ips)), i = Math.floor(p), w = p - i, a = L.images[i], b = L.images[Math.min(i + 1, L.images.length - 1)]; return [0, 1].map((q) => a[q].map((v, j) => v + (b[q][j] - v) * w)) as [Corps, Corps]; });
+  if (P.ecarte) cibles.forEach((c, i) => { const { x, de, a } = P.ecarte!, k = Math.min(1, Math.max(0, (i / IPS - de) / (a - de))); c[1][I.cote] += x * k * k * (3 - 2 * k); });
   // Après la chute : à sa place au sol.
   const iF = Math.round(P.sol.de * IPS), [a0, d0] = cibles[iF], clipJeu = (x: string, t: number) => { const c = lireJeu(`public/clips/${x}.json`); return c.images[Math.round(t * c.ips)]; };
   const par = P.sol.par ? poserSur(clipJeu(...P.sol.par), a0, d0, 1) : null, but = poserSur(clipJeu(REGLES.combat3d.tapisLibre.solPositions.boucles.dos, 0), par?.[0] ?? a0, par?.[1] ?? d0, P.sol.cote), pas = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
