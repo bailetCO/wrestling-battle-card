@@ -95,7 +95,7 @@ export const GABARIT_TAPIS = `<main class="tl" id="page" data-etape="charge" dat
       <div><p class="tl-etiquette" id="nom-defense">Ta défense</p><div class="tl-choix tl-deux" id="defenses" role="group" aria-labelledby="nom-defense"></div></div>
     </div>
     <p class="tl-phrase" id="phrase-defense"></p>
-    <div class="tl-boutons" id="boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-secondaire" id="entrainer">Entraînement</button><button type="button" class="tl-secondaire" id="ouvrir-prises">Prises</button><button type="button" class="tl-gemme" id="lancer">Lutter</button></div>
+    <div class="tl-boutons" id="boutons"><button type="button" class="tl-secondaire" id="ouvrir-regles">Règles</button><button type="button" class="tl-secondaire" id="entrainer">Entraînement</button><button type="button" class="tl-secondaire" id="ouvrir-prises">Prises</button><button type="button" class="tl-gemme" id="lancer">Lutter</button><button type="button" class="tl-gemme" id="gain" hidden></button></div>
   </section>
   <dialog class="tl-fenetre" id="menu" aria-labelledby="titre-menu">
     <h2 id="titre-menu">Pause</h2>

@@ -1128,10 +1128,10 @@ body .combat .action-duo > .action .a-cout { width: 30px; height: 30px; font-siz
 .pt-ancien.pass .ps-debloquer { min-height: 44px; padding-block: 4px; }
 .pt-ancien.pass .ps-onglets button { min-height: clamp(36px, 10cqh, 42px); }
 .pt-ancien.quetes-ecran .quetes-jour .etape-histoire { grid-template-rows: auto minmax(0, 1fr); }
-/* Boosters du jour : un bandeau sous les quêtes, les 3 compteurs côte à côte. */
+/* Boosters du jour : un bandeau sous les quêtes, les 4 compteurs côte à côte. */
 .pt-ancien.quetes-ecran .qj-centre .boosters-jour { padding: 8px 10px; }
 .pt-ancien.quetes-ecran .qj-centre .boosters-jour h2 { font-size: 15px; margin: 0 0 4px; }
-.pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
 .pt-ancien.quetes-ecran .qj-centre .boosters-jour-liste li { margin: 0; font-size: 12px; line-height: 1.25; }
 .pt-ancien.quetes-ecran .qj-centre .boosters-jour .note { margin: 4px 0 0; font-size: 10.5px; line-height: 1.3; }
 .pt-ancien.quetes-ecran .qj-centre .boosters-jour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; }

@@ -201,6 +201,10 @@ html.couche .tl-jauge { width: min(300px, 36vh); }
 .tl-choix.tl-deux { grid-template-columns: 1fr 1fr; }
 .tl-phrase { min-height: 1.3em; font: 400 14px/1.3 var(--police); color: #dbe6f7; }
 .tl-boutons { display: grid; grid-template-columns: auto auto 1fr; gap: 9px; width: 100%; margin-top: 5px; }
+/* Un booster gagné en solo (25/12/2026) : « Revanche » et « Ouvrir mon booster » seuls sur la ligne, la carte ne grandit pas. */
+#gain[hidden] { display: none; }
+.tl.gagne #boutons { grid-template-columns: auto 1fr; }
+.tl.gagne .tl-boutons :is(#ouvrir-regles, #entrainer, #ouvrir-prises) { display: none; }
 .tl-boutons.premier { grid-template-columns: auto 1fr auto; }
 .tl-boutons .tl-gemme, .tl-boutons .tl-secondaire { width: auto; white-space: nowrap; }
 /* L'entraînement : la bulle de l'entraîneur (émail serti d'or, son nom sur un ruban d'or), sous le chrono. */

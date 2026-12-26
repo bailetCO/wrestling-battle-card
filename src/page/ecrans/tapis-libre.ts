@@ -1,6 +1,6 @@
 // Le Tapis Libre dans le jeu (combats 3D, lot 5 ; Corentin, 17/12/2026) : lancé par son stand du Nexus, en lutte libre ou en Folkstyle,
 // contre l'ordinateur, ouvert à tous (Corentin, 17/12/2026). L'écran et sa logique sont ceux de la maquette (src/page/tapis-libre/) ; le monde s'efface derrière, comme pour un duel,
-// et « Retour » ramène devant le stand. Sans gain pour l'instant.
+// et « Retour » ramène devant le stand. Gain : 1 booster pour chacune des 3 premières victoires en solo du jour (Corentin, 25/12/2026).
 import { monBadge } from './tag-club';
 import type { Atouts, Mode } from '../../moteur/tapis-libre';
 import type { OptionsScene, TapisLance } from '../../monde/scene-tapis-libre';
@@ -16,6 +16,8 @@ import { diagnosticPause } from '../diagnostic-pause';
 import { optionsAnim, prisesMontrees } from '../anim-option';
 import { coachTapisMonde } from '../../moteur/tapis-monde';
 import { modeleJoueurTapis, photoJoueurTapis } from './skins';
+import { boosterTapisSolo, sauver, sortirBoostersTapis, texteBoostersDuJour } from '../collection';
+import { revelerPaquet } from './fin';
 
 export interface Module3D { lancerTapisLibre: (c: HTMLElement, o?: OptionsScene) => TapisLance }
 // Le module 3D du monde (monde.js), comme pour le duel : le fichier source en développement et dans l'aperçu.
@@ -67,7 +69,25 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
     majAffichageMonde();
   };
   // Le retour : le monde est resté derrière ; on le rouvre s'il le faut.
-  const rentrer = () => { sortir(); if (retour) retour(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
+  const suite = () => { if (retour) retour(); else if (location.hash === '#monde') ecranMonde(); else location.hash = '#monde'; };
+  const rentrer = () => { sortir(); suite(); };
+  // Les boosters du jour : « Lutter en solo » seulement (ni un adversaire choisi, ni l'Entraînement et ses réglages, ni le guide).
+  const compteur = () => `${texteBoostersDuJour(S.collection, { type: 'tapis' })}.`;
+  const ouvrirGains = () => {
+    const boosters = sortirBoostersTapis(S.collection); sauver(S.collection);
+    if (!boosters.length) return rentrer();
+    const note = compteur(); sortir();
+    revelerPaquet({ titre: 'Victoire au Tapis Libre', boosters, ouvert: false, note }, suite);
+  };
+  const gains: OptionsTapis['gains'] = contre || reglages || guideDirect ? undefined : {
+    avant: compteur,
+    victoire: () => {
+      const gagne = boosterTapisSolo(S.collection, Math.random);
+      if (gagne) sauver(S.collection); // il attend dans la boîte à récompenses, même si l'on quitte sans l'ouvrir
+      const n = S.collection.aOuvrir.filter((r) => r.source === 'tapis').length;
+      return { texte: `${gagne ? 'Tu gagnes un booster ! ' : ''}${compteur()}`, ...(n ? { bouton: n > 1 ? `Ouvrir mes ${n} boosters` : 'Ouvrir mon booster', ouvrir: ouvrirGains } : {}) };
+    },
+  };
   enCours = { arreter: sortir };
   window.addEventListener('hashchange', sortir);
   // WBC-05 : jamais sans sortie (« Retour » après 10 s de chargement ; si la 3D ne démarre pas, « Réessayer » et « Retour »).
@@ -88,6 +108,7 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
       // Le niveau proposé d'abord : celui de l'adversaire choisi, sinon celui de la réponse du premier lancement.
       ...(contre ? { nom: contre.nom, niveau: contre.niveau, fin: (g: boolean, info?: { score: [number, number]; raison: string }) => contre.fin(g, info?.raison, info?.score) } : { niveau: niveauTapisLibre(S.collection.experienceLutte, S.collection.duels3d ?? 0) }),
       ...(contre?.atouts ? { atoutsJoueur: contre.atouts } : {}), ...(contre?.impose ? { impose: contre.impose } : {}), // un combat du monde (D1)
+      ...(gains ? { gains } : {}),
       ...(reglages ?? {}), // l'Entraînement (19/12/2026) : ses réglages passent avant le niveau proposé
       ...(guideDirect ? { guideDirect: { court: guideDirect.court, fini: () => { sortir(); guideDirect.fini(); } } } : {}) }); // le tapis s'arrête, la page prend la suite
     } catch (erreur) { garde.echec(erreur); } // la 3D refusée (WebGL) : le message au lieu d'un écran bloqué
