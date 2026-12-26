@@ -3,7 +3,7 @@
 // l'écran du combat dans ../tapis-libre/jeu.ts (on lui donne un meneur). Chacun vient avec son lutteur de Mon lutteur (tenue ou
 // skin, tag du club, célébration). Étape 3 (QCM du 19/12/2026, « quêtes + récompenses ») : la fin d'une partie compte une fois
 // (src/moteur/tapis-deux-compte.ts) : médailles et boosters du jour, quêtes « en ligne », quête du jour, événements, histoire.
-import { REGLES, modeleApercu, objetPorte, objetsCasier, skinPorte, skinsProposes, trouverSkin } from '../../moteur';
+import { REGLES, decouperModele, modeleApercu, modeleDuSkin, modeleNation, objetPorte, objetsCasier, skinPorte } from '../../moteur';
 import { creerHasard } from '../../moteur/hasard';
 import { lireAvatar } from '../../moteur/monde';
 import type { Mode } from '../../moteur/tapis-libre';
@@ -49,12 +49,12 @@ const SUJET = 'tapislibre';
 /** Le modèle 3D de mon lutteur : le skin porté, sinon mon personnage dans sa tenue (comme l'aperçu de Mon lutteur). */
 export function monModele(): string {
   const c = contexteSkins(NOMS_MODELES_JEU);
-  const porte = objetPorte(objetsCasier(S.collection.tenues, skinsProposes(c), skinPorte(S.collection.skin, c)?.id ?? null, S.collection.casierFavoris));
-  return modeleApercu(porte, lireAvatar(S.collection.avatar) ?? 'lutteur', porte?.skin ? trouverSkin(porte.skin)?.modele : undefined);
+  const avatar = lireAvatar(S.collection.avatar) ?? 'lutteur', skin = skinPorte(S.collection.skin, c);
+  return skin ? modeleDuSkin(skin, avatar) : modeleApercu(objetPorte(objetsCasier(S.collection.tenues, [], null)), avatar);
 }
 function monProfil(): Profil {
-  const club = S.collection.identiteClub;
-  return { nom: moiNom(), modele: monModele(), tag: club?.tag ?? '', couleurs: club?.tag ? [club.couleurs[0], club.couleurs[1]] : ['', ''], celebration: S.collection.celebration ?? '', ...(prisesMontrees(S.collection.prises) as { prises?: Record<string, string> }) };
+  const club = S.collection.identiteClub, { base, nation } = decouperModele(monModele());
+  return { nom: moiNom(), modele: base, ...(nation ? { nation } : {}), tag: club?.tag ?? '', couleurs: club?.tag ? [club.couleurs[0], club.couleurs[1]] : ['', ''], celebration: S.collection.celebration ?? '', ...(prisesMontrees(S.collection.prises) as { prises?: Record<string, string> }) };
 }
 
 let enCours: { arreter: () => void } | null = null;
@@ -279,7 +279,7 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
       if (ferme) return;
       try { jeu = demarrerTapisLibre(page, {
         ...tagLicence(), ligne: meneur, mode: style.mode, nom: nomAdverse, quitter: () => quitter(),
-        scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}), ...optionsAnim(), ...prises }), ...prises,
+        scene: (c) => m.lancerTapisLibre(c, { joueur: modeleNation(profil.modele, profil.nation), ...(adverse.modele ? { adversaire: modeleNation(adverse.modele, adverse.nation) } : {}), ...optionsAnim(), ...prises }), ...prises,
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
         // Pas de pause à deux : la fenêtre propose les règles, et de quitter (l'ami gagne).
         pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: classe ? `Abandonner (−${REGLES.classement.abandonEnLigne} au classement)` : 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }], diagnostic: diagnosticPause(p.diagnostic) }),

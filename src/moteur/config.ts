@@ -1639,6 +1639,45 @@ export const REGLES = {
       annonce: '{nom} : son skin est à toi', lePorter: 'Le porter', estPorte: 'Skin porté : {nom} ✓', lutter: 'Lutter avec {nom} ▸',
       autrePersonnage: { lutteur: 'Son skin se porte avec le lutteur : change de personnage dans Mon lutteur, onglet Apparence.', lutteuse: 'Son skin se porte avec la lutteuse : change de personnage dans Mon lutteur, onglet Apparence.' } },
     cartesAPlusieurs: { 'noel-jo-prozis': ['jo'], 'noel-cocoach-wbc': ['cocoach'], 'noel-jo-nemea': [] } as Record<string, string[]>,
+    // Les tenues de nation (Corentin, QCM du 25/12/2026 ; règles : src/moteur/tenues-nation.ts) : toutes les cartes d'une nation
+    // réunies donnent sa tenue, gratuite, qui ne change que l'apparence. C'est la tenue de sport du joueur (`tenue`), repeinte :
+    // `couleurs` : le maillot, les bandes, le liseré. Des couleurs seulement : ni drapeau, ni logo, ni nom de fédération.
+    nations: {
+      tenue: 'sport',
+      couleurs: {
+        usa: ['#2447a6', '#d0263a', '#f4f4f4'], russie: ['#f1f1f1', '#2a5fb0', '#d42f2f'], japon: ['#f1f1f1', '#c51f35', '#c51f35'],
+        iran: ['#1f8a3c', '#f4f4f4', '#da0000'], georgie: ['#9b1020', '#f4f4f4', '#f4f4f4'], azerbaidjan: ['#0092bc', '#e4002b', '#00af66'],
+        turquie: ['#d3122a', '#f4f4f4', '#f4f4f4'], ouzbekistan: ['#0099b5', '#f4f4f4', '#1eb53a'], kazakhstan: ['#00afca', '#fec50c', '#fec50c'],
+        kirghizistan: ['#e8112d', '#ffd400', '#ffd400'], afrique: ['#14804a', '#f2c230', '#d33a2c'], europe: ['#1a49a8', '#f5c518', '#f5c518'],
+      } as Record<string, readonly [string, string, string]>,
+      noms: {
+        usa: 'Tenue des USA', russie: 'Tenue de la Russie', japon: 'Tenue du Japon', iran: 'Tenue de l’Iran', georgie: 'Tenue de la Géorgie',
+        azerbaidjan: 'Tenue de l’Azerbaïdjan', turquie: 'Tenue de la Turquie', ouzbekistan: 'Tenue de l’Ouzbékistan', kazakhstan: 'Tenue du Kazakhstan',
+        kirghizistan: 'Tenue du Kirghizistan', afrique: 'Tenue de l’Afrique', europe: 'Tenue de l’Europe',
+      } as Record<string, string>,
+      // Ce qui se repeint dans l'image du modèle, dans l'ordre maillot (marine), bandes (rouge), liseré (orange). `teinte` : de … à
+      // (degrés) ; `vivacite` et `clarte` : de … (rien) à … (repeint en entier) ; `reference` : la clarté qui donne la couleur exacte ;
+      // `douceur` : sous 1, les zones très sombres de l'image s'éclaircissent. La lutteuse : son image a deux marines, l'un presque noir.
+      parties: { tous: [
+        { teinte: [195, 260], vivacite: [0.25, 0.5], clarte: [0.04, 0.1], reference: 0.3, douceur: 1 },
+        { teinte: [345, 12], vivacite: [0.6, 0.75], clarte: [0.3, 0.45], reference: 0.75, douceur: 1 },
+        { teinte: [20, 48], vivacite: [0.78, 0.9], clarte: [0.55, 0.7], reference: 0.95, douceur: 1 },
+      ], 'aventuriere-sport': [
+        { teinte: [195, 338], vivacite: [0.2, 0.32], clarte: [0.03, 0.07], reference: 0.33, douceur: 0.4 },
+        { teinte: [345, 14], vivacite: [0.6, 0.75], clarte: [0.3, 0.45], reference: 0.8, douceur: 1 },
+        { teinte: [14, 48], vivacite: [0.72, 0.8], clarte: [0.55, 0.7], reference: 0.95, douceur: 1 },
+      ] } as Record<string, readonly { teinte: readonly [number, number]; vivacite: readonly [number, number]; clarte: readonly [number, number]; reference: number; douceur: number }[]>,
+      ombre: [0.3, 1.15], // les plis et les ombres de l'image : de la couleur assombrie à éclaircie
+      // Le logo WBC garde son rouge et son or (seul le tissu autour change) : [gauche, haut, droite, bas], en parts de l'image.
+      logos: { 'aventurier-sport': [0.38, 0.62, 0.5, 0.74], 'aventuriere-sport': [0.19, 0.82, 0.33, 0.95], portrait: [0.42, 0.68, 0.85, 1] } as Record<string, readonly [number, number, number, number]>,
+      textes: {
+        progres: '{n} / {total} cartes', gagnee: 'Nation complète',
+        fiche: '{nom} : réunis les {total} cartes de la nation ({n} / {total}).',
+        ficheGagnee: 'Nation complète : ton lutteur peut porter ses couleurs, au Tapis Libre et dans le monde.',
+        porter: 'Porter la tenue', enlever: 'Reprendre mon personnage', annonce: '{nom} : elle est à toi', estPortee: '{nom} portée ✓',
+        aide: 'Réunis les 10 cartes d’une nation pour porter ses couleurs.',
+      },
+    },
   },
   // « Mon lutteur » dans le monde ouvert (Corentin, 10/12/2026 ; règles dans src/moteur/mon-lutteur.ts). Dans le monde,
   // le personnage du joueur n'a pas de rareté : c'est son NIVEAU qui fait sa puissance. Hors du monde (Carrière,
@@ -5647,7 +5686,7 @@ export const REGLES = {
       personnage: 'Personnage',
       avatars: { lutteur: 'Lutteur', lutteuse: 'Lutteuse' },
       bientotApparence: 'Bientôt : le teint, la coiffure et les couleurs de ton singlet et de tes chaussures.',
-      filtres: { tout: 'Tout', tenues: 'Tenues', personnes: 'Personnes réelles', favoris: 'Favoris' },
+      filtres: { tout: 'Tout', tenues: 'Tenues', nations: 'Nations', personnes: 'Personnes réelles', favoris: 'Favoris' },
       // Étape 2, le casier (Corentin, 18/12/2026) : « Possédé / Tout », la coche de l'objet porté, l'étoile des favoris
       // (rangés en premier), un onglet vide qui mène à la Boutique ; le casier du Vestiaire du monde ouvre cet onglet.
       possede: { possede: 'Possédé', tout: 'Tout' },
@@ -5691,7 +5730,7 @@ export const REGLES = {
       // Étape 6 (Corentin, 19/12/2026, QCM) : la piste de tout ce qui se gagne (la piste par niveau viendra avec de nouveaux
       // objets), la boutique de la semaine (les tenues pas encore gagnées, une par semaine, jusqu'au dimanche soir) et la fin du pass.
       piste: { titre: 'Ta piste', compte: '{g} / {t} gagnés', gagne: 'Gagné', aGagner: 'À gagner', offerte: 'Offerte',
-        types: { tenue: 'Tenue', skin: 'Personne réelle', celebration: 'Célébration' },
+        types: { tenue: 'Tenue', skin: 'Personne réelle', nation: 'Tenue de nation', celebration: 'Célébration' },
         bientot: 'Bientôt : une piste par niveau de compte, avec de nouveaux objets à chaque palier.' },
       boutiqueSemaine: { titre: 'La boutique de la semaine', jusqua: 'Jusqu’au {date}', acheter: 'Acheter · {prix} pièces',
         manque: 'Il te manque {n} pièces.', achetee: 'Tenue achetée : elle est dans ton casier.', aussi: 'Elle se gagne aussi : {condition}',

@@ -458,8 +458,9 @@ Maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf. On l'ouvre en touc
   portée (`pied-<lutteur|lutteuse>-<tenue>` ; un skin garde son image), en haut « NIVEAU 1 » (chiffre orange Barlow 22 px) et
   « 3 / 4 OBJETS », en bas le pseudo (Barlow 24 px) et l'objet porté (gris 11 px).
 - **À droite** : 4 onglets (40 px, l'actif orange) et un panneau qui défile. **Apparence** : lutteur ou lutteuse (deux
-  vignettes rondes, la choisie cerclée d'orange) ; **Tenues** : filtres en gélules blanches (Tout · Tenues · Personnes réelles)
-  et grille de vignettes (étiquette PORTÉ orange, GAGNÉ encre, À GAGNER grisée avec sa condition) ; **Célébrations** : les
+  vignettes rondes, la choisie cerclée d'orange) ; **Tenues** : filtres en gélules blanches (Tout · Tenues · Nations · Personnes réelles)
+  et grille de vignettes (étiquette PORTÉ orange, GAGNÉ encre, À GAGNER grisée avec sa condition) ; une **tenue de nation** (25/12/2026) :
+  le portrait du joueur repeint, sur le dégradé de la nation, petit drapeau en haut à gauche, « 7 / 10 cartes » tant qu'elle manque ; **Célébrations** : les
   3 gestes de victoire en vignettes ; **Profil** : lignes étiquette grise / valeur blanche, « MA CARTE PERSONNAGE ▸ » orange
   et « MON COMPTE » en contour.
 - Ce qui n'est pas encore là s'annonce dans un bandeau panneau clair (« Bientôt : … »).

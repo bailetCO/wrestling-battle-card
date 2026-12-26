@@ -343,7 +343,7 @@ test('l’écran à deux : les boutons partent par leur nom, l’invité joint c
   assert.match(jeu, /const lancer = \(\) => \(o\.ligne \? void touchesLigne\.push\(CLE_REVANCHE\) : depart\(false\)\);/);
   assert.doesNotMatch(jeu, /demander\((?!commandeDeCle)/); // plus aucun bouton ne court-circuite `appuyer`
   assert.match(salon, /filRelais\(code, role, perso \? \[perso\] : undefined, SUJET\)/); assert.match(salon, /const SUJET = 'tapislibre'/);
-  assert.match(salon, /joueur: profil\.modele/); assert.match(salon, /fin: \(_gagne, info\) => \{/); assert.match(salon, /compterFin\(code, partieVue, x\.gagne, x\.raison, maintenant\(\) - debut, nomAdverse, info\)/); // étape 3 : la fin compte (une fois par partie)
+  assert.match(salon, /joueur: modeleNation\(profil\.modele, profil\.nation\)/); assert.match(salon, /fin: \(_gagne, info\) => \{/); assert.match(salon, /compterFin\(code, partieVue, x\.gagne, x\.raison, maintenant\(\) - debut, nomAdverse, info\)/); // étape 3 : la fin compte (une fois par partie)
   assert.match(salon, /adverse\.nom && adverse\.nom !== 'Toi' \? adverse\.nom : classe \? 'Ton adversaire' : 'Ton ami'/);
 });
 

@@ -3,17 +3,19 @@
 // skins des personnes réelles gagnés grâce à leurs cartes). Textes : REGLES.primeTime.lutteur.
 import { REGLES } from './config';
 import { lireTenues, type EtatTenues, type Tenue } from './tenues';
-import type { Skin } from './skins';
+import { SKINS_NATIONS, type Skin } from './skins';
+import { progresNation } from './tenues-nation';
 
 export type EtatObjet = 'porte' | 'gagne' | 'bloque';
-export interface ObjetCasier { id: string; type: 'tenue' | 'skin'; nom: string; etat: EtatObjet; condition: string; tenue?: Tenue; skin?: string; favori: boolean }
-export type FiltreCasier = 'tout' | 'tenues' | 'personnes' | 'favoris';
+export interface ObjetCasier { id: string; type: 'tenue' | 'skin' | 'nation'; nom: string; etat: EtatObjet; condition: string; tenue?: Tenue; skin?: string; favori: boolean }
+export type FiltreCasier = 'tout' | 'tenues' | 'nations' | 'personnes' | 'favoris';
 
 /**
- * Les tenues (toutes, gagnées ou non, dans l'ordre du casier), puis les skins proposés au joueur. Un seul objet est porté :
+ * Les tenues (toutes, gagnées ou non, dans l'ordre du casier), puis les skins proposés au joueur, puis les tenues de nation
+ * (`cartes` : celles du joueur ; toutes montrées, avec « 7 / 10 cartes » tant que la nation n'est pas complète). Un seul objet est porté :
  * le skin s'il en porte un (il remplace le personnage en 3D), sinon sa tenue.
  */
-export function objetsCasier(tenues: EtatTenues | undefined, skins: readonly Skin[], skinPorte: string | null, favoris: readonly string[] = []): ObjetCasier[] {
+export function objetsCasier(tenues: EtatTenues | undefined, skins: readonly Skin[], skinPorte: string | null, favoris: readonly string[] = [], cartes?: readonly string[]): ObjetCasier[] {
   const T = REGLES.tenues, e = lireTenues(tenues);
   const liste: ObjetCasier[] = T.liste.map((t) => {
     const gagnee = e.debloquees.includes(t);
@@ -21,13 +23,18 @@ export function objetsCasier(tenues: EtatTenues | undefined, skins: readonly Ski
       etat: !gagnee ? 'bloque' : !skinPorte && e.portee === t ? 'porte' : 'gagne', favori: favoris.includes(`tenue-${t}`) };
   });
   for (const s of skins) liste.push({ id: `skin-${s.id}`, type: 'skin', skin: s.id, nom: s.nom, condition: REGLES.primeTime.lutteur.conditionSkin, etat: s.id === skinPorte ? 'porte' : 'gagne', favori: favoris.includes(`skin-${s.id}`) });
+  if (cartes) for (const s of SKINS_NATIONS) {
+    const p = progresNation(s.nation!, cartes), X = REGLES.skins.nations.textes;
+    liste.push({ id: `skin-${s.id}`, type: 'nation', skin: s.id, nom: s.nom, condition: p.complete ? X.gagnee : X.progres.replace('{n}', String(p.n)).replace('{total}', String(p.total)),
+      etat: !p.complete ? 'bloque' : s.id === skinPorte ? 'porte' : 'gagne', favori: favoris.includes(`skin-${s.id}`) });
+  }
   // Étape 2 (Corentin, 18/12/2026) : les favoris d'abord, dans l'ordre du casier (tri stable).
   return [...liste.filter((o) => o.favori), ...liste.filter((o) => !o.favori)];
 }
 
 /** Le filtre du type (Tout, Tenues, Personnes réelles, Favoris), puis « Possédé » : seulement ce qui est gagné. */
 export function filtrerCasier(objets: readonly ObjetCasier[], f: FiltreCasier, possede = false): ObjetCasier[] {
-  const parType = f === 'tout' ? [...objets] : objets.filter((o) => (f === 'favoris' ? o.favori : f === 'tenues' ? o.type === 'tenue' : o.type === 'skin'));
+  const parType = f === 'tout' ? [...objets] : objets.filter((o) => (f === 'favoris' ? o.favori : f === 'tenues' ? o.type === 'tenue' : f === 'nations' ? o.type === 'nation' : o.type === 'skin'));
   return possede ? parType.filter((o) => o.etat !== 'bloque') : parType;
 }
 
@@ -41,7 +48,7 @@ export function basculerFavori(favoris: readonly string[] | undefined, objet: Ob
 /** Un onglet vide : la phrase qui dit pourquoi, et s'il faut proposer la Boutique (les skins se gagnent avec des cartes). */
 export function casierVide(f: FiltreCasier): { texte: string; boutique: boolean } {
   const V = REGLES.primeTime.lutteur.vide;
-  return f === 'favoris' ? { texte: V.favoris, boutique: false } : f === 'personnes' ? { texte: V.personnes, boutique: true } : { texte: V.autre, boutique: true };
+  return f === 'favoris' ? { texte: V.favoris, boutique: false } : f === 'personnes' ? { texte: V.personnes, boutique: true } : f === 'nations' ? { texte: REGLES.skins.nations.textes.aide, boutique: true } : { texte: V.autre, boutique: true };
 }
 
 /** « 5 / 8 » : les objets gagnés (portés compris) sur tous ceux du casier. */
