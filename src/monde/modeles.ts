@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { hauteurModele, modeleDe, MODELE_JOUEUR } from '../moteur/modeles-monde';
+import { decouperModele, repeindre } from '../moteur/tenues-nation';
 
 export { MODELE_JOUEUR };
 // Nom du modèle → de quoi lire son fichier (texte en base 64), seulement quand on le demande.
@@ -45,16 +46,42 @@ export function chargerModele(id: string): Promise<THREE.Group> {
 }
 /** Un modèle par son nom de fichier (le skin du joueur). Refusé s'il n'est pas rangé dans le jeu ou s'il est illisible. */
 export function chargerModeleNomme(nom: string): Promise<THREE.Group> {
-  if (!NOMS.includes(nom)) return Promise.reject(new Error(`pas de modèle : ${nom}`));
-  return octetsDe(nom).then((octets) => new Promise<THREE.Group>((ok, raté) => new GLTFLoader().parse(octets.slice(0), '', (g) => {
+  const { base, nation } = decouperModele(nom); // « aventurier-sport--japon » : le même fichier, repeint
+  if (!NOMS.includes(base)) return Promise.reject(new Error(`pas de modèle : ${nom}`));
+  return octetsDe(base).then((octets) => new Promise<THREE.Group>((ok, raté) => new GLTFLoader().parse(octets.slice(0), '', (g) => {
     // L'outil 3D laisse parfois son soleil dans le fichier : on ne garde que le personnage.
     const lampes: THREE.Object3D[] = [];
     g.scene.traverse((o) => { if ((o as THREE.Light).isLight) lampes.push(o); });
     lampes.forEach((l) => l.removeFromParent());
     // Un modèle à squelette bouge loin de sa pose de repos (couché, penché) : on ne le cache jamais d'après sa boîte de repos.
     g.scene.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false; });
+    if (nation) habillerNation(g.scene, base, nation);
     ok(g.scene);
   }, raté)));
+}
+
+// Les images déjà repeintes (un modèle et une nation) : 1024 × 1024 points, à ne calculer qu'une fois.
+const repeintes = new Map<string, HTMLCanvasElement>();
+/** La tenue de nation : l'image du modèle est repeinte (src/moteur/tenues-nation.ts). Si l'appareil refuse, elle garde ses couleurs. */
+function habillerNation(modele: THREE.Object3D, base: string, nation: string): void {
+  modele.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined, image = m?.map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
+    if (!m?.map || !image?.width) return;
+    const cle = `${base}--${nation}--${m.map.name || m.name}`;
+    let toile = repeintes.get(cle);
+    if (!toile) try {
+      toile = document.createElement('canvas'); toile.width = image.width; toile.height = image.height;
+      const t = toile.getContext('2d', { willReadFrequently: true })!;
+      t.drawImage(image, 0, 0);
+      const points = t.getImageData(0, 0, toile.width, toile.height);
+      repeindre(points.data, toile.width, base, nation);
+      t.putImageData(points, 0, 0);
+      repeintes.set(cle, toile);
+    } catch { return; }
+    const map = m.map.clone(); // mêmes réglages (sens, couleurs, répétition), autre image
+    map.source = new THREE.Source(toile); map.needsUpdate = true;
+    m.map = map;
+  });
 }
 
 /** Le skin ne change que le corps (REGLES.skins.tete) : la tête de `donneur` (le modèle habituel du joueur) remplace celle

@@ -2,11 +2,20 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.151.0';
+export const VERSION = '0.153.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
+  {
+    version: '0.153.0',
+    date: '2026-12-25',
+    lignes: [
+      'Réunis les 10 cartes d’une nation : tu gagnes sa tenue, à ses couleurs. Il y en a 12, pour le lutteur et pour la lutteuse.',
+      'Tu la portes au Tapis Libre, entre amis et dans le monde. L’apparence seulement : même force, mêmes chances.',
+      'Mon lutteur, onglet Tenues, filtre « Nations » : regarde où tu en es (7 / 10 cartes). La fiche de chaque carte te le dit aussi.',
+    ],
+  },
   {
     version: '0.151.0',
     date: '2026-12-25',

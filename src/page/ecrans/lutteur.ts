@@ -2,13 +2,14 @@
 // (maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf). Couché, en Prime Time, 4 onglets : Apparence, Tenues,
 // Prises, Célébrations, Profil. On y range ce qui existe déjà : le personnage (lutteur ou lutteuse), ses tenues, les skins des
 // personnes réelles, la carte Personnage. Règles : src/moteur/casier.ts ; textes : REGLES.primeTime.lutteur.
-import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modeleApercu, tirerAleatoire, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
+import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modeleApercu, modeleDuSkin, tirerAleatoire, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
   skinPorte, skinsProposes, trouverSkin, type FiltreCasier, type ObjetCasier } from '../../moteur';
 import { lireAvatar } from '../../moteur/monde';
 import { niveauCompte, sauver } from '../collection';
 import { jouer } from '../son';
 import { contexteSkins, habillerPourLeLieu } from './skins';
 import { NOMS_MODELES_JEU } from '../noms-modeles';
+import { dessinerVignettesNation, vignetteNation } from '../image-nation';
 import { coucherEcran, revenir } from './menu-principal';
 import { S, app, echap, moiNom } from './commun';
 import { acheterTenueSemaine, finDeSemaine, pisteLutteur, tenueDeLaSemaine } from '../../moteur/piste-lutteur';
@@ -58,7 +59,7 @@ function brancherApercu(page: HTMLElement, porte: ObjetCasier | undefined): void
   hote.className = 'pt-ml-3d-hote';
   place.append(hote);
   const skin = porte?.skin ? trouverSkin(porte.skin) : undefined;
-  const nom = modeleApercu(porte, avatar(), skin?.modele);
+  const nom = modeleApercu(porte, avatar(), skin && modeleDuSkin(skin, avatar()));
   const scene = page.querySelector<HTMLElement>('.pt-ml-scene')!;
   if (apercu?.nom === nom) { apercu.scene.regler({ cadre, pose }); scene.classList.add('en-3d'); return; }
   arreterApercu();
@@ -89,14 +90,18 @@ const ctx = () => contexteSkins(NOMS_MODELES_JEU);
 
 function objets(): ObjetCasier[] {
   const c = ctx();
-  return objetsCasier(S.collection.tenues, skinsProposes(c), skinPorte(S.collection.skin, c)?.id ?? null, S.collection.casierFavoris);
+  return objetsCasier(S.collection.tenues, skinsProposes(c), skinPorte(S.collection.skin, c)?.id ?? null, S.collection.casierFavoris, c.cartes);
 }
 
 /** L'image d'un objet : le buste du joueur dans la tenue, ou la personne du skin. */
 function imageObjet(o: ObjetCasier): string {
   const s = o.skin ? trouverSkin(o.skin) : undefined;
+  if (s?.nation) return `${IMG}${imageJoueur(avatar(), REGLES.skins.nations.tenue as 'sport')}`;
   return s ? `${IMG}${imageSkin(s)}` : `${IMG}${imageJoueur(avatar(), o.tenue ?? REGLES.tenues.defaut)}`;
 }
+
+/** Sa vignette au casier : l'image, ou le portrait aux couleurs de la nation. */
+const vignette = (o: ObjetCasier): string => { const s = o.skin ? trouverSkin(o.skin) : undefined; return s?.nation ? vignetteNation(s, avatar()) : `<img src="${imageObjet(o)}" alt="">`; };
 
 // Le lutteur de la scène : en pied quand l'image du lot « Mon lutteur » est livrée, sinon le buste du jeu.
 function sceneLutteur(porte: ObjetCasier | undefined): string {
@@ -115,7 +120,7 @@ function vueApparence(): string {
 }
 
 function vueTenues(liste: ObjetCasier[]): string {
-  const f = (['tout', 'tenues', 'personnes', 'favoris'] as const);
+  const f = (['tout', 'tenues', 'nations', 'personnes', 'favoris'] as const);
   const nb = (x: FiltreCasier) => filtrerCasier(liste, x, possede).length;
   const montres = filtrerCasier(liste, filtre, possede);
   const vide = casierVide(filtre);
@@ -127,7 +132,7 @@ function vueTenues(liste: ObjetCasier[]): string {
     <div class="pt-ml-objet ${o.etat}${o.favori ? ' favori' : ''}">
       <button type="button" class="pt-ml-objet-main" data-objet="${o.id}" ${o.etat === 'bloque' ? 'aria-disabled="true"' : ''}>
         <span class="pt-ml-etq">${o.etat === 'porte' ? '✓ ' : ''}${echap(o.etat === 'porte' ? L.porte : o.etat === 'gagne' ? L.gagne : L.bloque)}</span>
-        <img src="${imageObjet(o)}" alt="">
+        ${vignette(o)}
         <b>${echap(o.nom)}</b><small>${echap(o.condition)}</small>
       </button>
       ${o.etat !== 'bloque' ? `<button type="button" class="pt-ml-etoile" data-favori="${o.id}" aria-pressed="${o.favori}" aria-label="${echap(o.favori ? L.retirerFavori : L.ajouterFavori)}">${o.favori ? '★' : '☆'}</button>` : ''}
@@ -218,7 +223,7 @@ function montrerClips(titre: string, clips: readonly string[], calme: boolean): 
   const f = ouvrirFenetre(`<h2>${echap(titre)}</h2><div class="pt-ml-essai" data-essai-3d></div><button class="secondaire" data-fermer>${echap(L.fermer)}</button>`, true);
   const hote = f.querySelector<HTMLElement>('[data-essai-3d]')!;
   const porte = objetPorte(objets());
-  const nom = modeleApercu(porte, avatar(), porte?.skin ? trouverSkin(porte.skin)?.modele : undefined);
+  const skin = porte?.skin ? trouverSkin(porte.skin) : undefined, nom = modeleApercu(porte, avatar(), skin && modeleDuSkin(skin, avatar()));
   void (chargerApercu() as unknown as Promise<ModuleClip>).then(async (m) => {
     if (!hote.isConnected) return;
     const clip = m.lancerClip(hote, { attaquant: nom, ...(calme ? { calme } : {}) });
@@ -313,6 +318,7 @@ export function ecranLutteur(): void {
     </div>
   </main>`;
   const page = app.querySelector<HTMLElement>('.pt-lutteur')!;
+  dessinerVignettesNation(page);
   // Une image pas encore livrée : le repli (le buste), ou rien.
   page.querySelectorAll<HTMLImageElement>('img[data-repli]').forEach((img) => img.addEventListener('error', () => { if (img.src !== img.dataset.repli) img.src = img.dataset.repli!; }, { once: true }));
   page.querySelectorAll<HTMLImageElement>('img[data-cache-si-absent]').forEach((img) => img.addEventListener('error', () => img.remove(), { once: true }));

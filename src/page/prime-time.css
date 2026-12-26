@@ -1701,3 +1701,8 @@ main.tl .tl-licence .tag-club { font-size: .7em; margin-right: 4px; }
   .pt-na-tuile { min-height: 64px; }
   .pt-na-tuile small { font-size: 11px; }
 }
+
+/* Les tenues de nation (25/12/2026) : le portrait repeint sur les couleurs de la nation, son petit drapeau en haut à gauche. */
+.pt-ml-nation { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; overflow: hidden; margin-bottom: 4px; background: linear-gradient(160deg, var(--n1), var(--n2)); }
+.pt-ml-nation canvas { display: block; width: 100%; height: 100%; }
+.pt-ml-nation .drapeau { position: absolute; left: 5px; top: 5px; width: 26px; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .35); }

@@ -6,6 +6,7 @@ import { avanceesAction, type PoseAction, type PosePantin } from '../moteur/acti
 import { cacheClips, corpsFichier, dureeFichier, imageFichier, type BilanPrises, type FichierClip } from '../moteur/clip-fichier';
 import { REGLES } from '../moteur/config';
 import { poussiereDu } from '../moteur/impact';
+import { decouperModele, modeleNation } from '../moteur/tenues-nation';
 import { chargerModeleNomme, HAUTEUR_PERSONNAGE, NOMS_MODELES, pantinDe, poserPantin, type Pantin } from './modeles';
 import { doigtsDe, fermerMain, type Doigts } from './doigts';
 
@@ -49,7 +50,7 @@ export function rendeur(): THREE.WebGLRenderer {
   return rendu;
 }
 
-const trouver = (nom: string) => NOMS_MODELES.find((n) => n === nom || n.replace(/\.glb$/, '') === nom) ?? null;
+const trouver = (nom: string) => { const { base, nation } = decouperModele(nom); return NOMS_MODELES.includes(base) ? modeleNation(base, nation) : null; };
 /** Un lutteur : son groupe, une silhouette en attendant le modèle, puis le modèle à squelette et ses doigts. */
 export interface Lutteur3D { g: THREE.Group; pantin: Pantin | null; doigts: Doigts; charge: Promise<void> }
 export function creerLutteur(scene: THREE.Object3D, nom: string, couleur: number, fini: () => boolean): Lutteur3D {

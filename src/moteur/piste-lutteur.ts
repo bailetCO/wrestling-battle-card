@@ -6,7 +6,7 @@ import type { EtatTenues, Tenue } from './tenues';
 
 const L = REGLES.primeTime.lutteur;
 
-export interface ElementPiste { id: string; type: 'tenue' | 'skin' | 'celebration'; nom: string; condition: string; gagne: boolean }
+export interface ElementPiste { id: string; type: 'tenue' | 'skin' | 'nation' | 'celebration'; nom: string; condition: string; gagne: boolean }
 
 /** La piste : les tenues, les personnes réelles, puis les célébrations (offertes), avec ce qui est gagné. */
 export function pisteLutteur(objets: readonly ObjetCasier[]): { elements: ElementPiste[]; gagnes: number; total: number } {

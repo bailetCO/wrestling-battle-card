@@ -20,6 +20,7 @@ export * from './arbitre';
 export * from './commentateur';
 export * from './tenues';
 export * from './skins';
+export * from './tenues-nation';
 export * from './casier';
 export * from './piste-lutteur';
 export * from './identite-club';
