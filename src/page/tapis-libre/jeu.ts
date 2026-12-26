@@ -104,8 +104,8 @@ export interface OptionsTapis {
   photo?: string;
   /** La célébration du joueur, jouée à sa victoire et par le bouton Provocation (une de REGLES.primeTime.lutteur.celebrations). Sans elle : chacune à son tour. */
   celebration?: string;
-  /** Les animations choisies (à l'essai, src/page/anim-option.ts) : la prise est annoncée sous son vrai nom ; à l'essai du Hanché, la Grande Prise est toujours prête. */
-  prises?: ChoixPrises;
+  /** Les animations choisies dans Mon lutteur, les miennes et celles de l'adversaire (en ligne) : chaque prise est annoncée sous son vrai nom ; à l'essai du Hanché, la Grande Prise est toujours prête. */
+  prises?: ChoixPrises; prisesAdverses?: ChoixPrises;
   /** Un combat du monde (D1, 22/12/2026) : les atouts de mon lutteur en combat (le petit avantage de son niveau,
    *  src/moteur/tapis-monde.ts) ; absents : neutres (1), comme partout ailleurs. L'entraînement reste neutre. */
   atoutsJoueur?: Atouts;
@@ -219,7 +219,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     }
   }
   /** Le nom de la prise que l'on voit (annonce, points) : celui de l'animation choisie, si c'est elle qui se joue ; sinon `texte`, celui des règles. */
-  const nomme = (texte: string, siVrai: boolean): string => (siVrai ? nomVu(o.prises, e.mode, e.scene, texte) : texte);
+  const nomme = (texte: string, siVrai: boolean): string => (siVrai ? nomVu(e.scene?.meneur === 1 ? o.prisesAdverses : o.prises, e.mode, e.scene, texte) : texte);
   function raconter(ev: Evenement[]) {
     // Le son (sifflet, impacts, public : src/moteur/tapis-libre-sons.ts) et la vibration des points.
     for (const x of sonsDe(ev)) jouer(x.nom, x.apres);

@@ -1,6 +1,6 @@
 // L'écran « Mon lutteur » (#lutteur), étape 1 du chantier validé par Corentin le 18/12/2026
 // (maquette : https://claude.ai/artifact/WGTdrdyhMPrLHbx7nUnYMf). Couché, en Prime Time, 4 onglets : Apparence, Tenues,
-// Célébrations, Profil. On y range ce qui existe déjà : le personnage (lutteur ou lutteuse), ses tenues, les skins des
+// Prises, Célébrations, Profil. On y range ce qui existe déjà : le personnage (lutteur ou lutteuse), ses tenues, les skins des
 // personnes réelles, la carte Personnage. Règles : src/moteur/casier.ts ; textes : REGLES.primeTime.lutteur.
 import { REGLES, basculerFavori, casierVide, compteCasier, filtrerCasier, modeleApercu, tirerAleatoire, imageJoueur, imageSkin, objetPorte, objetsCasier, porterSkin, porterTenue,
   skinPorte, skinsProposes, trouverSkin, type FiltreCasier, type ObjetCasier } from '../../moteur';
@@ -20,8 +20,10 @@ import { changerCouleur, changerTag, joursAvantChangement } from '../../moteur/i
 import { monBadge, monIdentite } from './tag-club';
 import { brancherPersonnage, contenuPersonnage } from './personnage';
 import { ouvrirFenetre } from './combat';
+import { BOUTONS_PRISES, choisirPrise, prisePour, type BoutonPrise } from '../../moteur/prises-choisies';
+import { prisesOuvertes } from '../anim-option';
 
-const L = REGLES.primeTime.lutteur;
+const L = REGLES.primeTime.lutteur, PC = REGLES.combat3d.prisesChoisies;
 const IMG = import.meta.env?.BASE_URL ?? './';
 type Onglet = (typeof L.onglets)[number]['id'];
 let onglet: Onglet = 'apparence';
@@ -150,6 +152,32 @@ function vueCelebrations(): string {
   <p class="pt-ml-bientot">${echap(L.choixCelebrations)}</p>`;
 }
 
+// L'onglet « Prises » (Corentin, 25/12/2026) : pour chaque bouton du Tapis Libre, le mouvement d'origine ou un autre de la même catégorie
+// (src/moteur/prises-choisies.ts). Il se voit en 3D, à deux, avant de le choisir ; seul le mouvement (et son nom) change.
+const baseDe = (b: BoutonPrise) => `${b}-origine`;
+function vuePrises(): string {
+  const T = PC.textes;
+  return `<div class="pt-ml-boutons">${BOUTONS_PRISES.map((b) => {
+    const B = PC.boutons[b], choisie = prisePour(S.collection.prises, b) ?? '';
+    const carte = (clip: string, nom: string, texte: string) => `
+      <div class="pt-ml-objet gagne pt-ml-celeb${clip === choisie ? ' porte' : ''}">
+        <button type="button" class="pt-ml-choisir" data-prise="${b}:${clip}" aria-pressed="${clip === choisie}">
+          <img src="${IMG}${T.image.replace('{id}', clip || baseDe(b))}" alt="" data-cache-si-absent>
+          <b>${echap(nom)}</b><small>${echap(texte)}</small>
+          <em class="pt-ml-etat">${echap(clip === choisie ? T.choisie : T.choisir)}</em>
+        </button>
+        <button type="button" class="pt-ml-essayer" data-voir-prise="${b}:${clip}" aria-label="${echap(`${T.voir} : ${nom}`)}">▶ ${echap(T.voir)}</button>
+      </div>`;
+    return `<section class="pt-ml-prises" aria-label="${echap(B.nom)}"><h3 class="pt-titre">${echap(B.nom)} <small>${echap(B.points)}</small></h3>
+      <div class="pt-ml-grille">${carte('', B.base.nom, B.base.texte)}${B.clips.map((c) => carte(c, PC.clips[c].nom, PC.clips[c].texte ?? '')).join('')}</div></section>`;
+  }).join('')}</div><p class="pt-ml-bientot">${echap(T.aide)}</p><p class="pt-ml-bientot">${echap(T.bientot)}</p>`;
+}
+/** « Voir » : ton lutteur fait la prise en 3D sur un partenaire, en boucle. */
+function voirPrise(b: BoutonPrise, clip: string): void {
+  const B = PC.boutons[b];
+  montrerClips(clip ? PC.clips[clip].nom : B.base.nom, clip ? [clip] : B.base.clips, false);
+}
+
 // Étape 6 (Corentin, 19/12/2026, QCM) : la piste de tout ce qui se gagne, et la boutique de la semaine (src/moteur/piste-lutteur.ts).
 function vuePiste(liste: ObjetCasier[]): string {
   const p = pisteLutteur(liste), T = L.piste;
@@ -183,18 +211,21 @@ let messageBoutique = '';
 interface ModuleClip { lancerClip: (c: HTMLElement, o?: { attaquant?: string; calme?: boolean }) => { jouer: (a: string, v: 'reussie') => Promise<void>; prets: () => Promise<void>; arreter: () => void } }
 function essayerCelebration(id: string): void {
   const c = L.celebrations.find((x) => x.id === id);
-  if (!c) return;
-  const f = ouvrirFenetre(`<h2>${echap(L.essaiTitre)} · ${echap(c.nom)}</h2><div class="pt-ml-essai" data-essai-3d></div><button class="secondaire" data-fermer>${echap(L.fermer)}</button>`, true);
+  if (c) montrerClips(`${L.essaiTitre} · ${c.nom}`, [id], true);
+}
+/** Une fenêtre où ton lutteur joue ces clips en 3D, l'un après l'autre, en boucle, jusqu'à « Fermer ». */
+function montrerClips(titre: string, clips: readonly string[], calme: boolean): void {
+  const f = ouvrirFenetre(`<h2>${echap(titre)}</h2><div class="pt-ml-essai" data-essai-3d></div><button class="secondaire" data-fermer>${echap(L.fermer)}</button>`, true);
   const hote = f.querySelector<HTMLElement>('[data-essai-3d]')!;
   const porte = objetPorte(objets());
   const nom = modeleApercu(porte, avatar(), porte?.skin ? trouverSkin(porte.skin)?.modele : undefined);
   void (chargerApercu() as unknown as Promise<ModuleClip>).then(async (m) => {
     if (!hote.isConnected) return;
-    const clip = m.lancerClip(hote, { attaquant: nom, calme: true });
+    const clip = m.lancerClip(hote, { attaquant: nom, ...(calme ? { calme } : {}) });
     const fin = () => { clearInterval(veille); clip.arreter(); };
     const veille = setInterval(() => { if (!hote.isConnected) fin(); }, 400); // la fenêtre fermée : la 3D s'arrête
     await clip.prets().catch(() => {});
-    while (hote.isConnected) { await clip.jouer(id, 'reussie'); await new Promise((r) => setTimeout(r, 700)); }
+    for (let i = 0; hote.isConnected; i++) { await clip.jouer(clips[i % clips.length], 'reussie'); await new Promise((r) => setTimeout(r, 700)); }
   }, () => { hote.textContent = '—'; });
 }
 
@@ -247,8 +278,9 @@ function mettre(o: ObjetCasier | undefined): void {
 
 export function ecranLutteur(): void {
   S.partie = null;
+  if (onglet === 'prises' && !prisesOuvertes()) onglet = 'apparence';
   const liste = objets(), porte = objetPorte(liste), n = compteCasier(liste);
-  const vue = onglet === 'apparence' ? vueApparence() : onglet === 'tenues' ? vueTenues(liste) : onglet === 'celebrations' ? vueCelebrations()
+  const vue = onglet === 'apparence' ? vueApparence() : onglet === 'tenues' ? vueTenues(liste) : onglet === 'prises' ? vuePrises() : onglet === 'celebrations' ? vueCelebrations()
     : onglet === 'piste' ? vuePiste(liste) : onglet === 'boutique' ? vueBoutique(liste, messageBoutique) : vueProfil();
   messageBoutique = '';
   // La fin du pass (étape 6) : rappelée en haut de Mon lutteur tant que le pass du mois court.
@@ -275,7 +307,7 @@ export function ecranLutteur(): void {
       </section>
       <section class="pt-ml-droite">
         ${finPass}
-        <nav class="pt-ml-onglets" role="tablist">${L.onglets.map((o) => `<button type="button" role="tab" aria-selected="${o.id === onglet}" data-onglet="${o.id}">${echap(o.nom)}</button>`).join('')}</nav>
+        <nav class="pt-ml-onglets" role="tablist">${L.onglets.filter((o) => o.id !== 'prises' || prisesOuvertes()).map((o) => `<button type="button" role="tab" aria-selected="${o.id === onglet}" data-onglet="${o.id}">${echap(o.nom)}</button>`).join('')}</nav>
         <div class="pt-ml-panneau" role="tabpanel">${vue}</div>
       </section>
     </div>
@@ -315,6 +347,14 @@ export function ecranLutteur(): void {
     if (id) S.collection.celebration = id; else delete S.collection.celebration;
     sauver(S.collection); ecranLutteur();
   }));
+  const deuxMots = (x: string) => x.split(':') as [BoutonPrise, string];
+  page.querySelectorAll<HTMLElement>('[data-prise]').forEach((b) => b.addEventListener('click', () => {
+    jouer('pop'); const [bouton, clip] = deuxMots(b.dataset.prise!), n = choisirPrise(S.collection.prises, bouton, clip || null);
+    if (n) S.collection.prises = n; else delete S.collection.prises;
+    sauver(S.collection); const haut = page.querySelector('.pt-ml-panneau')?.scrollTop ?? 0; ecranLutteur();
+    const panneau = app.querySelector('.pt-ml-panneau'); if (panneau) panneau.scrollTop = haut; // la liste reste où elle était
+  }));
+  page.querySelectorAll<HTMLElement>('[data-voir-prise]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); voirPrise(...deuxMots(b.dataset.voirPrise!)); }));
   page.querySelector('[data-acheter-tenue]')?.addEventListener('click', () => {
     const r = acheterTenueSemaine(semaineDe(jourDe()), S.collection.tenues ?? tenuesVides(), S.collection.dollars ?? 0);
     if (typeof r === 'string') { messageBoutique = `<p class="pt-ml-message">${echap(r)}</p>`; ecranLutteur(); return; }

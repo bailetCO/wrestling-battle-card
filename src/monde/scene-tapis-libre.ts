@@ -143,8 +143,8 @@ export interface OptionsScene {
   /** La sensation de vitesse d'une prise (en essai, éteinte par défaut) : traînée ou étirement (src/monde/vitesse-geste.ts). */ vitesse?: EffetVitesse;
   /** L'entraîneur du bord (D1 : un autre que Cocoach quand c'est lui l'adversaire). */
   coach?: string;
-  /** L'animation choisie pour chaque bouton (src/moteur/prises-choisies.ts), pour les deux lutteurs. Absente : les prises d'aujourd'hui. */
-  prises?: ChoixPrises;
+  /** L'animation choisie pour chaque bouton (src/moteur/prises-choisies.ts) : la mienne, et celle de l'adversaire en ligne. Absente : les prises d'origine. */
+  prises?: ChoixPrises; prisesAdverses?: ChoixPrises;
 }
 export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): TapisLance {
   const r = rendeur(), T = HAUTEUR_PERSONNAGE, m = T / TAILLE_M, scene = new THREE.Scene(), R = C.tapis.rayonM * m;
@@ -209,7 +209,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   let choisie: string | null = null, decidee = false;
   const priseChoisie = (e: EtatTapis): string | null => {
     if (e.phase !== 'scene' || !e.scene) { decidee = false; return null; }
-    if (!decidee) { const x = clipChoisi(o.prises, e.mode, e.scene); choisie = x && enFichier(x) ? x : null; decidee = true; }
+    if (!decidee) { const x = clipChoisi(e.scene.meneur === 0 ? o.prises : o.prisesAdverses, e.mode, e.scene); choisie = x && enFichier(x) ? x : null; decidee = true; }
     return choisie;
   };
   let finDepuis = -1, finAzimut = 0, finCoupe = false, gagnant: Qui = 0, danses = ['', ''];
@@ -517,7 +517,7 @@ export function lancerTapisLibre(conteneur: HTMLElement, o: OptionsScene = {}): 
   // Toutes les prises en arrière-plan, après les gardes ; `toutCharge` attend leur fin (réussie ou non : WBC-04).
   let tout: Promise<unknown> = new Promise(() => undefined);
   return {
-    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled([...charger.map(prechargerPrise), ...(finitions ? clipsDesFinitions().map((x) => prechargerPrise(x).then((oui) => { if (oui) chargees.add(x); })) : []), ...Object.values(C.reflexe.controles).flatMap((K) => (K.tenue ? [K.tenue.clip, ...Object.values(K.tenue.suites).map((x) => x.clip)] : [])).map(prechargerPrise), ...(o.prises ? clipsChoisis(o.prises).map(prechargerPrise) : [])]); }),
+    prets: () => Promise.all([...lutteurs.map((x) => x.charge), ...PREMIERES.map(prechargerPrise)]).then(() => { tout = Promise.allSettled([...charger.map(prechargerPrise), ...(finitions ? clipsDesFinitions().map((x) => prechargerPrise(x).then((oui) => { if (oui) chargees.add(x); })) : []), ...Object.values(C.reflexe.controles).flatMap((K) => (K.tenue ? [K.tenue.clip, ...Object.values(K.tenue.suites).map((x) => x.clip)] : [])).map(prechargerPrise), ...[o.prises, o.prisesAdverses].flatMap((c) => (c ? clipsChoisis(c) : [])).map(prechargerPrise)]); }),
     toutCharge: () => tout.then(() => undefined),
     montrer: image,
     effet: (qui, ton) => { if (TONS[ton] === undefined) return; const x = eclats[qui]; x.depuis = heure; x.couleur = TONS[ton]; (x.anneau.material as THREE.MeshBasicMaterial).color.setHex(TONS[ton]); },

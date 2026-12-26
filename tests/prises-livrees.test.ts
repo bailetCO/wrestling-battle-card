@@ -3,12 +3,14 @@
 import { ecartMax, lancerSansEcran, traverse, type Corps } from './scene-sans-ecran';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { avanceesAction } from '../src/moteur/action-monde';
 import { dureeFichier, imageFichier, type FichierClip } from '../src/moteur/clip-fichier';
 import { REGLES } from '../src/moteur/config';
 import { boudins, type Boudin } from '../src/moteur/corps-solides';
-import { CHOIX_ESSAI, clipChoisi, clipsChoisis, nomVu, secondeChoisie } from '../src/moteur/prises-choisies';
+import { BOUTONS_PRISES, CHOIX_ESSAI, choisirPrise, clipChoisi, clipsChoisis, lirePrises, nomVu, prisePour, secondeChoisie } from '../src/moteur/prises-choisies';
+import { InviteLibre, encoderLigne, lireMessageInviteLibre, type Profil } from '../src/moteur/tapis-libre-ligne';
+import { depuisSauvegarde } from '../src/page/collection';
 import { attaqueDe, avancer, chuteDe, horlogeScene, placesFin, tapisNeuf, type EtatTapis, type Mode, type Scene } from '../src/moteur/tapis-libre';
 
 const P = REGLES.combat3d.prisesChoisies, G = REGLES.combat3d.clips.gabarit, CLIPS = Object.keys(P.clips), CM = 178;
@@ -81,7 +83,7 @@ function jouer(X: Awaited<ReturnType<typeof lancerSansEcran>>, id: string, mode:
   assert.fail(`${id} ${mode} : la prise n'a pas eu lieu`);
 }
 // (La dernière lancée est celle dont on lit les clés.)
-const sans = await lancerSansEcran(), avec = await lancerSansEcran({ prises: CHOIX_ESSAI });
+const sans = await lancerSansEcran(), avec = await lancerSansEcran({ prises: CHOIX_ESSAI, prisesAdverses: CHOIX_ESSAI });
 
 test('en combat, dans les trois styles : la bonne animation, sans corps qui se traversent ni membre qui claque, jusqu’au sol', () => {
   for (const [id, mode, grande, clip] of CAS) for (const pas of [1 / 60, 1 / 30]) for (const cap of [0.4, 2.3]) for (const qui of [0, 1] as const) {
@@ -103,18 +105,36 @@ test('les règles ne voient aucune différence : même état, au bit près, avec
   for (const f of ['tapis-libre.ts', 'tapis-libre-ia.ts', 'tapis-libre-ligne.ts']) assert.doesNotMatch(lire(`src/moteur/${f}`), /prisesChoisies|prises-choisies/, f);
 });
 
-test('l’essai est éteint par défaut, réservé à l’administrateur, et n’allume rien d’autre', async () => {
-  const g = globalThis as Record<string, unknown>, avant = { localStorage: g.localStorage, location: g.location }, stock = new Map<string, string>();
-  g.localStorage = { getItem: (k: string) => stock.get(k) ?? null, setItem: (k: string, v: string) => void stock.set(k, v), removeItem: (k: string) => void stock.delete(k) };
-  const hote = (h: string) => { g.location = { search: '', hostname: h, href: `https://${h}/` }; };
+test('Mon lutteur : un choix par bouton, dans sa catégorie seulement ; l’onglet reste à l’administrateur', async () => {
+  // Le choix : une prise d'une autre catégorie est refusée ; revenir à l'origine efface le choix.
+  assert.deepEqual(choisirPrise(undefined, 'impact', 'renversement-arriere'), { impact: 'renversement-arriere' });
+  assert.deepEqual(choisirPrise({ impact: 'renversement-arriere' }, 'grande', 'suplex'), CHOIX_ESSAI); assert.deepEqual(choisirPrise(CHOIX_ESSAI, 'impact', null), { grande: 'suplex' });
+  assert.equal(choisirPrise({ grande: 'suplex' }, 'grande', null), undefined); assert.equal(choisirPrise(undefined, 'impact', 'suplex'), undefined, 'une prise à 5 points sur le bouton Impact');
+  assert.equal(prisePour({ impact: 'suplex' }, 'impact'), undefined); assert.equal(clipChoisi({ impact: 'suplex' }, 'reflexe', { action: 'double-jambe', version: 'reussie', titre: 'Impact 2 jambes' }), null, 'même reçue du réseau');
+  for (const b of BOUTONS_PRISES) { const B = P.boutons[b]; for (const c of [...B.clips, ...B.base.clips]) assert.ok(existsSync(new URL(`../public/clips/${c}.json`, import.meta.url)), c); for (const i of [`${b}-origine`, ...B.clips]) assert.ok(existsSync(new URL(`../public/${P.textes.image.replace('{id}', i)}`, import.meta.url)), `image ${i}`); for (const c of B.clips) assert.ok(P.clips[c].texte, c); }
+  // La sauvegarde : un nom d'une version plus récente est gardé, le reste est jeté.
+  assert.deepEqual(lirePrises({ impact: 'renversement-arriere', defense: 'prise-de-demain', x: 3, 'A B': 'c' }), { impact: 'renversement-arriere', defense: 'prise-de-demain' }); for (const x of [null, [], 'a', {}, { impact: '<b>' }]) assert.equal(lirePrises(x), undefined);
+  assert.deepEqual(depuisSauvegarde({ prises: { impact: 'prise-de-demain' } }).prises, { impact: 'prise-de-demain' }); assert.equal('prises' in depuisSauvegarde({}), false);
+  // L'onglet : ouvert sur le Mac (et à l'administrateur), fermé à un joueur ordinaire, qui ne montre alors rien non plus.
+  const g = globalThis as Record<string, unknown>, avant = { location: g.location }, hote = (h: string) => { g.location = { search: '', hostname: h, href: `https://${h}/` }; };
   try {
     hote('localhost'); const m = await import('../src/page/anim-option');
-    assert.equal(m.prisesEssaiChoisies(), false); assert.deepEqual(m.prisesMontrees(), {});
-    assert.equal(m.choisirPrisesEssai(true), true); assert.deepEqual(m.prisesMontrees(), { prises: CHOIX_ESSAI }); assert.equal(m.animCouchesChoisie(), false);
-    hote('bailetco.github.io'); assert.equal(m.prisesEssaiChoisies(), false); assert.deepEqual(m.prisesMontrees(), {}, 'un joueur ordinaire, même avec le réglage sur son appareil');
-    hote('localhost'); assert.equal(m.choisirPrisesEssai(false), false); assert.equal(stock.has(P.option.cle), false);
+    assert.equal(m.prisesOuvertes(), true); assert.deepEqual(m.prisesMontrees(undefined), {}); assert.deepEqual(m.prisesMontrees({ impact: 'inconnue' }), {}); assert.deepEqual(m.prisesMontrees({ grande: 'suplex' }), { prises: { grande: 'suplex' } });
+    hote('bailetco.github.io'); assert.equal(m.prisesOuvertes(), false); assert.deepEqual(m.prisesMontrees(CHOIX_ESSAI), {});
   } finally { Object.assign(g, avant); }
-  const r = lire('src/page/ecrans/reglages.ts'); assert.match(r, /\$\{adminConnu\(\) \? bascule\('data-rg-prises'/); assert.match(r, /basculer\(page, '\[data-rg-prises\]'/);
+  assert.match(lire('src/page/ecrans/lutteur.ts'), /o\.id !== 'prises' \|\| prisesOuvertes\(\)/);
+});
+
+test('à deux en ligne : chacun montre ses propres prises, l’autre téléphone les reçoit', async () => {
+  // Le profil voyage avec les choix ; une version d'avant n'en dit rien, un texte malveillant est nettoyé.
+  const moi: Profil = { nom: 'Ana', modele: 'aventurier-sport', tag: '', couleurs: ['', ''], celebration: '', prises: { impact: 'renversement-arriere' } };
+  const envoi = (p: unknown) => lireMessageInviteLibre(encoderLigne({ ...new InviteLibre(moi).message(1, 0, 0, true)!, moi: p as Profil }))!.moi;
+  assert.deepEqual(envoi(moi), moi); const { prises: _, ...sansPrises } = moi; assert.deepEqual(envoi(sansPrises), sansPrises);
+  assert.equal(envoi({ ...moi, prises: { impact: '../../x', '<b>': 'y' } }).prises, undefined);
+  // Lui seul a choisi : sa prise change, la mienne reste celle d'origine ; l'annonce suit.
+  const lui = await lancerSansEcran({ prisesAdverses: CHOIX_ESSAI }), vue = (qui: 0 | 1) => jouer(lui, 'double-jambe', 'reflexe', false, 1 / 60, 0.4, qui).images.map((x) => x.cle);
+  assert.ok(vue(1).some((c) => c.startsWith('scene-renversement-arriere-'))); assert.ok(!vue(0).some((c) => c.includes('renversement-arriere')));
+  assert.match(lire('src/page/tapis-libre/jeu.ts'), /nomVu\(e\.scene\?\.meneur === 1 \? o\.prisesAdverses : o\.prises/);
 });
 
 test('rien de privé dans le dépôt : ni adresse des livraisons, ni fichier d’origine', () => {

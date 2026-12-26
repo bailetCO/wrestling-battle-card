@@ -35,7 +35,7 @@ test('un booster pas ouvert attend dans la boîte, même après avoir fermé le 
   boosterTapisSolo(c, h, jour); boosterTapisSolo(c, h, jour);
   c.aOuvrir.push({ titre: 'Victoire contre Léa', source: 'amis', boosters: c.aOuvrir[0].boosters });
   const d = depuisSauvegarde(JSON.parse(JSON.stringify(c)));
-  assert.deepEqual(d.aOuvrir.map((r) => r.source), ['tapis', 'tapis', 'amis'], 'ceux gagnés entre amis aussi (perdus avant la 0.149.0)');
+  assert.deepEqual(d.aOuvrir.map((r) => r.source), ['tapis', 'tapis', 'amis'], 'ceux gagnés entre amis aussi (perdus avant la 0.151.0)');
   assert.equal(d.boostersJour.tapis, 2);
   assert.equal(sortirBoostersTapis(d).length, 2);
   assert.deepEqual(d.aOuvrir.map((r) => r.source), ['amis'], 'les autres récompenses restent');

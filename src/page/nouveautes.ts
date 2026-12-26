@@ -2,18 +2,27 @@
 // Pour annoncer une mise à jour : changer VERSION (et "version" dans package.json), puis ajouter
 // une entrée EN HAUT de la liste, avec 3 à 5 lignes en français simple, du point de vue du joueur.
 
-export const VERSION = '0.149.0';
+export const VERSION = '0.151.0';
 
 export type Nouveautes = { version: string; date: string; lignes: string[] };
 
 export const NOUVEAUTES: Nouveautes[] = [
   {
-    version: '0.149.0',
+    version: '0.151.0',
     date: '2026-12-25',
     lignes: [
       'Tapis Libre, « Lutter en solo » : chacune de tes 3 premières victoires du jour te donne un booster, dans les trois styles et à tous les niveaux.',
       'Le bouton « Ouvrir mon booster » est sur l’écran de victoire. Tu préfères une revanche ? Il t’attend.',
       'Un booster gagné contre un ami et pas encore ouvert n’est plus perdu quand tu fermes le jeu.',
+    ],
+  },
+  {
+    version: '0.150.0',
+    date: '2026-12-25',
+    lignes: [
+      'Coulisses : l’onglet « Prises » de Mon lutteur est en essai. On y choisira le mouvement de ses boutons au Tapis Libre.',
+      'À deux en ligne, si l’autre a choisi un nouveau mouvement, tu vois le vrai, avec son nom.',
+      'Bientôt : débloquer ces prises en montant de niveau. L’apparence seulement : mêmes points, mêmes chances.',
     ],
   },
   {

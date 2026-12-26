@@ -43,7 +43,7 @@ test('les célébrations sont les gestes de victoire déjà animés du Tapis Lib
 
 test('l’écran est branché : adresse, Prime Time couché, entrée par le rond du coach', () => {
   assert.equal(L.adresse, '#lutteur');
-  assert.deepEqual(L.onglets.map((o) => o.id), ['apparence', 'tenues', 'celebrations', 'piste', 'boutique', 'profil']);
+  assert.deepEqual(L.onglets.map((o) => o.id), ['apparence', 'tenues', 'prises', 'celebrations', 'piste', 'boutique', 'profil']);
   const page = lire('page/ecrans/lutteur.ts');
   assert.match(page, /pt-lutteur pt-ecran/);
   assert.match(page, /coucherEcran\(page\)/);
@@ -144,5 +144,5 @@ test('Mon lutteur, étape 5 : la célébration choisie est lue de la sauvegarde 
   assert.equal(lireCelebration('laamb-danse'), 'laamb-danse');
   const ecran = (await import('node:fs')).readFileSync('src/page/ecrans/lutteur.ts', 'utf8');
   assert.match(ecran, /data-celebration="\$\{id\}"/);
-  assert.match(ecran, /m\.lancerClip\(hote, \{ attaquant: nom, calme: true \}\)/);
+  assert.match(ecran, /montrerClips\(`\$\{L\.essaiTitre\} · \$\{c\.nom\}`, \[id\], true\)/); assert.match(ecran, /m\.lancerClip\(hote, \{ attaquant: nom, \.\.\.\(calme \? \{ calme \} : \{\}\) \}\)/);
 });

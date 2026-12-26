@@ -9,17 +9,32 @@ import { chuteDe } from './tapis-libre';
 const P = REGLES.combat3d.prisesChoisies;
 /** L'animation choisie pour chaque bouton (absent : celle d'aujourd'hui). `grande` : l'Impact lancé avec la Grande Prise. */
 export interface ChoixPrises { impact?: string; grande?: string }
+export type BoutonPrise = keyof typeof P.boutons;
+export const BOUTONS_PRISES = Object.keys(P.boutons) as BoutonPrise[];
+/** Le clip choisi pour ce bouton, s'il est bien de sa catégorie ; sinon `undefined` : le mouvement d'origine. */
+export const prisePour = (c: ChoixPrises | null | undefined, b: BoutonPrise): string | undefined => { const x = c?.[b]; return x && P.boutons[b].clips.includes(x) ? x : undefined; };
+/** Le choix d'un bouton dans Mon lutteur (`null` : le mouvement d'origine) ; une prise d'une autre catégorie est refusée. */
+export function choisirPrise(c: ChoixPrises | undefined, b: BoutonPrise, clip: string | null): ChoixPrises | undefined {
+  if (clip !== null && !P.boutons[b].clips.includes(clip)) return c;
+  const n = { ...c }; if (clip === null) delete n[b]; else n[b] = clip;
+  return Object.keys(n).length ? n : undefined;
+}
+/** Relecture de la sauvegarde. Un nom inconnu (une prise ou un bouton d'une version plus récente) est gardé : il ne se montre pas, et ne se perd pas. */
+export function lirePrises(x: unknown): ChoixPrises | undefined {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return undefined;
+  const l = Object.entries(x).filter(([k, v]) => /^[a-z-]{1,24}$/.test(k) && typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v)).slice(0, 12);
+  return l.length ? (Object.fromEntries(l) as ChoixPrises) : undefined;
+}
 /** Le choix de l'essai (étape 1) : les deux premières prises livrées. */
 export const CHOIX_ESSAI: ChoixPrises = P.essai;
 /** Tous les fichiers à charger pour ces choix. */
-export const clipsChoisis = (c: ChoixPrises): string[] => [...new Set([c.impact, c.grande].filter((x): x is string => !!x && x in P.clips))];
+export const clipsChoisis = (c: ChoixPrises): string[] => [...new Set(BOUTONS_PRISES.map((b) => prisePour(c, b)).filter((x): x is string => !!x))];
 
 /** Le clip à montrer pour cette scène ; `null` : la prise des règles. */
 export function clipChoisi(c: ChoixPrises | null | undefined, mode: Mode, s: Pick<Scene, 'action' | 'version' | 'titre' | 'tenue'>): string | null {
   if (s.tenue && s.version === 'reussie') return P.depuisTenue[s.action] ?? null; // il tenait déjà la jambe : la prise continue de là, quel que soit le choix
   if (!c || s.version !== 'reussie') return null;
-  const x = s.titre === P.titreGrande ? c.grande : s.action === P.impact[mode] ? c.impact : undefined;
-  return x && x in P.clips ? x : null;
+  return (s.titre === P.titreGrande ? prisePour(c, 'grande') : s.action === P.impact[mode] ? prisePour(c, 'impact') : undefined) ?? null;
 }
 /** Le nom de la prise que l'on voit (Corentin, 25/12/2026 : le mouvement change, son nom change avec lui, même à points égaux) ; `sinon` : celui
  *  des règles, quand l'animation est celle d'aujourd'hui. Tout ce qui nomme une prise à l'écran passe par ici. */
