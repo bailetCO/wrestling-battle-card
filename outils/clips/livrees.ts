@@ -61,6 +61,8 @@ const MONTAGES: Record<string, Montage> = {
   'jambe-tenue-single': { morceaux: [{ de: 0, a: 0.05, source: 'tenue', s: [0, 0] }, { de: 0.6, a: 0.6, source: 'jeu:simple-jambe', s: [3.5, 3.5] }], serre: { a: [[0, 0.6]], d: [] } },
   // Impact : il attrape la deuxième jambe, le soulève et le met sur le dos.
   'double-jambe-soulevee': { morceaux: [{ de: 0, a: 0.05, source: 'tenue', s: [0, 0] }, { de: 0.6, a: 3.4, source: 'jambes', s: [0.72, 2.6] }], serre: { a: [[0, 3.4]], d: [] }, sol: { de: 2.4, a: 3.4, cote: 1 } },
+  // La même, lancée de loin (au choix sur le bouton Impact) : l'entrée de la double jambe du jeu, là où l'élan la laisse, puis la vidéo.
+  'double-jambe-entree': { morceaux: [{ de: 0, a: 0.15, source: 'jeu:double-jambe', s: [0.784, 0.93] }, { de: 0.45, a: 3.25, source: 'jambes', s: [0.62, 2.5] }], serre: { a: [[0.45, 3.4]], d: [] }, sol: { de: 2.4, a: 3.25, cote: 1 } },
 };
 
 // ---------- Le calcul : suivre la livraison, sans se traverser ----------

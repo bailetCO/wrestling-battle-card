@@ -144,5 +144,5 @@ test('Mon lutteur, étape 5 : la célébration choisie est lue de la sauvegarde 
   assert.equal(lireCelebration('laamb-danse'), 'laamb-danse');
   const ecran = (await import('node:fs')).readFileSync('src/page/ecrans/lutteur.ts', 'utf8');
   assert.match(ecran, /data-celebration="\$\{id\}"/);
-  assert.match(ecran, /montrerClips\(`\$\{L\.essaiTitre\} · \$\{c\.nom\}`, \[id\], true\)/); assert.match(ecran, /m\.lancerClip\(hote, \{ attaquant: nom, \.\.\.\(calme \? \{ calme \} : \{\}\) \}\)/);
+  assert.match(ecran, /montrerClips\(`\$\{L\.essaiTitre\} · \$\{c\.nom\}`, \[id\], true\)/); assert.match(ecran, /m\.lancerClip\(hote, \{ attaquant: nom, \.\.\.\(calme \? \{ calme \} : \{ cadre: PC\.cadreApercu \}\) \}\)/);
 });

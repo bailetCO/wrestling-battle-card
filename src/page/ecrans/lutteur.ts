@@ -208,7 +208,7 @@ function vueBoutique(liste: ObjetCasier[], message: string): string {
 let messageBoutique = '';
 
 /** « Essayer » : une fenêtre où ton lutteur joue la célébration en 3D, en boucle, jusqu'à « Fermer ». */
-interface ModuleClip { lancerClip: (c: HTMLElement, o?: { attaquant?: string; calme?: boolean }) => { jouer: (a: string, v: 'reussie') => Promise<void>; prets: () => Promise<void>; arreter: () => void } }
+interface ModuleClip { lancerClip: (c: HTMLElement, o?: { attaquant?: string; calme?: boolean; cadre?: { hauteur: number; vise: number } }) => { jouer: (a: string, v: 'reussie') => Promise<void>; prets: () => Promise<void>; arreter: () => void } }
 function essayerCelebration(id: string): void {
   const c = L.celebrations.find((x) => x.id === id);
   if (c) montrerClips(`${L.essaiTitre} · ${c.nom}`, [id], true);
@@ -221,7 +221,7 @@ function montrerClips(titre: string, clips: readonly string[], calme: boolean): 
   const nom = modeleApercu(porte, avatar(), porte?.skin ? trouverSkin(porte.skin)?.modele : undefined);
   void (chargerApercu() as unknown as Promise<ModuleClip>).then(async (m) => {
     if (!hote.isConnected) return;
-    const clip = m.lancerClip(hote, { attaquant: nom, ...(calme ? { calme } : {}) });
+    const clip = m.lancerClip(hote, { attaquant: nom, ...(calme ? { calme } : { cadre: PC.cadreApercu }) });
     const fin = () => { clearInterval(veille); clip.arreter(); };
     const veille = setInterval(() => { if (!hote.isConnected) fin(); }, 400); // la fenêtre fermée : la 3D s'arrête
     await clip.prets().catch(() => {});
@@ -351,8 +351,8 @@ export function ecranLutteur(): void {
   page.querySelectorAll<HTMLElement>('[data-prise]').forEach((b) => b.addEventListener('click', () => {
     jouer('pop'); const [bouton, clip] = deuxMots(b.dataset.prise!), n = choisirPrise(S.collection.prises, bouton, clip || null);
     if (n) S.collection.prises = n; else delete S.collection.prises;
-    sauver(S.collection); const haut = page.querySelector('.pt-ml-panneau')?.scrollTop ?? 0; ecranLutteur();
-    const panneau = app.querySelector('.pt-ml-panneau'); if (panneau) panneau.scrollTop = haut; // la liste reste où elle était
+    sauver(S.collection); const haut = page.querySelector('.pt-ml-panneau')?.scrollTop ?? 0, cote = page.querySelector('.pt-ml-boutons')?.scrollLeft ?? 0; ecranLutteur();
+    const panneau = app.querySelector('.pt-ml-panneau'); if (panneau) panneau.scrollTop = haut; const prises = app.querySelector('.pt-ml-boutons'); if (prises) prises.scrollLeft = cote; // la liste reste où elle était
   }));
   page.querySelectorAll<HTMLElement>('[data-voir-prise]').forEach((b) => b.addEventListener('click', () => { jouer('clic'); voirPrise(...deuxMots(b.dataset.voirPrise!)); }));
   page.querySelector('[data-acheter-tenue]')?.addEventListener('click', () => {

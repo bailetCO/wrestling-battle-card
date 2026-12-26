@@ -26,7 +26,8 @@ export interface ClipLance {
   arreter: () => void;
 }
 
-export interface OptionsClip { attaquant?: string; defenseur?: string; sol?: string; calme?: boolean }
+export interface OptionsClip { attaquant?: string; defenseur?: string; sol?: string; calme?: boolean;
+  /** Plus de place au-dessus d'eux (en tailles de lutteur) : la hauteur montrée, et la hauteur visée. Pour les prises où l'un est soulevé à bout de bras. */ cadre?: { hauteur: number; vise: number } }
 
 export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLance {
   const r = rendeur(), T = HAUTEUR_PERSONNAGE;
@@ -65,8 +66,8 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
   const taille = new ResizeObserver(cadrer); taille.observe(conteneur); cadrer();
   const calme = o.calme ?? !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  const LARGEUR = 5.2, HAUTEUR = 1.32 * T; // ce que la caméra doit montrer, en mètres
-  const VISE_Y = 0.46 * T; // la hauteur visée : un lutteur porté sur l'épaule reste entier dans l'image
+  const LARGEUR = 5.2, HAUTEUR = (o.cadre?.hauteur ?? 1.32) * T; // ce que la caméra doit montrer, en mètres
+  const VISE_Y = (o.cadre?.vise ?? 0.46) * T; // la hauteur visée : un lutteur porté sur l'épaule reste entier dans l'image
   let instant: { action: string; version: Version; t: number } | null = null, boucle = 0, vueFace = false;
   const poser = () => {
     if (!instant) return;
@@ -113,7 +114,7 @@ export function lancerClip(conteneur: HTMLElement, o: OptionsClip = {}): ClipLan
     arreter: () => {
       fini = true; enCours?.fin(); cancelAnimationFrame(boucle); taille.disconnect();
       viderScene(scene);
-      r.domElement.remove(); // le moteur d'affichage est gardé pour la prochaine fois
+      if (r.domElement.parentElement === conteneur) r.domElement.remove(); // le moteur d'affichage est gardé pour la prochaine fois (et déjà repris, si une autre fenêtre vient de s'ouvrir)
     },
   };
 }
