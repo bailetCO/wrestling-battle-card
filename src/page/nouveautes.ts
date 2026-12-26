@@ -17,6 +17,15 @@ export const NOUVEAUTES: Nouveautes[] = [
     ],
   },
   {
+    version: '0.152.0',
+    date: '2026-12-25',
+    lignes: [
+      'Coulisses : une troisième prise à l’essai pour le bouton Impact, la Double jambe soulevée. Il attrape les deux jambes, soulève et pose sur le dos.',
+      'Dans Mon lutteur, l’aperçu 3D ne reste plus vide quand tu en ouvres un deuxième juste après le premier.',
+      'Bientôt : débloquer ces prises en montant de niveau. L’apparence seulement : mêmes points, mêmes chances.',
+    ],
+  },
+  {
     version: '0.151.0',
     date: '2026-12-25',
     lignes: [

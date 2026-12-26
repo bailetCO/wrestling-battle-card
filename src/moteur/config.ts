@@ -4573,11 +4573,13 @@ export const REGLES = {
     // Les nouvelles prises (plan « Nouvelles prises et danses » ; Corentin, 25/12/2026) : l'animation montrée quand une prise réussit. Affichage
     // seulement (src/moteur/prises-choisies.ts) : ni les points, ni les chances, ni les secondes ne changent.
     prisesChoisies: {
+      // « Voir » : la hauteur montrée et la hauteur visée (en tailles de lutteur) ; celui qui est soulevé garde la tête dans l'image.
+      cadreApercu: { hauteur: 1.46, vise: 0.56 },
       // Étape 2 (Corentin, 25/12/2026) : l'onglet « Prises » de Mon lutteur, un choix par bouton, dans la même catégorie seulement. Réservé à
       // l'administrateur jusqu'au déblocage par niveau (étape 4) ; l'adversaire en ligne, lui, voit toujours la prise choisie. `base` : le
       // mouvement d'origine, et les clips que « Voir » enchaîne ; `clips` : les autres, dans l'ordre des cartes.
       boutons: {
-        impact: { nom: 'Impact', points: '4 points · 3 en Folkstyle', base: { nom: 'Impact 2 jambes, Hanché', texte: 'Selon ton style de lutte.', clips: ['double-jambe', 'tour-de-hanche'] }, clips: ['renversement-arriere'] },
+        impact: { nom: 'Impact', points: '4 points · 3 en Folkstyle', base: { nom: 'Impact 2 jambes, Hanché', texte: 'Selon ton style de lutte.', clips: ['double-jambe', 'tour-de-hanche'] }, clips: ['renversement-arriere', 'double-jambe-entree'] },
         grande: { nom: 'Grande Prise', points: '5 points · 3 en Folkstyle', base: { nom: 'Arraché', texte: 'Le mouvement d’origine.', clips: ['arrache'] }, clips: ['suplex'] },
       } as Record<'impact' | 'grande', { nom: string; points: string; base: { nom: string; texte: string; clips: string[] }; clips: string[] }>,
       textes: { choisie: 'Choisie', choisir: 'Choisir', voir: 'Voir', image: 'ui/prime-time/prise-{id}.webp',
@@ -4593,6 +4595,7 @@ export const REGLES = {
         'renversement-arriere': { nom: 'Renversement arrière', texte: 'Ceinturé, puis renversé.', choc: 2.2, arrivee: 0.3 },
         suplex: { nom: 'Suplex', texte: 'Soulevé, puis jeté en arrière.', choc: 2.5, arrivee: 2.1 },
         'double-jambe-soulevee': { nom: 'Double jambe soulevée', choc: 2.35, arrivee: 0.05, depart: 0.55 },
+        'double-jambe-entree': { nom: 'Double jambe soulevée', texte: 'Les deux jambes, puis soulevé.', choc: 2.35, arrivee: 0.05 },
       } as Record<string, { nom: string; texte?: string; choc: number; arrivee: number; depart?: number }>,
       // `depuisTenue` : la prise des règles qui, partie d'une jambe déjà tenue (Style Réflexe), se montre toujours avec ce clip, sans option ;
       // l'élan en a déjà joué le début, jusqu'à `depart`.
