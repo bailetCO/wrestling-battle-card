@@ -214,7 +214,7 @@ export function lireDerniereVictoire(x: unknown): DerniereVictoire | null {
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
   return { lutteur: b.lutteur, adversaire: b.adversaire.slice(0, 40), moi: n(b.moi), lui: n(b.lui), tombe: b.tombe === true };
 }
-export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan' | 'evenement' | 'amis';
+export type SourceRecompense = 'histoire' | 'saison' | 'quetes' | 'club' | 'classement' | 'parrainage' | 'quotidien' | 'pass' | 'personnage' | 'clan' | 'evenement' | 'amis' | 'tapis';
 // evenement / cadeau (0.62.1) : récompense d'un événement cadeau (identifiant de l'événement, cadeau : sa bannière).
 export interface RecompenseAOuvrir { titre: string; source: SourceRecompense; boosters: Booster[]; evenement?: string; cadeau?: string }
 
@@ -441,8 +441,8 @@ export const MAX_RECOMPENSES_EN_LIGNE = 200;
 // boosters des 5 premiers du jour ; entre amis, 3 boosters par adversaire et par jour (contre la « ferme à
 // boosters » entre deux comptes complices, faille T7). Au-delà, la victoire rapporte encore ses médailles.
 // 0.69.8 : aussi la Carrière (5 boosters du jour) et la consolation du classé (3 boosters rares par jour).
-export interface BoostersJour { jour: string; classe: number; amis: Record<string, number>; carriere: number; consolation: number }
-export const boostersJourVide = (): BoostersJour => ({ jour: '', classe: 0, amis: {}, carriere: 0, consolation: 0 });
+export interface BoostersJour { jour: string; classe: number; amis: Record<string, number>; carriere: number; consolation: number; tapis: number }
+export const boostersJourVide = (): BoostersJour => ({ jour: '', classe: 0, amis: {}, carriere: 0, consolation: 0, tapis: 0 });
 function lireBoostersJour(x: unknown): BoostersJour {
   const v = boostersJourVide();
   if (!x || typeof x !== 'object') return v;
@@ -452,10 +452,11 @@ function lireBoostersJour(x: unknown): BoostersJour {
   v.classe = n(o.classe);
   v.carriere = n(o.carriere);
   v.consolation = n(o.consolation);
+  v.tapis = n(o.tapis);
   if (o.amis && typeof o.amis === 'object') for (const [k, y] of Object.entries(o.amis as Record<string, unknown>).slice(0, 50)) if (k.length <= 60) v.amis[k] = n(y);
   return v;
 }
-export type SourceBoosters = { type: 'classe' } | { type: 'ami'; id: string } | { type: 'carriere' } | { type: 'consolation' };
+export type SourceBoosters = { type: 'classe' } | { type: 'ami'; id: string } | { type: 'carriere' } | { type: 'consolation' } | { type: 'tapis' };
 const plafondBoosters = (s: SourceBoosters) => s.type === 'ami' ? REGLES.collection.boostersParJour.parAmi : REGLES.collection.boostersParJour[s.type];
 // Boosters déjà gagnés aujourd'hui pour cette source (remis à zéro chaque jour, heure de Paris).
 export function boostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(maintenant())): { pris: number; plafond: number } {
@@ -465,13 +466,13 @@ export function boostersDuJour(c: Collection, s: SourceBoosters, jour = jourPari
 // Texte du compteur pour le joueur : « Boosters du jour en classé : 2/5 ».
 export function texteBoostersDuJour(c: Collection, s: SourceBoosters, jour = jourParis(maintenant())): string {
   const { pris, plafond } = boostersDuJour(c, s, jour);
-  const ou = { classe: 'en classé', ami: 'contre cet ami', carriere: 'en Carrière', consolation: 'de consolation' }[s.type];
+  const ou = { classe: 'en classé', ami: 'contre cet ami', carriere: 'en Carrière', consolation: 'de consolation', tapis: 'au Tapis Libre' }[s.type];
   return `Boosters du jour ${ou} : ${Math.min(pris, plafond)}/${plafond}${pris >= plafond ? ' (les suivants demain)' : ''}`;
 }
 // Les compteurs du jour pour l'écran Quêtes du jour (0.70.0, choix de Corentin) : Carrière, classé, consolation.
-export function lignesBoostersDuJour(c: Collection, jour = jourParis(maintenant())): { nom: string; pris: number; plafond: number }[] {
-  const ligne = (nom: string, s: SourceBoosters) => { const b = boostersDuJour(c, s, jour); return { nom, pris: Math.min(b.pris, b.plafond), plafond: b.plafond }; };
-  return [ligne('Victoires en Carrière', { type: 'carriere' }), ligne('Victoires en combat classé', { type: 'classe' }), ligne('Consolation en classé (booster rare)', { type: 'consolation' })];
+export function lignesBoostersDuJour(c: Collection, jour = jourParis(maintenant())): { nom: string; court: string; pris: number; plafond: number }[] {
+  const ligne = (nom: string, court: string, s: SourceBoosters) => { const b = boostersDuJour(c, s, jour); return { nom, court, pris: Math.min(b.pris, b.plafond), plafond: b.plafond }; };
+  return [ligne('Tapis Libre en solo', 'Tapis Libre', { type: 'tapis' }), ligne('Victoires en Carrière', 'Carrière', { type: 'carriere' }), ligne('Victoires en combat classé', 'Classé', { type: 'classe' }), ligne('Consolation en classé (booster rare)', 'Consolation', { type: 'consolation' })];
 }
 // Combien des `demandes` boosters peuvent être donnés (et les compte).
 export function prendreBoostersDuJour(c: Collection, s: SourceBoosters, demandes: number, jour = jourParis(maintenant())): number {
@@ -607,7 +608,7 @@ function lireClassement(x: unknown): Classement {
 function recompenseValide(r: unknown): r is RecompenseAOuvrir {
   const x = r as RecompenseAOuvrir;
   const ids = (l: unknown) => Array.isArray(l) && l.every((id) => typeof id === 'string' && trouverLutteurOuNull(id));
-  return !!x && typeof x.titre === 'string' && ['histoire', 'saison', 'quetes', 'club', 'classement', 'parrainage', 'quotidien', 'pass', 'personnage', 'clan', 'evenement'].includes(x.source)
+  return !!x && typeof x.titre === 'string' && ['histoire', 'saison', 'quetes', 'club', 'classement', 'parrainage', 'quotidien', 'pass', 'personnage', 'clan', 'evenement', 'amis', 'tapis'].includes(x.source)
     && (x.evenement === undefined || typeof x.evenement === 'string') && (x.cadeau === undefined || typeof x.cadeau === 'string')
     && Array.isArray(x.boosters) && x.boosters.length > 0 && x.boosters.length <= 10
     && x.boosters.every((b) => b && ['classique', 'rare', 'epique', 'recompense'].includes(b.type) && ids(b.cartes) && ids(b.nouvelles)
@@ -794,6 +795,21 @@ export function boosterCarriere(c: Collection, hasard: Hasard, jour = jourParis(
   const d = REGLES.collection.dollarsApresPlafondCarriere;
   c.dollars += d;
   return { boosters: [], dollars: d };
+}
+
+// Victoire en solo au Tapis Libre (Corentin, QCM du 25/12/2026, réponse 2A) : 1 booster pour chacune des 3 premières du jour,
+// dans les trois styles et à tous les niveaux ; ensuite, rien. Il attend dans la boîte à récompenses tant qu'il n'est pas ouvert.
+export function boosterTapisSolo(c: Collection, hasard: Hasard, jour = jourParis(maintenant())): Booster | null {
+  if (!prendreBoostersDuJour(c, { type: 'tapis' }, 1, jour)) return null;
+  const b = ouvrirBooster(c, hasard);
+  c.aOuvrir.push({ titre: 'Victoire au Tapis Libre', source: 'tapis', boosters: [b] });
+  return b;
+}
+/** Les boosters du Tapis Libre pas encore ouverts : retirés de la boîte, pour les ouvrir tout de suite. */
+export function sortirBoostersTapis(c: Collection): Booster[] {
+  const miens = c.aOuvrir.filter((r) => r.source === 'tapis');
+  c.aOuvrir = c.aOuvrir.filter((r) => r.source !== 'tapis');
+  return miens.flatMap((r) => r.boosters);
 }
 
 // ---------- Fusion ----------

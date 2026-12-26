@@ -489,7 +489,8 @@ export const REGLES = {
     // Plafonds par jour (0.69.6, choix de Corentin) : boosters gagnés en combat classé (8 depuis la 0.70.0) et contre un même ami (3).
     // Carrière (0.69.8, choix de Corentin) : 1 booster pour chacune des 5 premières victoires du jour, puis
     // `dollarsApresPlafond` $ par victoire. Consolation : seulement en classé, booster rare, 3 par jour au plus.
-    boostersParJour: { classe: 8, parAmi: 3, carriere: 5, consolation: 3 }, // classé : 5 → 8 (0.70.0, choix de Corentin)
+    // `tapis` : « Lutter en solo » au Tapis Libre, 1 booster pour chacune des 3 premières victoires du jour (Corentin, 25/12/2026).
+    boostersParJour: { classe: 8, parAmi: 3, carriere: 5, consolation: 3, tapis: 3 }, // classé : 5 → 8 (0.70.0, choix de Corentin)
     dollarsApresPlafondCarriere: 3,
     // Booster de consolation (combat classé seulement depuis la 0.69.8) : un booster rare toutes les 2 défaites d'affilée.
     defaitesPourConsolation: 2,

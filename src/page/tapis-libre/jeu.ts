@@ -68,6 +68,11 @@ export interface OptionsTapis {
   /** La fin d'un combat (pas de l'entraînement) : rend une phrase ajoutée à la carte de fin (les gains, par exemple). */
   fin?: (gagne: boolean, info?: { score: [number, number]; raison: string }) => string | void;
   /**
+   * Ce qu'une victoire en solo rapporte (Corentin, 25/12/2026) : `avant`, la ligne ajoutée à la carte d'accueil ; `victoire`, la
+   * phrase de la carte de fin et, s'il y a un booster à ouvrir, son bouton. À part de `fin` : la séquence de mesure reste possible.
+   */
+  gains?: { avant: () => string; victoire: () => { texte: string; bouton?: string; ouvrir?: () => void } };
+  /**
    * Dans le jeu : la Pause commune (src/page/pause.ts) au lieu de la fenêtre de la maquette. Le combat est déjà figé ; elle
    * reçoit de quoi le reprendre, montrer les règles (le combat reste figé jusqu'à leur fermeture) et recommencer.
    */
@@ -630,7 +635,11 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
     if (parti) id('texte').textContent = abandonParti ? PARTI.texteClasse : PARTI.texte;
     // Le décompte (classement, quêtes) ; un combat interrompu le dit déjà (« il ne compte pas ») : rien à ajouter.
     const plus = o.fin?.(gagnant === 0, { score: [e.score[0], e.score[1]], raison }); if (plus && !(parti && !abandonParti)) id('texte').textContent += ` ${plus}`;
+    const gain = gagnant === 0 && !o.ligne ? o.gains?.victoire() : undefined;
+    if (gain) id('texte').textContent += ` ${gain.texte}`;
+    ouvrirGain = gain?.ouvrir; montrerGain(gain?.bouton);
     id('lancer').textContent = 'Revanche';
+    boutonsAccueil(); if (gain?.ouvrir) bLancer.className = 'tl-secondaire'; // un seul bouton orange : le booster
     // Un combat imposé par une mission (Cocoach au bunker) : gagné, pas de revanche (comme le combat BD ; la mission est réussie).
     if (o.impose && (gagnant === 0 || o.impose.revanche === 'jamais')) gagneImpose = true;
     bLancer.hidden = gagneImpose;
@@ -643,18 +652,22 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   // L'entraînement est proposé d'abord tant qu'il n'a pas été fait sur ce téléphone (retenu par le navigateur, si c'est possible).
   const CLE = 'wbc-tapis-libre-entrainement';
   const dejaEntraine = () => { try { return localStorage.getItem(CLE) === 'fait'; } catch { return false; } };
-  const bLancer = id<HTMLButtonElement>('lancer'), bEntrainer = id<HTMLButtonElement>('entrainer');
+  const bLancer = id<HTMLButtonElement>('lancer'), bEntrainer = id<HTMLButtonElement>('entrainer'), bGain = id<HTMLButtonElement>('gain');
+  let ouvrirGain: (() => void) | undefined;
+  const montrerGain = (nom?: string) => { bGain.hidden = !nom; bGain.textContent = nom ?? ''; page.classList.toggle('gagne', !!nom); };
   const TEXTES: Record<Mode, string> = {
     libre: 'Déplace ton lutteur, prépare, attaque. 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
     folk: 'La lutte universitaire des États-Unis : amenée 3 points, puis tout se joue au sol. Trois périodes courtes, 15 points d’écart.',
     reflexe: 'Fais baisser sa barre, puis attaque. Défends au signal « Maintenant ». 10 points d’écart, ou le plus de points après deux périodes de 3 minutes.',
   };
+  /** Les règles en une phrase, l'avantage d'un combat du monde, et les boosters du jour en solo. */
+  const phraseAccueil = () => [TEXTES[mode], o.impose?.phrase, o.gains?.avant()].filter(Boolean).join(' ');
   let texteFixe = false, gagneImpose = false;
   // Style Réflexe : pas d'entraînement guidé (le bouton « Prises » le remplace), « Lutter » est le bouton orange.
   function boutonsAccueil() { const premier = !dejaEntraine() && mode !== 'reflexe'; bEntrainer.className = premier ? 'tl-gemme' : 'tl-secondaire'; bLancer.className = premier ? 'tl-secondaire' : 'tl-gemme'; id('boutons').classList.toggle('premier', premier); }
   function accueil(titre = o.nom ? `Contre ${o.nom}` : 'Tapis Libre', sur = '', texte = '') {
-    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Olympique' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || (o.impose?.phrase ? `${TEXTES[mode]} ${o.impose.phrase}` : TEXTES[mode]);
-    bLancer.textContent = 'Lutter'; bLancer.hidden = gagneImpose;
+    page.classList.remove('tl-combat'); texteFixe = !!texte; id('sur').textContent = sur || { libre: 'Lutte libre', folk: 'Folkstyle', reflexe: 'Olympique' }[mode]; id('titre').textContent = titre; id('texte').textContent = texte || phraseAccueil();
+    bLancer.textContent = 'Lutter'; bLancer.hidden = gagneImpose; montrerGain();
     // Un seul bouton orange : l'entraînement la première fois, le combat ensuite.
     boutonsAccueil();
     guide = null; ficheEssai = null; seqMesure = null; suivi = null; veiller(false); page.classList.remove('guide', 'essai'); page.dataset.choix = mode; etape('accueil');
@@ -728,7 +741,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   // Style Réflexe : la défense est toujours à la main, le choix « Ta défense » ne sert pas.
   // Un combat imposé par une mission : ni le choix des règles ni celui du niveau (la mission les donne) ; le choix de la défense reste.
   const reglerDefense = () => { id('modes').style.display = o.impose ? 'none' : ''; id('defenses').parentElement!.style.display = mode === 'reflexe' ? 'none' : ''; id('niveaux').parentElement!.style.display = mode === 'reflexe' || o.impose ? 'none' : ''; id('boite-niveaux-r').style.display = mode === 'reflexe' ? '' : 'none'; id('phrase-defense').textContent = mode === 'reflexe' ? 'Huit boutons. Tu défends toi-même, au signal « Maintenant ».' : PHRASES_DEFENSE[expert ? 1 : 0]; };
-  choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; page.dataset.choix = mode; boutonsAccueil(); montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = TEXTES[mode]; } });
+  choix(id('modes'), MODES.map((m) => NOMS_MODES[m]), MODES.indexOf(mode), (i) => { mode = MODES[i]; page.dataset.choix = mode; boutonsAccueil(); montrerRegles(); reglerDefense(); if (!texteFixe) { id('sur').textContent = NOMS_MODES[mode]; id('texte').textContent = phraseAccueil(); } });
   choix(id('niveaux'), NIVEAUX_TAPIS.map((n) => n.nom), niveau, (i) => { niveau = i; });
   const direNiveauR = () => { id('niveau-r').textContent = String(niveauR); id('phrase-niveau').textContent = NIVEAUX_REFLEXE[niveauR].phrase; };
   choix(id('niveaux-r'), NIVEAUX_REFLEXE.map((_, i) => String(i)), niveauR, (i) => { niveauR = i; direNiveauR(); });
@@ -736,7 +749,7 @@ export function demarrerTapisLibre(page: HTMLElement, o: OptionsTapis): { arrete
   choix(id('sols'), ['Non', 'Oui'], solR ? 1 : 0, (i) => { solR = i === 1; try { localStorage.setItem(CLE_SOL, solR ? 'oui' : 'non'); } catch { /* tant pis */ } });
   choix(id('defenses'), ['Automatique', 'À la main'], expert ? 1 : 0, (i) => { expert = i === 1; id('phrase-defense').textContent = PHRASES_DEFENSE[i]; });
   reglerDefense();
-  bLancer.addEventListener('click', lancer); bEntrainer.addEventListener('click', () => depart(true));
+  bLancer.addEventListener('click', lancer); bGain.addEventListener('click', () => ouvrirGain?.()); bEntrainer.addEventListener('click', () => depart(true));
   surAppui(id('guide-passer'), () => { partie++; finGuide(); }); // touché pendant le tutoriel, pouce sur le joystick (lot F1)
   const regles = id<HTMLDialogElement>('regles'), menu = id<HTMLDialogElement>('menu');
   id('ouvrir-regles').addEventListener('click', () => { montrerRegles(); regles.showModal(); }); id('fermer-regles').addEventListener('click', () => regles.close());

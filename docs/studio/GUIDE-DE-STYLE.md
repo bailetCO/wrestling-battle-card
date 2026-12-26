@@ -673,5 +673,6 @@ gouttières 12 et 10 px ; les tailles « petit écran » suivent la taille du me
   contour orange quand on écrit, rouge si le code est faux) et le code de la salle en très grand (`.tll-grand`), avec l'état en
   orange dessous. Zones à toucher de 44 px au moins. Styles : fin de `src/page/tapis-libre/tapis-libre.css`.
 - 23/12/2026 (nuit) : le nouvel accueil du lot A, en essai derrière une option éteinte (§ 10, « Le nouvel accueil, lot A »).
+- 25/12/2026 (carte de fin du Tapis Libre, § 5) : un gain à ouvrir prend le bouton orange (« Ouvrir mon booster ») et « Revanche » passe en bleu ; « Règles », « Entraînement » et « Prises » se cachent, pour garder une seule ligne de boutons.
 - 25/12/2026 : le nouvel accueil devient le menu de tous ; l'ancien reste au choix sous le nom « Menu classique » (§ 10).
 - 24/12/2026 : la liste à déplier des textes longs (§ 10, fenêtres communes), avec la page « Confidentialité » réécrite.

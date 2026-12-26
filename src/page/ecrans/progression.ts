@@ -50,7 +50,7 @@ import { verifierLuttes } from '../luttes-deblocage';
 // une seule boîte, gardée dans la sauvegarde. Les cartes sont déjà dans la collection : la boîte
 // sert à les découvrir.
 
-export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu', pass: 'Pass Lutteur', personnage: 'Ton lutteur', clan: 'Championnat par équipe', evenement: 'Événement cadeau', amis: 'Entre amis' };
+export const NOM_SOURCE: Record<SourceRecompense, string> = { histoire: 'Mode histoire', saison: 'Saison sportive', quetes: 'Quêtes du jour', club: 'Mon Club', classement: 'Classement', parrainage: 'Parrainage', quotidien: 'Retour au jeu', pass: 'Pass Lutteur', personnage: 'Ton lutteur', clan: 'Championnat par équipe', evenement: 'Événement cadeau', amis: 'Entre amis', tapis: 'Tapis Libre' };
 
 export function mettreEnBoite(titre: string, source: SourceRecompense, boosters: Booster[]) {
   if (boosters.length) S.collection.aOuvrir.push({ titre, source, boosters });
@@ -774,7 +774,7 @@ export function lancerInterclub(id: string, auto: boolean) {
 // Boosters du jour (0.70.0, choix de Corentin) : à la fin des Quêtes du jour, ce qu'il reste à gagner aujourd'hui.
 function blocBoostersDuJour(): string {
   const lignes = lignesBoostersDuJour(S.collection).map((l) => `
-    <li><span>${echap(l.nom)}</span> <b>${l.pris}/${l.plafond}</b>${l.pris >= l.plafond ? ' <small>(les suivants demain)</small>' : ''}
+    <li title="${echap(l.nom)}"><span>${echap(l.court)}</span> <b>${l.pris}/${l.plafond}</b>${l.pris >= l.plafond ? ' <small>(les suivants demain)</small>' : ''}
       <p class="progres">${jauge([l.pris, l.plafond])}</p></li>`).join('');
   return `<section class="bloc boosters-jour"><h2>${icone('cadeau')} Boosters du jour</h2><ul class="liste-regles boosters-jour-liste">${lignes}</ul>
 </section>`;
@@ -782,5 +782,5 @@ function blocBoostersDuJour(): string {
 
 // La règle des boosters du jour : sous la règle des quêtes, dans la colonne de droite (écran « une page », 19/12/2026).
 function noteBoostersDuJour(): string {
-  return `<p class="note">${icone('cadeau')} Boosters du jour : entre amis, ${R_.collection.boostersParJour.parAmi} boosters par jour contre un même ami. Après 5 victoires de Carrière : +${R_.collection.dollarsApresPlafondCarriere} pièces par victoire. Remis à zéro chaque jour à minuit (heure de Paris).</p>`;
+  return `<p class="note">${icone('cadeau')} Boosters du jour : au Tapis Libre, « Lutter en solo », 1 par victoire. Entre amis, ${R_.collection.boostersParJour.parAmi} boosters par jour contre un même ami. Après 5 victoires de Carrière : +${R_.collection.dollarsApresPlafondCarriere} pièces par victoire. Remis à zéro chaque jour à minuit (heure de Paris).</p>`;
 }
