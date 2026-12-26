@@ -54,7 +54,7 @@ export function monModele(): string {
 }
 function monProfil(): Profil {
   const club = S.collection.identiteClub;
-  return { nom: moiNom(), modele: monModele(), tag: club?.tag ?? '', couleurs: club?.tag ? [club.couleurs[0], club.couleurs[1]] : ['', ''], celebration: S.collection.celebration ?? '' };
+  return { nom: moiNom(), modele: monModele(), tag: club?.tag ?? '', couleurs: club?.tag ? [club.couleurs[0], club.couleurs[1]] : ['', ''], celebration: S.collection.celebration ?? '', ...(prisesMontrees(S.collection.prises) as { prises?: Record<string, string> }) };
 }
 
 let enCours: { arreter: () => void } | null = null;
@@ -273,11 +273,13 @@ export function ouvrirSalleTapisLibre(code: string, role: Role, reglage: Reglage
         return { moi: invite!.revanche[0], lui: invite!.revanche[1], possible: invite!.abandon === null && !invite!.hotePerdu(t) };
       },
     };
+    // Chacun montre ses propres prises : les miennes, et celles que l'autre a choisies (dites par son téléphone).
+    const prises = { ...(profil.prises ? { prises: profil.prises } : {}), ...(adverse.prises ? { prisesAdverses: adverse.prises } : {}) };
     void charger().then((m) => {
       if (ferme) return;
       try { jeu = demarrerTapisLibre(page, {
         ...tagLicence(), ligne: meneur, mode: style.mode, nom: nomAdverse, quitter: () => quitter(),
-        scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}), ...optionsAnim(), ...prisesMontrees() }), ...prisesMontrees(),
+        scene: (c) => m.lancerTapisLibre(c, { joueur: profil.modele, ...(adverse.modele ? { adversaire: adverse.modele } : {}), ...optionsAnim(), ...prises }), ...prises,
         ...(profil.celebration ? { celebration: profil.celebration } : {}),
         // Pas de pause à deux : la fenêtre propose les règles, et de quitter (l'ami gagne).
         pause: (p) => ouvrirPause({ mode: 'Tapis Libre entre amis', reprendre: p.reprendre, sortie: { nom: classe ? `Abandonner (−${REGLES.classement.abandonEnLigne} au classement)` : 'Quitter le combat (ton ami gagne)', faire: () => quitter() }, reglages: [{ nom: 'Règles du combat', faire: p.regles }], diagnostic: diagnosticPause(p.diagnostic) }),

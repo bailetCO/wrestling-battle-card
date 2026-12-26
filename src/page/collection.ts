@@ -32,6 +32,7 @@ import { ANCIEN_DEPART_CLASSIQUE, CARTES_CLASSIQUE, CARTES_GRAND_CHAMPION, CARTE
   lireHall, type EtatHall, lireMondes, type EtatMondes, lireTour, type EtatTourChampions, lireMystere, type EtatMystere, lireMalik, type EtatMalik, lireMontre, type EtatMontre, lireMissions, type EtatMissions, lireTraces, convertirTraces, tracesVides, type EtatTraces, lireIleLutteurs, type EtatIleLutteurs, lireArbitre, type EtatArbitre, lireCommentateur, type EtatCommentateur, lireRival, type EtatRival, lirePapa, type EtatPapa, lireToto, type EtatToto, lireEquipements, type EtatEquipements, lireCarnet, type EtatCarnet, lireAvis, type EtatAvis, lireCoureur, type EtatCoureur, lireObjetsCollection, type EtatObjetsCollection, lireMaman, type EtatMaman, lireCorentin, type EtatCorentin, lireTenues, type EtatTenues, lireSkin, lireFavorisCasier, lireCelebration, lirePonts, type EtatPonts, lirePosition, type EtatPosition, lireRouteNations, lireMercato, type EtatMercato, lireEdition, type EtatEdition, type DefLutteur, type ObjetsCarte, type Hasard, type IdAction, type Niveau, type NiveauCarte, lireMonLutteur, type EtatMonLutteur, ilesFinies, lireEquipeMonde, type EtatEquipeMonde,
 } from '../moteur';
 import { lireMetro } from '../moteur/metro';
+import { lirePrises, type ChoixPrises } from '../moteur/prises-choisies';
 import { lireExperience, type IdExperience } from '../moteur/premier-lancement';
 
 export interface Collection {
@@ -108,6 +109,7 @@ export interface Collection {
   luttesOuvertes?: string[]; // Luttes du monde débloquées (classé sur le tapis ou mode histoire, 19/12/2026), pour toujours
   luttesVues?: string[]; // … dont la fiche a été ouverte (sinon « Nouveau » sur sa carte)
   episodesVus?: string[]; // liens d'épisodes WATW déjà vus sur une fiche de lutte (sinon « Nouvel épisode »)
+  prises?: ChoixPrises; // Mon lutteur, onglet Prises : l'animation choisie pour chaque bouton (absente : celle d'origine)
   celebration?: string; // Mon lutteur, étape 5 : la célébration choisie (sans elle : à tour de rôle) ; jouée par le Tapis Libre
   entrainement?: ReglagesEntrainement; // l'Entraînement : le style choisi et les réglages de chaque style (19/12/2026)
   objetsCollection?: EtatObjetsCollection; // les objets à collectionner (src/moteur/objets-collection.ts) : le Sac (10 places pour les objets à échanger ; souvenirs à part, dans la même liste), le coffre-fort, le compte des objets rares gagnés en combat
@@ -1042,6 +1044,7 @@ export function depuisSauvegarde(brut: unknown): Collection {
   if (lireSkin(b.skin)) c.skin = lireSkin(b.skin);
   if (b.casierFavoris) c.casierFavoris = lireFavorisCasier(b.casierFavoris);
   if (lireCelebration(b.celebration)) c.celebration = lireCelebration(b.celebration);
+  if (lirePrises(b.prises)) c.prises = lirePrises(b.prises);
   if (Array.isArray(b.luttesOuvertes)) c.luttesOuvertes = lireIdsLuttes(b.luttesOuvertes);
   if (Array.isArray(b.luttesVues)) c.luttesVues = lireIdsLuttes(b.luttesVues);
   if (Array.isArray(b.episodesVus)) c.episodesVus = lireLiensVus(b.episodesVus);

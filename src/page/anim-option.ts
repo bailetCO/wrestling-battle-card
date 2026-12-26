@@ -6,16 +6,16 @@
 // `?sondePieds` mesure les appuis, le temps de la page.
 // La sensation de vitesse d'un geste (src/monde/vitesse-geste.ts) : la traînée, pour tous les joueurs (Corentin, 24/12/2026, au lieu du réglage
 // d'essai à trois positions) ; sur le Mac, `?vitesse=normal` ou `?vitesse=etirement` montre les deux autres, pour comparer.
-// Les nouvelles prises (Corentin, 25/12/2026 ; src/moteur/prises-choisies.ts) : le même genre d'interrupteur, à part (« Nouvelles prises
-// (essai) ») ; sur le Mac, `?prises=essai`.
+// Les prises choisies (Corentin, 25/12/2026 ; src/moteur/prises-choisies.ts) : l'onglet « Prises » de Mon lutteur, pour l'administrateur
+// seulement jusqu'au déblocage par niveau ; sur le Mac, `?prises=essai` montre les deux premières.
 // Ailleurs, ces mots ne font rien pour un joueur (même porte que ?mesure, src/page/perf-admin.ts).
 import { REGLES } from '../moteur/config';
-import { CHOIX_ESSAI, type ChoixPrises } from '../moteur/prises-choisies';
+import { CHOIX_ESSAI, clipsChoisis, type ChoixPrises } from '../moteur/prises-choisies';
 import { EFFET_JOUEURS, lireEffetVitesse, type EffetVitesse } from '../moteur/vitesse-geste';
 import { adminConnu } from './admin';
 import { porteOuverte } from './perf-admin';
 
-const O = REGLES.combat3d.tapisLibre.animCouches.option, P = REGLES.combat3d.prisesChoisies.option;
+const O = REGLES.combat3d.tapisLibre.animCouches.option;
 /** L'adresse au chargement (plusieurs écrans l'effacent avant qu'un combat ne commence). */
 const recherche = typeof location === 'undefined' ? '' : location.search;
 
@@ -34,13 +34,14 @@ export const demandeAnim = (r: string): { couches: boolean; sondePieds: boolean;
 export const animCouchesChoisie = (): boolean => permise() && gardee();
 /** Allume ou éteint l'option sur cet appareil ; rend le nouvel état. */
 export function choisirAnimCouches(oui: boolean): boolean { garder(O.cle, oui); return animCouchesChoisie(); }
-/** Les nouvelles prises, à l'essai : allumées sur cet appareil ? Non par défaut. */
-export const prisesEssaiChoisies = (): boolean => permise() && gardee(P.cle);
-export function choisirPrisesEssai(oui: boolean): boolean { garder(P.cle, oui); return prisesEssaiChoisies(); }
-/** Les animations choisies à montrer : celles de l'essai, ou aucune. */
-export function prisesMontrees(): { prises?: ChoixPrises } {
+/** L'onglet « Prises » de Mon lutteur : ouvert à l'administrateur (et sur le Mac) ; aux joueurs avec le déblocage par niveau. */
+export const prisesOuvertes = (): boolean => permise();
+/** Mes prises à montrer (et à dire à l'autre téléphone) : `choix`, celui de Mon lutteur ; rien si l'onglet m'est fermé, ou si tout est d'origine. */
+export function prisesMontrees(choix: ChoixPrises | undefined): { prises?: ChoixPrises } {
+  if (!permise()) return {};
   let adresse = false; try { adresse = new URLSearchParams(recherche).get('prises') === 'essai'; } catch { /* adresse illisible */ }
-  return permise() && (adresse || gardee(P.cle)) ? { prises: CHOIX_ESSAI } : {};
+  const c = adresse ? CHOIX_ESSAI : choix;
+  return c && clipsChoisis(c).length ? { prises: c } : {};
 }
 /** La sensation de vitesse demandée par l'adresse (`?vitesse=normal` : aucune, `null`) ; tout autre mot : celle des joueurs. */
 export const demandeVitesse = (r: string): EffetVitesse | null => { try { const v = new URLSearchParams(r).get('vitesse'); return v === 'normal' ? null : lireEffetVitesse(v) ?? EFFET_JOUEURS; } catch { return EFFET_JOUEURS; } };

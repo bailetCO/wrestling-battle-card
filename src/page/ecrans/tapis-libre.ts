@@ -77,9 +77,10 @@ export function ouvrirTapisLibre(mode: Mode = 'libre', contre?: AdversaireTapis,
   const joueur = contre?.joueur ?? (reglages?.mesure ? undefined : modeleJoueurTapis());
   // Je porte le skin de Cocoach : un autre coach au bord du tapis, pas deux Cocoach.
   const coach = contre?.coach ?? (joueur === 'cocoach' ? coachTapisMonde('cocoach') : undefined);
+  const prises = prisesMontrees(S.collection.prises);
   void charger().then((m) => {
     if (ferme) return;
-    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), ...(joueur ? { photo: photoJoueurTapis() } : {}), scene: (c) => m.lancerTapisLibre(c, { ...(contre ? { adversaire: contre.modele } : {}), ...(joueur ? { joueur } : {}), ...(coach ? { coach } : {}), ...optionsAnim(), ...prisesMontrees() }), ...prisesMontrees(), mode, quitter: rentrer,
+    try { jeu = demarrerTapisLibre(page, { ...tagLicence(), ...(joueur ? { photo: photoJoueurTapis() } : {}), scene: (c) => m.lancerTapisLibre(c, { ...(contre ? { adversaire: contre.modele } : {}), ...(joueur ? { joueur } : {}), ...(coach ? { coach } : {}), ...optionsAnim(), ...prises }), ...prises, mode, quitter: rentrer,
       // La célébration choisie dans Mon lutteur (absente : chacune à son tour) : jouée à la victoire et par le bouton Provocation.
       ...(S.collection.celebration ? { celebration: S.collection.celebration } : {}),
       // Le bouton pause : la Pause commune (Reprendre · Réglages · Menu principal), « Retour » vers d'où l'on vient en lien discret.
