@@ -89,8 +89,9 @@ const faitHote = (ev: Evenement): Evenement => { const { ton1: _t, texte1: _x, s
 // ---------- Les messages ----------
 
 /** Ce que chacun montre de lui : son nom, le modèle 3D de son lutteur (tenue ou skin), le tag de son club et ses deux couleurs
- *  (fond, bord ; `#rrggbb` ou rien), sa célébration. */
-export interface Profil { nom: string; modele: string; tag: string; couleurs: [string, string]; celebration: string }
+ *  (fond, bord ; `#rrggbb` ou rien), sa célébration, et l'animation choisie pour ses boutons (absente : celles d'origine, ou une version
+ *  d'avant ; l'affichage seul la lit, et vérifie les noms). */
+export interface Profil { nom: string; modele: string; tag: string; couleurs: [string, string]; celebration: string; prises?: Record<string, string> }
 export const PROFIL_VIDE: Profil = { nom: '', modele: '', tag: '', couleurs: ['', ''], celebration: '' };
 /** Un bouton de l'invité, numéroté : l'hôte ne le joue qu'une fois, même reçu dix fois. */
 export interface ActeLibre { id: number; cle: string }
@@ -128,7 +129,8 @@ const point = (x: unknown): boolean => { const p = x as Point | null; return !!p
 export const textePropre = (x: unknown, max: number = L.texteMax): string => (typeof x === 'string' ? x.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
 const nomSimple = (x: unknown): string => { const t = textePropre(x); return /^[a-z0-9-]*$/.test(t) ? t : ''; }; // un nom de modèle ou de célébration
 const couleur = (x: unknown): string => (typeof x === 'string' && /^#[0-9a-fA-F]{6}$/.test(x) ? x : '');
-const profilPropre = (x: unknown): Profil => { const p = (x ?? {}) as Partial<Profil>, c = Array.isArray(p.couleurs) ? p.couleurs : []; return { nom: textePropre(p.nom, L.nomMax), modele: nomSimple(p.modele), tag: textePropre(p.tag, 8), couleurs: [couleur(c[0]), couleur(c[1])], celebration: nomSimple(p.celebration) }; };
+const prisesPropres = (x: unknown): { prises?: Record<string, string> } => { const l = x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x).slice(0, 12).map(([k, v]) => [nomSimple(k), nomSimple(v)]).filter(([k, v]) => k && v) : []; return l.length ? { prises: Object.fromEntries(l) as Record<string, string> } : {}; };
+const profilPropre = (x: unknown): Profil => { const p = (x ?? {}) as Partial<Profil>, c = Array.isArray(p.couleurs) ? p.couleurs : []; return { nom: textePropre(p.nom, L.nomMax), modele: nomSimple(p.modele), tag: textePropre(p.tag, 8), couleurs: [couleur(c[0]), couleur(c[1])], celebration: nomSimple(p.celebration), ...prisesPropres(p.prises) }; };
 const objet = (texte: string): Record<string, unknown> | null => {
   if (texte.length > L.tailleMax) return null;
   try { const o = JSON.parse(texte) as unknown; return o && typeof o === 'object' && !Array.isArray(o) ? (o as Record<string, unknown>) : null; } catch { return null; }
