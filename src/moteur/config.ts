@@ -4579,7 +4579,7 @@ export const REGLES = {
       // l'administrateur jusqu'au déblocage par niveau (étape 4) ; l'adversaire en ligne, lui, voit toujours la prise choisie. `base` : le
       // mouvement d'origine, et les clips que « Voir » enchaîne ; `clips` : les autres, dans l'ordre des cartes.
       boutons: {
-        simple: { nom: 'Attaque simple', points: '2 points · 3 en Folkstyle', base: { nom: 'Single leg, Double jambe', texte: 'Selon ton style de lutte.', clips: ['simple-jambe-ventre', 'double-jambe-ventre'] }, clips: ['double-jambe-derriere'] },
+        simple: { nom: 'Attaque simple', points: '2 points · 3 en Folkstyle', base: { nom: 'Single leg, Double jambe', texte: 'Selon ton style de lutte.', clips: ['simple-jambe-ventre', 'double-jambe-ventre'] }, clips: ['double-jambe-derriere', 'souplesse-ventre'] },
         impact: { nom: 'Impact', points: '4 points · 3 en Folkstyle', base: { nom: 'Impact 2 jambes, Hanché', texte: 'Selon ton style de lutte.', clips: ['double-jambe', 'tour-de-hanche'] }, clips: ['renversement-arriere', 'double-jambe-entree', 'bras-volee'] },
         grande: { nom: 'Grande Prise', points: '5 points · 3 en Folkstyle', base: { nom: 'Arraché', texte: 'Le mouvement d’origine.', clips: ['arrache'] }, clips: ['suplex', 'bras-tete'] },
       } as Record<'simple' | 'impact' | 'grande', { nom: string; points: string; base: { nom: string; texte: string; clips: string[] }; clips: string[] }>,
@@ -4599,8 +4599,9 @@ export const REGLES = {
         suplex: { nom: 'Suplex', texte: 'Soulevé, puis jeté en arrière.', choc: 2.5, arrivee: 2.1 },
         'double-jambe-soulevee': { nom: 'Double jambe soulevée', choc: 2.35, arrivee: 0.05, depart: 0.55 },
         'double-jambe-entree': { nom: 'Double jambe soulevée', texte: 'Les deux jambes, puis soulevé.', choc: 2.35, arrivee: 0.05 },
-        'bras-volee': { nom: 'Bras à la volée', texte: 'Par-dessus l’épaule.', choc: 2.55, arrivee: 0.3 },
+        'bras-volee': { nom: 'Bras à la volée', texte: 'Le tour complet, puis le dos.', choc: 2.2, arrivee: 0.3 },
         'bras-tete': { nom: 'Bras-tête arraché', texte: 'Le pont, puis la bascule.', choc: 2.8, arrivee: 2.1 },
+        'souplesse-ventre': { nom: 'Souplesse', texte: 'Soulevé, jeté, à plat ventre.', choc: 3, arrivee: 0.85 },
         'double-jambe-derriere': { nom: 'Double jambe arrière', texte: 'Les deux jambes, puis le dos.', choc: 2.5, arrivee: 0.85 },
       } as Record<string, { nom: string; texte?: string; choc: number; arrivee: number; depart?: number }>,
       // `depuisTenue` : la prise des règles qui, partie d'une jambe déjà tenue (Style Réflexe), se montre toujours avec ce clip, sans option ;
