@@ -1,0 +1,7 @@
+{
+  "appId": "com.studiococoach.wrestlingbattlecard",
+  "appName": "Battle Card",
+  "webDir": "www",
+  "backgroundColor": "#08193a",
+  "ios": { "contentInset": "never", "scrollEnabled": true }
+}
