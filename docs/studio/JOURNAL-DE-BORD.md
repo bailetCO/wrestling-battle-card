@@ -504,7 +504,7 @@ Corentin le veut (l. 86-87).
 Les grosses tâches seulement, 10 lignes au plus par semaine ; le détail est derrière le lien. La plus récente en haut.
 
 ### Semaine 53, du 28/12/2026 au 03/01/2027 (en cours) : [le détail](journal/2026-S53.md)
-- **Prises au choix** (à l'essai) : la Souplesse, et un nouveau mouvement pour le Bras à la volée (0.157.0).
+- **Prises au choix** (à l'essai) : la Souplesse, et le Tour de hanche en tête à la place du Bras à la volée (0.157.0, nom corrigé en 0.157.1).
 
 ### Semaine 52, du 21 au 27/12/2026 (en cours) : [le détail](journal/2026-S52.md)
 - **Tapis Libre** : fluide, plus de gel au départ ni de blocage au chargement (0.137.5 à 0.137.9).
