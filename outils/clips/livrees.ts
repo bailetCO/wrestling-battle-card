@@ -51,8 +51,9 @@ const PRISES: Record<string, Prise> = {
   'renversement-arriere': { source: 'cocoach-renversement-arriere.json', temps: [[0, 0.05], [0.9, 0.6], [1.45, 1.1], [1.9, 1.5], [2.5, 2.08], [3.4, 2.7]], serre: { a: [[0, 3.4]], d: [[0, 1.5]] }, sol: { de: 2.35, a: 3.4, cote: -1 } },
   // Il ceinture l'autre au-dessus des bras, se cambre et le jette par-dessus lui. (2,6 s livrées, choc à 1,8 s.)
   suplex: { source: 'techniques_lutte3d_jeu.glb', technique: 'suplex', temps: [[0, 0.25], [1.1, 0.62], [2.0, 1.15], [2.65, 1.8], [3.2, 2.2], [4.7, 2.6]], serre: { a: [[0, 2.9]], d: [[0, 1.2]] }, sol: { de: 2.7, a: 4.7, cote: -1, par: ['renversement-arriere', 2.8] }, entre: { m: 0.12, a: 0.8 } },
-  // Il attrape un bras, pivote dos à l'autre, le charge sur ses hanches et le jette par-dessus son épaule. (2,6 s livrées, choc à 1,6 s.)
-  'bras-volee': { source: 'techniques_lutte3d_jeu.glb', technique: 'bras', temps: [[0, 0.03], [0.45, 0.26], [0.9, 0.55], [1.2, 0.72], [2.55, 1.53], [2.9, 1.75], [4.45, 2.2]], serre: { a: [[0.3, 2.9]], d: [] }, sol: { de: 2.9, a: 4.45, cote: -1 }, entre: { m: 0.12, a: 0.6 }, ecarte: { x: -0.04, de: 0.9, a: 1.6 }, bras: [{ de: 0.2, a: 1.4 }] },
+  // Bras à la volée, repris image par image de la vraie vidéo de Corentin (27/12/2026) : le bras autour du cou, un tour complet, un genou au tapis,
+  // l'autre passe par-dessus et tombe sur le dos. (3 s livrées, les épaules au tapis à 1,6 s. Il remplace le mouvement livré le 25/12.)
+  'bras-volee': { source: 'cocoach-bras-volee.json', temps: [[0, 0.02], [0.5, 0.2], [1.05, 0.62], [1.4, 0.92], [2.2, 1.7], [2.45, 1.92], [2.9, 2.15], [4.7, 2.6]], serre: { a: [[0.1, 3.0]], d: [[0.1, 0.9]] }, sol: { de: 2.6, a: 4.7, cote: -1, par: ['renversement-arriere', 2.8] }, entre: { m: 0.12, a: 0.5 } },
   // Il enferme le bras et la tête, part en arrière, jette l'autre par-dessus lui, puis bascule pour finir dessus. (6,5 s livrées, choc à 4,5 s.)
   // Il entre dans la prise en tirant l'autre vers le bas (`entre`) : sinon les deux têtes se cognent.
   'bras-tete': { source: 'cocoach-bras-tete.json', temps: [[0, 0.4], [0.6, 1.0], [1.05, 2.1], [1.42, 2.95], [1.82, 3.6], [2.06, 3.78], [2.74, 4.47], [3.0, 4.8], [3.8, 5.5], [4.4, 5.95], [4.9, 6.1]], serre: { a: [[0.95, 3.0]], d: [] }, sol: { de: 4.2, a: 4.9, cote: 1 }, entre: { m: 0.27, a: 1.0 }, pose: { de: 5.5, a: 5.9 }, bras: [{ de: 1.9, a: 2.6, qui: 1 }, { de: 3.75, a: 4.2, qui: 1 }] },
@@ -72,6 +73,8 @@ const MONTAGES: Record<string, Montage> = {
   'double-jambe-soulevee': { morceaux: [{ de: 0, a: 0.05, source: 'tenue', s: [0, 0] }, { de: 0.6, a: 3.4, source: 'jambes', s: [0.72, 2.6] }], serre: { a: [[0, 3.4]], d: [] }, sol: { de: 2.4, a: 3.4, cote: 1 } },
   // La même, lancée de loin (au choix sur le bouton Impact) : l'entrée de la double jambe du jeu, là où l'élan la laisse, puis la vidéo.
   'double-jambe-entree': { morceaux: [{ de: 0, a: 0.15, source: 'jeu:double-jambe', s: [0.784, 0.93] }, { de: 0.45, a: 3.25, source: 'jambes', s: [0.62, 2.5] }], serre: { a: [[0.45, 3.4]], d: [] }, sol: { de: 2.4, a: 3.25, cote: 1 } },
+  // Souplesse, retour sur le ventre : il passe derrière (le début de la ceinture arrière du jeu), le soulève, le jette ; l'autre tourne en l'air et finit à plat ventre.
+  'souplesse-ventre': { morceaux: [{ de: 0, a: 1, source: 'jeu:ceinture-arriere', s: [1.2, 2.2] }, { de: 1.25, a: 1.55, source: 'cocoach-souplesse-ventre.json', s: [0.15, 0.5] }, { de: 1.55, a: 2.1, source: 'cocoach-souplesse-ventre.json', s: [0.5, 1.0] }, { de: 2.1, a: 2.95, source: 'cocoach-souplesse-ventre.json', s: [1.0, 1.75] }, { de: 2.95, a: 3.2, source: 'cocoach-souplesse-ventre.json', s: [1.75, 2.0] }, { de: 3.2, a: 4.25, source: 'cocoach-souplesse-ventre.json', s: [2.0, 2.3] }], serre: { a: [[0.95, 4.25]], d: [] }, sol: { de: 3.1, a: 4.25, cote: -1, ventre: true } },
   // Attaque simple (2 points) : l'entrée de la simple jambe du jeu, puis la vidéo : il tient les deux jambes, remonte, passe derrière et l'amène au tapis.
   'double-jambe-derriere': { morceaux: [{ de: 0, a: 0.4, source: 'jeu:simple-jambe', s: [0.9, 1.3] }, { de: 0.9, a: 1.4, source: 'amene', s: [0.8, 0.88] }, { de: 1.4, a: 2.1, source: 'amene', s: [0.88, 1.07] }, { de: 2.1, a: 2.65, source: 'amene', s: [1.07, 1.36] }, { de: 2.65, a: 3.6, source: 'amene', s: [1.36, 1.8] }], serre: { a: [[0.4, 3.6]], d: [] }, sol: { de: 2.65, a: 3.5, cote: -1, ventre: true } },
 };
@@ -225,8 +228,8 @@ function monter(nom: string, dossier: string): FichierClip {
   const M = MONTAGES[nom], lues = new Map<string, (s: number) => [Corps, Corps]>(), pas = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
   const lire = (source: string) => {
     if (!lues.has(source)) {
-      const T = source === 'tenue' ? tenueDebout(dossier) : null, jeu = source.startsWith('jeu:'), L = T ? null : jeu ? lireJeu(`public/clips/${source.slice(4)}.json`) : lireGlb(join(dossier, GLB), source, NOMS);
-      lues.set(source, (s) => { if (T) return T; const p = Math.min(L!.images.length - 1, s * L!.ips), i = Math.floor(p), w = p - i, x = L!.images[i], y = L!.images[Math.min(i + 1, L!.images.length - 1)]; return [0, 1].map((q) => { const c = x[q].map((v, j) => v + (y[q][j] - v) * w); return jeu ? c : miroir(c); }) as [Corps, Corps]; });
+      const T = source === 'tenue' ? tenueDebout(dossier) : null, jeu = source.startsWith('jeu:'), L = T ? null : jeu ? lireJeu(`public/clips/${source.slice(4)}.json`) : source.endsWith('.json') ? lireJeu(join(dossier, source)) : lireGlb(join(dossier, GLB), source, NOMS);
+      lues.set(source, (s) => { if (T) return T; const p = Math.min(L!.images.length - 1, s * L!.ips), i = Math.floor(p), w = p - i, x = L!.images[i], y = L!.images[Math.min(i + 1, L!.images.length - 1)]; return [0, 1].map((q) => { const c = x[q].map((v, j) => v + (y[q][j] - v) * w); return jeu || source.endsWith('.json') ? c : miroir(c); }) as [Corps, Corps]; });
     }
     return lues.get(source)!;
   };
